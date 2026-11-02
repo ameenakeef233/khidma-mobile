@@ -1,0 +1,171 @@
+import 'package:flutter/material.dart';
+
+import '../models/transport_booking.dart';
+import '../pages/booking_detail_page.dart';
+import '../pages/finding_driver_page.dart';
+import '../services/booking_service.dart';
+import 'khidma_design.dart';
+import 'live_driver_distance_card.dart';
+import 'sos_button.dart';
+import 'trip_ui.dart';
+
+const _activeStatuses = {'finding_driver', 'accepted', 'in_progress'};
+
+class ActiveTripSection extends StatefulWidget {
+  const ActiveTripSection({super.key});
+
+  @override
+  State<ActiveTripSection> createState() => _ActiveTripSectionState();
+}
+
+class _ActiveTripSectionState extends State<ActiveTripSection> {
+  late final Stream<List<TransportBooking>> _stream =
+      BookingService().watchMyBookingsAsRider();
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<TransportBooking>>(
+      stream: _stream,
+      builder: (context, snapshot) {
+        final active = (snapshot.data ?? [])
+            .where((b) => _activeStatuses.contains(b.status))
+            .take(2)
+            .toList();
+        if (active.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Active trip',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: KhidmaColors.ink,
+                ),
+              ),
+              const SizedBox(height: 10),
+              ...active.map((b) => _PassengerTripCard(booking: b)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _PassengerTripCard extends StatelessWidget {
+  const _PassengerTripCard({required this.booking});
+  final TransportBooking booking;
+
+  Future<void> _cancel(BuildContext context) async {
+    final accepted = booking.status == 'accepted';
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Cancel booking?'),
+        content: Text(
+          accepted
+              ? 'Driver dah dalam perjalanan. Cancel juga?'
+              : 'Kami akan berhenti cari driver.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Tak jadi'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('Ya, cancel'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await BookingService().cancelBooking(booking.id);
+    } on BookingException catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final status = booking.status;
+    final canSos = status == 'in_progress';
+    final canCancel = status == 'finding_driver' || status == 'accepted';
+
+    late final String title;
+    late final Color color;
+    switch (status) {
+      case 'accepted':
+        title = 'Driver dalam perjalanan';
+        color = Colors.green;
+        break;
+      case 'in_progress':
+        title = 'Dalam perjalanan';
+        color = kBlue;
+        break;
+      default:
+        title = 'Mencari driver...';
+        color = Colors.orange;
+    }
+
+    return TripCardShell(
+      title: title,
+      color: color,
+      fare: booking.fare,
+      status: status,
+      pickup: booking.pickupName,
+      destination: booking.destinationName,
+      personId: booking.driverId,
+      personSubtitle: 'Driver kau',
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => status == 'finding_driver'
+              ? FindingDriverPage(bookingId: booking.id)
+              : BookingDetailPage(bookingId: booking.id, isDriver: false),
+        ),
+      ),
+      extra: (status == 'accepted' && booking.driverId != null)
+          ? LiveDriverDistanceCard(
+              driverId: booking.driverId!,
+              targetLat: booking.pickupLat,
+              targetLng: booking.pickupLng,
+            )
+          : null,
+      actions: (canSos || canCancel)
+          ? Row(
+              children: [
+                if (canSos)
+                  Expanded(
+                    child: SosButton(
+                      referenceType: 'transport_booking',
+                      referenceId: booking.id,
+                    ),
+                  ),
+                if (canSos && canCancel) const SizedBox(width: 10),
+                if (canCancel)
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => _cancel(context),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(46),
+                      ),
+                      child: const Text(
+                        'Cancel',
+                        style: TextStyle(color: Colors.red),
+                      ),
+                    ),
+                  ),
+              ],
+            )
+          : null,
+    );
+  }
+}

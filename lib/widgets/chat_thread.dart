@@ -1,0 +1,288 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'khidma_design.dart';
+
+class ChatItem {
+  const ChatItem({required this.senderId, this.text, this.imageUrl});
+  final String senderId;
+  final String? text;
+  final String? imageUrl;
+}
+
+class ChatThread extends StatefulWidget {
+  const ChatThread({
+    super.key,
+    required this.title,
+    required this.stream,
+    required this.onSendText,
+    required this.onSendImage,
+  });
+
+  final String title;
+  final Stream<List<ChatItem>> stream;
+  final Future<void> Function(String text) onSendText;
+  final Future<void> Function(File file) onSendImage;
+
+  @override
+  State<ChatThread> createState() => _ChatThreadState();
+}
+
+class _ChatThreadState extends State<ChatThread> {
+  final _controller = TextEditingController();
+  final _scroll = ScrollController();
+  final _picker = ImagePicker();
+  bool _sendingImage = false;
+  int _lastCount = 0;
+
+  String? get _myId => Supabase.instance.client.auth.currentUser?.id;
+
+  void _toEnd({bool animate = true}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scroll.hasClients) return;
+      final end = _scroll.position.maxScrollExtent;
+      if (animate) {
+        _scroll.animateTo(
+          end,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      } else {
+        _scroll.jumpTo(end);
+      }
+    });
+  }
+
+  void _error(Object e) {
+    if (!mounted) return;
+    String msg;
+    try {
+      msg = (e as dynamic).message as String;
+    } catch (_) {
+      msg = 'Something went wrong.';
+    }
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  Future<void> _sendText() async {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+    _controller.clear();
+    try {
+      await widget.onSendText(text);
+    } catch (e) {
+      _error(e);
+    }
+  }
+
+  Future<void> _sendImage() async {
+    final picked = await _picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 70,
+    );
+    if (picked == null) return;
+    setState(() => _sendingImage = true);
+    try {
+      await widget.onSendImage(File(picked.path));
+    } catch (e) {
+      _error(e);
+    } finally {
+      if (mounted) setState(() => _sendingImage = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: KhidmaColors.background,
+      appBar: AppBar(title: Text(widget.title)),
+      body: Column(
+        children: [
+          Expanded(
+            child: StreamBuilder<List<ChatItem>>(
+              stream: widget.stream,
+              builder: (context, snap) {
+                if (!snap.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final items = snap.data!;
+                if (items.isEmpty) {
+                  return Center(
+                    child: Text(
+                      'Start the conversation...',
+                      style: TextStyle(color: KhidmaColors.mutedInk),
+                    ),
+                  );
+                }
+                if (items.length != _lastCount) {
+                  final first = _lastCount == 0;
+                  _lastCount = items.length;
+                  _toEnd(animate: !first);
+                }
+                return ListView.builder(
+                  controller: _scroll,
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  itemCount: items.length,
+                  itemBuilder: (context, i) =>
+                      _Bubble(item: items[i], mine: items[i].senderId == _myId),
+                );
+              },
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(top: BorderSide(color: Color(0xFFF0E5DC))),
+              ),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: _sendingImage ? null : _sendImage,
+                    icon: _sendingImage
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.image_outlined),
+                  ),
+                  Expanded(
+                    child: TextField(
+                      controller: _controller,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _sendText(),
+                      decoration: InputDecoration(
+                        hintText: 'Type a message...',
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        filled: true,
+                        fillColor: const Color(0xFFF5EBE3),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(24),
+                          borderSide: BorderSide.none,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(24),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                    onPressed: _sendText,
+                    style: IconButton.styleFrom(
+                      backgroundColor: KhidmaColors.primary,
+                    ),
+                    icon: const Icon(
+                      Icons.arrow_upward_rounded,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Bubble extends StatelessWidget {
+  const _Bubble({required this.item, required this.mine});
+  final ChatItem item;
+  final bool mine;
+
+  @override
+  Widget build(BuildContext context) {
+    final maxW = MediaQuery.of(context).size.width * 0.72;
+    final hasImage = item.imageUrl != null;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        mainAxisAlignment:
+            mine ? MainAxisAlignment.end : MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (!mine) ...[
+            Container(
+              width: 30,
+              height: 30,
+              decoration: const BoxDecoration(
+                color: KhidmaColors.softGreen,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.person_rounded,
+                size: 18,
+                color: KhidmaColors.primary,
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+          Flexible(
+            child: Container(
+              constraints: BoxConstraints(maxWidth: maxW),
+              padding: hasImage
+                  ? const EdgeInsets.all(4)
+                  : const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: mine ? KhidmaColors.primary : Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: const Radius.circular(18),
+                  topRight: const Radius.circular(18),
+                  bottomLeft: Radius.circular(mine ? 18 : 4),
+                  bottomRight: Radius.circular(mine ? 4 : 18),
+                ),
+                boxShadow: mine ? null : KhidmaLayout.cardShadow,
+              ),
+              child: hasImage
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.network(
+                        item.imageUrl!,
+                        height: 180,
+                        fit: BoxFit.cover,
+                        loadingBuilder: (c, child, p) => p == null
+                            ? child
+                            : const SizedBox(
+                                height: 180,
+                                width: 180,
+                                child: Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                              ),
+                      ),
+                    )
+                  : Text(
+                      item.text ?? '',
+                      style: TextStyle(
+                        height: 1.4,
+                        fontSize: 14.5,
+                        color: mine ? Colors.white : KhidmaColors.ink,
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

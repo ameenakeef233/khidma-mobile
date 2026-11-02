@@ -1,0 +1,68 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.cursor/
+
+# macOS
+.DS_Store
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+supabase/functions/.env
+ios/Flutter/GoogleMaps.xcconfig
+
+# Signing credentials
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+
+# Supabase local state
+supabase/.temp/
+
+# Generated files
+*.g.dart
+*.freezed.dart
+
+# Local API configuration
+dart_defines.json
+.env
+.env.*
+!.env.example
+
+# Local test location data
+MyLocation.gpx
+
+# Local Supabase state
+supabase/.temp/
+
+# iOS signing and generated files
+ios/Flutter/GoogleMaps.xcconfig
+ios/Pods/
+ios/Flutter/ephemeral/
+
+# Android generated and signing files
+android/.gradle/
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+
+# Local machine files
+.DS_Store
+.widget_preview/

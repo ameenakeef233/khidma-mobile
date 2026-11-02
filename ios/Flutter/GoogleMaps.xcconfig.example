@@ -1,0 +1,3 @@
+// Copy this file to GoogleMaps.xcconfig.
+// Add your own iOS-restricted Google Maps API key.
+GOOGLE_MAPS_API_KEY=YOUR_GOOGLE_MAPS_API_KEY

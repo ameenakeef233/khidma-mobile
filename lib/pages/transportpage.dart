@@ -1,0 +1,1990 @@
+import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+
+import '../main.dart';
+import '../models/route_result.dart';
+import '../models/selected_location.dart';
+import '../services/booking_service.dart';
+import '../services/fare_service.dart';
+import '../services/routes_service.dart';
+import '../widgets/distance_fare_summary.dart';
+import '../widgets/khidma_design.dart';
+import '../widgets/location_autocomplete_field.dart';
+import '../widgets/route_map.dart';
+import '../widgets/section_header.dart';
+import '../widgets/transport_input_card.dart';
+import '../widgets/transport_mode_switcher.dart';
+import 'finding_driver_page.dart';
+
+import 'dart:async';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+
+import '../services/driver_status_service.dart';
+import '../models/carpool_ride.dart';
+import '../services/auth_service.dart';
+import '../services/carpool_service.dart';
+import 'carpool_ride_detail_page.dart';
+import 'post_carpool_ride_page.dart';
+import '../models/delivery_request.dart';
+import '../services/delivery_service.dart';
+import 'delivery_detail_page.dart';
+import 'delivery_finding_runner_page.dart';
+import 'delivery_request_page.dart';
+import '../widgets/trip_ui.dart';
+import '../services/places_service.dart';
+
+class TransportPage extends StatefulWidget {
+  const TransportPage({super.key});
+
+  @override
+  State<TransportPage> createState() => _TransportPageState();
+}
+
+class _TransportPageState extends State<TransportPage> {
+  int _mode = 0; // 0 = Solo, 1 = Carpool
+
+  @override
+  void initState() {
+    super.initState();
+    // #region agent log
+    khidmaAgentLog(
+      location: 'transportpage.dart:initState',
+      message: 'transport_page_instantiated',
+      hypothesisId: 'H2',
+      data: const {'mode': 'solo'},
+    );
+    // #endregion
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: KhidmaColors.background,
+      resizeToAvoidBottomInset: false,
+      body: _SoloMode(
+        mode: _mode,
+        onModeChanged: (i) => setState(() => _mode = i),
+      ),
+    );
+  }
+}
+
+class _ModeTab extends StatelessWidget {
+  const _ModeTab({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          height: 40,
+          decoration: BoxDecoration(
+            color: selected ? KhidmaColors.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 18,
+                color: selected ? Colors.white : KhidmaColors.mutedInk,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14,
+                  color: selected ? Colors.white : KhidmaColors.mutedInk,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TransportHeader extends StatelessWidget {
+  const _TransportHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'GERAKAN',
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            color: KhidmaColors.primary,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 1.4,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'E-HAILING',
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+            color: KhidmaColors.ink,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -0.6,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Move around campus with confidence.',
+          style: Theme.of(context).textTheme.bodyLarge
+              ?.copyWith(color: KhidmaColors.mutedInk, height: 1.4),
+        ),
+      ],
+    );
+  }
+}
+
+class _SoloMode extends StatefulWidget {
+  const _SoloMode({super.key, required this.mode, required this.onModeChanged});
+
+  final int mode;
+  final ValueChanged<int> onModeChanged;
+
+  @override
+  State<_SoloMode> createState() => _SoloModeState();
+}
+
+class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
+  static const _sheetDefault = 0.6;
+  static const _collapsedPx = 330.0;
+  int? _pinTarget; // 0 = pickup, 1 = destination
+  double _sheetMinNow = 0.25;
+  final _routesService = RoutesService();
+  final _bookingService = BookingService();
+  final _driverStatusService = DriverStatusService();
+  int _activeDriverCount = 0;
+  StreamSubscription<int>? _activeCountSub;
+  SelectedLocation? _pickup;
+  SelectedLocation? _destination;
+  RouteResult? _route;
+  bool _isRouteLoading = false;
+  String? _routeError;
+  bool _isBooking = false;
+  DateTime _selectedDate = DateTime.now();
+  double? _currentLat;
+  double? _currentLng;
+  // 0 = ASAP, 1-3 = quick slots, 4 = custom (UI state sahaja)
+  int _timeChipIndex = 0;
+
+  GoogleMapController? _mapController;
+  String _lastCameraKey = '';
+
+  final _sheetController = DraggableScrollableController();
+  bool _keyboardWasOpen = false;
+  double _sheetMaxNow = 0.8;
+  static const _pickupMarkerId = MarkerId('pickup');
+  static const _destMarkerId = MarkerId('destination');
+  static const _campus = LatLng(3.0738, 101.4996);
+  static const _blue = Color(0xFF2F6BFF);
+  static const _green = Color(0xFF2FB36D);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _loadCurrentLocationOnce();
+    _activeCountSub = _driverStatusService.watchActiveDriverCount().listen((
+      count,
+    ) {
+      if (mounted) setState(() => _activeDriverCount = count);
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _activeCountSub?.cancel();
+    _mapController?.dispose();
+    super.dispose();
+  }
+
+  // Keyboard buka -> sheet naik. Keyboard tutup -> sheet turun.
+  @override
+  void didChangeMetrics() {
+    if (!mounted) return;
+    final open = View.of(context).viewInsets.bottom > 0;
+    if (open == _keyboardWasOpen) return;
+    _keyboardWasOpen = open;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_pinTarget != null) return;
+      if (!mounted || !_sheetController.isAttached) return;
+      _sheetController.animateTo(
+        open ? _sheetMaxNow : _sheetDefault,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  Future<void> _loadCurrentLocationOnce() async {
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        debugPrint('LOCATION: Location services OFF');
+        return;
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+
+      if (permission == LocationPermission.deniedForever ||
+          permission == LocationPermission.denied) {
+        debugPrint('LOCATION: permission rejected');
+        return;
+      }
+
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+        ),
+      );
+      debugPrint(
+        'LOCATION: berjaya dapat ${position.latitude}, ${position.longitude}',
+      );
+      if (mounted) {
+        setState(() {
+          _currentLat = position.latitude;
+          _currentLng = position.longitude;
+        });
+      }
+    } catch (error) {
+      debugPrint('LOCATION ERROR: $error');
+    }
+  }
+
+  Future<void> _setPickup(SelectedLocation location) async {
+    setState(() {
+      _pickup = location;
+      _route = null;
+      _routeError = null;
+    });
+    await _updateRoute();
+  }
+
+  Future<void> _setDestination(SelectedLocation location) async {
+    setState(() {
+      _destination = location;
+      _route = null;
+      _routeError = null;
+    });
+    await _updateRoute();
+  }
+
+  Future<void> _swap() async {
+    setState(() {
+      final p = _pickup;
+      _pickup = _destination;
+      _destination = p;
+      _route = null;
+      _routeError = null;
+    });
+    await _updateRoute();
+  }
+
+  Future<void> _pickDate() async {
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 30)),
+    );
+    if (pickedDate == null || !mounted) return;
+
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_selectedDate),
+    );
+    if (pickedTime == null) return;
+
+    setState(() {
+      _selectedDate = DateTime(
+        pickedDate.year,
+        pickedDate.month,
+        pickedDate.day,
+        pickedTime.hour,
+        pickedTime.minute,
+      );
+    });
+  }
+
+  String get _formattedDate {
+    final now = DateTime.now();
+    final isToday =
+        _selectedDate.year == now.year &&
+        _selectedDate.month == now.month &&
+        _selectedDate.day == now.day;
+    const months = [
+      'Jan',
+      'Feb',
+      'Mac',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Ogo',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Dis',
+    ];
+    final datePart = isToday
+        ? 'Today'
+        : '${_selectedDate.day} ${months[_selectedDate.month - 1]}';
+
+    final hour24 = _selectedDate.hour;
+    final period = hour24 >= 12 ? 'PM' : 'AM';
+    final hour12 = hour24 % 12 == 0 ? 12 : hour24 % 12;
+    final minute = _selectedDate.minute.toString().padLeft(2, '0');
+    final timePart = '$hour12:$minute $period';
+
+    return '$datePart · $timePart';
+  }
+
+  Future<void> _updateRoute() async {
+    if (_pickup == null || _destination == null) return;
+    setState(() => _isRouteLoading = true);
+    try {
+      final route = await _routesService.computeRoute(
+        pickup: _pickup!,
+        destination: _destination!,
+      );
+      if (mounted) setState(() => _route = route);
+    } on RoutesException catch (error) {
+      if (mounted) setState(() => _routeError = error.message);
+    } finally {
+      if (mounted) setState(() => _isRouteLoading = false);
+    }
+  }
+
+  Future<void> _confirmBooking() async {
+    if (_pickup == null || _destination == null || _route == null) return;
+    setState(() => _isBooking = true);
+    try {
+      final fare = FareService.estimate(_route!.distanceKm);
+      final bookingId = await _bookingService.createBooking(
+        pickupName: _pickup!.name,
+        pickupLat: _pickup!.latitude,
+        pickupLng: _pickup!.longitude,
+        destinationName: _destination!.name,
+        destinationLat: _destination!.latitude,
+        destinationLng: _destination!.longitude,
+        distanceKm: _route!.distanceKm,
+        fare: fare,
+        scheduledAt: _selectedDate,
+      );
+      if (!mounted) return;
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => FindingDriverPage(bookingId: bookingId),
+        ),
+      );
+    } on BookingException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } finally {
+      if (mounted) setState(() => _isBooking = false);
+    }
+  }
+  List<DateTime> get _quickSlots {
+    final now = DateTime.now();
+    final add = 10 - (now.minute % 10);
+    final first = DateTime(now.year, now.month, now.day, now.hour, now.minute)
+        .add(Duration(minutes: add));
+    return [
+      first,
+      first.add(const Duration(minutes: 10)),
+      first.add(const Duration(minutes: 20)),
+    ];
+  }
+
+  String _hhmm(DateTime dt) =>
+      '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+
+  Future<void> _onCustomTimeTap() async {
+    final before = _selectedDate;
+    await _pickDate();
+    if (mounted && _selectedDate != before) {
+      setState(() => _timeChipIndex = 4);
+    }
+  }
+
+  Widget _buildPickupTimeChips() {
+    final slots = _quickSlots;
+    return SizedBox(
+      height: 64,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          _TimeChip(
+            topLabel: 'ASAP',
+            label: _hhmm(DateTime.now()),
+            selected: _timeChipIndex == 0,
+            onTap: () => setState(() {
+              _timeChipIndex = 0;
+              _selectedDate = DateTime.now();
+            }),
+          ),
+          for (int i = 0; i < slots.length; i++)
+            _TimeChip(
+              label: _hhmm(slots[i]),
+              selected: _timeChipIndex == i + 1,
+              onTap: () => setState(() {
+                _timeChipIndex = i + 1;
+                _selectedDate = slots[i];
+              }),
+            ),
+          _TimeChip(
+            topLabel: _timeChipIndex == 4 ? 'CUSTOM' : null,
+            label: _timeChipIndex == 4 ? _formattedDate : 'Custom',
+            icon: _timeChipIndex == 4 ? null : Icons.calendar_today_outlined,
+            selected: _timeChipIndex == 4,
+            onTap: _onCustomTimeTap,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRouteTimeline() {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 28,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 26),
+              child: Column(
+                children: [
+                  Container(
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: const Color(0xFF2F6BFF),
+                        width: 4,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Container(
+                      width: 3,
+                      color: const Color(0xFF2F6BFF),
+                    ),
+                  ),
+                  Container(
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: const Color(0xFF2FB36D),
+                        width: 4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              children: [
+                LocationAutocompleteField(
+                  label: 'Pickup location',
+                  icon: Icons.my_location_rounded,
+                  selectedLocation: _pickup,
+                  onSelected: _setPickup,
+                  currentLatitude: _currentLat,
+                  currentLongitude: _currentLng,
+                  onPinTap: () => _startPin(0),
+                ),
+                const SizedBox(height: 12),
+                LocationAutocompleteField(
+                  label: _pickup == null
+                      ? 'Destination (set pickup first)'
+                      : 'Destination',
+                  icon: Icons.location_on_outlined,
+                  selectedLocation: _destination,
+                  onSelected: _setDestination,
+                  currentLatitude: _currentLat,
+                  currentLongitude: _currentLng,
+                  enabled: _pickup != null,
+                  onPinTap: () => _startPin(1),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+
+  LatLng _ll(SelectedLocation l) => LatLng(l.latitude, l.longitude);
+
+  // Auto-fit kamera bila pickup/destination/route berubah (tanpa ubah function sedia ada)
+  void _syncCamera(List<LatLng> routePoints) {
+    final key =
+        '${_pickup?.latitude},${_pickup?.longitude}|${_destination?.latitude},${_destination?.longitude}|${routePoints.length}|$_currentLat';
+    if (key == _lastCameraKey) return;
+    _lastCameraKey = key;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _fitAll(routePoints));
+  }
+
+  Future<void> _fitAll(List<LatLng> routePoints) async {
+    final c = _mapController;
+    if (c == null || !mounted) return;
+
+    final pts = <LatLng>[
+      ...routePoints,
+      if (_pickup != null) _ll(_pickup!),
+      if (_destination != null) _ll(_destination!),
+    ];
+
+    try {
+      if (pts.isEmpty) {
+        if (_currentLat != null && _currentLng != null) {
+          await c.animateCamera(
+            CameraUpdate.newLatLngZoom(LatLng(_currentLat!, _currentLng!), 15),
+          );
+        }
+        return;
+      }
+
+      double minLat = pts.first.latitude, maxLat = pts.first.latitude;
+      double minLng = pts.first.longitude, maxLng = pts.first.longitude;
+      for (final p in pts) {
+        if (p.latitude < minLat) minLat = p.latitude;
+        if (p.latitude > maxLat) maxLat = p.latitude;
+        if (p.longitude < minLng) minLng = p.longitude;
+        if (p.longitude > maxLng) maxLng = p.longitude;
+      }
+
+      if (minLat == maxLat && minLng == maxLng) {
+        await c.animateCamera(CameraUpdate.newLatLngZoom(pts.first, 16.5));
+        return;
+      }
+      await c.animateCamera(
+        CameraUpdate.newLatLngBounds(
+          LatLngBounds(
+            southwest: LatLng(minLat, minLng),
+            northeast: LatLng(maxLat, maxLng),
+          ),
+          60,
+        ),
+      );
+    } catch (_) {}
+  }
+
+  // Tekan lokasi -> map gerak ke pin exact + tunjuk label
+  Future<void> _focusOn(SelectedLocation loc, MarkerId id) async {
+    final c = _mapController;
+    if (c == null) return;
+    try {
+      await c.animateCamera(CameraUpdate.newLatLngZoom(_ll(loc), 17.5));
+      await c.showMarkerInfoWindow(id);
+    } catch (_) {}
+  }
+
+    void _startPin(int target) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _pinTarget = target);
+    Future.delayed(const Duration(milliseconds: 350), () {
+      if (!mounted || _pinTarget == null || !_sheetController.isAttached) {
+        return;
+      }
+      _sheetController.animateTo(
+        _sheetMinNow,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  void _cancelPin() {
+    setState(() => _pinTarget = null);
+    if (_sheetController.isAttached) {
+      _sheetController.animateTo(
+        _sheetDefault,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  Future<void> _applyPin(int target, LatLng p) async {
+    String name;
+    try {
+      name = await PlacesService().reverseGeocode(p.latitude, p.longitude);
+    } catch (_) {
+      name = 'Pinned location';
+    }
+    if (!mounted) return;
+    final loc = SelectedLocation(
+      placeId: 'pin_${p.latitude}_${p.longitude}',
+      name: name,
+      address: '',
+      latitude: p.latitude,
+      longitude: p.longitude,
+    );
+    if (target == 0) {
+      await _setPickup(loc);
+    } else {
+      await _setDestination(loc);
+    }
+  }
+
+  void _onMapTap(LatLng p) {
+    final t = _pinTarget;
+    if (t == null) return;
+    _cancelPin();
+    _applyPin(t, p);
+  }
+
+  Widget _modeSwitch() {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF5EBE3),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          _ModeTab(
+            icon: Icons.person_rounded,
+            label: 'Solo',
+            selected: widget.mode == 0,
+            onTap: () => widget.onModeChanged(0),
+          ),
+          _ModeTab(
+            icon: Icons.groups_rounded,
+            label: 'Carpool',
+            selected: widget.mode == 1,
+            onTap: () => widget.onModeChanged(1),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+
+  @override
+  Widget build(BuildContext context) {
+    final solo = widget.mode == 0;
+    final routePoints = solo
+        ? _decodeEncodedPolyline(_route?.encodedPolyline ?? '')
+        : <LatLng>[];
+    if (solo) _syncCamera(routePoints);
+
+    final buttonLabel = _activeDriverCount == 0
+        ? 'Tiada driver aktif'
+        : (_route == null
+              ? 'Select pickup & destination'
+              : (_isBooking ? 'Booking...' : 'Request car'));
+    final topInset = MediaQuery.of(context).padding.top;
+    final active = _activeDriverCount > 0;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final h = constraints.maxHeight;
+        final minSize = (_collapsedPx / h).clamp(0.12, 0.45).toDouble();
+        final maxSize = ((h - topInset - 24) / h).clamp(0.6, 0.95).toDouble();
+        _sheetMaxNow = maxSize;
+        _sheetMinNow = minSize;
+
+        return Stack(
+          children: [
+            // MAP
+            Positioned.fill(
+              child: GoogleMap(
+                initialCameraPosition: CameraPosition(
+                  target: (_currentLat != null && _currentLng != null)
+                      ? LatLng(_currentLat!, _currentLng!)
+                      : _campus,
+                  zoom: 15,
+                ),
+                padding: EdgeInsets.only(
+                  top: topInset + 60,
+                  bottom: h * _sheetDefault,
+                ),
+                onMapCreated: (controller) {
+                  _mapController = controller;
+                  _fitAll(routePoints);
+                },
+                onTap: _onMapTap,
+                markers: solo
+                    ? {
+                        if (_pickup != null)
+                          Marker(
+                            markerId: _pickupMarkerId,
+                            position: _ll(_pickup!),
+                            draggable: true,
+                            onDragEnd: (p) => _applyPin(0, p),
+                            icon: BitmapDescriptor.defaultMarkerWithHue(
+                              BitmapDescriptor.hueAzure,
+                            ),
+                            infoWindow: InfoWindow(
+                              title: 'PICKUP',
+                              snippet: _pickup!.name,
+                            ),
+                          ),
+                        if (_destination != null)
+                          Marker(
+                            markerId: _destMarkerId,
+                            position: _ll(_destination!),
+                            draggable: true,
+                            onDragEnd: (p) => _applyPin(1, p),
+                            icon: BitmapDescriptor.defaultMarkerWithHue(
+                              BitmapDescriptor.hueGreen,
+                            ),
+                            infoWindow: InfoWindow(
+                              title: 'DROPOFF',
+                              snippet: _destination!.name,
+                            ),
+                          ),
+                      }
+                    : <Marker>{},
+                polylines: routePoints.isEmpty
+                    ? {}
+                    : {
+                        Polyline(
+                          polylineId: const PolylineId('route'),
+                          points: routePoints,
+                          color: _blue,
+                          width: 6,
+                          startCap: Cap.roundCap,
+                          endCap: Cap.roundCap,
+                          jointType: JointType.round,
+                        ),
+                      },
+                myLocationEnabled: _currentLat != null,
+                myLocationButtonEnabled: false,
+                zoomControlsEnabled: false,
+                mapToolbarEnabled: false,
+                compassEnabled: false,
+              ),
+            ),
+
+            // BANNER MOD PIN
+            if (_pinTarget != null)
+              Positioned(
+                top: topInset + 12,
+                left: 16,
+                right: 16,
+                child: Material(
+                  color: KhidmaColors.primary,
+                  elevation: 6,
+                  borderRadius: BorderRadius.circular(18),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.push_pin, color: Colors.white, size: 18),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            _pinTarget == 0
+                                ? 'Tap the map to set pickup'
+                                : 'Tap the map to set destination',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: _cancelPin,
+                          child: const Text(
+                            'Cancel',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+            // SHEET
+            DraggableScrollableSheet(
+              controller: _sheetController,
+              initialChildSize: _sheetDefault,
+              minChildSize: minSize,
+              maxChildSize: maxSize,
+              snap: true,
+              snapSizes: const [_sheetDefault],
+              builder: (context, scrollController) {
+                return Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(30),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.10),
+                        blurRadius: 24,
+                        offset: const Offset(0, -4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: ListView(
+                          controller: scrollController,
+                          padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+                          children: [
+                            Center(
+                              child: Container(
+                                width: 44,
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE0D3C8),
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            _modeSwitch(),
+                            const SizedBox(height: 18),
+                            if (solo) ...[
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'Your trip',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headlineSmall
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w900,
+                                            color: KhidmaColors.ink,
+                                          ),
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: active
+                                          ? KhidmaColors.softGreen
+                                          : const Color(0xFFFFE8E6),
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.circle,
+                                          size: 8,
+                                          color: active
+                                              ? Colors.green
+                                              : Colors.red,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          active
+                                              ? '$_activeDriverCount driver'
+                                              : 'Tiada driver',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 12,
+                                            color: active
+                                                ? KhidmaColors.primary
+                                                : Colors.red.shade700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              Text(
+                                'Pickup time',
+                                style: Theme.of(context).textTheme.titleSmall
+                                    ?.copyWith(
+                                      color: KhidmaColors.mutedInk,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                              const SizedBox(height: 10),
+                              _buildPickupTimeChips(),
+                              const SizedBox(height: 16),
+                              _buildRouteTimeline(),
+                              if (_pickup != null && _destination != null)
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: TextButton.icon(
+                                    onPressed: _swap,
+                                    icon: const Icon(
+                                      Icons.swap_vert_rounded,
+                                      size: 18,
+                                    ),
+                                    label: const Text('Swap'),
+                                  ),
+                                ),
+                            ] else
+                              const _CarpoolMode(key: ValueKey('carpool')),
+                          ],
+                        ),
+                      ),
+
+                      // FOOTER (solo sahaja)
+                      if (solo)
+                        Container(
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 92),
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            border: Border(
+                              top: BorderSide(color: Color(0xFFF0E5DC)),
+                            ),
+                          ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (_isRouteLoading)
+                                  const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 14),
+                                    child: SizedBox(
+                                      height: 22,
+                                      width: 22,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.5,
+                                      ),
+                                    ),
+                                  )
+                                else if (_routeError != null)
+                                  _RouteMessage(
+                                    message: _routeError!,
+                                    isError: true,
+                                  )
+                                else
+                                  Row(
+                                    children: [
+                                      _SummaryTile(
+                                        icon: Icons.straighten,
+                                        label: 'Distance',
+                                        value: _route == null
+                                            ? '--'
+                                            : '${_route!.distanceKm.toStringAsFixed(1)} km',
+                                      ),
+                                      const SizedBox(width: 8),
+                                      _SummaryTile(
+                                        icon: Icons.schedule,
+                                        label: 'Time',
+                                        value: _route == null
+                                            ? '--'
+                                            : formatDuration(_route!.duration),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      _SummaryTile(
+                                        icon: Icons.payments_outlined,
+                                        label: 'Fare',
+                                        value: _route == null
+                                            ? 'RM --'
+                                            : 'RM ${FareService.estimate(_route!.distanceKm).toStringAsFixed(2)}',
+                                        highlight: true,
+                                      ),
+                                    ],
+                                  ),
+                                const SizedBox(height: 10),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: FilledButton.icon(
+                                    onPressed:
+                                        (_route != null &&
+                                            !_isBooking &&
+                                            _activeDriverCount > 0)
+                                        ? _confirmBooking
+                                        : null,
+                                    icon: _isBooking
+                                        ? const SizedBox(
+                                            height: 18,
+                                            width: 18,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white,
+                                            ),
+                                          )
+                                        : const Icon(Icons.local_taxi_rounded),
+                                    label: Text(buttonLabel.toUpperCase()),
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: KhidmaColors.primary,
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 16,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      textStyle: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w900,
+                                            letterSpacing: 2,
+                                          ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _RouteMessage extends StatelessWidget {
+  const _RouteMessage({required this.message, this.isError = false});
+  final String message;
+  final bool isError;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isError ? Colors.red.shade700 : KhidmaColors.primary;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: isError ? const Color(0xFFFFE8E6) : KhidmaColors.softGreen,
+        borderRadius: KhidmaLayout.smallRadius,
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isError ? Icons.info_outline_rounded : Icons.route_outlined,
+            color: color,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryTile extends StatelessWidget {
+  const _SummaryTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.highlight = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      flex: highlight ? 6 : 5,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: highlight ? KhidmaColors.softGreen : const Color(0xFFF1F3F6),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 14, color: KhidmaColors.mutedInk),
+                const SizedBox(width: 4),
+                Text(
+                  label,
+                  style: TextStyle(fontSize: 11, color: KhidmaColors.mutedInk),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: highlight ? 18 : 15,
+                  color: highlight ? KhidmaColors.primary : KhidmaColors.ink,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TimeChip extends StatelessWidget {
+  const _TimeChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.topLabel,
+    this.icon,
+  });
+
+  final String label;
+  final String? topLabel;
+  final IconData? icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    const blue = Color(0xFF2F6BFF);
+    return Padding(
+      padding: const EdgeInsets.only(right: 10),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 88),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? const Color(0xFFEAF0FF) : Colors.white,
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(
+              color: selected ? blue : const Color(0xFFD9DDDA),
+              width: selected ? 2 : 1,
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (topLabel != null)
+                Text(
+                  topLabel!,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    color: selected ? blue : KhidmaColors.mutedInk,
+                  ),
+                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 16, color: KhidmaColors.ink),
+                    const SizedBox(width: 6),
+                  ],
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: KhidmaColors.ink,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TripLocationRow extends StatelessWidget {
+  const _TripLocationRow({
+    required this.dotColor,
+    required this.subtitle,
+    required this.name,
+    required this.onTap,
+  });
+
+  final Color dotColor;
+  final String subtitle;
+  final String? name;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasValue = name != null && name!.isNotEmpty;
+    return Material(
+      color: const Color(0xFFF1F3F6),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: dotColor, width: 3),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      hasValue ? name! : 'Belum dipilih',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: hasValue
+                            ? KhidmaColors.ink
+                            : KhidmaColors.mutedInk,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: KhidmaColors.mutedInk,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (hasValue) ...[
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.my_location_rounded,
+                  size: 20,
+                  color: dotColor,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Decode encoded polyline (Google format) -> list LatLng
+List<LatLng> _decodeEncodedPolyline(String encoded) {
+  final points = <LatLng>[];
+  int index = 0, lat = 0, lng = 0;
+
+  while (index < encoded.length) {
+    int shift = 0, result = 0, b;
+    do {
+      b = encoded.codeUnitAt(index++) - 63;
+      result |= (b & 0x1f) << shift;
+      shift += 5;
+    } while (b >= 0x20 && index < encoded.length);
+    lat += (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
+
+    shift = 0;
+    result = 0;
+    do {
+      b = encoded.codeUnitAt(index++) - 63;
+      result |= (b & 0x1f) << shift;
+      shift += 5;
+    } while (b >= 0x20 && index < encoded.length);
+    lng += (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
+
+    points.add(LatLng(lat / 1e5, lng / 1e5));
+  }
+  return points;
+}
+
+String formatDuration(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return '--';
+  int? totalMin;
+  final sec = RegExp(r'^(\d+(?:\.\d+)?)s$').firstMatch(raw.trim());
+  if (sec != null) {
+    totalMin = (double.parse(sec.group(1)!) / 60).ceil();
+  } else {
+    final n = RegExp(r'\d+').firstMatch(raw);
+    if (n != null && raw.toLowerCase().contains('min')) {
+      totalMin = int.parse(n.group(0)!);
+    }
+  }
+  if (totalMin == null) return raw;
+  if (totalMin < 1) totalMin = 1;
+  if (totalMin < 60) return '$totalMin min';
+  final h = totalMin ~/ 60;
+  final m = totalMin % 60;
+  return m == 0 ? '$h jam' : '$h jam $m min';
+}
+
+class _CarpoolMode extends StatefulWidget {
+  const _CarpoolMode({super.key});
+
+  @override
+  State<_CarpoolMode> createState() => _CarpoolModeState();
+}
+
+class _CarpoolModeState extends State<_CarpoolMode> {
+  final _carpoolService = CarpoolService();
+  final _authService = AuthService();
+  bool _isDriver = false;
+  bool _roleLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRole();
+  }
+
+  Future<void> _loadRole() async {
+    final role = await _authService.getCurrentUserRole();
+    if (mounted) {
+      setState(() {
+        _isDriver = role == 2;
+        _roleLoaded = true;
+      });
+    }
+  }
+
+  String _formatDateTime(DateTime dt) {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mac',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Ogo',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Dis',
+    ];
+    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+    final period = dt.hour >= 12 ? 'PM' : 'AM';
+    final minute = dt.minute.toString().padLeft(2, '0');
+    return '${dt.day} ${months[dt.month - 1]} · $hour12:$minute $period';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_roleLoaded) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(child: SectionHeader(title: 'Available rides')),
+            if (_isDriver)
+              TextButton.icon(
+                onPressed: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const PostCarpoolRidePage(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.add),
+                label: const Text('Post Ride'),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        const Text('Find a seat with students heading your way.'),
+        const SizedBox(height: 16),
+        StreamBuilder<List<CarpoolRide>>(
+          stream: _isDriver
+              ? _carpoolService.watchMyRidesAsDriver()
+              : _carpoolService.watchAvailableRides(),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final rides = snapshot.data!;
+            if (rides.isEmpty) {
+              return Text(
+                _isDriver
+                    ? 'Belum ada ride yang kau post lagi.'
+                    : 'Tiada ride available sekarang.',
+                style: TextStyle(color: KhidmaColors.mutedInk),
+              );
+            }
+            return Column(
+              children: rides
+                  .map(
+                    (ride) => CarpoolRideCard(
+                      ride: ride,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => CarpoolRideDetailPage(rideId: ride.id),
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList(),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _DeliveryMode extends StatefulWidget {
+  const _DeliveryMode({super.key});
+
+  @override
+  State<_DeliveryMode> createState() => _DeliveryModeState();
+}
+
+class _DeliveryModeState extends State<_DeliveryMode> {
+  @override
+  Widget build(BuildContext context) {
+    return const DeliveryRequestPage();
+  }
+}
+
+class _DeliveryRequestForm extends StatefulWidget {
+  const _DeliveryRequestForm();
+
+  @override
+  State<_DeliveryRequestForm> createState() => _DeliveryRequestFormState();
+}
+
+class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
+  final _routesService = RoutesService();
+  final _deliveryService = DeliveryService();
+  final _instructionsController = TextEditingController();
+  SelectedLocation? _pickup;
+  SelectedLocation? _destination;
+  String _category = 'food';
+  RouteResult? _route;
+  bool _isRouteLoading = false;
+  String? _routeError;
+  bool _isSubmitting = false;
+  double? _currentLat;
+  double? _currentLng;
+
+  static const _categories = [
+    {'value': 'food', 'label': 'Food', 'icon': Icons.restaurant_outlined},
+    {
+      'value': 'essentials',
+      'label': 'Essentials',
+      'icon': Icons.shopping_cart_outlined,
+    },
+    {
+      'value': 'parcel',
+      'label': 'Parcel/Item',
+      'icon': Icons.inventory_2_outlined,
+    },
+    {'value': 'others', 'label': 'Others', 'icon': Icons.more_horiz},
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCurrentLocationOnce();
+  }
+
+  Future<void> _loadCurrentLocationOnce() async {
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) return;
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.deniedForever ||
+          permission == LocationPermission.denied) {
+        return;
+      }
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+        ),
+      );
+      if (mounted) {
+        setState(() {
+          _currentLat = position.latitude;
+          _currentLng = position.longitude;
+        });
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _setPickup(SelectedLocation location) async {
+    setState(() {
+      _pickup = location;
+      _route = null;
+      _routeError = null;
+    });
+    await _updateRoute();
+  }
+
+  Future<void> _setDestination(SelectedLocation location) async {
+    setState(() {
+      _destination = location;
+      _route = null;
+      _routeError = null;
+    });
+    await _updateRoute();
+  }
+
+  Future<void> _updateRoute() async {
+    if (_pickup == null || _destination == null) return;
+    setState(() => _isRouteLoading = true);
+    try {
+      final route = await _routesService.computeRoute(
+        pickup: _pickup!,
+        destination: _destination!,
+      );
+      if (mounted) setState(() => _route = route);
+    } on RoutesException catch (error) {
+      if (mounted) setState(() => _routeError = error.message);
+    } finally {
+      if (mounted) setState(() => _isRouteLoading = false);
+    }
+  }
+
+  Future<void> _submit() async {
+    if (_pickup == null || _destination == null || _route == null) return;
+    if (_instructionsController.text.trim().isEmpty) {
+      setState(() => _routeError = 'Sila isi arahan untuk runner.');
+      return;
+    }
+    setState(() {
+      _isSubmitting = true;
+      _routeError = null;
+    });
+    try {
+      final fare = FareService.estimate(_route!.distanceKm);
+      final requestId = await _deliveryService.createRequest(
+        pickupName: _pickup!.name,
+        pickupLat: _pickup!.latitude,
+        pickupLng: _pickup!.longitude,
+        destinationName: _destination!.name,
+        destinationLat: _destination!.latitude,
+        destinationLng: _destination!.longitude,
+        category: _category,
+        instructions: _instructionsController.text.trim(),
+        distanceKm: _route!.distanceKm,
+        fare: fare,
+      );
+      if (!mounted) return;
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => DeliveryFindingRunnerPage(requestId: requestId),
+        ),
+      );
+    } on DeliveryException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _instructionsController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionHeader(title: 'Request a delivery'),
+        const SizedBox(height: 12),
+        LocationAutocompleteField(
+          label: 'Pickup location (tempat ambil item)',
+          icon: Icons.storefront_outlined,
+          selectedLocation: _pickup,
+          onSelected: _setPickup,
+          currentLatitude: _currentLat,
+          currentLongitude: _currentLng,
+        ),
+        const SizedBox(height: 12),
+        LocationAutocompleteField(
+          label: 'Destination (tempat hantar)',
+          icon: Icons.location_on_outlined,
+          selectedLocation: _destination,
+          onSelected: _setDestination,
+          currentLatitude: _currentLat,
+          currentLongitude: _currentLng,
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Kategori',
+          style: Theme.of(context).textTheme.titleSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: _categories.map((cat) {
+            final isSelected = _category == cat['value'];
+            return Expanded(
+              child: GestureDetector(
+                onTap: () => setState(() => _category = cat['value'] as String),
+                child: Container(
+                  margin: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? KhidmaColors.primary
+                        : KhidmaColors.card,
+                    borderRadius: KhidmaLayout.smallRadius,
+                    border: Border.all(
+                      color: isSelected
+                          ? KhidmaColors.primary
+                          : const Color(0xFFE6EAE7),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Icon(
+                        cat['icon'] as IconData,
+                        color: isSelected ? Colors.white : KhidmaColors.primary,
+                        size: 22,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        cat['label'] as String,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: isSelected ? Colors.white : KhidmaColors.ink,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _instructionsController,
+          maxLines: 4,
+          decoration: const InputDecoration(
+            labelText: 'Arahan untuk runner',
+            hintText: 'Contoh: Beli 1 nasi lemak ayam kat Kedai Mak Cik dekat gate utama, harga anggaran RM6. Tak nak sambal.',
+            border: OutlineInputBorder(),
+            alignLabelWithHint: true,
+          ),
+        ),
+        const SizedBox(height: 16),
+        if (_isRouteLoading)
+          const Center(child: CircularProgressIndicator())
+        else if (_routeError != null)
+          Text(_routeError!, style: const TextStyle(color: Colors.red))
+        else if (_route != null)
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: KhidmaColors.softGreen,
+              borderRadius: KhidmaLayout.smallRadius,
+            ),
+            child: Text(
+              'Jarak: ${_route!.distanceKm.toStringAsFixed(1)} km · Anggaran fee: RM ${FareService.estimate(_route!.distanceKm).toStringAsFixed(2)}',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        const SizedBox(height: 20),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: (_route != null && !_isSubmitting) ? _submit : null,
+            style: FilledButton.styleFrom(
+              backgroundColor: KhidmaColors.primary,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+            ),
+            child: _isSubmitting
+                ? const SizedBox(
+                    height: 18,
+                    width: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Text('Submit Delivery Request'),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DeliveryRunnerView extends StatelessWidget {
+  const _DeliveryRunnerView();
+
+  @override
+  Widget build(BuildContext context) {
+    final deliveryService = DeliveryService();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionHeader(title: 'Available deliveries'),
+        const SizedBox(height: 12),
+        StreamBuilder<List<DeliveryRequest>>(
+          stream: deliveryService.watchAvailableRequests(),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final requests = snapshot.data!;
+            if (requests.isEmpty) {
+              return Text(
+                'Tiada request sekarang.',
+                style: TextStyle(color: KhidmaColors.mutedInk),
+              );
+            }
+            return Column(
+              children: requests
+                  .map(
+                    (request) => _DeliveryRequestCard(
+                      request: request,
+                      showAcceptButton: true,
+                    ),
+                  )
+                  .toList(),
+            );
+          },
+        ),
+        const SizedBox(height: 24),
+        const SectionHeader(title: 'My deliveries'),
+        const SizedBox(height: 12),
+        StreamBuilder<List<DeliveryRequest>>(
+          stream: deliveryService.watchMyAcceptedRequests(),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final requests = snapshot.data!;
+            if (requests.isEmpty) {
+              return Text(
+                'Belum ada delivery diterima.',
+                style: TextStyle(color: KhidmaColors.mutedInk),
+              );
+            }
+            return Column(
+              children: requests
+                  .map(
+                    (request) => _DeliveryRequestCard(
+                      request: request,
+                      showAcceptButton: false,
+                    ),
+                  )
+                  .toList(),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _DeliveryRequestCard extends StatefulWidget {
+  const _DeliveryRequestCard({
+    required this.request,
+    required this.showAcceptButton,
+  });
+  final DeliveryRequest request;
+  final bool showAcceptButton;
+
+  @override
+  State<_DeliveryRequestCard> createState() => _DeliveryRequestCardState();
+}
+
+class _DeliveryRequestCardState extends State<_DeliveryRequestCard> {
+  final _deliveryService = DeliveryService();
+  bool _isAccepting = false;
+
+  Future<void> _accept() async {
+    setState(() => _isAccepting = true);
+    try {
+      await _deliveryService.acceptRequest(widget.request.id);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Delivery accepted!')));
+      }
+    } on DeliveryException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } finally {
+      if (mounted) setState(() => _isAccepting = false);
+    }
+  }
+
+  String get _categoryLabel {
+    switch (widget.request.category) {
+      case 'food':
+        return 'Food';
+      case 'essentials':
+        return 'Essentials';
+      case 'parcel':
+        return 'Parcel/Item';
+      default:
+        return 'Others';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: KhidmaColors.card,
+        borderRadius: KhidmaLayout.cardRadius,
+        boxShadow: KhidmaLayout.cardShadow,
+      ),
+      child: InkWell(
+        borderRadius: KhidmaLayout.cardRadius,
+        onTap: widget.showAcceptButton
+            ? null
+            : () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        DeliveryDetailPage(requestId: widget.request.id),
+                  ),
+                );
+              },
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: KhidmaColors.softGreen,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      _categoryLabel,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: KhidmaColors.primary,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    'RM ${widget.request.fare.toStringAsFixed(2)}',
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '${widget.request.pickupName} → ${widget.request.destinationName}',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                widget.request.instructions,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: KhidmaColors.mutedInk, fontSize: 12),
+              ),
+              if (widget.showAcceptButton) ...[
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _isAccepting ? null : _accept,
+                    child: _isAccepting
+                        ? const SizedBox(
+                            height: 16,
+                            width: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text('Accept'),
+                  ),
+                ),
+              ] else ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Status: ${widget.request.status} · ${widget.request.paymentStatus}',
+                  style: TextStyle(fontSize: 11, color: KhidmaColors.mutedInk),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

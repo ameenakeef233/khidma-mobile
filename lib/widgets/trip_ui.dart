@@ -1,0 +1,492 @@
+import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../models/carpool_ride.dart';
+import 'khidma_design.dart';
+
+const kBlue = Color(0xFF2F6BFF);
+const kGreen = Color(0xFF2FB36D);
+
+String fmtDateTime(DateTime dt) {
+  const months = [
+    'Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun',
+    'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis',
+  ];
+  final l = dt.toLocal();
+  final h = l.hour % 12 == 0 ? 12 : l.hour % 12;
+  final p = l.hour >= 12 ? 'PM' : 'AM';
+  final m = l.minute.toString().padLeft(2, '0');
+  return '${l.day} ${months[l.month - 1]} · $h:$m $p';
+}
+
+Color statusColorOf(String s) {
+  switch (s) {
+    case 'open':
+    case 'accepted':
+    case 'in_progress':
+    case 'completed':
+    case 'paid':
+      return Colors.green;
+    case 'full':
+      return kBlue;
+    case 'cancelled':
+    case 'rejected':
+    case 'expired':
+      return Colors.red;
+    default:
+      return Colors.orange;
+  }
+}
+
+class StatusChip extends StatelessWidget {
+  const StatusChip(this.label, {super.key, this.color});
+  final String label;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? statusColorOf(label);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label.replaceAll('_', ' '),
+        style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: 11),
+      ),
+    );
+  }
+}
+
+// ---------- Muka + nama ----------
+class _Person {
+  const _Person(this.name, this.avatarUrl);
+  final String name;
+  final String? avatarUrl;
+}
+
+final Map<String, Future<_Person>> _personCache = {};
+
+Future<_Person> _loadPerson(String id) {
+  return _personCache.putIfAbsent(id, () async {
+    try {
+      final row = await Supabase.instance.client
+          .from('profiles')
+          .select('name, avatar_url')
+          .eq('id', id)
+          .single();
+      return _Person(
+        row['name'] as String? ?? 'User',
+        row['avatar_url'] as String?,
+      );
+    } catch (_) {
+      return const _Person('User', null);
+    }
+  });
+}
+
+class PersonChip extends StatelessWidget {
+  const PersonChip({
+    super.key,
+    required this.userId,
+    this.subtitle,
+    this.radius = 20,
+    this.trailing,
+  });
+
+  final String userId;
+  final String? subtitle;
+  final double radius;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<_Person>(
+      future: _loadPerson(userId),
+      builder: (context, snap) {
+        final p = snap.data;
+        final url = p?.avatarUrl;
+        return Row(
+          children: [
+            CircleAvatar(
+              radius: radius,
+              backgroundColor: KhidmaColors.softGreen,
+              backgroundImage: url != null ? NetworkImage(url) : null,
+              child: url == null
+                  ? Icon(
+                      Icons.person,
+                      size: radius,
+                      color: KhidmaColors.primary,
+                    )
+                  : null,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    p?.name ?? '...',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: radius > 22 ? 17 : 14,
+                      color: KhidmaColors.ink,
+                    ),
+                  ),
+                  if (subtitle != null)
+                    Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: KhidmaColors.mutedInk,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (trailing != null) trailing!,
+          ],
+        );
+      },
+    );
+  }
+}
+
+// ---------- Route pickup -> destination ----------
+class RouteBlock extends StatelessWidget {
+  const RouteBlock({super.key, required this.pickup, required this.destination});
+  final String pickup;
+  final String destination;
+
+  Widget _dot(Color c) => Container(
+    width: 10,
+    height: 10,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      shape: BoxShape.circle,
+      border: Border.all(color: c, width: 2.5),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    const style = TextStyle(
+      fontSize: 14,
+      height: 1.3,
+      fontWeight: FontWeight.w600,
+      color: KhidmaColors.ink,
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Column(
+          children: [
+            const SizedBox(height: 4),
+            _dot(kBlue),
+            Container(width: 2, height: 22, color: const Color(0xFFD9DDDA)),
+            _dot(kGreen),
+          ],
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(pickup, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+              const SizedBox(height: 14),
+              Text(destination, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class SeatMeter extends StatelessWidget {
+  const SeatMeter({super.key, required this.joined, required this.total});
+  final int joined;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(4),
+      child: LinearProgressIndicator(
+        value: total == 0 ? 0 : joined / total,
+        minHeight: 6,
+        backgroundColor: const Color(0xFFE6EAE7),
+      ),
+    );
+  }
+}
+
+// ---------- Kad carpool (list) ----------
+class CarpoolRideCard extends StatelessWidget {
+  const CarpoolRideCard({super.key, required this.ride, required this.onTap});
+  final CarpoolRide ride;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final joined = ride.totalSeats - ride.seatsRemaining;
+    final full = ride.seatsRemaining <= 0;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      decoration: BoxDecoration(
+        color: KhidmaColors.card,
+        borderRadius: KhidmaLayout.cardRadius,
+        boxShadow: KhidmaLayout.cardShadow,
+      ),
+      child: InkWell(
+        borderRadius: KhidmaLayout.cardRadius,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: PersonChip(userId: ride.driverId, subtitle: 'Driver'),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        'RM ${ride.pricePerSeat.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 17,
+                          color: KhidmaColors.ink,
+                        ),
+                      ),
+                      Text(
+                        'per seat',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: KhidmaColors.mutedInk,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              RouteBlock(
+                pickup: ride.pickupName,
+                destination: ride.destinationName,
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Icon(Icons.schedule, size: 16, color: KhidmaColors.mutedInk),
+                  const SizedBox(width: 6),
+                  Text(
+                    fmtDateTime(ride.departureAt),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: KhidmaColors.mutedInk,
+                    ),
+                  ),
+                  const Spacer(),
+                  if (ride.status != 'open')
+                    StatusChip(ride.status)
+                  else
+                    Text(
+                      full ? 'Penuh' : '${ride.seatsRemaining} seat baki',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: full ? Colors.red : KhidmaColors.primary,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              SeatMeter(joined: joined, total: ride.totalSeats),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------- Stepper progress booking ----------
+int tripStepIndex(String status) {
+  switch (status) {
+    case 'accepted':
+      return 1;
+    case 'in_progress':
+      return 2;
+    case 'completed':
+      return 3;
+    default:
+      return 0;
+  }
+}
+
+class TripStepper extends StatelessWidget {
+  const TripStepper({super.key, required this.status});
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    const labels = ['Booked', 'Driver found', 'On trip', 'Done'];
+    final idx = tripStepIndex(status);
+    Widget dot(int i) => Container(
+      width: 14,
+      height: 14,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: i <= idx ? KhidmaColors.primary : Colors.white,
+        border: Border.all(
+          color: i <= idx ? KhidmaColors.primary : const Color(0xFFD9DDDA),
+          width: 2,
+        ),
+      ),
+      child: i <= idx
+          ? const Icon(Icons.check, size: 9, color: Colors.white)
+          : null,
+    );
+    return Column(
+      children: [
+        Row(
+          children: [
+            for (int i = 0; i < labels.length; i++) ...[
+              if (i > 0)
+                Expanded(
+                  child: Container(
+                    height: 3,
+                    color: i <= idx
+                        ? KhidmaColors.primary
+                        : const Color(0xFFE6EAE7),
+                  ),
+                ),
+              dot(i),
+            ],
+          ],
+        ),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (int i = 0; i < labels.length; i++)
+              Text(
+                labels[i],
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: i == idx ? FontWeight.w800 : FontWeight.w500,
+                  color: i <= idx ? KhidmaColors.ink : KhidmaColors.mutedInk,
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+// Layout kad Active trip yang dikongsi passenger dan driver
+class TripCardShell extends StatelessWidget {
+  const TripCardShell({
+    super.key,
+    required this.title,
+    required this.color,
+    required this.fare,
+    required this.status,
+    required this.pickup,
+    required this.destination,
+    this.personId,
+    this.personSubtitle,
+    this.extra,
+    this.actions,
+    this.onTap,
+  });
+
+  final String title;
+  final Color color;
+  final double fare;
+  final String status;
+  final String pickup;
+  final String destination;
+  final String? personId;
+  final String? personSubtitle;
+  final Widget? extra;
+  final Widget? actions;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: KhidmaColors.card,
+        borderRadius: KhidmaLayout.cardRadius,
+        boxShadow: KhidmaLayout.cardShadow,
+      ),
+      child: InkWell(
+        borderRadius: KhidmaLayout.cardRadius,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration:
+                        BoxDecoration(color: color, shape: BoxShape.circle),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
+                        color: KhidmaColors.ink,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    'RM ${fare.toStringAsFixed(2)}',
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TripStepper(status: status),
+              if (personId != null) ...[
+                const SizedBox(height: 14),
+                PersonChip(userId: personId!, subtitle: personSubtitle),
+              ],
+              const SizedBox(height: 14),
+              RouteBlock(pickup: pickup, destination: destination),
+              if (extra != null) ...[
+                const SizedBox(height: 12),
+                extra!,
+              ],
+              if (actions != null) ...[
+                const SizedBox(height: 14),
+                actions!,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
