@@ -6,6 +6,7 @@ import '../models/transport_booking.dart';
 import '../services/booking_service.dart';
 import '../services/carpool_service.dart';
 import '../services/delivery_service.dart';
+import '../widgets/app_overlay.dart';
 import '../widgets/khidma_design.dart';
 import 'booking_detail_page.dart';
 import 'carpool_slot_passengers_page.dart';
@@ -60,8 +61,16 @@ class _DriverJobsPageState extends State<DriverJobsPage> {
     setState(() => _busyIds.add(bookingId));
     try {
       await _bookingService.acceptBooking(bookingId);
+      if (mounted) {
+        await AppOverlay.success(
+          'Booking accepted',
+          'The transport job is now in your jobs.',
+        );
+      }
     } on BookingException catch (error) {
-      _showError(error.message);
+      if (mounted) await AppOverlay.error('Unable to accept booking', error.message);
+    } catch (error) {
+      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
     } finally {
       if (mounted) setState(() => _busyIds.remove(bookingId));
     }
@@ -71,18 +80,19 @@ class _DriverJobsPageState extends State<DriverJobsPage> {
     setState(() => _busyIds.add(requestId));
     try {
       await _deliveryService.acceptRequest(requestId);
+      if (mounted) {
+        await AppOverlay.success(
+          'Delivery accepted',
+          'The delivery job is now in your jobs.',
+        );
+      }
     } on DeliveryException catch (error) {
-      _showError(error.message);
+      if (mounted) await AppOverlay.error('Unable to accept delivery', error.message);
+    } catch (error) {
+      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
     } finally {
       if (mounted) setState(() => _busyIds.remove(requestId));
     }
-  }
-
-  void _showError(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
