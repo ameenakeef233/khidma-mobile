@@ -10,6 +10,7 @@ import 'delivery_chat_page.dart';
 import '../widgets/live_driver_distance_card.dart';
 import '../widgets/sos_button.dart';
 import '../widgets/delivery_flow_panel.dart';
+import '../widgets/app_overlay.dart';
 
 class DeliveryDetailPage extends StatefulWidget {
   const DeliveryDetailPage({super.key, required this.requestId});
@@ -32,12 +33,17 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
   Future<void> _markAsPaid(String requestId) async {
     setState(() => _isMarkingPaid = true);
     try {
-      await _deliveryService.markAsPaid(requestId);
-    } on DeliveryException catch (error) {
+      await AppOverlay.run('Updating payment status...', () async {
+        await _deliveryService.markAsPaid(requestId);
+      });
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
+        await AppOverlay.success(
+          'Payment updated',
+          'Delivery ditandakan sebagai sudah dibayar.',
+        );
       }
+    } on DeliveryException catch (error) {
+      if (mounted) await AppOverlay.error('Payment update failed', error.message);
     } finally {
       if (mounted) setState(() => _isMarkingPaid = false);
     }
@@ -46,19 +52,18 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
   Future<void> _payNow(DeliveryRequest request) async {
     setState(() => _isPaying = true);
     try {
-      final url = await _paymentService.createPaymentUrl(
-        bookingId: 'delivery:${request.id}',
-        fare: request.fare + (request.itemCost ?? 0),
-      );
-      final uri = Uri.parse(url);
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        throw const PaymentException('Tidak dapat membuka pautan bayaran.');
-      }
+      await AppOverlay.run('Preparing payment...', () async {
+        final url = await _paymentService.createPaymentUrl(
+          bookingId: 'delivery:${request.id}',
+          fare: request.fare + (request.itemCost ?? 0),
+        );
+        final uri = Uri.parse(url);
+        if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+          throw const PaymentException('Tidak dapat membuka pautan bayaran.');
+        }
+      });
     } on PaymentException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) await AppOverlay.error('Payment failed', error.message);
     } finally {
       if (mounted) setState(() => _isPaying = false);
     }
@@ -232,8 +237,22 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                           ),
                         );
                         if (confirm == true) {
-                          await _deliveryService.cancelRequest(request.id);
-                          if (context.mounted) Navigator.pop(context);
+                          try {
+                            await AppOverlay.run('Cancelling delivery request...', () {
+                              return _deliveryService.cancelRequest(request.id);
+                            });
+                            if (context.mounted) {
+                              await AppOverlay.success(
+                                'Request cancelled',
+                                'Delivery request berjaya dibatalkan.',
+                              );
+                              if (context.mounted) Navigator.pop(context);
+                            }
+                          } on DeliveryException catch (error) {
+                            if (context.mounted) {
+                              await AppOverlay.error('Cancellation failed', error.message);
+                            }
+                          }
                         }
                       },
                       child: const Text(
