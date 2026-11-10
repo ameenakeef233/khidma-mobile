@@ -12,16 +12,20 @@ final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 abstract final class AppOverlay {
   static OverlayEntry? _loading;
   static OverlayEntry? _alert;
+  static Completer<void>? _alertCompleter;
   static int _loadingDepth = 0;
 
   static OverlayState? get _overlay => appNavigatorKey.currentState?.overlay;
 
   // ---------- LOADING ----------
   static void showLoading([String message = 'Please wait...']) {
-    _loadingDepth++;
-    if (_loading != null) return;
+    if (_loading != null) {
+      _loadingDepth++;
+      return;
+    }
     final o = _overlay;
     if (o == null) return;
+    _loadingDepth = 1;
     _loading = OverlayEntry(
       builder: (_) => _Backdrop(
         dismissible: false,
@@ -50,8 +54,12 @@ abstract final class AppOverlay {
 
   // ---------- ALERT ----------
   static void hideAlert() {
-    _alert?.remove();
+    final entry = _alert;
     _alert = null;
+    entry?.remove();
+    final completer = _alertCompleter;
+    _alertCompleter = null;
+    if (completer != null && !completer.isCompleted) completer.complete();
   }
 
   static Future<void> show({
@@ -64,10 +72,14 @@ abstract final class AppOverlay {
     if (o == null) return Future.value();
     hideAlert();
     final done = Completer<void>();
+    _alertCompleter = done;
     late OverlayEntry entry;
     void close() {
-      if (_alert == entry) _alert = null;
-      entry.remove();
+      if (_alert == entry) {
+        _alert = null;
+        _alertCompleter = null;
+        entry.remove();
+      }
       if (!done.isCompleted) done.complete();
     }
 
@@ -288,7 +300,7 @@ class _AlertCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Tap anywhere to close',
+            'Tap outside or press OK to close',
             style: TextStyle(fontSize: 11, color: KhidmaColors.mutedInk),
           ),
         ],
