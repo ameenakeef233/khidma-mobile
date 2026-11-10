@@ -9,6 +9,7 @@ import '../services/routes_service.dart';
 import '../widgets/khidma_design.dart';
 import '../widgets/location_autocomplete_field.dart';
 import '../widgets/trip_ui.dart';
+import '../widgets/app_overlay.dart';
 import 'delivery_finding_runner_page.dart';
 
 class DeliveryRequestPage extends StatefulWidget {
@@ -207,19 +208,21 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
     });
     try {
       final fare = FareService.estimate(_route!.distanceKm);
-      final requestId = await _deliveryService.createRequest(
-        pickupName: _pickup!.name,
-        pickupLat: _pickup!.latitude,
-        pickupLng: _pickup!.longitude,
-        destinationName: _destination!.name,
-        destinationLat: _destination!.latitude,
-        destinationLng: _destination!.longitude,
-        category: _category,
-        instructions: _instructionsController.text.trim(),
-        distanceKm: _route!.distanceKm,
-        fare: fare,
-        itemBudget: _needsBudget ? _budget : null,
-      );
+      final requestId = await AppOverlay.run('Sending delivery request...', () {
+        return _deliveryService.createRequest(
+          pickupName: _pickup!.name,
+          pickupLat: _pickup!.latitude,
+          pickupLng: _pickup!.longitude,
+          destinationName: _destination!.name,
+          destinationLat: _destination!.latitude,
+          destinationLng: _destination!.longitude,
+          category: _category,
+          instructions: _instructionsController.text.trim(),
+          distanceKm: _route!.distanceKm,
+          fare: fare,
+          itemBudget: _needsBudget ? _budget : null,
+        );
+      });
       if (!mounted) return;
       Navigator.push(
         context,
@@ -229,9 +232,7 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
       );
     } on DeliveryException catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        await AppOverlay.error('Unable to send request', error.message);
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
