@@ -3,6 +3,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../services/sos_service.dart';
+import 'app_overlay.dart';
 
 class SosButton extends StatelessWidget {
   const SosButton({
@@ -37,22 +38,49 @@ class SosButton extends StatelessWidget {
     );
     if (confirmed != true) return;
 
-    double? lat;
-    double? lng;
     try {
-      final position = await Geolocator.getCurrentPosition();
-      lat = position.latitude;
-      lng = position.longitude;
-    } catch (_) {}
+      final opened = await AppOverlay.run<bool>(
+        'Preparing emergency call...',
+        () async {
+          double? lat;
+          double? lng;
+          try {
+            final position = await Geolocator.getCurrentPosition();
+            lat = position.latitude;
+            lng = position.longitude;
+          } catch (_) {}
 
-    await SosService().triggerSos(
-      referenceType: referenceType,
-      referenceId: referenceId,
-      lat: lat,
-      lng: lng,
-    );
+          await SosService().triggerSos(
+            referenceType: referenceType,
+            referenceId: referenceId,
+            lat: lat,
+            lng: lng,
+          );
 
-    await launchUrl(Uri.parse('tel:999'), mode: LaunchMode.externalApplication);
+          return launchUrl(
+            Uri.parse('tel:999'),
+            mode: LaunchMode.externalApplication,
+          );
+        },
+      );
+
+      if (opened) {
+        await AppOverlay.info(
+          'Emergency dialer opened',
+          'Call 999 if you need immediate assistance.',
+        );
+      } else {
+        await AppOverlay.error(
+          'Unable to open dialer',
+          'Please call 999 manually.',
+        );
+      }
+    } catch (error) {
+      await AppOverlay.error(
+        'SOS action failed',
+        'Please call 999 manually. $error',
+      );
+    }
   }
 
   @override
