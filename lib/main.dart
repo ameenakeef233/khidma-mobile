@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 // import 'package:google_fonts/google_fonts.dart';
 import 'pages/loginpage.dart';
 import 'widgets/khidma_theme.dart';
+import 'widgets/app_overlay.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -65,6 +66,8 @@ class KhidmaApp extends StatelessWidget {
       title: 'KHIDMA',
       theme: KhidmaTheme.light(),
       home: const LoginPage(),
+      navigatorKey: appNavigatorKey,
     );
   }
 }
+

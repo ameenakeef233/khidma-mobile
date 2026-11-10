@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:fyptest/widgets/app_overlay.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../models/transport_booking.dart';
@@ -125,13 +126,16 @@ class _BookedLayoutState extends State<_BookedLayout> {
 
     setState(() => _isCancelling = true);
     try {
-      await _bookingService.cancelBooking(widget.booking.id);
-      // StreamBuilder akan terima status 'cancelled' dan tukar ke _CancelledView
-    } on BookingException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      await AppOverlay.run(
+        'Cancelling...',
+        () => _bookingService.cancelBooking(widget.booking.id),
+      );
+      AppOverlay.success(
+        'Booking cancelled',
+        'We stopped looking for a driver.',
+      );
+    } on BookingException catch (e) {
+      AppOverlay.error('Cannot cancel', e.message);
     } finally {
       if (mounted) setState(() => _isCancelling = false);
     }

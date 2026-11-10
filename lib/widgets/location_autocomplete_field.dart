@@ -39,6 +39,8 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
   final _places = PlacesService();
   Timer? _debounce;
   late String _sessionToken;
+  Position? _cachedPosition;
+Future<Position?>? _positionFuture;
   List<PlaceSuggestion> _suggestions = [];
   bool _isLoading = false;
   String? _error;
@@ -142,79 +144,134 @@ void _removeSuggestionsOverlay() {
     _debounce = Timer(const Duration(milliseconds: 350), () => _search(input));
   }
 
-  Future<void> _search(String input) async {
-    final seq = ++_searchSeq;
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-    try {
-      final suggestions = await _places.autocomplete(
-        input: input,
-        sessionToken: _sessionToken,
-        latitude: widget.currentLatitude ?? 3.0738,
-        longitude: widget.currentLongitude ?? 101.4996,
+Future<void> _search(String input) async {
+  final seq = ++_searchSeq;
+
+  setState(() {
+    _isLoading = true;
+    _error = null;
+  });
+
+  try {
+    double? latitude = widget.currentLatitude;
+    double? longitude = widget.currentLongitude;
+
+    // Jika parent belum membekalkan koordinat, dapatkan GPS sendiri.
+    if (latitude == null || longitude == null) {
+      final position = await _getPosition();
+
+      if (!mounted || seq != _searchSeq) return;
+
+      latitude = position?.latitude ?? widget.currentLatitude;
+      longitude = position?.longitude ?? widget.currentLongitude;
+    }
+
+    if (latitude == null || longitude == null) {
+      throw const PlacesException(
+        'Current location unavailable. Please check your location permission and try again.',
       );
-      if (!mounted || seq != _searchSeq) return; // carian lapuk, abaikan
-      setState(() => _suggestions = suggestions);
-      _showSuggestionsOverlay();
-    } on PlacesException catch (error) {
-      if (!mounted || seq != _searchSeq) return;
-      setState(() {
-        _suggestions = [];
-        _error = error.message;
-      });
-    } catch (error) {
-      if (!mounted || seq != _searchSeq) return;
-      setState(() {
-        _suggestions = [];
-        _error = 'Ralat: $error';
-      });
-    } finally {
-      if (mounted && seq == _searchSeq) setState(() => _isLoading = false);
+    }
+
+    final suggestions = await _places.autocomplete(
+      input: input,
+      sessionToken: _sessionToken,
+      latitude: latitude,
+      longitude: longitude,
+    );
+
+    if (!mounted || seq != _searchSeq) return;
+
+    setState(() => _suggestions = suggestions);
+    _showSuggestionsOverlay();
+  } on PlacesException catch (error) {
+    if (!mounted || seq != _searchSeq) return;
+
+    setState(() {
+      _suggestions = [];
+      _error = error.message;
+    });
+  } catch (error) {
+    if (!mounted || seq != _searchSeq) return;
+
+    setState(() {
+      _suggestions = [];
+      _error = 'Ralat: $error';
+    });
+  } finally {
+    if (mounted && seq == _searchSeq) {
+      setState(() => _isLoading = false);
     }
   }
+}
 
   void _toast(String m) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
   }
 
-  Future<Position?> _getPosition() async {
-    try {
-      if (!await Geolocator.isLocationServiceEnabled()) {
-        _toast('Location mati. Sila hidupkan GPS.');
-        await Geolocator.openLocationSettings();
-        return null;
-      }
-      var perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.denied) {
-        perm = await Geolocator.requestPermission();
-      }
-      if (perm == LocationPermission.deniedForever) {
-        _toast('Permission lokasi ditolak. Benarkan dalam Settings.');
-        await Geolocator.openAppSettings();
-        return null;
-      }
-      if (perm == LocationPermission.denied) {
-        _toast('Permission lokasi diperlukan.');
-        return null;
-      }
-      try {
-        return await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.high,
-            timeLimit: Duration(seconds: 10),
-          ),
-        );
-      } catch (_) {
-        // GPS lambat: guna lokasi terakhir yang diketahui
-        return await Geolocator.getLastKnownPosition();
-      }
-    } catch (_) {
+Future<Position?> _getPosition() async {
+  // Gunakan lokasi yang sudah diperoleh sebelum ini.
+  if (_cachedPosition != null) {
+    return _cachedPosition;
+  }
+
+  // Jika GPS request sedang berjalan, tunggu request yang sama.
+  if (_positionFuture != null) {
+    return _positionFuture;
+  }
+
+  final request = _fetchPosition();
+  _positionFuture = request;
+
+  try {
+    final position = await request;
+
+    if (position != null) {
+      _cachedPosition = position;
+    }
+
+    return position;
+  } finally {
+    _positionFuture = null;
+  }
+}
+
+Future<Position?> _fetchPosition() async {
+  try {
+    final serviceEnabled =
+        await Geolocator.isLocationServiceEnabled();
+
+    if (!serviceEnabled) {
       return null;
     }
+
+    var permission = await Geolocator.checkPermission();
+
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      return null;
+    }
+
+    try {
+      return await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 10),
+        ),
+      );
+    } catch (_) {
+      // Jika GPS lambat, cuba lokasi terakhir yang diketahui.
+      return await Geolocator.getLastKnownPosition();
+    }
+  } catch (error) {
+    debugPrint('LOCATION AUTOCOMPLETE ERROR: $error');
+    return null;
   }
+}
 
   Future<void> _useCurrentLocation() async {
     _debounce?.cancel();

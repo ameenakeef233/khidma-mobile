@@ -1,12 +1,9 @@
-import 'dart:convert';
+
 import 'dart:math';
 
-import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/selected_location.dart';
-import 'maps_config.dart';
-import 'package:flutter/foundation.dart';
-import 'package:geocoding/geocoding.dart' as geo;
 
 class PlaceSuggestion {
   const PlaceSuggestion({
@@ -23,10 +20,10 @@ class PlaceSuggestion {
 }
 
 class PlacesService {
-  PlacesService({http.Client? client}) : _client = client ?? http.Client();
+  PlacesService({SupabaseClient? client})
+      : _client = client ?? Supabase.instance.client;
 
-  static const _baseUrl = 'https://places.googleapis.com/v1';
-  final http.Client _client;
+  final SupabaseClient _client;
 
   String createSessionToken() {
     final random = Random.secure();
@@ -36,128 +33,121 @@ class PlacesService {
     ).join();
   }
 
-Future<List<PlaceSuggestion>> autocomplete({
-  required String input,
-  required String sessionToken,
-  required double latitude,
-  required double longitude,
-}) async {
-  if (MapsConfig.placesApiKey.isEmpty) {
-    throw const PlacesException('Maps key belum dikonfigurasi untuk Places.');
+  Future<Map<String, dynamic>> _invoke(
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final result = await _client.functions.invoke(
+        'google-location',
+        body: body,
+      );
+
+      if (result.data is! Map) {
+        throw const PlacesException('Respons lokasi tidak sah.');
+      }
+
+      return Map<String, dynamic>.from(result.data as Map);
+    } on PlacesException {
+      rethrow;
+    } catch (error) {
+      throw PlacesException('Permintaan lokasi gagal: $error');
+    }
   }
-  final response = await _client.post(
-    Uri.parse('$_baseUrl/places:autocomplete'),
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Goog-Api-Key': MapsConfig.placesApiKey,
-      'X-Ios-Bundle-Identifier': MapsConfig.iOSBundleId,
-    },
-    body: jsonEncode({
+
+  Future<List<PlaceSuggestion>> autocomplete({
+    required String input,
+    required String sessionToken,
+    required double latitude,
+    required double longitude,
+  }) async {
+    final data = await _invoke({
+      'action': 'autocomplete',
       'input': input,
       'sessionToken': sessionToken,
-      'locationBias': {
-        'circle': {
-          'center': {'latitude': latitude, 'longitude': longitude},
-          'radius': 10000.0,
-        },
-      },
-      'origin': {'latitude': latitude, 'longitude': longitude}, // ← bagi Google kira distance
-    }),
-  );
-  if (response.statusCode != 200) {
-    throw PlacesException(_messageFrom(response));
-  }
-  final suggestions =
-      (jsonDecode(response.body)['suggestions'] as List<dynamic>? ?? []);
-  final results = suggestions
-      .map((item) => item['placePrediction'] as Map<String, dynamic>?)
-      .whereType<Map<String, dynamic>>()
-      .map((prediction) {
-        final text = prediction['text'] as Map<String, dynamic>? ?? {};
-        final mainText =
-            prediction['structuredFormat']?['mainText']?['text'] as String?;
-        final distanceMeters =
-            prediction['distanceMeters'] as num?; // ← ambil distance
-        return PlaceSuggestion(
-          placeId: prediction['placeId'] as String? ?? '',
-          name: mainText ?? text['text'] as String? ?? 'Unknown place',
-          address: text['text'] as String? ?? '',
-          distanceMeters: distanceMeters?.toInt(),
-        );
-      })
-      .where((suggestion) => suggestion.placeId.isNotEmpty)
-      .toList();
+      'latitude': latitude,
+      'longitude': longitude,
+    });
 
-  // Sort nearest dulu — null distance (jarang jadi) kena last
-  results.sort((a, b) {
-    if (a.distanceMeters == null) return 1;
-    if (b.distanceMeters == null) return -1;
-    return a.distanceMeters!.compareTo(b.distanceMeters!);
-  });
-  return results;
-}
+    final suggestions =
+        (data['suggestions'] as List<dynamic>? ?? []);
+
+    final results = suggestions
+        .map((item) => item['placePrediction'] as Map<String, dynamic>?)
+        .whereType<Map<String, dynamic>>()
+        .map((prediction) {
+          final text = prediction['text'] as Map<String, dynamic>? ?? {};
+          final mainText =
+              prediction['structuredFormat']?['mainText']?['text'] as String?;
+          final distanceMeters = prediction['distanceMeters'] as num?;
+
+          return PlaceSuggestion(
+            placeId: prediction['placeId'] as String? ?? '',
+            name: mainText ?? text['text'] as String? ?? 'Unknown place',
+            address: text['text'] as String? ?? '',
+            distanceMeters: distanceMeters?.toInt(),
+          );
+        })
+        .where((suggestion) => suggestion.placeId.isNotEmpty)
+        .toList();
+
+    results.sort((a, b) {
+      if (a.distanceMeters == null && b.distanceMeters == null) {
+        return 0;
+      }
+      if (a.distanceMeters == null) return 1;
+      if (b.distanceMeters == null) return -1;
+
+      return a.distanceMeters!.compareTo(b.distanceMeters!);
+    });
+
+    return results;
+  }
 
   Future<SelectedLocation> getPlaceDetails(String placeId) async {
-    if (MapsConfig.placesApiKey.isEmpty) {
-      throw const PlacesException('Maps key belum dikonfigurasi untuk Places.');
+    final data = await _invoke({
+      'action': 'place-details',
+      'placeId': placeId,
+    });
+
+    final latitude = data['latitude'];
+    final longitude = data['longitude'];
+
+    if (latitude is! num || longitude is! num) {
+      throw const PlacesException(
+        'Lokasi ini tidak mempunyai koordinat.',
+      );
     }
-    final response = await _client.get(
-      Uri.parse('$_baseUrl/places/$placeId'),
-      headers: {
-        'X-Goog-Api-Key': MapsConfig.placesApiKey,
-        'X-Ios-Bundle-Identifier': MapsConfig.iOSBundleId,
-        'X-Goog-FieldMask': 'id,displayName,formattedAddress,location',
-      },
-    );
-    if (response.statusCode != 200) {
-      throw PlacesException(_messageFrom(response));
-    }
-    final data = jsonDecode(response.body) as Map<String, dynamic>;
-    final location = data['location'] as Map<String, dynamic>?;
-    if (location == null) {
-      throw const PlacesException('Lokasi ini tidak mempunyai koordinat.');
-    }
+
     return SelectedLocation(
-      placeId: data['id'] as String? ?? placeId,
-      name:
-          (data['displayName'] as Map<String, dynamic>?)?['text'] as String? ??
-          'Selected location',
-      address: data['formattedAddress'] as String? ?? '',
-      latitude: (location['latitude'] as num).toDouble(),
-      longitude: (location['longitude'] as num).toDouble(),
+      placeId: data['placeId'] as String? ?? placeId,
+      name: data['name'] as String? ?? 'Selected location',
+      address: data['address'] as String? ?? '',
+      latitude: latitude.toDouble(),
+      longitude: longitude.toDouble(),
     );
   }
-
 
   Future<String> reverseGeocode(double lat, double lng) async {
     try {
-      final list = await geo.placemarkFromCoordinates(lat, lng);
-      if (list.isNotEmpty) {
-        final p = list.first;
-        final parts = <String>[
-          if ((p.name ?? '').isNotEmpty) p.name!,
-          if ((p.street ?? '').isNotEmpty && p.street != p.name) p.street!,
-          if ((p.locality ?? '').isNotEmpty) p.locality!,
-        ];
-        if (parts.isNotEmpty) return parts.join(', ');
-      }
-    } catch (error) {
-      debugPrint('GEOCODE ERROR: $error');
-    }
-    return 'Current Location';
-  }
+      final data = await _invoke({
+        'action': 'reverse-geocode',
+        'latitude': lat,
+        'longitude': lng,
+      });
 
-  String _messageFrom(http.Response response) {
-    try {
-      return (jsonDecode(response.body)['error']?['message'] as String?) ??
-          'Places request gagal.';
-    } catch (_) {
-      return 'Places request gagal.';
+      return data['address'] as String? ?? 'Current Location';
+    } catch (error) {
+      // Kekalkan fallback asal jika reverse geocoding gagal.
+      return 'Current Location';
     }
   }
 }
 
 class PlacesException implements Exception {
   const PlacesException(this.message);
+
   final String message;
+
+  @override
+  String toString() => message;
 }

@@ -19,6 +19,7 @@ import '../services/marketplace_service.dart';
 import '../services/notification_service.dart';
 import 'khidma_design.dart';
 import 'trip_ui.dart';
+import '../widgets/app_overlay.dart';
 
 /// Buka page ikut jenis notifikasi. Dikongsi banner dan page Inbox.
 Future<void> openNotificationTarget(
@@ -363,10 +364,12 @@ class _AppBannerHostState extends State<AppBannerHost> {
       _busy = false;
       _current = null;
     });
-    if (error == null) HapticFeedback.mediumImpact();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(error ?? 'Diterima. Lihat di Job aktif.')),
-    );
+    if (error == null) {
+      HapticFeedback.mediumImpact();
+      AppOverlay.success('Accepted', 'Find it under Active jobs on Home.');
+    } else {
+      AppOverlay.error('Could not accept', error);
+    }
     _showNext();
   }
 

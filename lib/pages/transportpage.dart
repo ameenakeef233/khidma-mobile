@@ -266,12 +266,24 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
       debugPrint(
         'LOCATION: berjaya dapat ${position.latitude}, ${position.longitude}',
       );
-      if (mounted) {
-        setState(() {
-          _currentLat = position.latitude;
-          _currentLng = position.longitude;
-        });
-      }
+
+      if (!mounted) return;
+
+      final currentLocation = SelectedLocation(
+        placeId: 'current_location',
+        name: 'Current Location',
+        address: '',
+        latitude: position.latitude,
+        longitude: position.longitude,
+      );
+
+      setState(() {
+        _currentLat = position.latitude;
+        _currentLng = position.longitude;
+
+        // Set pickup awal hanya jika pengguna belum memilih lokasi.
+        _pickup ??= currentLocation;
+      });
     } catch (error) {
       debugPrint('LOCATION ERROR: $error');
     }

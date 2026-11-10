@@ -32,8 +32,23 @@ Deno.serve(async (request) => {
         routingPreference: 'TRAFFIC_AWARE',
       }),
     })
-    if (!googleResponse.ok) return response({ error: 'Unable to calculate a driving route.' }, googleResponse.status)
+if (!googleResponse.ok) {
+  const errorBody = await googleResponse.text()
 
+  console.error('Google Routes API error:', {
+    status: googleResponse.status,
+    response: errorBody,
+  })
+
+  return response(
+    {
+      error: 'Unable to calculate a driving route.',
+      googleStatus: googleResponse.status,
+      googleError: errorBody,
+    },
+    googleResponse.status,
+  )
+}
     const payload = await googleResponse.json()
     const route = payload.routes?.[0]
     if (!route) return response({ error: 'No driving route was found.' }, 404)
@@ -42,9 +57,11 @@ Deno.serve(async (request) => {
       duration: route.duration,
       encodedPolyline: route.polyline?.encodedPolyline ?? '',
     })
-  } catch (_) {
-    return response({ error: 'Unable to calculate a driving route.' }, 500)
-  }
+} catch (error) {
+  console.error('Compute route unexpected error:', error)
+
+  return response({ error: 'Unable to calculate a driving route.' }, 500)
+}
 })
 
 function waypoint(coordinate: Coordinate) {
