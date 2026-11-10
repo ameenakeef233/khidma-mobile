@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/marketplace_listing.dart';
 import '../services/marketplace_service.dart';
-import '../widgets/khidma_design.dart';
+import '../widgets/app_overlay.dart';
 import '../widgets/marketplace_listing_card.dart';
 import 'edit_listing_page.dart';
 
@@ -65,12 +65,23 @@ class _MyListingsPageState extends State<MyListingsPage> {
       );
       if (confirmed == true) {
         try {
-          await _marketplaceService.deleteListing(listing.id);
+          await AppOverlay.run(
+            'Deleting listing...',
+            () => _marketplaceService.deleteListing(listing.id),
+          );
+          if (mounted) {
+            await AppOverlay.success(
+              'Listing deleted',
+              'Your listing has been removed.',
+            );
+          }
         } on MarketplaceException catch (error) {
           if (mounted) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(error.message)));
+            await AppOverlay.error('Unable to delete listing', error.message);
+          }
+        } catch (error) {
+          if (mounted) {
+            await AppOverlay.error('Something went wrong', error.toString());
           }
         }
       }
