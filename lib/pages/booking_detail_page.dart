@@ -12,6 +12,7 @@ import '../widgets/sos_button.dart';
 import '../widgets/khidma_design.dart';
 import '../widgets/trip_ui.dart';
 import '../widgets/navigate_button.dart';
+import '../widgets/app_overlay.dart';
 
 class BookingDetailPage extends StatefulWidget {
   const BookingDetailPage({
@@ -37,18 +38,19 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
   Future<void> _payNow(TransportBooking booking) async {
     setState(() => _isPaying = true);
     try {
-      final url = await _paymentService.createPaymentUrl(
-        bookingId: booking.id,
-        fare: booking.fare,
-      );
-      final uri = Uri.parse(url);
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        throw const PaymentException('Tidak dapat membuka pautan bayaran.');
-      }
+      await AppOverlay.run('Preparing payment...', () async {
+        final url = await _paymentService.createPaymentUrl(
+          bookingId: booking.id,
+          fare: booking.fare,
+        );
+        final uri = Uri.parse(url);
+        if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+          throw const PaymentException('Tidak dapat membuka pautan bayaran.');
+        }
+      });
     } on PaymentException catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
+        await AppOverlay.error('Payment failed', error.message);
       }
     } finally {
       if (mounted) setState(() => _isPaying = false);
@@ -58,17 +60,17 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
   Future<void> _markAsPaid(String bookingId) async {
     setState(() => _isMarkingPaid = true);
     try {
-      await _bookingService.markAsPaid(bookingId);
+      await AppOverlay.run('Updating payment status...', () async {
+        await _bookingService.markAsPaid(bookingId);
+      });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Ditandakan sudah dibayar.')),
+        await AppOverlay.success(
+          'Payment updated',
+          'Booking ditandakan sebagai sudah dibayar.',
         );
       }
     } on BookingException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) await AppOverlay.error('Payment update failed', error.message);
     } finally {
       if (mounted) setState(() => _isMarkingPaid = false);
     }
@@ -121,13 +123,15 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
     );
     if (confirm != true || !mounted) return;
     try {
-      await _bookingService.cancelBooking(booking.id);
-      if (mounted) Navigator.pop(context);
-    } on BookingException catch (error) {
+      await AppOverlay.run('Cancelling booking...', () async {
+        await _bookingService.cancelBooking(booking.id);
+      });
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
+        await AppOverlay.success('Booking cancelled', 'Booking kau berjaya dibatalkan.');
+        if (mounted) Navigator.pop(context);
       }
+    } on BookingException catch (error) {
+      if (mounted) await AppOverlay.error('Cancellation failed', error.message);
     }
   }
 
@@ -136,9 +140,14 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
   Future<void> _startTrip(String id) async {
     setState(() => _advancing = true);
     try {
-      await _bookingService.startTrip(id);
+      await AppOverlay.run('Starting trip...', () async {
+        await _bookingService.startTrip(id);
+      });
+      if (mounted) {
+        await AppOverlay.success('Trip started', 'Perjalanan kini bermula.');
+      }
     } on BookingException catch (e) {
-      _toast(e.message);
+      if (mounted) await AppOverlay.error('Unable to start trip', e.message);
     } finally {
       if (mounted) setState(() => _advancing = false);
     }
@@ -165,17 +174,17 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
     if (ok != true) return;
     setState(() => _advancing = true);
     try {
-      await _bookingService.completeTrip(id);
+      await AppOverlay.run('Completing trip...', () async {
+        await _bookingService.completeTrip(id);
+      });
+      if (mounted) {
+        await AppOverlay.success('Trip completed', 'Trip berjaya diselesaikan.');
+      }
     } on BookingException catch (e) {
-      _toast(e.message);
+      if (mounted) await AppOverlay.error('Unable to complete trip', e.message);
     } finally {
       if (mounted) setState(() => _advancing = false);
     }
-  }
-
-  void _toast(String m) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
   }
 
   @override
