@@ -32,6 +32,7 @@ import 'delivery_finding_runner_page.dart';
 import 'delivery_request_page.dart';
 import '../widgets/trip_ui.dart';
 import '../services/places_service.dart';
+import '../widgets/app_overlay.dart';
 
 class TransportPage extends StatefulWidget {
   const TransportPage({super.key});
@@ -266,24 +267,12 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
       debugPrint(
         'LOCATION: berjaya dapat ${position.latitude}, ${position.longitude}',
       );
-
-      if (!mounted) return;
-
-      final currentLocation = SelectedLocation(
-        placeId: 'current_location',
-        name: 'Current Location',
-        address: '',
-        latitude: position.latitude,
-        longitude: position.longitude,
-      );
-
-      setState(() {
-        _currentLat = position.latitude;
-        _currentLng = position.longitude;
-
-        // Set pickup awal hanya jika pengguna belum memilih lokasi.
-        _pickup ??= currentLocation;
-      });
+      if (mounted) {
+        setState(() {
+          _currentLat = position.latitude;
+          _currentLng = position.longitude;
+        });
+      }
     } catch (error) {
       debugPrint('LOCATION ERROR: $error');
     }
@@ -398,16 +387,19 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     setState(() => _isBooking = true);
     try {
       final fare = FareService.estimate(_route!.distanceKm);
-      final bookingId = await _bookingService.createBooking(
-        pickupName: _pickup!.name,
-        pickupLat: _pickup!.latitude,
-        pickupLng: _pickup!.longitude,
-        destinationName: _destination!.name,
-        destinationLat: _destination!.latitude,
-        destinationLng: _destination!.longitude,
-        distanceKm: _route!.distanceKm,
-        fare: fare,
-        scheduledAt: _selectedDate,
+      final bookingId = await AppOverlay.run(
+        'Requesting your ride...',
+        () => _bookingService.createBooking(
+          pickupName: _pickup!.name,
+          pickupLat: _pickup!.latitude,
+          pickupLng: _pickup!.longitude,
+          destinationName: _destination!.name,
+          destinationLat: _destination!.latitude,
+          destinationLng: _destination!.longitude,
+          distanceKm: _route!.distanceKm,
+          fare: fare,
+          scheduledAt: _selectedDate,
+        ),
       );
       if (!mounted) return;
       Navigator.push(
@@ -417,10 +409,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
         ),
       );
     } on BookingException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      AppOverlay.error('Could not request ride', error.message);
     } finally {
       if (mounted) setState(() => _isBooking = false);
     }
