@@ -165,12 +165,9 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
 
       final activeCount = await DriverStatusService().getActiveDriverCount();
       if (activeCount == 0 && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Nota: takde driver online sekarang, mungkin ambil masa untuk diterima.',
-            ),
-          ),
+        await AppOverlay.warning(
+          'No drivers online',
+          'Delivery request boleh diteruskan, tetapi mungkin mengambil masa untuk diterima.',
         );
       }
 
@@ -463,12 +460,15 @@ class _BuyerOrderTileState extends State<_BuyerOrderTile> {
   Future<void> _markPaid() async {
     setState(() => _isMarking = true);
     try {
-      await widget.marketplaceService.markOrderAsPaid(widget.order.id);
+      await AppOverlay.run(
+        'Updating order payment status...',
+        () => widget.marketplaceService.markOrderAsPaid(widget.order.id),
+      );
+      if (mounted) await AppOverlay.success('Payment status updated');
     } on MarketplaceException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) await AppOverlay.error('Unable to update payment status', error.message);
+    } catch (error) {
+      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
     } finally {
       if (mounted) setState(() => _isMarking = false);
     }
