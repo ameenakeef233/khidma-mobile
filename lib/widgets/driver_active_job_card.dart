@@ -271,7 +271,7 @@ class _NewBookingCardState extends State<_NewBookingCard> {
 
   void _toast(String m) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+    AppOverlay.error('Could not accept booking', m);
   }
 
   @override
