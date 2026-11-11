@@ -5,6 +5,7 @@ import '../pages/booking_detail_page.dart';
 import '../pages/finding_driver_page.dart';
 import '../services/booking_service.dart';
 import 'khidma_design.dart';
+import 'app_overlay.dart';
 import 'live_driver_distance_card.dart';
 import 'sos_button.dart';
 import 'trip_ui.dart';
@@ -86,10 +87,7 @@ class _PassengerTripCard extends StatelessWidget {
     try {
       await BookingService().cancelBooking(booking.id);
     } on BookingException catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message)));
-      }
+      if (context.mounted) AppOverlay.error('Could not cancel booking', e.message);
     }
   }
 
