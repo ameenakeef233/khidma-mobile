@@ -180,8 +180,10 @@ class _DriverJobCardState extends State<_DriverJobCard> {
     try {
       if (starting) {
         await _service.startTrip(b.id);
+        if (mounted) await AppOverlay.success('Trip started', 'The trip is now in progress.');
       } else {
         await _service.completeTrip(b.id);
+        if (mounted) await AppOverlay.success('Trip completed', 'The booking has been completed.');
       }
     } on BookingException catch (e) {
       if (mounted) AppOverlay.error('Could not update trip', e.message);
@@ -260,6 +262,7 @@ class _NewBookingCardState extends State<_NewBookingCard> {
     setState(() => _busy = true);
     try {
       await BookingService().acceptBooking(widget.booking.id);
+      if (mounted) await AppOverlay.success('Booking accepted', 'You have accepted this transport booking.');
     } on BookingException catch (e) {
       _toast(e.message);
     } catch (_) {
