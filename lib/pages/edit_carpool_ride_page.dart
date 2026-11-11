@@ -8,6 +8,7 @@ import '../services/fare_service.dart';
 import '../services/routes_service.dart';
 import '../widgets/carpool_fare_card.dart';
 import '../widgets/khidma_design.dart';
+import '../widgets/app_overlay.dart';
 import '../widgets/location_autocomplete_field.dart';
 
 class EditCarpoolRidePage extends StatefulWidget {
@@ -173,7 +174,10 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
             ? null
             : _notesController.text.trim(),
       );
-      if (mounted) Navigator.pop(context);
+      if (mounted) {
+        await AppOverlay.success('Ride updated', 'Your carpool ride details have been saved.');
+        if (mounted) Navigator.pop(context);
+      }
     } on CarpoolException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } finally {
