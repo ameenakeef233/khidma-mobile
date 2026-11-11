@@ -10,11 +10,9 @@ import '../services/profile_service.dart';
 import '../widgets/khidma_design.dart';
 import '../widgets/app_overlay.dart';
 import '../pages/marketplace_chat_page.dart';
-import 'delivery_request_page.dart';
 
 import 'package:geolocator/geolocator.dart';
 
-import '../models/route_result.dart';
 import '../models/selected_location.dart';
 import '../services/driver_status_service.dart';
 import '../services/fare_service.dart';
@@ -97,6 +95,8 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
         }
       }
     } catch (_) {}
+
+    if (!mounted) return null;
 
     SelectedLocation? selected;
     await showModalBottomSheet<void>(
