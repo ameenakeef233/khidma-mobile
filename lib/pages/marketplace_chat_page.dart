@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/marketplace_message.dart';
 import '../services/marketplace_chat_service.dart';
+import '../widgets/app_overlay.dart';
 
 class MarketplaceChatPage extends StatefulWidget {
   const MarketplaceChatPage({
@@ -43,11 +44,9 @@ class _MarketplaceChatPageState extends State<MarketplaceChatPage> {
     try {
       await _chatService.sendText(widget.orderId, text);
     } on MarketplaceChatException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) await AppOverlay.error('Message not sent', error.message);
+    } catch (error) {
+      if (mounted) await AppOverlay.error('Message not sent', error.toString());
     }
   }
 
@@ -61,11 +60,9 @@ class _MarketplaceChatPageState extends State<MarketplaceChatPage> {
     try {
       await _chatService.sendImage(widget.orderId, File(picked.path));
     } on MarketplaceChatException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) await AppOverlay.error('Image not sent', error.message);
+    } catch (error) {
+      if (mounted) await AppOverlay.error('Image not sent', error.toString());
     } finally {
       if (mounted) setState(() => _isSending = false);
     }
