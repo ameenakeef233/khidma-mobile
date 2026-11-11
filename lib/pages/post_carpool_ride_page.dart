@@ -7,6 +7,7 @@ import '../services/fare_service.dart';
 import '../services/routes_service.dart';
 import '../widgets/carpool_fare_card.dart';
 import '../widgets/khidma_design.dart';
+import '../widgets/app_overlay.dart';
 import '../widgets/location_autocomplete_field.dart';
 
 class PostCarpoolRidePage extends StatefulWidget {
@@ -124,7 +125,10 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
             ? null
             : _notesController.text.trim(),
       );
-      if (mounted) Navigator.pop(context);
+      if (mounted) {
+        await AppOverlay.success('Ride published', 'Your carpool ride is now available.');
+        if (mounted) Navigator.pop(context);
+      }
     } on CarpoolException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } finally {
