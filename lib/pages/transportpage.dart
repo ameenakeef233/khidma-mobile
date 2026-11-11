@@ -1635,10 +1635,7 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
         ),
       );
     } on DeliveryException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) AppOverlay.error('Could not submit delivery', error.message);
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -1866,16 +1863,13 @@ class _DeliveryRequestCardState extends State<_DeliveryRequestCard> {
   Future<void> _accept() async {
     setState(() => _isAccepting = true);
     try {
-      await _deliveryService.acceptRequest(widget.request.id);
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Delivery accepted!')));
-      }
+      await AppOverlay.run(
+        'Accepting delivery...',
+        () => _deliveryService.acceptRequest(widget.request.id),
+      );
+      if (mounted) AppOverlay.success('Delivery accepted', 'You have accepted this delivery request.');
     } on DeliveryException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) AppOverlay.error('Could not accept delivery', error.message);
     } finally {
       if (mounted) setState(() => _isAccepting = false);
     }
