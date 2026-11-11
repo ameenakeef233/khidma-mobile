@@ -125,6 +125,7 @@ class _HighTrafficDestinationsSectionState
             'Request sent',
             'Your carpool booking request has been sent.',
           );
+          if (!mounted) return;
           Navigator.push(
             context,
             MaterialPageRoute(
