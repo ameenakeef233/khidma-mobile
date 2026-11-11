@@ -12,6 +12,7 @@ import '../services/places_service.dart';
 import '../services/routes_service.dart';
 import '../services/smart_match_service.dart';
 import 'khidma_design.dart';
+import 'app_overlay.dart';
 
 class HighTrafficDestinationsSection extends StatefulWidget {
   const HighTrafficDestinationsSection({super.key});
@@ -120,8 +121,9 @@ class _HighTrafficDestinationsSectionState
           seats: 1,
         );
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Request carpool dihantar!')),
+          await AppOverlay.success(
+            'Request sent',
+            'Your carpool booking request has been sent.',
           );
           Navigator.push(
             context,
@@ -153,29 +155,13 @@ class _HighTrafficDestinationsSectionState
         }
       }
     } on RoutesException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) AppOverlay.error('Could not calculate route', error.message);
     } on CarpoolException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) AppOverlay.error('Could not request carpool', error.message);
     } on BookingException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) AppOverlay.error('Could not create booking', error.message);
     } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Ralat: $error')));
-      }
+      if (mounted) AppOverlay.error('Something went wrong', error.toString());
     } finally {
       if (mounted) setState(() => _isProcessing = false);
     }
