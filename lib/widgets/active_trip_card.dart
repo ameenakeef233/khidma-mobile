@@ -86,6 +86,9 @@ class _PassengerTripCard extends StatelessWidget {
     if (ok != true) return;
     try {
       await BookingService().cancelBooking(booking.id);
+      if (context.mounted) {
+        await AppOverlay.success('Booking cancelled', 'Your transport booking has been cancelled.');
+      }
     } on BookingException catch (e) {
       if (context.mounted) AppOverlay.error('Could not cancel booking', e.message);
     }
