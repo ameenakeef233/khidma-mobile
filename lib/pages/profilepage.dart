@@ -9,6 +9,7 @@ import '../services/booking_service.dart';
 import '../services/earnings_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/khidma_design.dart';
+import '../widgets/app_overlay.dart';
 import 'loginpage.dart';
 import '../services/driver_status_service.dart';
 import 'register_driver_page.dart';
@@ -101,12 +102,8 @@ class _ProfilePageState extends State<ProfilePage> {
           .update({'avatar_url': publicUrl})
           .eq('id', userId);
       if (mounted) setState(() => _avatarUrl = publicUrl);
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Gagal upload gambar.')));
-      }
+    } catch (error) {
+      if (mounted) AppOverlay.error('Gagal upload gambar', error.toString());
     }
   }
 
@@ -203,10 +200,7 @@ class _ProfilePageState extends State<ProfilePage> {
         );
       }
     } on AuthServiceException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) AppOverlay.error('Gagal padam akaun', error.message);
     }
   }
 
@@ -678,10 +672,7 @@ class _DriverEarningsCardState extends State<_DriverEarningsCard> {
       }
       await _load();
     } on EarningsException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) AppOverlay.error('Gagal hantar withdrawal', error.message);
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
