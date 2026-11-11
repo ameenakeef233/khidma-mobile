@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../models/transport_booking.dart';
 import 'khidma_design.dart';
+import 'app_overlay.dart';
 import 'trip_ui.dart';
 
 Future<void> _open(BuildContext context, String url) async {
@@ -12,9 +13,7 @@ Future<void> _open(BuildContext context, String url) async {
     mode: LaunchMode.externalApplication,
   );
   if (!ok && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Tak dapat buka aplikasi peta.')),
-    );
+    AppOverlay.error('Unable to open maps', 'Tak dapat buka aplikasi peta.');
   }
 }
 
