@@ -122,10 +122,9 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
       );
       if (mounted) await AppOverlay.info('Request rejected');
     } on CarpoolException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) await AppOverlay.error('Unable to reject request', error.message);
+    } catch (error) {
+      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -139,10 +138,9 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
       );
       if (mounted) await AppOverlay.success('Payment updated', 'Booking marked as paid.');
     } on CarpoolException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) await AppOverlay.error('Unable to update payment', error.message);
+    } catch (error) {
+      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
     }
   }
 
