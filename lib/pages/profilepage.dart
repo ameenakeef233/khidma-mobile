@@ -5,7 +5,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/transport_booking.dart';
 import '../models/withdrawal_request.dart';
 import '../services/auth_service.dart';
-import '../services/booking_service.dart';
 import '../services/earnings_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/khidma_design.dart';
@@ -15,7 +14,6 @@ import '../services/driver_status_service.dart';
 import 'register_driver_page.dart';
 import 'my_listings_page.dart';
 import 'driver_jobs_page.dart';
-import 'earnings_detail_page.dart';
 import 'inbox_page.dart';
 import '../models/notification.dart';
 import '../services/notification_service.dart';
@@ -38,7 +36,6 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   final _authService = AuthService();
   final _profileService = ProfileService();
-  final _bookingService = BookingService();
   final _earningsService = EarningsService();
 
   String _name = '';
