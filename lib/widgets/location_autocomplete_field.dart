@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/selected_location.dart';
 import '../services/places_service.dart';
 import 'khidma_design.dart';
+import 'app_overlay.dart';
 import 'package:geolocator/geolocator.dart';
 
 class LocationAutocompleteField extends StatefulWidget {
@@ -206,7 +207,7 @@ Future<void> _search(String input) async {
 
   void _toast(String m) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+    AppOverlay.warning('Location unavailable', m);
   }
 
 Future<Position?> _getPosition() async {
