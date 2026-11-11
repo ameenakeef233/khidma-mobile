@@ -52,6 +52,9 @@ class _DeliveryFlowPanelState extends State<DeliveryFlowPanel> {
     setState(() => _busy = true);
     try {
       await action();
+      if (mounted) {
+        await AppOverlay.success('Updated successfully', 'Delivery information has been updated.');
+      }
     } on DeliveryException catch (e) {
       _toast(e.message);
     } catch (_) {
@@ -98,11 +101,11 @@ class _DeliveryFlowPanelState extends State<DeliveryFlowPanel> {
   Future<void> _submitPurchase() async {
     final cost = double.tryParse(_costCtrl.text.trim());
     if (cost == null || cost <= 0) {
-      _toast('Enter the actual item price.');
+      AppOverlay.warning('Invalid item price', 'Enter the actual item price.');
       return;
     }
     if (_receipt == null) {
-      _toast('A receipt photo is required.');
+      AppOverlay.warning('Receipt required', 'A receipt photo is required.');
       return;
     }
     await _run(() async {
