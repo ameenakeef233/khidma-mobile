@@ -8,6 +8,7 @@ import '../services/carpool_service.dart';
 import '../services/payment_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/khidma_design.dart';
+import '../widgets/app_overlay.dart';
 import 'carpool_chat_page.dart';
 import '../widgets/live_driver_distance_card.dart';
 import '../widgets/sos_button.dart';
@@ -76,19 +77,20 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
 
     setState(() => _isBusy = true);
     try {
-      await _carpoolService.requestBooking(rideId: ride.id, seats: 1);
+      await AppOverlay.run(
+        'Sending seat request...',
+        () => _carpoolService.requestBooking(rideId: ride.id, seats: 1),
+      );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Request dihantar! Tunggu driver approve.'),
-          ),
+        await AppOverlay.success(
+          'Request sent',
+          'Tunggu driver approve permintaan seat kau.',
         );
       }
     } on CarpoolException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) await AppOverlay.error('Unable to send request', error.message);
+    } catch (error) {
+      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -97,12 +99,15 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
   Future<void> _accept(CarpoolBooking booking) async {
     setState(() => _isBusy = true);
     try {
-      await _carpoolService.acceptBooking(booking);
+      await AppOverlay.run(
+        'Accepting seat request...',
+        () => _carpoolService.acceptBooking(booking),
+      );
+      if (mounted) await AppOverlay.success('Request accepted', 'Seat request has been approved.');
     } on CarpoolException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) await AppOverlay.error('Carpool action failed', error.message);
+    } catch (error) {
+      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -111,7 +116,11 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
   Future<void> _reject(String bookingId) async {
     setState(() => _isBusy = true);
     try {
-      await _carpoolService.rejectBooking(bookingId);
+      await AppOverlay.run(
+        'Rejecting seat request...',
+        () => _carpoolService.rejectBooking(bookingId),
+      );
+      if (mounted) await AppOverlay.info('Request rejected');
     } on CarpoolException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -124,7 +133,11 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
 
   Future<void> _markPaid(String bookingId) async {
     try {
-      await _carpoolService.markBookingAsPaid(bookingId);
+      await AppOverlay.run(
+        'Updating payment status...',
+        () => _carpoolService.markBookingAsPaid(bookingId),
+      );
+      if (mounted) await AppOverlay.success('Payment updated', 'Booking marked as paid.');
     } on CarpoolException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -136,20 +149,25 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
   Future<void> _payNow(CarpoolBooking booking, CarpoolRide ride) async {
     setState(() => _isBusy = true);
     try {
-      final total = ride.pricePerSeat * booking.seatsRequested;
-      final url = await _paymentService.createPaymentUrl(
-        bookingId: 'carpool:${booking.id}',
-        fare: total,
+      await AppOverlay.run(
+        'Preparing payment...',
+        () async {
+          final total = ride.pricePerSeat * booking.seatsRequested;
+          final url = await _paymentService.createPaymentUrl(
+            bookingId: 'carpool:${booking.id}',
+            fare: total,
+          );
+          final uri = Uri.parse(url);
+          if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+            throw const PaymentException('Tidak dapat membuka pautan bayaran.');
+          }
+        },
       );
-      final uri = Uri.parse(url);
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        throw const PaymentException('Tidak dapat membuka pautan bayaran.');
-      }
+      if (mounted) await AppOverlay.info('Payment page opened', 'Complete your payment to confirm the booking.');
     } on PaymentException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) await AppOverlay.error('Unable to open payment', error.message);
+    } catch (error) {
+      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -325,8 +343,20 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                               ),
                             );
                             if (confirm == true) {
-                              await _carpoolService.cancelRide(ride.id);
-                              if (context.mounted) Navigator.pop(context);
+                              try {
+                                await AppOverlay.run(
+                                  'Cancelling ride...',
+                                  () => _carpoolService.cancelRide(ride.id),
+                                );
+                                if (context.mounted) {
+                                  await AppOverlay.success('Ride cancelled');
+                                  if (context.mounted) Navigator.pop(context);
+                                }
+                              } catch (error) {
+                                if (context.mounted) {
+                                  await AppOverlay.error('Unable to cancel ride', error.toString());
+                                }
+                              }
                             }
                           },
                         ),
