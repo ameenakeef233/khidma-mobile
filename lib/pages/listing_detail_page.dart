@@ -43,26 +43,25 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
   Future<void> _chatWithSeller() async {
     setState(() => _isBusy = true);
     try {
-      final orderId = await AppOverlay.run(
+      final chatDetails = await AppOverlay.run(
         'Opening seller chat...',
         () async {
-          final id = await _marketplaceService.getOrCreateOrder(
+          final orderId = await _marketplaceService.getOrCreateOrder(
             listingId: widget.listing.id,
             sellerId: widget.listing.sellerId,
             amount: widget.listing.price,
           );
-          await _profileService.getProfile(widget.listing.sellerId);
-          return id;
+          final seller = await _profileService.getProfile(widget.listing.sellerId);
+          return (orderId: orderId, sellerName: seller?.name ?? 'Seller');
         },
       );
-      final seller = await _profileService.getProfile(widget.listing.sellerId);
       if (mounted) {
         Navigator.push(
           context,
           MaterialPageRoute(
             builder: (_) => MarketplaceChatPage(
-              orderId: orderId,
-              otherPartyName: seller?.name ?? 'Seller',
+              orderId: chatDetails.orderId,
+              otherPartyName: chatDetails.sellerName,
             ),
           ),
         );
