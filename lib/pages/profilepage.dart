@@ -149,12 +149,8 @@ class _ProfilePageState extends State<ProfilePage> {
           .update({'name': newName})
           .eq('id', userId);
       if (mounted) setState(() => _name = newName);
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Gagal kemas kini profil.')),
-        );
-      }
+    } catch (error) {
+      if (mounted) AppOverlay.error('Gagal kemas kini profil', error.toString());
     }
   }
 
@@ -649,10 +645,9 @@ class _DriverEarningsCardState extends State<_DriverEarningsCard> {
         bankController.text.trim().isEmpty ||
         accountController.text.trim().isEmpty ||
         nameController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Sila isi maklumat dengan lengkap dan sah.'),
-        ),
+      AppOverlay.warning(
+        'Maklumat tidak lengkap',
+        'Sila isi maklumat dengan lengkap dan sah.',
       );
       return;
     }
@@ -666,8 +661,9 @@ class _DriverEarningsCardState extends State<_DriverEarningsCard> {
         accountHolderName: nameController.text.trim(),
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Permintaan withdrawal dihantar.')),
+        AppOverlay.success(
+          'Permintaan dihantar',
+          'Permintaan withdrawal berjaya dihantar.',
         );
       }
       await _load();
