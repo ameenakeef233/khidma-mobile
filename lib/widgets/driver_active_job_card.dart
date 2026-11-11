@@ -10,6 +10,7 @@ import '../services/booking_service.dart';
 import '../services/driver_status_service.dart';
 import 'driver_location_broadcaster.dart';
 import 'khidma_design.dart';
+import 'app_overlay.dart';
 import 'navigate_button.dart';
 import 'trip_ui.dart';
 
@@ -183,10 +184,7 @@ class _DriverJobCardState extends State<_DriverJobCard> {
         await _service.completeTrip(b.id);
       }
     } on BookingException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message)));
-      }
+      if (mounted) AppOverlay.error('Could not update trip', e.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
