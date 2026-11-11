@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:flutter/services.dart';
 import '../services/marketplace_service.dart';
 import '../widgets/khidma_design.dart';
+import '../widgets/app_overlay.dart';
 import 'package:geolocator/geolocator.dart';
 import '../models/selected_location.dart';
 import '../widgets/location_autocomplete_field.dart';
@@ -130,7 +131,10 @@ class _AddListingPageState extends State<AddListingPage> {
         pickupLng: _dealMethod == 'delivery' ? _pickupLocation!.longitude : null,
         imageFile: _imageFile,
       );
-      if (mounted) Navigator.pop(context);
+      if (mounted) {
+        await AppOverlay.success('Listing published', 'Your item is now available in Marketplace.');
+        if (mounted) Navigator.pop(context);
+      }
     } on MarketplaceException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } finally {
