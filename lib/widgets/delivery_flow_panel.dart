@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../models/delivery_request.dart';
 import '../services/delivery_service.dart';
 import 'khidma_design.dart';
+import 'app_overlay.dart';
 
 class DeliveryFlowPanel extends StatefulWidget {
   const DeliveryFlowPanel({
@@ -44,7 +45,7 @@ class _DeliveryFlowPanelState extends State<DeliveryFlowPanel> {
 
   void _toast(String m) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+    AppOverlay.error('Delivery update failed', m);
   }
 
   Future<void> _run(Future<void> Function() action) async {
