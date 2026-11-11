@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/marketplace_listing.dart';
 import '../services/marketplace_service.dart';
+import '../widgets/app_overlay.dart';
 import 'package:flutter/services.dart';
 
 class EditListingPage extends StatefulWidget {
@@ -84,7 +85,10 @@ class _EditListingPageState extends State<EditListingPage> {
             ? _meetupInfoController.text.trim()
             : null,
       );
-      if (mounted) Navigator.pop(context);
+      if (mounted) {
+        await AppOverlay.success('Listing updated', 'Your changes have been saved.');
+        if (mounted) Navigator.pop(context);
+      }
     } on MarketplaceException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } finally {
