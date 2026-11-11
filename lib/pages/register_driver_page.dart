@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/driver_status_service.dart';
+import '../widgets/app_overlay.dart';
 
 class RegisterDriverPage extends StatefulWidget {
   const RegisterDriverPage({super.key});
@@ -39,7 +40,10 @@ class _RegisterDriverPageState extends State<RegisterDriverPage> {
         plateNumber: plate,
         phoneNumber: phone,
       );
-      if (mounted) Navigator.pop(context, true);
+      if (mounted) {
+        await AppOverlay.success('Application submitted', 'Your driver registration has been sent for review.');
+        if (mounted) Navigator.pop(context, true);
+      }
     } on DriverStatusException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } finally {
