@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'khidma_design.dart';
+import 'app_overlay.dart';
 
 class ChatItem {
   const ChatItem({required this.senderId, this.text, this.imageUrl});
@@ -64,7 +65,7 @@ class _ChatThreadState extends State<ChatThread> {
     } catch (_) {
       msg = 'Something went wrong.';
     }
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    AppOverlay.error('Message not sent', msg);
   }
 
   Future<void> _sendText() async {
