@@ -8,6 +8,7 @@ import '../services/marketplace_service.dart';
 import '../services/payment_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/khidma_design.dart';
+import '../widgets/app_overlay.dart';
 import '../pages/marketplace_chat_page.dart';
 import 'delivery_request_page.dart';
 
@@ -42,10 +43,17 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
   Future<void> _chatWithSeller() async {
     setState(() => _isBusy = true);
     try {
-      final orderId = await _marketplaceService.getOrCreateOrder(
-        listingId: widget.listing.id,
-        sellerId: widget.listing.sellerId,
-        amount: widget.listing.price,
+      final orderId = await AppOverlay.run(
+        'Opening seller chat...',
+        () async {
+          final id = await _marketplaceService.getOrCreateOrder(
+            listingId: widget.listing.id,
+            sellerId: widget.listing.sellerId,
+            amount: widget.listing.price,
+          );
+          await _profileService.getProfile(widget.listing.sellerId);
+          return id;
+        },
       );
       final seller = await _profileService.getProfile(widget.listing.sellerId);
       if (mounted) {
@@ -60,10 +68,9 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
         );
       }
     } on MarketplaceException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) await AppOverlay.error('Unable to open seller chat', error.message);
+    } catch (error) {
+      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -168,23 +175,31 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
         );
       }
 
-      final ids = await _marketplaceService.createDeliveryOrder(
-        listing: listing,
-        destinationName: destination.name,
-        destinationLat: destination.latitude,
-        destinationLng: destination.longitude,
-        distanceKm: route.distanceKm,
-        deliveryFare: deliveryFare,
+      final ids = await AppOverlay.run(
+        'Creating delivery order and preparing payment...',
+        () async {
+          final created = await _marketplaceService.createDeliveryOrder(
+            listing: listing,
+            destinationName: destination.name,
+            destinationLat: destination.latitude,
+            destinationLng: destination.longitude,
+            distanceKm: route.distanceKm,
+            deliveryFare: deliveryFare,
+          );
+          final totalFare = listing.price + deliveryFare;
+          final url = await _paymentService.createPaymentUrl(
+            bookingId: 'market:${created['orderId']}',
+            fare: totalFare,
+          );
+          final uri = Uri.parse(url);
+          if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+            throw const PaymentException('Tidak dapat membuka pautan bayaran.');
+          }
+          return created;
+        },
       );
-
-      final totalFare = listing.price + deliveryFare;
-      final url = await _paymentService.createPaymentUrl(
-        bookingId: 'market:${ids['orderId']}',
-        fare: totalFare,
-      );
-      final uri = Uri.parse(url);
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        throw const PaymentException('Tidak dapat membuka pautan bayaran.');
+      if (mounted) {
+        await AppOverlay.info('Payment page opened', 'Complete payment to continue with delivery.');
       }
 
       if (mounted) {
@@ -197,20 +212,11 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
         );
       }
     } on MarketplaceException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) await AppOverlay.error('Unable to create delivery order', error.message);
     } on PaymentException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) await AppOverlay.error('Unable to open payment', error.message);
     } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Ralat: $error')));
-      }
+      if (mounted) await AppOverlay.error('Something went wrong', 'Ralat: $error');
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -219,17 +225,17 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
   Future<void> _markAsSold() async {
     setState(() => _isBusy = true);
     try {
-      await _marketplaceService.markAsSold(widget.listing.id);
+      await AppOverlay.run(
+        'Updating listing...',
+        () => _marketplaceService.markAsSold(widget.listing.id),
+      );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Listing ditandakan sudah dijual.')),
-        );
+        await AppOverlay.success('Listing marked as sold');
       }
     } on MarketplaceException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+      if (mounted) await AppOverlay.error('Unable to update listing', error.message);
+    } catch (error) {
+      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
