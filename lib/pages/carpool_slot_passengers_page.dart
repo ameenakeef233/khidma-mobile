@@ -5,6 +5,7 @@ import '../models/carpool_ride.dart';
 import '../services/carpool_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/khidma_design.dart';
+import '../widgets/app_overlay.dart';
 import 'carpool_ride_detail_page.dart';
 
 class CarpoolSlotPassengersPage extends StatefulWidget {
@@ -25,12 +26,12 @@ class _CarpoolSlotPassengersPageState extends State<CarpoolSlotPassengersPage> {
   Future<void> _run(Future<void> Function() action) async {
     setState(() => _busy = true);
     try {
-      await action();
+      await AppOverlay.run('Updating carpool request...', action);
+      if (mounted) await AppOverlay.success('Request updated');
     } on CarpoolException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message)));
-      }
+      if (mounted) await AppOverlay.error('Unable to update request', e.message);
+    } catch (e) {
+      if (mounted) await AppOverlay.error('Something went wrong', e.toString());
     } finally {
       if (mounted) setState(() => _busy = false);
     }
