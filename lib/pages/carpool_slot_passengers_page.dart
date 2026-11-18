@@ -5,7 +5,6 @@ import '../models/carpool_ride.dart';
 import '../services/carpool_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/khidma_design.dart';
-import '../widgets/app_overlay.dart';
 import 'carpool_ride_detail_page.dart';
 
 class CarpoolSlotPassengersPage extends StatefulWidget {
@@ -21,21 +20,6 @@ class CarpoolSlotPassengersPage extends StatefulWidget {
 class _CarpoolSlotPassengersPageState extends State<CarpoolSlotPassengersPage> {
   final _service = CarpoolService();
   final _profiles = ProfileService();
-  bool _busy = false;
-
-  Future<void> _run(Future<void> Function() action) async {
-    setState(() => _busy = true);
-    try {
-      await AppOverlay.run('Updating carpool request...', action);
-      if (mounted) await AppOverlay.success('Request updated');
-    } on CarpoolException catch (e) {
-      if (mounted) await AppOverlay.error('Unable to update request', e.message);
-    } catch (e) {
-      if (mounted) await AppOverlay.error('Something went wrong', e.toString());
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -183,28 +167,7 @@ class _CarpoolSlotPassengersPageState extends State<CarpoolSlotPassengersPage> {
                   '${b.status} · ${b.paymentStatus}',
                   style: TextStyle(color: KhidmaColors.mutedInk, fontSize: 12),
                 ),
-                if (b.status == 'pending') ...[
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed:
-                              _busy ? null : () => _run(() => _service.rejectBooking(b.id)),
-                          child: const Text('Reject'),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: FilledButton(
-                          onPressed:
-                              _busy ? null : () => _run(() => _service.acceptBooking(b)),
-                          child: const Text('Accept'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+
               ],
             );
           },
