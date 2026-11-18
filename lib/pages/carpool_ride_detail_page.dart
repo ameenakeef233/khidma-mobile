@@ -700,7 +700,14 @@ class _RiderRequestSection extends StatelessWidget {
               const SizedBox(height: 14),
               SosButton(referenceType: 'carpool_ride', referenceId: ride.id),
               const SizedBox(height: 12),
-              if (ride.departureAt.isAfter(DateTime.now().add(const Duration(hours: 1))))
+              if (my.paymentStatus == 'paid')
+                _banner(
+                  Icons.receipt_long_outlined,
+                  Colors.orange,
+                  'Payment completed',
+                  'Untuk pembatalan dan refund, hubungi admin Khidma.',
+                )
+              else if (ride.departureAt.isAfter(DateTime.now().add(const Duration(hours: 1))))
                 OutlinedButton.icon(
                   icon: const Icon(Icons.logout_rounded, color: Colors.red),
                   label: const Text(
