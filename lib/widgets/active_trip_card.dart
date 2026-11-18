@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../models/transport_booking.dart';
-import '../pages/booking_detail_page.dart';
 import '../pages/finding_driver_page.dart';
 import '../services/booking_service.dart';
 import 'khidma_design.dart';
