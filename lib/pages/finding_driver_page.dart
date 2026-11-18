@@ -344,7 +344,33 @@ class _LiveStatusCard extends StatelessWidget {
               ),
             ),
           ],
-          if (!onTrip && booking.driverId != null) ...[
+          if (onTrip) ...[
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: KhidmaColors.softGreen,
+                borderRadius: KhidmaLayout.smallRadius,
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.route_rounded, color: KhidmaColors.primary),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Trip sedang berlangsung. Status ini kekal sehingga driver menyelesaikan perjalanan.',
+                      style: TextStyle(
+                        color: KhidmaColors.ink,
+                        fontWeight: FontWeight.w700,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else if (booking.driverId != null) ...[
             const SizedBox(height: 12),
             LiveDriverDistanceCard(
               driverId: booking.driverId!,
