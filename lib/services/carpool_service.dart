@@ -156,56 +156,6 @@ class CarpoolService {
     }
   }
 
-  Future<void> acceptBooking(CarpoolBooking booking) async {
-    try {
-      await _client
-          .from('carpool_bookings')
-          .update({'status': 'accepted'})
-          .eq('id', booking.id);
-
-      final ride = await _client
-          .from('carpool_rides')
-          .select('seats_remaining')
-          .eq('id', booking.rideId)
-          .single();
-      final currentRemaining = ride['seats_remaining'] as int;
-      final newRemaining = (currentRemaining - booking.seatsRequested).clamp(
-        0,
-        currentRemaining,
-      );
-
-      await _client
-          .from('carpool_rides')
-          .update({
-            'seats_remaining': newRemaining,
-            if (newRemaining == 0) 'status': 'full',
-          })
-          .eq('id', booking.rideId);
-    } on PostgrestException catch (error) {
-      throw CarpoolException(error.message);
-    }
-  }
-
-  Future<void> rejectBooking(String bookingId) async {
-    try {
-      await _client
-          .from('carpool_bookings')
-          .update({'status': 'rejected'})
-          .eq('id', bookingId);
-    } on PostgrestException catch (error) {
-      throw CarpoolException(error.message);
-    }
-  }
-
-  Stream<List<CarpoolBooking>> watchPendingRequestsForMyRides() {
-    return _client
-        .from('carpool_bookings')
-        .stream(primaryKey: ['id'])
-        .eq('status', 'pending')
-        .order('created_at')
-        .map((rows) => rows.map(CarpoolBooking.fromMap).toList());
-  }
-
   Stream<List<CarpoolBooking>> watchMyBookingsAsRider() {
     final userId = _client.auth.currentUser?.id;
     return _client
