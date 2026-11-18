@@ -109,6 +109,10 @@ begin
     raise exception 'Seat ini tidak boleh dibatalkan.';
   end if;
 
+  if v_booking.payment_status = 'paid' then
+    raise exception 'Booking sudah dibayar. Hubungi admin untuk urusan pembatalan dan refund.';
+  end if;
+
   select * into v_ride
   from public.carpool_rides
   where id = v_booking.ride_id
