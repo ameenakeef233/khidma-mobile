@@ -3,6 +3,7 @@ import 'package:geolocator/geolocator.dart';
 
 import '../main.dart';
 import '../models/route_result.dart';
+import '../models/transport_booking.dart';
 import '../models/selected_location.dart';
 import '../services/booking_service.dart';
 import '../services/fare_service.dart';
@@ -33,6 +34,7 @@ import 'delivery_request_page.dart';
 import '../widgets/trip_ui.dart';
 import '../services/places_service.dart';
 import '../widgets/app_overlay.dart';
+import '../widgets/active_trip_card.dart';
 
 class TransportPage extends StatefulWidget {
   const TransportPage({super.key});
@@ -43,6 +45,8 @@ class TransportPage extends StatefulWidget {
 
 class _TransportPageState extends State<TransportPage> {
   int _mode = 0; // 0 = Solo, 1 = Carpool
+  late final Stream<List<TransportBooking>> _myBookingsStream =
+      BookingService().watchMyBookingsAsRider();
 
   @override
   void initState() {
@@ -59,13 +63,26 @@ class _TransportPageState extends State<TransportPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: KhidmaColors.background,
-      resizeToAvoidBottomInset: false,
-      body: _SoloMode(
-        mode: _mode,
-        onModeChanged: (i) => setState(() => _mode = i),
-      ),
+    return StreamBuilder<List<TransportBooking>>(
+      stream: _myBookingsStream,
+      builder: (context, snapshot) {
+        final bookings = snapshot.data;
+        final active = bookings
+            ?.where((booking) => activeTransportStatuses.contains(booking.status))
+            .toList();
+        return Scaffold(
+          backgroundColor: KhidmaColors.background,
+          resizeToAvoidBottomInset: false,
+          body: bookings == null
+              ? const Center(child: CircularProgressIndicator())
+              : active!.isNotEmpty
+                  ? ActiveTripLockView(booking: active.first)
+                  : _SoloMode(
+                      mode: _mode,
+                      onModeChanged: (i) => setState(() => _mode = i),
+                    ),
+        );
+      },
     );
   }
 }
