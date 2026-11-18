@@ -147,11 +147,10 @@ class CarpoolService {
       throw const CarpoolException('Sila log masuk semula.');
     }
     try {
-      await _client.from('carpool_bookings').insert({
-        'ride_id': rideId,
-        'rider_id': userId,
-        'seats_requested': seats,
-      });
+      await _client.rpc(
+        'join_carpool_ride',
+        params: {'p_ride_id': rideId, 'p_seats': seats},
+      );
     } on PostgrestException catch (error) {
       throw CarpoolException(error.message);
     }
@@ -232,10 +231,10 @@ class CarpoolService {
 
   Future<void> cancelBooking(String bookingId) async {
     try {
-      await _client
-          .from('carpool_bookings')
-          .update({'status': 'cancelled'})
-          .eq('id', bookingId);
+      await _client.rpc(
+        'leave_carpool_ride',
+        params: {'p_booking_id': bookingId},
+      );
     } on PostgrestException catch (error) {
       throw CarpoolException(error.message);
     }
