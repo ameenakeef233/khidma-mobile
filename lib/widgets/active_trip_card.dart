@@ -191,9 +191,7 @@ class _PassengerTripCard extends StatelessWidget {
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => status == 'finding_driver'
-              ? FindingDriverPage(bookingId: booking.id)
-              : BookingDetailPage(bookingId: booking.id, isDriver: false),
+          builder: (_) => FindingDriverPage(bookingId: booking.id),
         ),
       ),
       extra: status == 'accepted' && booking.driverId != null
