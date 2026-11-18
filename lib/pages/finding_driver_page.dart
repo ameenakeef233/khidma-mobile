@@ -28,6 +28,7 @@ class FindingDriverPage extends StatefulWidget {
 
 class _FindingDriverPageState extends State<FindingDriverPage> {
   final _bookingService = BookingService();
+  bool _completionHandled = false;
 
   @override
   Widget build(BuildContext context) {
@@ -40,12 +41,26 @@ class _FindingDriverPageState extends State<FindingDriverPage> {
           if (booking == null) {
             return const Center(child: CircularProgressIndicator());
           }
+          if (booking.status == 'completed') {
+            if (!_completionHandled) {
+              _completionHandled = true;
+              WidgetsBinding.instance.addPostFrameCallback((_) async {
+                if (!mounted) return;
+                await AppOverlay.success(
+                  'Trip completed',
+                  'Trip kau dah selesai. Terima kasih menggunakan Khidma.',
+                );
+                if (mounted && Navigator.of(context).canPop()) {
+                  Navigator.of(context).pop();
+                }
+              });
+            }
+            return const SizedBox.shrink();
+          }
           switch (booking.status) {
             case 'accepted':
             case 'in_progress':
               return _BookedLayout(booking: booking, found: true);
-            case 'completed':
-              return _CompletedView(booking: booking);
             case 'cancelled':
               return const _CancelledView();
             default:
@@ -360,78 +375,6 @@ class _LiveStatusCard extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CompletedView extends StatelessWidget {
-  const _CompletedView({required this.booking});
-  final TransportBooking booking;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.check_circle_rounded, size: 72, color: _green),
-            const SizedBox(height: 16),
-            Text(
-              'Trip selesai',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              '${booking.pickupName} → ${booking.destinationName}',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: KhidmaColors.mutedInk),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              'RM ${booking.fare.toStringAsFixed(2)}',
-              style: const TextStyle(
-                fontSize: 34,
-                fontWeight: FontWeight.w900,
-                color: KhidmaColors.ink,
-              ),
-            ),
-            Text(
-              booking.paymentStatus == 'paid' ? 'Sudah dibayar' : 'Belum dibayar',
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: booking.paymentStatus == 'paid'
-                    ? Colors.green
-                    : Colors.orange,
-              ),
-            ),
-            const SizedBox(height: 28),
-            if (booking.paymentStatus != 'paid')
-              FilledButton(
-                onPressed: () => Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => BookingDetailPage(
-                      bookingId: booking.id,
-                      isDriver: false,
-                    ),
-                  ),
-                ),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                ),
-                child: const Text('Bayar sekarang'),
-              ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Tutup'),
-            ),
-          ],
-        ),
       ),
     );
   }
