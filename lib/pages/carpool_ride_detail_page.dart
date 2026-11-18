@@ -54,41 +54,20 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
   }
 
   Future<void> _requestSeats(CarpoolRide ride) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Request Seat'),
-        content: const Text(
-          'Request 1 seat untuk ride ini? Setiap request hanya untuk 1 orang (tak boleh bawa kawan).',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Hantar Request'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-
     setState(() => _isBusy = true);
     try {
       await AppOverlay.run(
-        'Sending seat request...',
+        'Joining carpool...',
         () => _carpoolService.requestBooking(rideId: ride.id, seats: 1),
       );
       if (mounted) {
         await AppOverlay.success(
-          'Request sent',
-          'Tunggu driver approve permintaan seat kau.',
+          'Seat confirmed',
+          'Kau dah berjaya join ride ini.',
         );
       }
     } on CarpoolException catch (error) {
-      if (mounted) await AppOverlay.error('Unable to send request', error.message);
+      if (mounted) await AppOverlay.error('Unable to join ride', error.message);
     } catch (error) {
       if (mounted) await AppOverlay.error('Something went wrong', error.toString());
     } finally {
@@ -96,33 +75,42 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
     }
   }
 
-  Future<void> _accept(CarpoolBooking booking) async {
+  Future<void> _leaveRide(CarpoolBooking booking) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Leave this carpool?'),
+        content: const Text(
+          'Seat kau akan dilepaskan dan boleh diambil oleh student lain.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep seat'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('Leave ride'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
     setState(() => _isBusy = true);
     try {
       await AppOverlay.run(
-        'Accepting seat request...',
-        () => _carpoolService.acceptBooking(booking),
+        'Leaving carpool...',
+        () => _carpoolService.cancelBooking(booking.id),
       );
-      if (mounted) await AppOverlay.success('Request accepted', 'Seat request has been approved.');
+      if (mounted) {
+        await AppOverlay.success(
+          'You left the ride',
+          'Seat kau kini tersedia untuk student lain.',
+        );
+      }
     } on CarpoolException catch (error) {
-      if (mounted) await AppOverlay.error('Carpool action failed', error.message);
-    } catch (error) {
-      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
-    } finally {
-      if (mounted) setState(() => _isBusy = false);
-    }
-  }
-
-  Future<void> _reject(String bookingId) async {
-    setState(() => _isBusy = true);
-    try {
-      await AppOverlay.run(
-        'Rejecting seat request...',
-        () => _carpoolService.rejectBooking(bookingId),
-      );
-      if (mounted) await AppOverlay.info('Request rejected');
-    } on CarpoolException catch (error) {
-      if (mounted) await AppOverlay.error('Unable to reject request', error.message);
+      if (mounted) await AppOverlay.error('Unable to leave ride', error.message);
     } catch (error) {
       if (mounted) await AppOverlay.error('Something went wrong', error.toString());
     } finally {
@@ -383,9 +371,6 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                   rideId: ride.id,
                   carpoolService: _carpoolService,
                   profileService: _profileService,
-                  isBusy: _isBusy,
-                  onAccept: _accept,
-                  onReject: _reject,
                   onMarkPaid: _markPaid,
                 ),
               ] else
@@ -395,6 +380,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                   profileService: _profileService,
                   isBusy: _isBusy,
                   onRequestSeats: () => _requestSeats(ride),
+                  onLeaveRide: (booking) => _leaveRide(booking),
                   onPayNow: (booking) => _payNow(booking, ride),
                 ),
             ],
@@ -459,18 +445,12 @@ class _DriverRequestsSection extends StatelessWidget {
     required this.rideId,
     required this.carpoolService,
     required this.profileService,
-    required this.isBusy,
-    required this.onAccept,
-    required this.onReject,
     required this.onMarkPaid,
   });
 
   final String rideId;
   final CarpoolService carpoolService;
   final ProfileService profileService;
-  final bool isBusy;
-  final ValueChanged<CarpoolBooking> onAccept;
-  final ValueChanged<String> onReject;
   final ValueChanged<String> onMarkPaid;
 
   @override
@@ -479,10 +459,12 @@ class _DriverRequestsSection extends StatelessWidget {
       stream: carpoolService.watchBookingsForRide(rideId),
       builder: (context, snapshot) {
         if (!snapshot.hasData) return const SizedBox.shrink();
-        final bookings = snapshot.data!;
+        final bookings = snapshot.data!
+            .where((booking) => booking.status == 'accepted')
+            .toList();
         if (bookings.isEmpty) {
           return Text(
-            'Belum ada request lagi.',
+            'Belum ada passenger yang join lagi.',
             style: TextStyle(color: KhidmaColors.mutedInk),
           );
         }
@@ -490,7 +472,7 @@ class _DriverRequestsSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Seat Requests',
+              'Passengers',
               style: Theme.of(context).textTheme.titleSmall
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
@@ -545,30 +527,7 @@ class _DriverRequestsSection extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        if (booking.status == 'pending')
-                          Row(
-                            children: [
-                              Expanded(
-                                child: OutlinedButton(
-                                  onPressed: isBusy
-                                      ? null
-                                      : () => onReject(booking.id),
-                                  child: const Text('Reject'),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: FilledButton(
-                                  onPressed: isBusy
-                                      ? null
-                                      : () => onAccept(booking),
-                                  child: const Text('Accept'),
-                                ),
-                              ),
-                            ],
-                          )
-                        else if (booking.status == 'accepted' &&
-                            booking.paymentStatus != 'paid')
+                        if (booking.paymentStatus != 'paid')
                           SizedBox(
                             width: double.infinity,
                             child: TextButton(
@@ -604,6 +563,7 @@ class _RiderRequestSection extends StatelessWidget {
   final ProfileService profileService;
   final bool isBusy;
   final VoidCallback onRequestSeats;
+  final ValueChanged<CarpoolBooking> onLeaveRide;
   final ValueChanged<CarpoolBooking> onPayNow;
 
   Widget _banner(IconData icon, Color color, String title, String sub) {
@@ -643,10 +603,10 @@ class _RiderRequestSection extends StatelessWidget {
         final my = snapshot.data;
         final full = ride.seatsRemaining == 0;
 
-        if (my == null) {
+        if (my == null || my.status == 'cancelled' || my.status == 'rejected') {
           return FilledButton.icon(
             icon: const Icon(Icons.event_seat_outlined),
-            label: Text(full ? 'Ride penuh' : 'Request 1 seat'),
+            label: Text(full ? 'Ride penuh' : 'Join 1 seat'),
             onPressed: (isBusy || full) ? null : onRequestSeats,
             style: FilledButton.styleFrom(
               backgroundColor: KhidmaColors.primary,
@@ -666,8 +626,8 @@ class _RiderRequestSection extends StatelessWidget {
               _banner(
                 Icons.hourglass_top_rounded,
                 Colors.orange,
-                'Menunggu driver',
-                'Request kau dah dihantar. Kami akan bagitahu bila diluluskan.',
+                'Seat confirmed',
+                'Seat kau sedang ditempah untuk ride ini.',
               ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
@@ -694,7 +654,7 @@ class _RiderRequestSection extends StatelessWidget {
                 Icons.check_circle_outline,
                 Colors.green,
                 'Seat confirmed',
-                'Driver dah luluskan. Bersedia untuk pickup.',
+                'Kau dah join ride ini. Bersedia untuk pickup.',
               ),
               const SizedBox(height: 12),
               LiveDriverDistanceCard(
@@ -738,6 +698,26 @@ class _RiderRequestSection extends StatelessWidget {
               ],
               const SizedBox(height: 14),
               SosButton(referenceType: 'carpool_ride', referenceId: ride.id),
+              const SizedBox(height: 12),
+              if (ride.departureAt.isAfter(DateTime.now().add(const Duration(hours: 1))))
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.logout_rounded, color: Colors.red),
+                  label: const Text(
+                    'Leave carpool',
+                    style: TextStyle(color: Colors.red),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  onPressed: isBusy ? null : () => onLeaveRide(my),
+                )
+              else
+                _banner(
+                  Icons.lock_clock_outlined,
+                  Colors.orange,
+                  'Cancellation closed',
+                  'Seat dikunci dalam tempoh 1 jam sebelum departure.',
+                ),
             ],
           ],
         );
