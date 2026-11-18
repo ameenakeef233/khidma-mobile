@@ -156,6 +156,7 @@ begin
     where status = 'pending'
     order by created_at asc
   loop
+    v_remaining := null;
     select seats_remaining into v_remaining
     from public.carpool_rides
     where id = v_booking.ride_id
