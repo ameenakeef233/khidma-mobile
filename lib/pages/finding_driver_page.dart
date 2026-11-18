@@ -44,14 +44,17 @@ class _FindingDriverPageState extends State<FindingDriverPage> {
           if (booking.status == 'completed') {
             if (!_completionHandled) {
               _completionHandled = true;
+              final completedRoute = ModalRoute.of(context);
               WidgetsBinding.instance.addPostFrameCallback((_) async {
                 if (!mounted) return;
                 await AppOverlay.success(
                   'Trip completed',
                   'Trip kau dah selesai. Terima kasih menggunakan Khidma.',
                 );
-                if (mounted && Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
+                if (mounted &&
+                    completedRoute != null &&
+                    completedRoute.isActive) {
+                  Navigator.of(context).removeRoute(completedRoute);
                 }
               });
             }
