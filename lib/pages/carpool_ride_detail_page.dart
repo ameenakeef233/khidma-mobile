@@ -555,6 +555,7 @@ class _RiderRequestSection extends StatelessWidget {
     required this.profileService,
     required this.isBusy,
     required this.onRequestSeats,
+    required this.onLeaveRide,
     required this.onPayNow,
   });
 
