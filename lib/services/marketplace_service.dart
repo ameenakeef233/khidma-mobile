@@ -322,9 +322,8 @@ class MarketplaceService {
             .from('marketplace_likes')
             .select('id')
             .eq('listing_id', listingId)
-            .eq('user_id', userId)
-            .maybeSingle();
-        if (existing == null) {
+            .eq('user_id', userId);
+        if ((existing as List).isEmpty) {
           await _client.from('marketplace_likes').insert({
             'listing_id': listingId,
             'user_id': userId,
