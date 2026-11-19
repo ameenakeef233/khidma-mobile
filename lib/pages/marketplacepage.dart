@@ -174,13 +174,21 @@ class _MarketplacePageState extends State<MarketplacePage> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'MARKETPLACE',
+                              'Marketplace',
                               style: Theme.of(context).textTheme.headlineMedium
                                   ?.copyWith(
                                     color: KhidmaColors.ink,
                                     fontWeight: FontWeight.w900,
                                     letterSpacing: -0.6,
                                   ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              'Pre-loved finds from your campus community',
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: KhidmaColors.mutedInk,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ],
                         ),
@@ -371,7 +379,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
                                       crossAxisCount: columns,
                                       mainAxisSpacing: 14,
                                       crossAxisSpacing: 14,
-                                      childAspectRatio: 0.72,
+                                      childAspectRatio: columns == 2 ? 0.66 : 0.74,
                                     ),
                                 itemCount: listings.length,
                                 itemBuilder: (context, index) {
