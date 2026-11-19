@@ -66,7 +66,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
           }
           final notifications = snapshot.data!;
           if (notifications.isEmpty) {
-            return const Center(child: Text('Tiada notification lagi.'));
+            return const Center(child: Text('No notifications yet.'));
           }
           return ListView.separated(
             padding: const EdgeInsets.all(16),
