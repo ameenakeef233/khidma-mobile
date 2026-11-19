@@ -76,13 +76,11 @@ class _TransportPageState extends State<TransportPage> {
           resizeToAvoidBottomInset: false,
           body: bookings == null
               ? const Center(child: CircularProgressIndicator())
-              : active!.isNotEmpty
-                  ? ActiveTripLockView(booking: active.first)
-                  : _SoloMode(
-                      mode: _mode,
-                      activeBooking: active!.isNotEmpty ? active.first : null,
-                      onModeChanged: (i) => setState(() => _mode = i),
-                    ),
+              : _SoloMode(
+                  mode: _mode,
+                  activeBooking: active!.isNotEmpty ? active.first : null,
+                  onModeChanged: (i) => setState(() => _mode = i),
+                ),
         );
       },
     );
@@ -650,7 +648,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     setState(() => _isBooking = true);
     try {
       final fare = FareService.estimate(_route!.distanceKm);
-      final bookingId = await AppOverlay.run(
+      await AppOverlay.run(
         'Requesting your ride...',
         () => _bookingService.createBooking(
           pickupName: _pickup!.name,
@@ -968,7 +966,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     final routePoints = widget.activeBooking != null
         ? _decodeEncodedPolyline(_activeRoute?.encodedPolyline ?? '')
         : (solo ? _decodeEncodedPolyline(_route?.encodedPolyline ?? '') : <LatLng>[]);
-    if (solo) _syncCamera(routePoints);
+    if (solo || widget.activeBooking != null) _syncCamera(routePoints);
 
     final buttonLabel = _activeDriverCount == 0
         ? 'Tiada driver aktif'
