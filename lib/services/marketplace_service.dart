@@ -75,7 +75,7 @@ class MarketplaceService {
   }) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
-      throw const MarketplaceException('Sila log masuk semula.');
+      throw const MarketplaceException('Please log in again.');
     }
     try {
       String? imageUrl;
@@ -259,7 +259,7 @@ class MarketplaceService {
             'destination_lat': destinationLat,
             'destination_lng': destinationLng,
             'category': 'parcel',
-            'instructions': 'Ambil barang "${listing.name}" dari penjual dan hantar ke buyer.',
+            'instructions': 'Collect "${listing.name}" from the seller and deliver it to the buyer.',
             'distance_km': distanceKm,
             'fare': deliveryFare,
           })
