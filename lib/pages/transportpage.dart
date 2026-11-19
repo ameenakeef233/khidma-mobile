@@ -1221,7 +1221,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                       Expanded(
                         child: ListView(
                           controller: scrollController,
-                          padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+                          padding: const EdgeInsets.fromLTRB(20, 10, 20, 92),
                           children: [
                             Center(
                               child: Container(
