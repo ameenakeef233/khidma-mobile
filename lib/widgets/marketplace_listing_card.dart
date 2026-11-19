@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/marketplace_listing.dart';
-import '../services/marketplace_service.dart';
+import 'marketplace_like_control.dart';
 import 'khidma_design.dart';
 
 class MarketplaceListingCard extends StatelessWidget {
@@ -134,21 +134,23 @@ class MarketplaceListingCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'RM ${listing.price.toStringAsFixed(2)}',
+                    listing.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                      height: 1.15,
                       color: KhidmaColors.ink,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 5),
                   Text(
-                    listing.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    'RM ${listing.price.toStringAsFixed(2)}',
                     style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                      color: KhidmaColors.primary,
                     ),
                   ),
                   if (listing.location != null &&
@@ -191,46 +193,8 @@ class _LikeBadge extends StatelessWidget {
   final String listingId;
 
   @override
-  Widget build(BuildContext context) {
-    final marketplaceService = MarketplaceService();
-    return StreamBuilder<int>(
-      stream: marketplaceService.watchLikeCount(listingId),
-      builder: (context, countSnapshot) {
-        final count = countSnapshot.data ?? 0;
-        return StreamBuilder<bool>(
-          stream: marketplaceService.watchIsLikedByMe(listingId),
-          builder: (context, likedSnapshot) {
-            final isLiked = likedSnapshot.data ?? false;
-            return GestureDetector(
-              onTap: () => marketplaceService.toggleLike(listingId, isLiked),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.92),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AnimatedScale(
-                      scale: isLiked ? 1.2 : 1.0,
-                      duration: const Duration(milliseconds: 200),
-                      curve: Curves.easeOut,
-                      child: Icon(
-                        isLiked ? Icons.favorite : Icons.favorite_border,
-                        color: isLiked ? Colors.red : Colors.grey,
-                        size: 14,
-                      ),
-                    ),
-                    const SizedBox(width: 3),
-                    Text('$count', style: const TextStyle(fontSize: 11)),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => MarketplaceLikeControl(
+    listingId: listingId,
+    compact: true,
+  );
 }
