@@ -25,11 +25,11 @@ class _RegisterPageState extends State<RegisterPage> {
     final password = _passwordController.text;
 
     if (name.isEmpty || email.isEmpty || password.isEmpty) {
-      setState(() => _error = 'Sila isi semua ruangan.');
+      setState(() => _error = 'Please fill in all fields.');
       return;
     }
     if (password.length < 6) {
-      setState(() => _error = 'Password perlu sekurang-kurangnya 6 aksara.');
+      setState(() => _error = 'Password must be at least 6 characters.');
       return;
     }
 
@@ -53,7 +53,7 @@ class _RegisterPageState extends State<RegisterPage> {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Ralat tidak dijangka, sila cuba lagi.');
+        setState(() => _error = 'An unexpected error occurred. Please try again.');
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
