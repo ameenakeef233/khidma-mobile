@@ -15,7 +15,6 @@ import '../widgets/route_map.dart';
 import '../widgets/section_header.dart';
 import '../widgets/transport_input_card.dart';
 import '../widgets/transport_mode_switcher.dart';
-import 'finding_driver_page.dart';
 
 import 'dart:async';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -88,6 +87,156 @@ class _TransportPageState extends State<TransportPage> {
       },
     );
   }
+}
+
+class _ActiveTripSheet extends StatefulWidget {
+  const _ActiveTripSheet({required this.booking, super.key});
+  final TransportBooking booking;
+
+  @override
+  State<_ActiveTripSheet> createState() => _ActiveTripSheetState();
+}
+
+class _ActiveTripSheetState extends State<_ActiveTripSheet> {
+  bool _cancelling = false;
+
+  String get _title {
+    switch (widget.booking.status) {
+      case 'finding_driver': return 'Mencari driver';
+      case 'accepted': return 'Driver menuju pickup';
+      case 'in_progress': return 'Dalam perjalanan';
+      default: return 'Trip aktif';
+    }
+  }
+
+  String get _subtitle {
+    switch (widget.booking.status) {
+      case 'finding_driver': return 'Khidma sedang mencari driver untuk perjalanan kau.';
+      case 'accepted': return 'Driver sedang menuju ke lokasi pickup. Bersedia ya.';
+      case 'in_progress': return 'Perjalanan sedang berlangsung ke destinasi.';
+      default: return 'Status perjalanan kau akan dikemas kini di sini.';
+    }
+  }
+
+  Future<void> _cancel() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Batalkan booking?'),
+        content: Text(widget.booking.status == 'accepted'
+            ? 'Driver sedang menuju ke pickup. Kau pasti nak batalkan?'
+            : 'Kami akan hentikan pencarian driver.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Tak jadi')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Ya, batal')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _cancelling = true);
+    try {
+      await AppOverlay.run('Cancelling booking...', () => BookingService().cancelBooking(widget.booking.id));
+    } on BookingException catch (e) {
+      AppOverlay.error('Could not cancel booking', e.message);
+    } finally {
+      if (mounted) setState(() => _cancelling = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final b = widget.booking;
+    final onTrip = b.status == 'in_progress';
+    final canCancel = b.status == 'finding_driver' || b.status == 'accepted';
+    final targetLat = onTrip ? (b.destinationLat ?? b.pickupLat) : b.pickupLat;
+    final targetLng = onTrip ? (b.destinationLng ?? b.pickupLng) : b.pickupLng;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 320),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: SizeTransition(sizeFactor: animation, child: child),
+      ),
+      child: Container(
+        key: ValueKey('${b.status}-${b.driverId}'),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF8F5F1),
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(width: 10, height: 10, decoration: BoxDecoration(color: onTrip ? const Color(0xFF2F6BFF) : b.status == 'accepted' ? KhidmaColors.primary : Colors.orange, shape: BoxShape.circle)),
+                const SizedBox(width: 9),
+                Expanded(child: Text(_title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: KhidmaColors.ink))),
+                Text('RM ${b.fare.toStringAsFixed(2)}', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+              ],
+            ),
+            const SizedBox(height: 5),
+            Text(_subtitle, style: TextStyle(color: KhidmaColors.mutedInk, height: 1.35)),
+            const SizedBox(height: 16),
+            TripStepper(status: b.status),
+            const SizedBox(height: 16),
+            if (b.driverId == null)
+              Container(
+                padding: const EdgeInsets.all(13),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                child: const Row(children: [SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)), SizedBox(width: 10), Expanded(child: Text('Menunggu driver menerima booking...', style: TextStyle(fontWeight: FontWeight.w600)))]),
+              )
+            else ...[
+              PersonChip(userId: b.driverId!, subtitle: 'Driver Khidma'),
+              const SizedBox(height: 12),
+              LiveDriverDistanceCard(driverId: b.driverId!, targetLat: targetLat, targetLng: targetLng),
+            ],
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(13),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _ActiveTripLocationRow(icon: Icons.circle, color: const Color(0xFF2F6BFF), label: 'Pickup', location: b.pickupName),
+                const SizedBox(height: 10),
+                _ActiveTripLocationRow(icon: Icons.location_on, color: KhidmaColors.primary, label: 'Destination', location: b.destinationName),
+              ]),
+            ),
+            if (onTrip) ...[
+              const SizedBox(height: 14),
+              SosButton(referenceType: 'transport_booking', referenceId: b.id),
+            ],
+            if (canCancel) ...[
+              const SizedBox(height: 10),
+              SizedBox(width: double.infinity, child: OutlinedButton(
+                onPressed: _cancelling ? null : _cancel,
+                style: OutlinedButton.styleFrom(foregroundColor: Colors.red, minimumSize: const Size.fromHeight(44)),
+                child: _cancelling ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Cancel booking'),
+              )),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ActiveTripLocationRow extends StatelessWidget {
+  const _ActiveTripLocationRow({required this.icon, required this.color, required this.label, required this.location});
+  final IconData icon;
+  final Color color;
+  final String label;
+  final String location;
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+    Icon(icon, color: color, size: 15),
+    const SizedBox(width: 10),
+    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(label, style: TextStyle(fontSize: 11, color: KhidmaColors.mutedInk, fontWeight: FontWeight.w700)),
+      Text(location, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+    ])),
+  ]);
 }
 
 class _ModeTab extends StatelessWidget {
@@ -250,7 +399,12 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     if (oldWidget.activeBooking?.id != widget.activeBooking?.id ||
         oldWidget.activeBooking?.status != widget.activeBooking?.status ||
         oldWidget.activeBooking?.driverId != widget.activeBooking?.driverId) {
+      _activeRoute = null;
+      _lastActiveRouteFetch = null;
       _syncActiveBooking(widget.activeBooking);
+      if (_liveDriverLocation != null && widget.activeBooking != null) {
+        _refreshActiveRoute(widget.activeBooking!, _liveDriverLocation!);
+      }
     }
   }
 
@@ -281,7 +435,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
           final next = LatLng(loc['lat']!, loc['lng']!);
           setState(() => _liveDriverLocation = next);
           _animateDriverMarker(next);
-          _refreshActiveRoute(booking, next);
+          _refreshActiveRoute(widget.activeBooking ?? booking, next);
         });
       }
     }
@@ -510,13 +664,8 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
           scheduledAt: _selectedDate,
         ),
       );
-      if (!mounted) return;
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => FindingDriverPage(bookingId: bookingId),
-        ),
-      );
+      // TransportPage's booking stream switches the existing map sheet into active-trip mode.
+      // Keep the user on this page so the map remains visible.
     } on BookingException catch (error) {
       AppOverlay.error('Could not request ride', error.message);
     } finally {
