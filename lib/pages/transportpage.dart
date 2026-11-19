@@ -236,6 +236,10 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
                 Container(width: 10, height: 10, decoration: BoxDecoration(color: onTrip ? const Color(0xFF2F6BFF) : b.status == 'accepted' ? KhidmaColors.primary : Colors.orange, shape: BoxShape.circle)),
                 const SizedBox(width: 9),
                 Expanded(child: Text(_title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: KhidmaColors.ink))),
+                if (onTrip) ...[
+                  const SizedBox(width: 8),
+                  SizedBox(width: 76, child: SosButton(referenceType: 'transport_booking', referenceId: b.id)),
+                ],
               ],
             ),
             const SizedBox(height: 5),
@@ -283,10 +287,7 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
                 style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), backgroundColor: onTrip ? KhidmaColors.primary : kBlue),
               )),
             ],
-            if (onTrip) ...[
-              const SizedBox(height: 14),
-              SosButton(referenceType: 'transport_booking', referenceId: b.id),
-            ],
+
             if (canCancel && !widget.isDriver) ...[
               const SizedBox(height: 10),
               SizedBox(width: double.infinity, child: OutlinedButton(
