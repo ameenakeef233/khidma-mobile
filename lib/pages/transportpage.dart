@@ -35,6 +35,8 @@ import '../widgets/trip_ui.dart';
 import '../services/places_service.dart';
 import '../widgets/app_overlay.dart';
 import '../widgets/active_trip_card.dart';
+import '../widgets/live_driver_distance_card.dart';
+import '../widgets/sos_button.dart';
 
 class TransportPage extends StatefulWidget {
   const TransportPage({super.key});
@@ -79,6 +81,7 @@ class _TransportPageState extends State<TransportPage> {
                   ? ActiveTripLockView(booking: active.first)
                   : _SoloMode(
                       mode: _mode,
+                      activeBooking: active!.isNotEmpty ? active.first : null,
                       onModeChanged: (i) => setState(() => _mode = i),
                     ),
         );
@@ -176,9 +179,10 @@ class _TransportHeader extends StatelessWidget {
 }
 
 class _SoloMode extends StatefulWidget {
-  const _SoloMode({super.key, required this.mode, required this.onModeChanged});
+  const _SoloMode({super.key, required this.mode, required this.onModeChanged, this.activeBooking});
 
   final int mode;
+  final TransportBooking? activeBooking;
   final ValueChanged<int> onModeChanged;
 
   @override
@@ -195,6 +199,14 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
   final _driverStatusService = DriverStatusService();
   int _activeDriverCount = 0;
   StreamSubscription<int>? _activeCountSub;
+  StreamSubscription<Map<String, double>?>? _driverLocationSub;
+  Timer? _driverMarkerTimer;
+  LatLng? _liveDriverLocation;
+  LatLng? _displayDriverLocation;
+  RouteResult? _activeRoute;
+  DateTime? _lastActiveRouteFetch;
+  bool _activeRouteFetching = false;
+  String? _subscribedDriverId;
   SelectedLocation? _pickup;
   SelectedLocation? _destination;
   RouteResult? _route;
@@ -223,6 +235,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _syncActiveBooking(widget.activeBooking);
     _loadCurrentLocationOnce();
     _activeCountSub = _driverStatusService.watchActiveDriverCount().listen((
       count,
@@ -232,8 +245,87 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
   }
 
   @override
+  void didUpdateWidget(covariant _SoloMode oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.activeBooking?.id != widget.activeBooking?.id ||
+        oldWidget.activeBooking?.status != widget.activeBooking?.status ||
+        oldWidget.activeBooking?.driverId != widget.activeBooking?.driverId) {
+      _syncActiveBooking(widget.activeBooking);
+    }
+  }
+
+  void _syncActiveBooking(TransportBooking? booking) {
+    if (booking == null) {
+      _driverLocationSub?.cancel();
+      _driverMarkerTimer?.cancel();
+      _subscribedDriverId = null;
+      _liveDriverLocation = null;
+      _displayDriverLocation = null;
+      _activeRoute = null;
+      _pickup = null;
+      _destination = null;
+      return;
+    }
+    _pickup = SelectedLocation(placeId: 'active_pickup', name: booking.pickupName, address: booking.pickupName, latitude: booking.pickupLat, longitude: booking.pickupLng);
+    if (booking.destinationLat != null && booking.destinationLng != null) {
+      _destination = SelectedLocation(placeId: 'active_destination', name: booking.destinationName, address: booking.destinationName, latitude: booking.destinationLat!, longitude: booking.destinationLng!);
+    }
+    if (booking.driverId != _subscribedDriverId) {
+      _driverLocationSub?.cancel();
+      _subscribedDriverId = booking.driverId;
+      _liveDriverLocation = null;
+      _displayDriverLocation = null;
+      if (booking.driverId != null) {
+        _driverLocationSub = _driverStatusService.watchDriverLocation(booking.driverId!).listen((loc) {
+          if (loc == null || !mounted) return;
+          final next = LatLng(loc['lat']!, loc['lng']!);
+          setState(() => _liveDriverLocation = next);
+          _animateDriverMarker(next);
+          _refreshActiveRoute(booking, next);
+        });
+      }
+    }
+    if (booking.driverId == null) _activeRoute = null;
+  }
+
+  void _animateDriverMarker(LatLng target) {
+    _driverMarkerTimer?.cancel();
+    final from = _displayDriverLocation ?? target;
+    if (from == target) { setState(() => _displayDriverLocation = target); return; }
+    const steps = 16;
+    var step = 0;
+    _driverMarkerTimer = Timer.periodic(const Duration(milliseconds: 35), (timer) {
+      step++;
+      final t = Curves.easeOutCubic.transform(step / steps);
+      final next = LatLng(from.latitude + (target.latitude - from.latitude) * t, from.longitude + (target.longitude - from.longitude) * t);
+      if (!mounted) { timer.cancel(); return; }
+      setState(() => _displayDriverLocation = next);
+      if (step >= steps) timer.cancel();
+    });
+  }
+
+  Future<void> _refreshActiveRoute(TransportBooking booking, LatLng driver) async {
+    final target = booking.status == 'in_progress' ? _destination : _pickup;
+    if (target == null || _activeRouteFetching) return;
+    final last = _lastActiveRouteFetch;
+    if (last != null && DateTime.now().difference(last).inSeconds < 25) return;
+    _activeRouteFetching = true;
+    _lastActiveRouteFetch = DateTime.now();
+    try {
+      final route = await _routesService.computeRoute(
+        pickup: SelectedLocation(placeId: 'driver_live', name: 'Driver', address: '', latitude: driver.latitude, longitude: driver.longitude),
+        destination: target,
+      );
+      if (mounted && widget.activeBooking?.id == booking.id) setState(() => _activeRoute = route);
+    } catch (_) { /* keep last route / direct fallback */ }
+    finally { _activeRouteFetching = false; }
+  }
+
+  @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _driverLocationSub?.cancel();
+    _driverMarkerTimer?.cancel();
     _activeCountSub?.cancel();
     _mapController?.dispose();
     super.dispose();
@@ -724,9 +816,9 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final solo = widget.mode == 0;
-    final routePoints = solo
-        ? _decodeEncodedPolyline(_route?.encodedPolyline ?? '')
-        : <LatLng>[];
+    final routePoints = widget.activeBooking != null
+        ? _decodeEncodedPolyline(_activeRoute?.encodedPolyline ?? '')
+        : (solo ? _decodeEncodedPolyline(_route?.encodedPolyline ?? '') : <LatLng>[]);
     if (solo) _syncCamera(routePoints);
 
     final buttonLabel = _activeDriverCount == 0
@@ -764,8 +856,14 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                   _mapController = controller;
                   _fitAll(routePoints);
                 },
-                onTap: _onMapTap,
-                markers: solo
+                onTap: widget.activeBooking == null ? _onMapTap : null,
+                markers: widget.activeBooking != null
+                    ? {
+                        Marker(markerId: _pickupMarkerId, position: _ll(_pickup!), icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure), infoWindow: InfoWindow(title: 'Pickup', snippet: widget.activeBooking!.pickupName)),
+                        if (_destination != null) Marker(markerId: _destMarkerId, position: _ll(_destination!), icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen), infoWindow: InfoWindow(title: 'Destination', snippet: widget.activeBooking!.destinationName)),
+                        if (_displayDriverLocation != null) Marker(markerId: const MarkerId('live_driver'), position: _displayDriverLocation!, icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueOrange), infoWindow: const InfoWindow(title: 'Driver live location')),
+                      }
+                    : solo
                     ? {
                         if (_pickup != null)
                           Marker(
@@ -798,7 +896,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                       }
                     : <Marker>{},
                 polylines: routePoints.isEmpty
-                    ? {}
+                    ? (widget.activeBooking != null && _displayDriverLocation != null && (_destination != null || _pickup != null) ? {Polyline(polylineId: const PolylineId('active_fallback'), points: [_displayDriverLocation!, _ll(widget.activeBooking!.status == 'in_progress' ? _destination! : _pickup!)], color: KhidmaColors.primary, width: 5, startCap: Cap.roundCap, endCap: Cap.roundCap)} : {})
                     : {
                         Polyline(
                           polylineId: const PolylineId('route'),
@@ -899,9 +997,12 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                               ),
                             ),
                             const SizedBox(height: 14),
-                            _modeSwitch(),
-                            const SizedBox(height: 18),
-                            if (solo) ...[
+                            if (widget.activeBooking != null)
+                              _ActiveTripSheet(booking: widget.activeBooking!)
+                            else ...[
+                              _modeSwitch(),
+                              const SizedBox(height: 18),
+                              if (solo) ...[
                               Row(
                                 children: [
                                   Expanded(
@@ -987,7 +1088,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                       ),
 
                       // FOOTER (solo sahaja)
-                      if (solo)
+                      if (solo && widget.activeBooking == null)
                         Container(
                           padding: const EdgeInsets.fromLTRB(20, 12, 20, 92),
                           decoration: const BoxDecoration(
