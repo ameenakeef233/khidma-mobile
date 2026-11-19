@@ -25,7 +25,7 @@ class _RegisterDriverPageState extends State<RegisterDriverPage> {
     final phone = _phoneController.text.trim();
 
     if (vehicle.isEmpty || plate.isEmpty || phone.isEmpty) {
-      setState(() => _error = 'Sila isi semua ruangan.');
+      setState(() => _error = 'Please fill in all fields.');
       return;
     }
 
@@ -69,12 +69,12 @@ class _RegisterDriverPageState extends State<RegisterDriverPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Daftar Sebagai Driver',
+              'Register as a Driver',
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             const Text(
-              'Isi maklumat kenderaan anda untuk mula terima tempahan.',
+              'Enter your vehicle details to start accepting requests.',
             ),
             const SizedBox(height: 24),
             TextField(
