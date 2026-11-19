@@ -100,7 +100,7 @@ class _ProfilePageState extends State<ProfilePage> {
           .eq('id', userId);
       if (mounted) setState(() => _avatarUrl = publicUrl);
     } catch (error) {
-      if (mounted) AppOverlay.error('Gagal upload gambar', error.toString());
+      if (mounted) AppOverlay.error('Failed to upload profile photo', error.toString());
     }
   }
 
@@ -147,7 +147,7 @@ class _ProfilePageState extends State<ProfilePage> {
           .eq('id', userId);
       if (mounted) setState(() => _name = newName);
     } catch (error) {
-      if (mounted) AppOverlay.error('Gagal kemas kini profil', error.toString());
+      if (mounted) AppOverlay.error('Failed to update profile', error.toString());
     }
   }
 
@@ -167,12 +167,12 @@ class _ProfilePageState extends State<ProfilePage> {
       builder: (context) => AlertDialog(
         title: const Text('Delete Account'),
         content: const Text(
-          'Padam akaun kau SECARA KEKAL? Semua data akan hilang, tindakan ini TIDAK BOLEH DIBATALKAN.',
+          'Delete your account permanently? All data will be lost. This action cannot be undone.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Batal'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
@@ -193,7 +193,7 @@ class _ProfilePageState extends State<ProfilePage> {
         );
       }
     } on AuthServiceException catch (error) {
-      if (mounted) AppOverlay.error('Gagal padam akaun', error.message);
+      if (mounted) AppOverlay.error('Failed to delete account', error.message);
     }
   }
 
@@ -201,8 +201,8 @@ class _ProfilePageState extends State<ProfilePage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Log Out'),
-        content: const Text('Anda pasti mahu log keluar?'),
+        title: const Text('Log out'),
+        content: const Text('Are you sure you want to log out?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -295,7 +295,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             color: KhidmaColors.primary,
                           ),
                           title: const Text('My Activity'),
-                          subtitle: const Text('Rides, carpool, delivery & pembelian'),
+                          subtitle: const Text('Rides, carpool, delivery & marketplace'),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => Navigator.push(
                             context,
@@ -643,8 +643,8 @@ class _DriverEarningsCardState extends State<_DriverEarningsCard> {
         accountController.text.trim().isEmpty ||
         nameController.text.trim().isEmpty) {
       AppOverlay.warning(
-        'Maklumat tidak lengkap',
-        'Sila isi maklumat dengan lengkap dan sah.',
+        'Incomplete information',
+        'Please provide complete and valid information.',
       );
       return;
     }
@@ -659,13 +659,13 @@ class _DriverEarningsCardState extends State<_DriverEarningsCard> {
       );
       if (mounted) {
         AppOverlay.success(
-          'Permintaan dihantar',
-          'Permintaan withdrawal berjaya dihantar.',
+          'Request submitted',
+          'Your withdrawal request has been submitted successfully.',
         );
       }
       await _load();
     } on EarningsException catch (error) {
-      if (mounted) AppOverlay.error('Gagal hantar withdrawal', error.message);
+      if (mounted) AppOverlay.error('Failed to submit withdrawal request', error.message);
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -1014,8 +1014,8 @@ class _DriverActiveToggleState extends State<_DriverActiveToggle> {
               Expanded(
                 child: Text(
                   _isActive
-                      ? 'Active — terima tempahan'
-                      : 'Offline — tak terima tempahan',
+                      ? 'Active — accepting requests'
+                      : 'Offline — not accepting requests',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
@@ -1032,7 +1032,7 @@ class _DriverActiveToggleState extends State<_DriverActiveToggle> {
                   builder: (context) => AlertDialog(
                     title: const Text('Deactivate as Driver'),
                     content: const Text(
-                      'Kau akan bertukar balik jadi student biasa. Boleh register semula bila-bila masa nanti.',
+                      'You will return to a regular student account. You can register as a driver again at any time.',
                     ),
                     actions: [
                       TextButton(
