@@ -139,7 +139,7 @@ class MarketplaceListingCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontWeight: FontWeight.w800,
-                      fontSize: 14,
+                      fontSize: 15,
                       height: 1.15,
                       color: KhidmaColors.ink,
                     ),
@@ -148,8 +148,8 @@ class MarketplaceListingCard extends StatelessWidget {
                   Text(
                     'RM ${listing.price.toStringAsFixed(2)}',
                     style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.5,
                       color: KhidmaColors.primary,
                     ),
                   ),
