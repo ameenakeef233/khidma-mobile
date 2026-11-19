@@ -422,7 +422,7 @@ class _SoloMode extends StatefulWidget {
 
 class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
   static const _sheetDefault = 0.6;
-  static const _collapsedPx = 330.0;
+  static const _collapsedPx = 220.0;
   int? _pinTarget; // 0 = pickup, 1 = destination
   double _sheetMinNow = 0.25;
   final _routesService = RoutesService();
@@ -466,6 +466,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _sheetController.addListener(_handleSheetExtentChanged);
     _syncActiveBooking(widget.activeBooking);
     _loadCurrentLocationOnce();
     _activeCountSub = _driverStatusService.watchActiveDriverCount().listen((
@@ -560,11 +561,16 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _sheetController.removeListener(_handleSheetExtentChanged);
     _driverLocationSub?.cancel();
     _driverMarkerTimer?.cancel();
     _activeCountSub?.cancel();
     _mapController?.dispose();
     super.dispose();
+  }
+
+  void _handleSheetExtentChanged() {
+    if (mounted) setState(() {});
   }
 
   // Keyboard buka -> sheet naik. Keyboard tutup -> sheet turun.
@@ -1063,7 +1069,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     return LayoutBuilder(
       builder: (context, constraints) {
         final h = constraints.maxHeight;
-        final minSize = (_collapsedPx / h).clamp(0.12, 0.45).toDouble();
+        final minSize = (_collapsedPx / h).clamp(0.18, 0.36).toDouble();
         final maxSize = ((h - topInset - 24) / h).clamp(0.6, 0.95).toDouble();
         _sheetMaxNow = maxSize;
         _sheetMinNow = minSize;
@@ -1081,7 +1087,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                 ),
                 padding: EdgeInsets.only(
                   top: topInset + 60,
-                  bottom: h * _sheetDefault,
+                  bottom: h * (_sheetController.isAttached ? _sheetController.size : _sheetDefault) + 12,
                 ),
                 onMapCreated: (controller) {
                   _mapController = controller;
