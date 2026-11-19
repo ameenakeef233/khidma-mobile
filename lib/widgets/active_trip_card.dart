@@ -74,7 +74,7 @@ class ActiveTripLockView extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Selesaikan atau batalkan booking semasa sebelum membuat booking transport yang baharu.',
+            'Complete or cancel your current booking before making a new transport booking.',
             style: TextStyle(color: KhidmaColors.mutedInk, height: 1.45),
           ),
           const SizedBox(height: 18),
@@ -103,7 +103,7 @@ class _TripOngoingNotice extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Trip sedang berlangsung. Kad ini akan kekal sehingga driver menyelesaikan trip.',
+              'Your trip is in progress. This card will remain until the driver completes the trip.',
               style: TextStyle(
                 color: KhidmaColors.ink,
                 fontWeight: FontWeight.w700,
@@ -129,13 +129,13 @@ class _PassengerTripCard extends StatelessWidget {
         title: const Text('Cancel booking?'),
         content: Text(
           accepted
-              ? 'Driver dah dalam perjalanan. Cancel juga?'
-              : 'Kami akan berhenti cari driver.',
+              ? 'The driver is on the way. Cancel anyway?'
+              : 'We will stop looking for a driver.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Tak jadi'),
+            child: const Text('Keep booking'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -166,15 +166,15 @@ class _PassengerTripCard extends StatelessWidget {
     late final Color color;
     switch (status) {
       case 'accepted':
-        title = 'Driver dalam perjalanan';
+        title = 'Driver is on the way';
         color = Colors.green;
         break;
       case 'in_progress':
-        title = 'Dalam perjalanan';
+        title = 'On the way';
         color = kBlue;
         break;
       default:
-        title = 'Mencari driver...';
+        title = 'Finding a driver...';
         color = Colors.orange;
     }
 
@@ -186,7 +186,7 @@ class _PassengerTripCard extends StatelessWidget {
       pickup: booking.pickupName,
       destination: booking.destinationName,
       personId: booking.driverId,
-      personSubtitle: 'Driver kau',
+      personSubtitle: 'Your driver',
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
