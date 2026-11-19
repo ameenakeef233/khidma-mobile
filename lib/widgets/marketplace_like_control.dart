@@ -21,6 +21,7 @@ class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
   StreamSubscription<bool>? _likedSub;
   int _serverCount = 0;
   bool _serverLiked = false;
+  bool _appliedLiked = false;
   int? _optimisticCount;
   bool? _desiredLiked;
   bool _working = false;
@@ -46,7 +47,11 @@ class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
       setState(() {
         _serverLiked = liked;
         _loadedLiked = true;
-        if (_desiredLiked == liked && !_working) _desiredLiked = null;
+        if (_desiredLiked == null) _appliedLiked = liked;
+        if (_desiredLiked == liked && !_working) {
+          _appliedLiked = liked;
+          _desiredLiked = null;
+        }
       });
     });
   }
@@ -59,11 +64,11 @@ class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
   }
 
   void _tap() {
-    final next = !_liked;
+    final next = !(_desiredLiked ?? _appliedLiked);
     setState(() {
       _desiredLiked = next;
-      final delta = next == _serverLiked ? 0 : (next ? 1 : -1);
-      _optimisticCount = delta == 0 ? null : _serverCount + delta;
+      final visibleCount = _optimisticCount ?? _serverCount;
+      _optimisticCount = visibleCount + (next ? 1 : -1);
     });
     _sync();
   }
@@ -72,16 +77,17 @@ class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
     if (_working) return;
     _working = true;
     try {
-      bool applied = _serverLiked;
+      bool applied = _appliedLiked;
       while (_desiredLiked != null && _desiredLiked != applied) {
         final target = _desiredLiked!;
         await _service.setLiked(widget.listingId, target);
         applied = target;
+        _appliedLiked = target;
       }
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _desiredLiked = _serverLiked;
+        _desiredLiked = _appliedLiked;
         _optimisticCount = null;
       });
       await AppOverlay.error('Like belum berjaya', 'Cuba lagi sebentar.');
