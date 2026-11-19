@@ -18,11 +18,11 @@ class PaymentService {
       final data = response.data as Map<String, dynamic>?;
       final url = data?['paymentUrl'] as String?;
       if (url == null) {
-        throw const PaymentException('Gagal jana pautan bayaran.');
+        throw const PaymentException('Unable to create payment link.');
       }
       return url;
     } on FunctionException catch (error) {
-      throw PaymentException(error.reasonPhrase ?? 'Ralat pembayaran.');
+      throw PaymentException(error.reasonPhrase ?? 'Payment error.');
     }
   }
 }
