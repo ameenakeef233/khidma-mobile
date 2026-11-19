@@ -49,7 +49,7 @@ class _FindingDriverPageState extends State<FindingDriverPage> {
                 if (!mounted) return;
                 await AppOverlay.success(
                   'Trip completed',
-                  'Trip kau dah selesai. Terima kasih menggunakan Khidma.',
+                  'Your trip is complete. Thank you for using Khidma.',
                 );
                 if (mounted &&
                     completedRoute != null &&
@@ -126,16 +126,16 @@ class _BookedLayoutState extends State<_BookedLayout> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Batalkan booking?'),
-        content: const Text('Kami akan berhenti cari driver untuk trip ni.'),
+        title: const Text('Cancel booking?'),
+        content: const Text('We will stop looking for a driver for this trip.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Tak jadi'),
+            child: const Text('Keep booking'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Ya, batal'),
+            child: const Text('Yes, cancel'),
           ),
         ],
       ),
@@ -306,7 +306,7 @@ class _LiveStatusCard extends StatelessWidget {
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),
             child: Text(
-              onTrip ? 'Dalam perjalanan' : 'Driver dalam perjalanan',
+              onTrip ? 'On the way' : 'Driver is on the way',
               key: ValueKey(onTrip),
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w900,
@@ -318,7 +318,7 @@ class _LiveStatusCard extends StatelessWidget {
           Text(
             onTrip
                 ? 'Selamat sampai ke destinasi.'
-                : 'Sila bersedia di lokasi pickup.',
+                : 'Please be ready at the pickup location.',
             style: TextStyle(color: KhidmaColors.mutedInk, fontSize: 13),
           ),
           const SizedBox(height: 14),
@@ -359,7 +359,7 @@ class _LiveStatusCard extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Trip sedang berlangsung. Status ini kekal sehingga driver menyelesaikan perjalanan.',
+                      'Your trip is in progress. This status will remain until the driver completes the trip.',
                       style: TextStyle(
                         color: KhidmaColors.ink,
                         fontWeight: FontWeight.w700,
@@ -455,8 +455,8 @@ class _StatusCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             found
-                ? 'Driver dah terima trip kau. Bersedia untuk pickup.'
-                : 'Tunggu sekejap, kami sedang cari driver terbaik untuk trip kau.',
+                ? 'The driver has accepted your trip. Be ready for pickup.'
+                : 'Please wait while we find the best driver for your trip.',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: KhidmaColors.mutedInk,
@@ -574,7 +574,7 @@ class _TripDetailsCard extends StatelessWidget {
               const Icon(Icons.payments_outlined, size: 20),
               const SizedBox(width: 8),
               Text(
-                'Anggaran tambang',
+                'Estimated fare',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   color: KhidmaColors.ink,
@@ -693,7 +693,7 @@ class _CancelledView extends StatelessWidget {
               const Icon(Icons.cancel_outlined, size: 56, color: Colors.red),
               const SizedBox(height: 16),
               Text(
-                'Booking dibatalkan.',
+                'Booking cancelled.',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
@@ -701,7 +701,7 @@ class _CancelledView extends StatelessWidget {
               const SizedBox(height: 20),
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Kembali'),
+                child: const Text('Back'),
               ),
             ],
           ),
