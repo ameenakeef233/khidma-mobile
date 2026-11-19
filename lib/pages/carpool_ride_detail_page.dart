@@ -106,7 +106,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
       if (mounted) {
         await AppOverlay.success(
           'You left the ride',
-          'Seat kau kini tersedia untuk student lain.',
+          'Your seat is now available for another student.',
         );
       }
     } on CarpoolException catch (error) {
