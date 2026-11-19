@@ -15,13 +15,13 @@ class ChatService {
         .from('booking_messages')
         .stream(primaryKey: ['id'])
         .eq('booking_id', bookingId)
-        .order('created_at', ascending: false)
+        .order('created_at', ascending: true)
         .map((rows) => rows.map(ChatMessage.fromMap).toList());
   }
 
   Future<void> sendText(String bookingId, String text) async {
     final userId = _client.auth.currentUser?.id;
-    if (userId == null) throw const ChatException('Sila log masuk semula.');
+    if (userId == null) throw const ChatException('Please log in again.');
     if (text.trim().isEmpty) return;
     try {
       await _client.from('booking_messages').insert({
