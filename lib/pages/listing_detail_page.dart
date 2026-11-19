@@ -8,6 +8,7 @@ import '../services/marketplace_service.dart';
 import '../services/payment_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/khidma_design.dart';
+import '../widgets/marketplace_like_control.dart';
 import '../widgets/app_overlay.dart';
 import '../pages/marketplace_chat_page.dart';
 
@@ -619,35 +620,5 @@ class _LikeRow extends StatelessWidget {
   final MarketplaceService marketplaceService;
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        StreamBuilder<bool>(
-          stream: marketplaceService.watchIsLikedByMe(listingId),
-          builder: (context, snapshot) {
-            final isLiked = snapshot.data ?? false;
-            return IconButton(
-              icon: AnimatedScale(
-                scale: isLiked ? 1.3 : 1.0,
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeOut,
-                child: Icon(
-                  isLiked ? Icons.favorite : Icons.favorite_border,
-                  color: isLiked ? Colors.red : Colors.grey,
-                ),
-              ),
-              onPressed: () =>
-                  marketplaceService.toggleLike(listingId, isLiked),
-            );
-          },
-        ),
-        StreamBuilder<int>(
-          stream: marketplaceService.watchLikeCount(listingId),
-          builder: (context, snapshot) {
-            return Text('${snapshot.data ?? 0} like');
-          },
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => MarketplaceLikeControl(listingId: listingId);
 }
