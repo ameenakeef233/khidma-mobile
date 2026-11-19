@@ -23,7 +23,7 @@ class CarpoolService {
   }) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
-      throw const CarpoolException('Sila log masuk semula.');
+      throw const CarpoolException('Please log in again.');
     }
     try {
       await _client.from('carpool_rides').insert({
