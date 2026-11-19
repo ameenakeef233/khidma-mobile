@@ -323,15 +323,15 @@ class _MarketplacePageState extends State<MarketplacePage> {
                               itemBuilder: (_) => const [
                                 PopupMenuItem(
                                   value: _Sort.newest,
-                                  child: Text('Terbaru'),
+                                  child: Text('Newest'),
                                 ),
                                 PopupMenuItem(
                                   value: _Sort.priceLow,
-                                  child: Text('Harga: rendah ke tinggi'),
+                                  child: Text('Price: low to high'),
                                 ),
                                 PopupMenuItem(
                                   value: _Sort.priceHigh,
-                                  child: Text('Harga: tinggi ke rendah'),
+                                  child: Text('Price: high to low'),
                                 ),
                               ],
                               child: Padding(
