@@ -399,10 +399,11 @@ class _TransportHeader extends StatelessWidget {
 }
 
 class _SoloMode extends StatefulWidget {
-  const _SoloMode({super.key, required this.mode, required this.onModeChanged, this.activeBooking});
+  const _SoloMode({super.key, required this.mode, required this.onModeChanged, this.activeBooking, this.activeBookingIsDriver = false});
 
   final int mode;
   final TransportBooking? activeBooking;
+  final bool activeBookingIsDriver;
   final ValueChanged<int> onModeChanged;
 
   @override
@@ -1183,7 +1184,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
               minChildSize: minSize,
               maxChildSize: maxSize,
               snap: true,
-              snapSizes: const [_sheetDefault],
+              snapSizes: [minSize, _sheetDefault, maxSize],
               builder: (context, scrollController) {
                 return Container(
                   decoration: BoxDecoration(
@@ -1218,7 +1219,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                             ),
                             const SizedBox(height: 14),
                             if (widget.activeBooking != null)
-                              _ActiveTripSheet(booking: widget.activeBooking!)
+                              _ActiveTripSheet(booking: widget.activeBooking!, isDriver: widget.activeBookingIsDriver, route: _activeRoute)
                             else ...[
                               _modeSwitch(),
                               const SizedBox(height: 18),
@@ -1304,112 +1305,58 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                             ] else
                               const _CarpoolMode(key: ValueKey('carpool')),
                             ],
+                            if (solo && widget.activeBooking == null) ...[
+                              const SizedBox(height: 14),
+                              Container(
+                                padding: const EdgeInsets.fromLTRB(0, 12, 0, 24),
+                                decoration: const BoxDecoration(
+                                  border: Border(top: BorderSide(color: Color(0xFFF0E5DC))),
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (_isRouteLoading)
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(vertical: 12),
+                                        child: SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
+                                      )
+                                    else if (_routeError != null)
+                                      _RouteMessage(message: _routeError!, isError: true)
+                                    else if (_route != null)
+                                      Row(children: [
+                                        _SummaryTile(icon: Icons.straighten, label: 'Distance', value: '${_route!.distanceKm.toStringAsFixed(1)} km'),
+                                        const SizedBox(width: 8),
+                                        _SummaryTile(icon: Icons.schedule, label: 'Time', value: formatDuration(_route!.duration)),
+                                        const SizedBox(width: 8),
+                                        _SummaryTile(icon: Icons.payments_outlined, label: 'Fare', value: 'RM ${FareService.estimate(_route!.distanceKm).toStringAsFixed(2)}', highlight: true),
+                                      ])
+                                    else
+                                      const _RouteMessage(message: 'Pilih pickup dan destination untuk lihat anggaran.'),
+                                    const SizedBox(height: 10),
+                                    SizedBox(
+                                      width: double.infinity,
+                                      child: FilledButton.icon(
+                                        onPressed: (_route != null && !_isBooking && _activeDriverCount > 0) ? _confirmBooking : null,
+                                        icon: _isBooking ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.local_taxi_rounded),
+                                        label: Text(buttonLabel.toUpperCase()),
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor: KhidmaColors.primary,
+                                          foregroundColor: Colors.white,
+                                          padding: const EdgeInsets.symmetric(vertical: 15),
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                          textStyle: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: 1.2),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
 
-                      // FOOTER (solo sahaja)
-                      if (solo && widget.activeBooking == null)
-                        Container(
-                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 92),
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            border: Border(
-                              top: BorderSide(color: Color(0xFFF0E5DC)),
-                            ),
-                          ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (_isRouteLoading)
-                                  const Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 14),
-                                    child: SizedBox(
-                                      height: 22,
-                                      width: 22,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.5,
-                                      ),
-                                    ),
-                                  )
-                                else if (_routeError != null)
-                                  _RouteMessage(
-                                    message: _routeError!,
-                                    isError: true,
-                                  )
-                                else
-                                  Row(
-                                    children: [
-                                      _SummaryTile(
-                                        icon: Icons.straighten,
-                                        label: 'Distance',
-                                        value: _route == null
-                                            ? '--'
-                                            : '${_route!.distanceKm.toStringAsFixed(1)} km',
-                                      ),
-                                      const SizedBox(width: 8),
-                                      _SummaryTile(
-                                        icon: Icons.schedule,
-                                        label: 'Time',
-                                        value: _route == null
-                                            ? '--'
-                                            : formatDuration(_route!.duration),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      _SummaryTile(
-                                        icon: Icons.payments_outlined,
-                                        label: 'Fare',
-                                        value: _route == null
-                                            ? 'RM --'
-                                            : 'RM ${FareService.estimate(_route!.distanceKm).toStringAsFixed(2)}',
-                                        highlight: true,
-                                      ),
-                                    ],
-                                  ),
-                                const SizedBox(height: 10),
-                                SizedBox(
-                                  width: double.infinity,
-                                  child: FilledButton.icon(
-                                    onPressed:
-                                        (_route != null &&
-                                            !_isBooking &&
-                                            _activeDriverCount > 0)
-                                        ? _confirmBooking
-                                        : null,
-                                    icon: _isBooking
-                                        ? const SizedBox(
-                                            height: 18,
-                                            width: 18,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: Colors.white,
-                                            ),
-                                          )
-                                        : const Icon(Icons.local_taxi_rounded),
-                                    label: Text(buttonLabel.toUpperCase()),
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: KhidmaColors.primary,
-                                      foregroundColor: Colors.white,
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 16,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      textStyle: Theme.of(context)
-                                          .textTheme
-                                          .titleSmall
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w900,
-                                            letterSpacing: 2,
-                                          ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                        ),
-                    ],
+                                          ],
                   ),
                 );
               },
