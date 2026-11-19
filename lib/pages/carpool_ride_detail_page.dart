@@ -63,7 +63,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
       if (mounted) {
         await AppOverlay.success(
           'Seat confirmed',
-          'Kau dah berjaya join ride ini.',
+          'You have joined this ride.',
         );
       }
     } on CarpoolException catch (error) {
@@ -81,7 +81,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
       builder: (context) => AlertDialog(
         title: const Text('Leave this carpool?'),
         content: const Text(
-          'Seat kau akan dilepaskan dan boleh diambil oleh student lain.',
+          'Your seat will be released and made available to another student.',
         ),
         actions: [
           TextButton(
@@ -145,7 +145,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
           );
           final uri = Uri.parse(url);
           if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-            throw const PaymentException('Tidak dapat membuka pautan bayaran.');
+            throw const PaymentException('Unable to open the payment link.');
           }
         },
       );
@@ -193,7 +193,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                         Expanded(
                           child: PersonChip(
                             userId: ride.driverId,
-                            subtitle: isDriverOfRide ? 'Kau (driver)' : 'Driver',
+                            subtitle: isDriverOfRide ? 'You (driver)' : 'Driver',
                             radius: 26,
                           ),
                         ),
@@ -253,7 +253,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '$joined/${ride.totalSeats} seat diisi',
+                          '$joined/${ride.totalSeats} seats filled',
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
                             color: KhidmaColors.primary,
@@ -263,7 +263,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                         Text(
                           ride.seatsRemaining == 0
                               ? 'Penuh'
-                              : '${ride.seatsRemaining} baki',
+                              : '${ride.seatsRemaining} remaining',
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: ride.seatsRemaining == 0
@@ -309,13 +309,13 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                               builder: (context) => AlertDialog(
                                 title: const Text('Cancel Ride'),
                                 content: const Text(
-                                  'Padam/cancel ride ni? Rider yang dah request akan dapat notification.',
+                                  'Cancel this ride? Riders who have already requested will be notified.',
                                 ),
                                 actions: [
                                   TextButton(
                                     onPressed: () =>
                                         Navigator.pop(context, false),
-                                    child: const Text('Batal'),
+                                    child: const Text('Cancel'),
                                   ),
                                   FilledButton(
                                     onPressed: () =>
@@ -464,7 +464,7 @@ class _DriverRequestsSection extends StatelessWidget {
             .toList();
         if (bookings.isEmpty) {
           return Text(
-            'Belum ada passenger yang join lagi.',
+            'No passengers have joined yet.',
             style: TextStyle(color: KhidmaColors.mutedInk),
           );
         }
@@ -607,7 +607,7 @@ class _RiderRequestSection extends StatelessWidget {
         if (my == null || my.status == 'cancelled' || my.status == 'rejected') {
           return FilledButton.icon(
             icon: const Icon(Icons.event_seat_outlined),
-            label: Text(full ? 'Ride penuh' : 'Join 1 seat'),
+            label: Text(full ? 'Ride full' : 'Join 1 seat'),
             onPressed: (isBusy || full) ? null : onRequestSeats,
             style: FilledButton.styleFrom(
               backgroundColor: KhidmaColors.primary,
@@ -628,7 +628,7 @@ class _RiderRequestSection extends StatelessWidget {
                 Icons.hourglass_top_rounded,
                 Colors.orange,
                 'Seat confirmed',
-                'Seat kau sedang ditempah untuk ride ini.',
+                'Your seat is reserved for this ride.',
               ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
@@ -647,15 +647,15 @@ class _RiderRequestSection extends StatelessWidget {
               _banner(
                 Icons.cancel_outlined,
                 Colors.red,
-                my.status == 'rejected' ? 'Request ditolak' : 'Request dibatalkan',
-                'Kau boleh cari ride lain.',
+                my.status == 'rejected' ? 'Request rejected' : 'Request cancelled',
+                'You can find another ride.',
               ),
             if (my.status == 'accepted') ...[
               _banner(
                 Icons.check_circle_outline,
                 Colors.green,
                 'Seat confirmed',
-                'Kau dah join ride ini. Bersedia untuk pickup.',
+                'You have joined this ride. Be ready for pickup.',
               ),
               const SizedBox(height: 12),
               LiveDriverDistanceCard(
@@ -705,7 +705,7 @@ class _RiderRequestSection extends StatelessWidget {
                   Icons.receipt_long_outlined,
                   Colors.orange,
                   'Payment completed',
-                  'Untuk pembatalan dan refund, hubungi admin Khidma.',
+                  'For cancellations and refunds, contact Khidma support.',
                 )
               else if (ride.departureAt.isAfter(DateTime.now().add(const Duration(hours: 1))))
                 OutlinedButton.icon(
@@ -724,7 +724,7 @@ class _RiderRequestSection extends StatelessWidget {
                   Icons.lock_clock_outlined,
                   Colors.orange,
                   'Cancellation closed',
-                  'Seat dikunci dalam tempoh 1 jam sebelum departure.',
+                  'Seats are locked one hour before departure.',
                 ),
             ],
           ],
