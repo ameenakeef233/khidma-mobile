@@ -21,7 +21,7 @@ class BookingService {
   }) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
-      throw const BookingException('Sila log masuk semula.');
+      throw const BookingException('Please log in again.');
     }
     try {
       final response = await _client
@@ -85,7 +85,7 @@ class BookingService {
         .eq('status', 'finding_driver')
         .select();
     if (result.isEmpty) {
-      throw const BookingException('Booking ni dah diambil driver lain.');
+      throw const BookingException('This booking has already been accepted by another driver.');
     }
   }
 
@@ -128,7 +128,7 @@ class BookingService {
           .inFilter('status', ['finding_driver', 'accepted'])
           .select();
       if (res.isEmpty) {
-        throw const BookingException('Booking ni tak boleh dibatalkan lagi.');
+        throw const BookingException('This booking can no longer be cancelled.');
       }
     } on PostgrestException catch (e) {
       throw BookingException(e.message);
@@ -139,14 +139,14 @@ class BookingService {
         bookingId,
         from: 'accepted',
         to: 'in_progress',
-        error: 'Gagal mulakan trip.',
+        error: 'Unable to start trip.',
       );
 
   Future<void> completeTrip(String bookingId) => _advance(
         bookingId,
         from: 'in_progress',
         to: 'completed',
-        error: 'Gagal selesaikan trip.',
+        error: 'Unable to complete trip.',
       );
 
   Future<void> _advance(
