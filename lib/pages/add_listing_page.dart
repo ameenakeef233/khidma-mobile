@@ -92,7 +92,7 @@ class _AddListingPageState extends State<AddListingPage> {
     final price = double.tryParse(priceText);
 
     if (name.isEmpty || price == null || price < 0) {
-      setState(() => _error = 'Sila isi nama dan harga dengan betul.');
+      setState(() => _error = 'Please enter a valid item name and price.');
       return;
     }
 
@@ -108,7 +108,7 @@ class _AddListingPageState extends State<AddListingPage> {
         return;
       }
       if (_dealMethod == 'delivery' && _pickupLocation == null) {
-        setState(() => _error = 'Sila pilih lokasi pickup barang.');
+        setState(() => _error = 'Please select an item pickup location.');
         return;
       }
       await _marketplaceService.createListing(
@@ -183,7 +183,7 @@ class _AddListingPageState extends State<AddListingPage> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Tambah gambar',
+                            'Add photos',
                             style: TextStyle(color: KhidmaColors.mutedInk),
                           ),
                         ],
@@ -198,7 +198,7 @@ class _AddListingPageState extends State<AddListingPage> {
             TextField(
               controller: _nameController,
               decoration: const InputDecoration(
-                labelText: 'Nama barang',
+                labelText: 'Item name',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -221,7 +221,7 @@ class _AddListingPageState extends State<AddListingPage> {
                 FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
               ],
               decoration: const InputDecoration(
-                labelText: 'Harga (RM)',
+                labelText: 'Price (RM)',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -239,12 +239,12 @@ class _AddListingPageState extends State<AddListingPage> {
               groupValue: _dealMethod,
               onChanged: (value) => setState(() => _dealMethod = value!),
               title: const Text('Delivery (Khidma)'),
-              subtitle: const Text('Buyer boleh bayar online, aktifkan Buy button'),
+              subtitle: const Text('Buyers can pay online when you enable the Buy button.'),
             ),
             if (_dealMethod == 'delivery') ...[
               const SizedBox(height: 8),
               LocationAutocompleteField(
-                label: 'Lokasi pickup barang',
+                label: 'Item pickup location',
                 icon: Icons.storefront_outlined,
                 selectedLocation: _pickupLocation,
                 onSelected: (location) =>
@@ -259,7 +259,7 @@ class _AddListingPageState extends State<AddListingPage> {
               groupValue: _dealMethod,
               onChanged: (value) => setState(() => _dealMethod = value!),
               title: const Text('Cash on Delivery'),
-              subtitle: const Text('Bayar tunai bila sampai, boleh set fee'),
+              subtitle: const Text('Cash on delivery; you can set a fee.'),
             ),
             if (_dealMethod == 'cod') ...[
               const SizedBox(height: 8),
@@ -283,7 +283,7 @@ class _AddListingPageState extends State<AddListingPage> {
               groupValue: _dealMethod,
               onChanged: (value) => setState(() => _dealMethod = value!),
               title: const Text('Meetup'),
-              subtitle: const Text('Jumpa terus dengan buyer'),
+              subtitle: const Text('Meet the buyer in person.'),
             ),
             if (_dealMethod == 'meetup') ...[
               const SizedBox(height: 8),
@@ -291,7 +291,7 @@ class _AddListingPageState extends State<AddListingPage> {
                 controller: _meetupInfoController,
                 maxLines: 2,
                 decoration: const InputDecoration(
-                  labelText: 'Maklumat meetup (contoh: dekat surau UiTM)',
+                  labelText: 'Meetup details (e.g. near the UiTM prayer hall)',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -328,7 +328,7 @@ class _AddListingPageState extends State<AddListingPage> {
             TextField(
               controller: _locationController,
               decoration: const InputDecoration(
-                labelText: 'Lokasi (optional)',
+                labelText: 'Location (optional)',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -354,7 +354,7 @@ class _AddListingPageState extends State<AddListingPage> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text('Post Listing'),
+                    : const Text('Post listing'),
               ),
             ),
           ],
