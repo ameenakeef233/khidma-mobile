@@ -22,7 +22,7 @@ class MarketplaceChatService {
   Future<void> sendText(String orderId, String text) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
-      throw const MarketplaceChatException('Sila log masuk semula.');
+      throw const MarketplaceChatException('Please log in again.');
     }
     if (text.trim().isEmpty) return;
     try {
