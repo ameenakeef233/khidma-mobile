@@ -48,7 +48,7 @@ class _WishlistPageState extends State<WishlistPage> {
                   Padding(
                     padding: EdgeInsets.all(40),
                     child: Center(
-                      child: Text('Tiada barang dalam wishlist lagi.'),
+                      child: Text('Your wishlist is empty.'),
                     ),
                   ),
                 ],
