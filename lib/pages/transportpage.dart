@@ -1229,6 +1229,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                                 ),
                             ] else
                               const _CarpoolMode(key: ValueKey('carpool')),
+                            ],
                           ],
                         ),
                       ),
