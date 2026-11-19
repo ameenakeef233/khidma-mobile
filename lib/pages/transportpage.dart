@@ -1043,7 +1043,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                       }
                     : <Marker>{},
                 polylines: routePoints.isEmpty
-                    ? (widget.activeBooking != null && _displayDriverLocation != null && (_destination != null || _pickup != null) ? {Polyline(polylineId: const PolylineId('active_fallback'), points: [_displayDriverLocation!, _ll(widget.activeBooking!.status == 'in_progress' ? _destination! : _pickup!)], color: KhidmaColors.primary, width: 5, startCap: Cap.roundCap, endCap: Cap.roundCap)} : {})
+                    ? (widget.activeBooking != null && _displayDriverLocation != null && (_destination != null || _pickup != null) ? {Polyline(polylineId: const PolylineId('active_fallback'), points: [_displayDriverLocation!, _ll(widget.activeBooking!.status == 'in_progress' ? (_destination ?? _pickup!) : _pickup!)], color: KhidmaColors.primary, width: 5, startCap: Cap.roundCap, endCap: Cap.roundCap)} : {})
                     : {
                         Polyline(
                           polylineId: const PolylineId('route'),
