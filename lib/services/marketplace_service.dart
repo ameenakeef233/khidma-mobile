@@ -346,6 +346,24 @@ class MarketplaceService {
   Future<void> toggleLike(String listingId, bool currentlyLiked) =>
       setLiked(listingId, !currentlyLiked);
 
+  Future<Map<String, Object>> getLikeSnapshot(String listingId) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return {'count': 0, 'liked': false};
+    try {
+      final rows = await _client
+          .from('marketplace_likes')
+          .select('user_id')
+          .eq('listing_id', listingId);
+      final data = rows as List;
+      return {
+        'count': data.length,
+        'liked': data.any((row) => row['user_id'] == userId),
+      };
+    } catch (_) {
+      return {'count': 0, 'liked': false};
+    }
+  }
+
   Future<List<MarketplaceListing>> getMyWishlist() async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) return [];
