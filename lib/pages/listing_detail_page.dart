@@ -322,10 +322,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                         ),
                       ],
                       const SizedBox(height: 8),
-                      _LikeRow(
-                        listingId: listing.id,
-                        marketplaceService: _marketplaceService,
-                      ),
+                      MarketplaceLikeControl(listingId: listing.id),
                       const SizedBox(height: 8),
                       Text(
                         listing.status == 'sold' ? 'SOLD' : 'Available',
@@ -613,12 +610,3 @@ class _DealMethodInfo extends StatelessWidget {
   }
 }
 
-class _LikeRow extends StatelessWidget {
-  const _LikeRow({required this.listingId, required this.marketplaceService});
-
-  final String listingId;
-  final MarketplaceService marketplaceService;
-
-  @override
-  Widget build(BuildContext context) => MarketplaceLikeControl(listingId: listingId);
-}
