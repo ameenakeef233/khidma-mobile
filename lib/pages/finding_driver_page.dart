@@ -317,7 +317,7 @@ class _LiveStatusCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             onTrip
-                ? 'Selamat sampai ke destinasi.'
+                ? 'You have arrived at your destination.'
                 : 'Please be ready at the pickup location.',
             style: TextStyle(color: KhidmaColors.mutedInk, fontSize: 13),
           ),
