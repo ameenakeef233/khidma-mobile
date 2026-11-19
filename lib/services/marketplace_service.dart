@@ -312,22 +312,39 @@ class MarketplaceService {
         .map((rows) => rows.any((r) => r['user_id'] == userId));
   }
 
-  Future<void> toggleLike(String listingId, bool currentlyLiked) async {
+  /// Idempotent like state update, safe for repeated taps.
+  Future<void> setLiked(String listingId, bool shouldLike) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) return;
-    if (currentlyLiked) {
-      await _client
-          .from('marketplace_likes')
-          .delete()
-          .eq('listing_id', listingId)
-          .eq('user_id', userId);
-    } else {
-      await _client.from('marketplace_likes').insert({
-        'listing_id': listingId,
-        'user_id': userId,
-      });
+    try {
+      if (shouldLike) {
+        final existing = await _client
+            .from('marketplace_likes')
+            .select('id')
+            .eq('listing_id', listingId)
+            .eq('user_id', userId)
+            .maybeSingle();
+        if (existing == null) {
+          await _client.from('marketplace_likes').insert({
+            'listing_id': listingId,
+            'user_id': userId,
+          });
+        }
+      } else {
+        await _client
+            .from('marketplace_likes')
+            .delete()
+            .eq('listing_id', listingId)
+            .eq('user_id', userId);
+      }
+    } on PostgrestException catch (error) {
+      if (shouldLike && error.code == '23505') return;
+      throw MarketplaceException(error.message);
     }
   }
+
+  Future<void> toggleLike(String listingId, bool currentlyLiked) =>
+      setLiked(listingId, !currentlyLiked);
 
   Future<List<MarketplaceListing>> getMyWishlist() async {
     final userId = _client.auth.currentUser?.id;
