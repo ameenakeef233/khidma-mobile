@@ -117,7 +117,7 @@ class DriverStatusService {
   }) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
-      throw const DriverStatusException('Sila log masuk semula.');
+      throw const DriverStatusException('Please log in again.');
     }
     try {
       await _client.from('driver_applications').insert({
