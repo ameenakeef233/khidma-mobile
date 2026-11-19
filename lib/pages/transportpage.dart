@@ -141,7 +141,7 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
     switch (widget.booking.status) {
       case 'finding_driver': return 'Khidma is finding a driver for your trip.';
       case 'accepted': return widget.isDriver ? 'Navigate to the pickup location and start the trip once the passenger is onboard.' : 'The driver is heading to the pickup location. Please be ready.';
-      case 'in_progress': return 'Perjalanan sedang berlangsung ke destinasi.';
+      case 'in_progress': return 'Your trip is in progress to the destination.';
       default: return 'Your trip status will be updated here.';
     }
   }
