@@ -223,8 +223,10 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
         key: ValueKey('${b.status}-${b.driverId}'),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8F5F1),
-          borderRadius: BorderRadius.circular(24),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0xFFE6EAE7)),
+          boxShadow: KhidmaLayout.cardShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,7 +240,15 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
             ),
             const SizedBox(height: 5),
             Text(_subtitle, style: TextStyle(color: KhidmaColors.mutedInk, height: 1.35)),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
+            Row(children: [
+              _SummaryTile(icon: Icons.straighten, label: 'Distance', value: '${widget.route?.distanceKm.toStringAsFixed(1) ?? b.distanceKm.toStringAsFixed(1)} km'),
+              const SizedBox(width: 6),
+              _SummaryTile(icon: Icons.schedule, label: 'Time', value: widget.route == null ? '--' : formatDuration(widget.route!.duration)),
+              const SizedBox(width: 6),
+              _SummaryTile(icon: Icons.payments_outlined, label: 'Fare', value: 'RM ${b.fare.toStringAsFixed(2)}', highlight: true),
+            ]),
+            const SizedBox(height: 14),
             TripStepper(status: b.status),
             const SizedBox(height: 16),
             if (b.driverId == null)
@@ -277,7 +287,7 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
               const SizedBox(height: 14),
               SosButton(referenceType: 'transport_booking', referenceId: b.id),
             ],
-            if (canCancel) ...[
+            if (canCancel && !widget.isDriver) ...[
               const SizedBox(height: 10),
               SizedBox(width: double.infinity, child: OutlinedButton(
                 onPressed: _cancelling ? null : _cancel,
