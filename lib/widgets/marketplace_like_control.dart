@@ -62,8 +62,8 @@ class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
     final next = !_liked;
     setState(() {
       _desiredLiked = next;
-      _optimisticCount ??= _serverCount + (next == _serverLiked ? 0 : next ? 1 : -1);
-      if (next == _serverLiked) _optimisticCount = null;
+      final delta = next == _serverLiked ? 0 : (next ? 1 : -1);
+      _optimisticCount = delta == 0 ? null : _serverCount + delta;
     });
     _sync();
   }
