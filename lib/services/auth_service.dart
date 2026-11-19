@@ -21,7 +21,7 @@ class AuthService {
 
     final user = response.user;
     if (user == null) {
-      throw const AuthServiceException('Pendaftaran gagal, sila cuba lagi.');
+      throw const AuthServiceException('Registration failed. Please try again.');
     }
 
     try {
@@ -33,7 +33,7 @@ class AuthService {
       });
     } on PostgrestException catch (error) {
       throw AuthServiceException(
-        'Akaun dicipta tapi profil gagal disimpan: ${error.message}',
+        'Account created, but profile could not be saved: ${error.message}',
       );
     }
   }
@@ -51,7 +51,7 @@ class AuthService {
     try {
       await _client.functions.invoke('delete-account');
     } on FunctionException catch (error) {
-      throw AuthServiceException(error.reasonPhrase ?? 'Gagal padam akaun.');
+      throw AuthServiceException(error.reasonPhrase ?? 'Unable to delete account.');
     }
   }
 
