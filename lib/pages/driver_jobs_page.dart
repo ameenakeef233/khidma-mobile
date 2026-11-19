@@ -163,7 +163,7 @@ class _SoloJobsTab extends StatelessWidget {
             final items = snapshot.data!;
             if (items.isEmpty) {
               return const _Empty(
-                'Tiada booking sekarang.',
+                'No bookings right now.',
                 icon: Icons.local_taxi_outlined,
               );
             }
@@ -193,7 +193,7 @@ class _SoloJobsTab extends StatelessWidget {
             final items = snapshot.data!;
             if (items.isEmpty) {
               return const _Empty(
-                'Belum ada job.',
+                'No jobs yet.',
                 icon: Icons.work_outline,
               );
             }
@@ -242,7 +242,7 @@ class _CarpoolJobsTab extends StatelessWidget {
             final rides = snapshot.data!;
             if (rides.isEmpty) {
               return const _Empty(
-                'Belum ada slot carpool. Post ride dari tab E-Hailing.',
+                'No carpool rides yet. Post a ride from the E-Hailing tab.',
                 icon: Icons.groups_outlined,
               );
             }
@@ -298,7 +298,7 @@ class _DeliveryJobsTab extends StatelessWidget {
             final items = snapshot.data!;
             if (items.isEmpty) {
               return const _Empty(
-                'Tiada request sekarang.',
+                'No requests right now.',
                 icon: Icons.delivery_dining_outlined,
               );
             }
