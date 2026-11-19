@@ -31,7 +31,7 @@ class _LoginPageState extends State<LoginPage> {
     final password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
-      setState(() => _error = 'Sila isi email dan password.');
+      setState(() => _error = 'Please enter your email and password.');
       return;
     }
 
@@ -51,7 +51,7 @@ class _LoginPageState extends State<LoginPage> {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Ralat tidak dijangka, sila cuba lagi.');
+        setState(() => _error = 'An unexpected error occurred. Please try again.');
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
