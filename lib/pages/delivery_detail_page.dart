@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../models/delivery_request.dart';
 import '../services/delivery_service.dart';
+import '../services/delivery_fare_service.dart';
 import '../services/payment_service.dart';
 import '../services/profile_service.dart';
 import 'delivery_chat_page.dart';
@@ -39,7 +40,7 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
       if (mounted) {
         await AppOverlay.success(
           'Payment updated',
-          'Delivery ditandakan sebagai sudah dibayar.',
+          'Delivery marked as paid.',
         );
       }
     } on DeliveryException catch (error) {
@@ -59,7 +60,7 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
         );
         final uri = Uri.parse(url);
         if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-          throw const PaymentException('Tidak dapat membuka pautan bayaran.');
+          throw const PaymentException('Unable to open the payment link.');
         }
       });
     } on PaymentException catch (error) {
@@ -142,7 +143,7 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                   const Card(
                     child: Padding(
                       padding: EdgeInsets.all(16),
-                      child: Text('Sedang mencari runner...'),
+                      child: Text('Looking for a runner...'),
                     ),
                   ),
                 const SizedBox(height: 20),
@@ -161,9 +162,28 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                   value: '${request.distanceKm.toStringAsFixed(1)} km',
                 ),
                 _DetailRow(
-                  label: 'Fare',
+                  label: 'Delivery fee',
+                  value: 'RM ${DeliveryFareService.deliveryFee(request.distanceKm).toStringAsFixed(2)}',
+                ),
+                if (DeliveryFareService.assistanceFee(request.category) > 0)
+                  _DetailRow(
+                    label: 'Shopping assistance',
+                    value: 'RM ${DeliveryFareService.assistanceFee(request.category).toStringAsFixed(2)}',
+                  ),
+                _DetailRow(
+                  label: 'Service fee',
                   value: 'RM ${request.fare.toStringAsFixed(2)}',
                 ),
+                if (request.itemBudget != null)
+                  _DetailRow(
+                    label: 'Item budget (max)',
+                    value: 'RM ${request.itemBudget!.toStringAsFixed(2)}',
+                  ),
+                if (request.itemCost != null)
+                  _DetailRow(
+                    label: 'Actual item cost',
+                    value: 'RM ${request.itemCost!.toStringAsFixed(2)}',
+                  ),
                 _DetailRow(label: 'Status', value: request.status),
                 _DetailRow(
                   label: 'Payment',
@@ -220,11 +240,11 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                           context: context,
                           builder: (context) => AlertDialog(
                             title: const Text('Cancel Request'),
-                            content: const Text('Cancel delivery request ini?'),
+                            content: const Text('Cancel this delivery request?'),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(context, false),
-                                child: const Text('Tidak'),
+                                child: const Text('No'),
                               ),
                               FilledButton(
                                 onPressed: () => Navigator.pop(context, true),
@@ -244,7 +264,7 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                             if (context.mounted) {
                               await AppOverlay.success(
                                 'Request cancelled',
-                                'Delivery request berjaya dibatalkan.',
+                                'Delivery request cancelled successfully.',
                               );
                               if (context.mounted) Navigator.pop(context);
                             }
@@ -280,7 +300,7 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                               ),
                             )
                           : const Icon(Icons.payment),
-                      label: Text(_isPaying ? 'Membuka...' : 'Pay Now'),
+                      label: Text(_isPaying ? 'Opening...' : 'Pay Now'),
                       onPressed: _isPaying ? null : () => _payNow(request),
                     ),
                   ),
