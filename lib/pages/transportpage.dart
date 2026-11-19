@@ -242,7 +242,7 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
             Text(_subtitle, style: TextStyle(color: KhidmaColors.mutedInk, height: 1.35)),
             const SizedBox(height: 12),
             Row(children: [
-              _SummaryTile(icon: Icons.straighten, label: 'Distance', value: '${widget.route?.distanceKm.toStringAsFixed(1) ?? b.distanceKm.toStringAsFixed(1)} km'),
+              _SummaryTile(icon: Icons.straighten, label: 'Distance', value: '${(widget.route?.distanceKm ?? b.distanceKm).toStringAsFixed(1)} km'),
               const SizedBox(width: 6),
               _SummaryTile(icon: Icons.schedule, label: 'Time', value: widget.route == null ? '--' : formatDuration(widget.route!.duration)),
               const SizedBox(width: 6),
@@ -1200,7 +1200,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
               minChildSize: minSize,
               maxChildSize: maxSize,
               snap: true,
-              snapSizes: [minSize, _sheetDefault, maxSize],
+              snapSizes: const [_sheetDefault],
               builder: (context, scrollController) {
                 return Container(
                   decoration: BoxDecoration(
