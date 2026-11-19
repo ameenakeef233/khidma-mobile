@@ -27,6 +27,7 @@ import 'carpool_ride_detail_page.dart';
 import 'post_carpool_ride_page.dart';
 import '../models/delivery_request.dart';
 import '../services/delivery_service.dart';
+import '../services/delivery_fare_service.dart';
 import 'delivery_detail_page.dart';
 import 'delivery_finding_runner_page.dart';
 import 'delivery_request_page.dart';
@@ -130,7 +131,7 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
   String get _title {
     switch (widget.booking.status) {
       case 'finding_driver': return 'Mencari driver';
-      case 'accepted': return widget.isDriver ? 'Pergi ambil passenger' : 'Driver menuju pickup';
+      case 'accepted': return widget.isDriver ? 'Heading to pick up passenger' : 'Driver is heading to pickup';
       case 'in_progress': return 'Dalam perjalanan';
       default: return 'Trip aktif';
     }
@@ -180,7 +181,7 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
           title: const Text('Selesaikan trip?'),
           content: const Text('Pastikan passenger dah sampai destinasi.'),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Belum')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
             FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Ya, selesai')),
           ],
         ),
@@ -617,7 +618,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
         ),
       );
       debugPrint(
-        'LOCATION: berjaya dapat ${position.latitude}, ${position.longitude}',
+        'LOCATION: received ${position.latitude}, ${position.longitude}',
       );
       if (mounted) {
         setState(() {
@@ -738,7 +739,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     if (_pickup == null || _destination == null || _route == null) return;
     setState(() => _isBooking = true);
     try {
-      final fare = FareService.estimate(_route!.distanceKm);
+      final fare = DeliveryFareService.serviceFee(_route!.distanceKm, _category);
       await AppOverlay.run(
         'Requesting your ride...',
         () => _bookingService.createBooking(
@@ -1060,7 +1061,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     if (solo || widget.activeBooking != null) _syncCamera(routePoints);
 
     final buttonLabel = _activeDriverCount == 0
-        ? 'Tiada driver aktif'
+        ? 'No active drivers'
         : (_route == null
               ? 'Select pickup & destination'
               : (_isBooking ? 'Booking...' : 'Request car'));
@@ -1280,7 +1281,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                                         Text(
                                           active
                                               ? '$_activeDriverCount driver'
-                                              : 'Tiada driver',
+                                              : 'No driver',
                                           style: TextStyle(
                                             fontWeight: FontWeight.w800,
                                             fontSize: 12,
@@ -1345,7 +1346,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                                         const SizedBox(width: 8),
                                         _SummaryTile(icon: Icons.schedule, label: 'Time', value: formatDuration(_route!.duration)),
                                         const SizedBox(width: 8),
-                                        _SummaryTile(icon: Icons.payments_outlined, label: 'Fare', value: 'RM ${FareService.estimate(_route!.distanceKm).toStringAsFixed(2)}', highlight: true),
+                                        _SummaryTile(icon: Icons.payments_outlined, label: 'Fare', value: 'RM ${DeliveryFareService.serviceFee(_route!.distanceKm, _category).toStringAsFixed(2)}', highlight: true),
                                       ])
                                     else
                                       const _RouteMessage(message: 'Pilih pickup dan destination untuk lihat anggaran.'),
@@ -1587,7 +1588,7 @@ class _TripLocationRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      hasValue ? name! : 'Belum dipilih',
+                      hasValue ? name! : 'Not selected',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1763,8 +1764,8 @@ class _CarpoolModeState extends State<_CarpoolMode> {
             if (rides.isEmpty) {
               return Text(
                 _isDriver
-                    ? 'Belum ada ride yang kau post lagi.'
-                    : 'Tiada ride available sekarang.',
+                    ? 'You have not posted any rides yet.'
+                    : 'No rides are available right now.',
                 style: TextStyle(color: KhidmaColors.mutedInk),
               );
             }
@@ -1909,7 +1910,7 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
   Future<void> _submit() async {
     if (_pickup == null || _destination == null || _route == null) return;
     if (_instructionsController.text.trim().isEmpty) {
-      setState(() => _routeError = 'Sila isi arahan untuk runner.');
+      setState(() => _routeError = 'Please enter instructions for the runner.');
       return;
     }
     setState(() {
@@ -1958,7 +1959,7 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
         const SectionHeader(title: 'Request a delivery'),
         const SizedBox(height: 12),
         LocationAutocompleteField(
-          label: 'Pickup location (tempat ambil item)',
+          label: 'Pickup location',
           icon: Icons.storefront_outlined,
           selectedLocation: _pickup,
           onSelected: _setPickup,
@@ -1967,7 +1968,7 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
         ),
         const SizedBox(height: 12),
         LocationAutocompleteField(
-          label: 'Destination (tempat hantar)',
+          label: 'Destination',
           icon: Icons.location_on_outlined,
           selectedLocation: _destination,
           onSelected: _setDestination,
@@ -1976,7 +1977,7 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
         ),
         const SizedBox(height: 16),
         Text(
-          'Kategori',
+          'Category',
           style: Theme.of(context).textTheme.titleSmall
               ?.copyWith(fontWeight: FontWeight.w700),
         ),
@@ -2029,8 +2030,8 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
           controller: _instructionsController,
           maxLines: 4,
           decoration: const InputDecoration(
-            labelText: 'Arahan untuk runner',
-            hintText: 'Contoh: Beli 1 nasi lemak ayam kat Kedai Mak Cik dekat gate utama, harga anggaran RM6. Tak nak sambal.',
+            labelText: 'Instructions for the runner',
+            hintText: 'Example: Buy one chicken nasi lemak from the shop near the main gate, estimated RM6. No sambal.',
             border: OutlineInputBorder(),
             alignLabelWithHint: true,
           ),
@@ -2048,7 +2049,7 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
               borderRadius: KhidmaLayout.smallRadius,
             ),
             child: Text(
-              'Jarak: ${_route!.distanceKm.toStringAsFixed(1)} km · Anggaran fee: RM ${FareService.estimate(_route!.distanceKm).toStringAsFixed(2)}',
+              'Distance: ${_route!.distanceKm.toStringAsFixed(1)} km · Estimated service fee: RM ${FareService.estimate(_route!.distanceKm).toStringAsFixed(2)}',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
@@ -2098,7 +2099,7 @@ class _DeliveryRunnerView extends StatelessWidget {
             final requests = snapshot.data!;
             if (requests.isEmpty) {
               return Text(
-                'Tiada request sekarang.',
+                'No delivery requests right now.',
                 style: TextStyle(color: KhidmaColors.mutedInk),
               );
             }
@@ -2126,7 +2127,7 @@ class _DeliveryRunnerView extends StatelessWidget {
             final requests = snapshot.data!;
             if (requests.isEmpty) {
               return Text(
-                'Belum ada delivery diterima.',
+                'No deliveries accepted yet.',
                 style: TextStyle(color: KhidmaColors.mutedInk),
               );
             }
