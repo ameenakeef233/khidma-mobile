@@ -45,42 +45,64 @@ class TransportPage extends StatefulWidget {
 }
 
 class _TransportPageState extends State<TransportPage> {
-  int _mode = 0; // 0 = Solo, 1 = Carpool
+  int _mode = 0;
+  final _bookingService = BookingService();
   late final Stream<List<TransportBooking>> _myBookingsStream =
-      BookingService().watchMyBookingsAsRider();
+      _bookingService.watchMyBookingsAsRider();
+  late final Stream<List<TransportBooking>> _driverJobsStream =
+      _bookingService.watchMyAcceptedJobs();
+  bool _isDriver = false;
 
   @override
   void initState() {
     super.initState();
-    // #region agent log
+    AuthService().getCurrentUserRole().then((role) {
+      if (mounted) setState(() => _isDriver = role == 2);
+    });
     khidmaAgentLog(
       location: 'transportpage.dart:initState',
       message: 'transport_page_instantiated',
       hypothesisId: 'H2',
       data: const {'mode': 'solo'},
     );
-    // #endregion
   }
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<TransportBooking>>(
       stream: _myBookingsStream,
-      builder: (context, snapshot) {
-        final bookings = snapshot.data;
-        final active = bookings
-            ?.where((booking) => activeTransportStatuses.contains(booking.status))
-            .toList();
-        return Scaffold(
-          backgroundColor: KhidmaColors.background,
-          resizeToAvoidBottomInset: false,
-          body: bookings == null
-              ? const Center(child: CircularProgressIndicator())
-              : _SoloMode(
-                  mode: _mode,
-                  activeBooking: active!.isNotEmpty ? active.first : null,
-                  onModeChanged: (i) => setState(() => _mode = i),
-                ),
+      builder: (context, riderSnapshot) {
+        return StreamBuilder<List<TransportBooking>>(
+          stream: _driverJobsStream,
+          builder: (context, driverSnapshot) {
+            final riderActive = (riderSnapshot.data ?? [])
+                .where((booking) => activeTransportStatuses.contains(booking.status))
+                .firstOrNull;
+            final driverActive = (driverSnapshot.data ?? [])
+                .where((booking) => booking.status == 'accepted' || booking.status == 'in_progress')
+                .firstOrNull;
+            final useDriverBooking = _isDriver && driverActive != null;
+            final activeBooking = useDriverBooking ? driverActive : riderActive;
+            Widget content;
+            if (riderSnapshot.data == null || driverSnapshot.data == null) {
+              content = const Center(child: CircularProgressIndicator());
+            } else {
+              content = _SoloMode(
+                mode: _mode,
+                activeBooking: activeBooking,
+                activeBookingIsDriver: useDriverBooking,
+                onModeChanged: (i) => setState(() => _mode = i),
+              );
+            }
+            if (useDriverBooking && activeBooking != null) {
+              content = DriverLocationBroadcaster(child: content);
+            }
+            return Scaffold(
+              backgroundColor: KhidmaColors.background,
+              resizeToAvoidBottomInset: false,
+              body: content,
+            );
+          },
         );
       },
     );
