@@ -22,7 +22,7 @@ class DeliveryChatService {
   Future<void> sendText(String requestId, String text) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
-      throw const DeliveryChatException('Sila log masuk semula.');
+      throw const DeliveryChatException('Please log in again.');
     }
     if (text.trim().isEmpty) return;
     try {
