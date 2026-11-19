@@ -93,7 +93,7 @@ class DeliveryService {
   Future<void> acceptRequest(String requestId) async {
     final driverId = _client.auth.currentUser?.id;
     if (driverId == null) {
-      throw const DeliveryException('Sila log masuk semula.');
+      throw const DeliveryException('Please log in again.');
     }
     final result = await _client
         .from('delivery_requests')
