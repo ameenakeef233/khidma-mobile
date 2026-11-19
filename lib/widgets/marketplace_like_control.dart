@@ -1,0 +1,139 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../services/marketplace_service.dart';
+import 'app_overlay.dart';
+
+class MarketplaceLikeControl extends StatefulWidget {
+  const MarketplaceLikeControl({super.key, required this.listingId, this.compact = false});
+
+  final String listingId;
+  final bool compact;
+
+  @override
+  State<MarketplaceLikeControl> createState() => _MarketplaceLikeControlState();
+}
+
+class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
+  final _service = MarketplaceService();
+  StreamSubscription<int>? _countSub;
+  StreamSubscription<bool>? _likedSub;
+  int _serverCount = 0;
+  bool _serverLiked = false;
+  int? _optimisticCount;
+  bool? _desiredLiked;
+  bool _working = false;
+  bool _loadedCount = false;
+  bool _loadedLiked = false;
+
+  bool get _liked => _desiredLiked ?? _serverLiked;
+  int get _count => _optimisticCount ?? _serverCount;
+
+  @override
+  void initState() {
+    super.initState();
+    _countSub = _service.watchLikeCount(widget.listingId).listen((count) {
+      if (!mounted) return;
+      setState(() {
+        _serverCount = count;
+        _loadedCount = true;
+        if (_optimisticCount == count) _optimisticCount = null;
+      });
+    });
+    _likedSub = _service.watchIsLikedByMe(widget.listingId).listen((liked) {
+      if (!mounted) return;
+      setState(() {
+        _serverLiked = liked;
+        _loadedLiked = true;
+        if (_desiredLiked == liked && !_working) _desiredLiked = null;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _countSub?.cancel();
+    _likedSub?.cancel();
+    super.dispose();
+  }
+
+  void _tap() {
+    final next = !_liked;
+    setState(() {
+      _desiredLiked = next;
+      _optimisticCount ??= _serverCount + (next == _serverLiked ? 0 : next ? 1 : -1);
+      if (next == _serverLiked) _optimisticCount = null;
+    });
+    _sync();
+  }
+
+  Future<void> _sync() async {
+    if (_working) return;
+    _working = true;
+    try {
+      bool applied = _serverLiked;
+      while (_desiredLiked != null && _desiredLiked != applied) {
+        final target = _desiredLiked!;
+        await _service.setLiked(widget.listingId, target);
+        applied = target;
+      }
+      final snapshot = await _service.getLikeSnapshot(widget.listingId);
+      if (!mounted) return;
+      setState(() {
+        _serverCount = snapshot['count'] as int;
+        _serverLiked = snapshot['liked'] as bool;
+        _optimisticCount = null;
+        _desiredLiked = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      final snapshot = await _service.getLikeSnapshot(widget.listingId);
+      if (!mounted) return;
+      setState(() {
+        _serverCount = snapshot['count'] as int;
+        _serverLiked = snapshot['liked'] as bool;
+        _optimisticCount = null;
+        _desiredLiked = null;
+      });
+      await AppOverlay.error('Like belum berjaya', 'Cuba lagi sebentar.');
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final liked = _liked;
+    final count = _count;
+    final pending = !_loadedCount || !_loadedLiked;
+    final heart = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 160),
+      transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
+      child: Icon(
+        liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+        key: ValueKey(liked),
+        size: widget.compact ? 15 : 22,
+        color: liked ? Colors.redAccent : Colors.grey.shade700,
+      ),
+    );
+    if (widget.compact) {
+      return Material(
+        color: Colors.white.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          onTap: _tap,
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [heart, const SizedBox(width: 3), Text(pending ? '—' : '$count', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700))]),
+          ),
+        ),
+      );
+    }
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      IconButton(onPressed: _tap, tooltip: liked ? 'Unlike' : 'Like', icon: heart),
+      Text(pending ? '— like' : '$count like'),
+    ]);
+  }
+}
