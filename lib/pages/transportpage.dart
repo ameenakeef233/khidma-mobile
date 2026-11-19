@@ -171,7 +171,6 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
                 Container(width: 10, height: 10, decoration: BoxDecoration(color: onTrip ? const Color(0xFF2F6BFF) : b.status == 'accepted' ? KhidmaColors.primary : Colors.orange, shape: BoxShape.circle)),
                 const SizedBox(width: 9),
                 Expanded(child: Text(_title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: KhidmaColors.ink))),
-                Text('RM ${b.fare.toStringAsFixed(2)}', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
               ],
             ),
             const SizedBox(height: 5),
