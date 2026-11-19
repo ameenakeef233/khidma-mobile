@@ -84,6 +84,19 @@ class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
         applied = target;
         _appliedLiked = target;
       }
+      try {
+        final snapshot = await _service.getLikeSnapshot(widget.listingId);
+        if (!mounted) return;
+        setState(() {
+          _serverCount = snapshot['count'] as int;
+          _serverLiked = snapshot['liked'] as bool;
+          _appliedLiked = _serverLiked;
+          _optimisticCount = null;
+          _desiredLiked = null;
+        });
+      } catch (_) {
+        // Realtime streams will reconcile the optimistic state if refresh fails.
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() {
