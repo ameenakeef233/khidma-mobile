@@ -133,7 +133,7 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
       case 'finding_driver': return 'Finding a driver';
       case 'accepted': return widget.isDriver ? 'Heading to pick up passenger' : 'Driver is heading to pickup';
       case 'in_progress': return 'On the way';
-      default: return 'Trip aktif';
+      default: return 'Trip active';
     }
   }
 
