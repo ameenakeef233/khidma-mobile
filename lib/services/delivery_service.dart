@@ -24,7 +24,7 @@ class DeliveryService {
   }) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
-      throw const DeliveryException('Sila log masuk semula.');
+      throw const DeliveryException('Please log in again.');
     }
     try {
       final response = await _client
@@ -102,7 +102,7 @@ class DeliveryService {
         .eq('status', 'finding_driver')
         .select();
     if (result.isEmpty) {
-      throw const DeliveryException('Request ni dah diambil runner lain.');
+      throw const DeliveryException('This request has already been accepted by another runner.');
     }
   }
 
