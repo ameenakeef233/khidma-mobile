@@ -16,7 +16,7 @@ import 'package:geolocator/geolocator.dart';
 
 import '../models/selected_location.dart';
 import '../services/driver_status_service.dart';
-import '../services/fare_service.dart';
+import '../services/delivery_fare_service.dart';
 import '../services/routes_service.dart';
 import '../widgets/location_autocomplete_field.dart';
 import 'delivery_finding_runner_page.dart';
@@ -162,7 +162,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
         ),
         destination: destination,
       );
-      final deliveryFare = FareService.estimate(route.distanceKm);
+      final deliveryFare = DeliveryFareService.deliveryFee(route.distanceKm);
 
       final activeCount = await DriverStatusService().getActiveDriverCount();
       if (activeCount == 0 && mounted) {
