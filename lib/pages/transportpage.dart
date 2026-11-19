@@ -35,6 +35,8 @@ import '../services/places_service.dart';
 import '../widgets/app_overlay.dart';
 import '../widgets/active_trip_card.dart';
 import '../widgets/live_driver_distance_card.dart';
+import '../widgets/driver_location_broadcaster.dart';
+import '../widgets/navigate_button.dart';
 import '../widgets/sos_button.dart';
 
 class TransportPage extends StatefulWidget {
@@ -75,12 +77,14 @@ class _TransportPageState extends State<TransportPage> {
         return StreamBuilder<List<TransportBooking>>(
           stream: _driverJobsStream,
           builder: (context, driverSnapshot) {
-            final riderActive = (riderSnapshot.data ?? [])
+            final riderActiveBookings = (riderSnapshot.data ?? [])
                 .where((booking) => activeTransportStatuses.contains(booking.status))
-                .firstOrNull;
-            final driverActive = (driverSnapshot.data ?? [])
+                .toList();
+            final driverActiveBookings = (driverSnapshot.data ?? [])
                 .where((booking) => booking.status == 'accepted' || booking.status == 'in_progress')
-                .firstOrNull;
+                .toList();
+            final riderActive = riderActiveBookings.isEmpty ? null : riderActiveBookings.first;
+            final driverActive = driverActiveBookings.isEmpty ? null : driverActiveBookings.first;
             final useDriverBooking = _isDriver && driverActive != null;
             final activeBooking = useDriverBooking ? driverActive : riderActive;
             Widget content;
@@ -110,8 +114,10 @@ class _TransportPageState extends State<TransportPage> {
 }
 
 class _ActiveTripSheet extends StatefulWidget {
-  const _ActiveTripSheet({required this.booking, super.key});
+  const _ActiveTripSheet({required this.booking, this.isDriver = false, this.route, super.key});
   final TransportBooking booking;
+  final bool isDriver;
+  final RouteResult? route;
 
   @override
   State<_ActiveTripSheet> createState() => _ActiveTripSheetState();
@@ -119,11 +125,12 @@ class _ActiveTripSheet extends StatefulWidget {
 
 class _ActiveTripSheetState extends State<_ActiveTripSheet> {
   bool _cancelling = false;
+  bool _advancing = false;
 
   String get _title {
     switch (widget.booking.status) {
       case 'finding_driver': return 'Mencari driver';
-      case 'accepted': return 'Driver menuju pickup';
+      case 'accepted': return widget.isDriver ? 'Pergi ambil passenger' : 'Driver menuju pickup';
       case 'in_progress': return 'Dalam perjalanan';
       default: return 'Trip aktif';
     }
@@ -132,7 +139,7 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
   String get _subtitle {
     switch (widget.booking.status) {
       case 'finding_driver': return 'Khidma sedang mencari driver untuk perjalanan kau.';
-      case 'accepted': return 'Driver sedang menuju ke lokasi pickup. Bersedia ya.';
+      case 'accepted': return widget.isDriver ? 'Navigate ke lokasi pickup dan mulakan trip bila passenger dah naik.' : 'Driver sedang menuju ke lokasi pickup. Bersedia ya.';
       case 'in_progress': return 'Perjalanan sedang berlangsung ke destinasi.';
       default: return 'Status perjalanan kau akan dikemas kini di sini.';
     }
@@ -160,6 +167,40 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
       AppOverlay.error('Could not cancel booking', e.message);
     } finally {
       if (mounted) setState(() => _cancelling = false);
+    }
+  }
+
+  Future<void> _advanceTrip() async {
+    final b = widget.booking;
+    final starting = b.status == 'accepted';
+    if (!starting) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Selesaikan trip?'),
+          content: const Text('Pastikan passenger dah sampai destinasi.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Belum')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Ya, selesai')),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+    }
+    setState(() => _advancing = true);
+    try {
+      await AppOverlay.run(starting ? 'Starting trip...' : 'Completing trip...', () async {
+        if (starting) {
+          await BookingService().startTrip(b.id);
+        } else {
+          await BookingService().completeTrip(b.id);
+        }
+      });
+      if (mounted) await AppOverlay.success(starting ? 'Trip started' : 'Trip completed', starting ? 'Perjalanan dah bermula.' : 'Trip dah selesai.');
+    } on BookingException catch (e) {
+      if (mounted) await AppOverlay.error('Unable to update trip', e.message);
+    } finally {
+      if (mounted) setState(() => _advancing = false);
     }
   }
 
@@ -207,7 +248,7 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
                 child: const Row(children: [SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)), SizedBox(width: 10), Expanded(child: Text('Menunggu driver menerima booking...', style: TextStyle(fontWeight: FontWeight.w600)))]),
               )
             else ...[
-              PersonChip(userId: b.driverId!, subtitle: 'Driver Khidma'),
+              PersonChip(userId: widget.isDriver ? b.riderId : b.driverId!, subtitle: widget.isDriver ? 'Passenger' : 'Driver Khidma'),
               const SizedBox(height: 12),
               LiveDriverDistanceCard(driverId: b.driverId!, targetLat: targetLat, targetLng: targetLng),
             ],
@@ -221,6 +262,17 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
                 _ActiveTripLocationRow(icon: Icons.location_on, color: KhidmaColors.primary, label: 'Destination', location: b.destinationName),
               ]),
             ),
+            if (widget.isDriver && (b.status == 'accepted' || onTrip)) ...[
+              const SizedBox(height: 12),
+              NavigateButton(booking: b),
+              const SizedBox(height: 8),
+              SizedBox(width: double.infinity, child: FilledButton.icon(
+                onPressed: _advancing ? null : _advanceTrip,
+                icon: _advancing ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Icon(onTrip ? Icons.flag_rounded : Icons.play_arrow_rounded),
+                label: Text(_advancing ? 'Please wait...' : onTrip ? 'SELESAI TRIP' : 'MULA TRIP'),
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), backgroundColor: onTrip ? KhidmaColors.primary : kBlue),
+              )),
+            ],
             if (onTrip) ...[
               const SizedBox(height: 14),
               SosButton(referenceType: 'transport_booking', referenceId: b.id),
