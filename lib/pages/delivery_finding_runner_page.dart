@@ -38,7 +38,7 @@ class _DeliveryFindingRunnerPageState
           }
           switch (request.status) {
             case 'pending_payment':
-              return const Center(child: Text('Menunggu pembayaran...'));
+              return const Center(child: Text('Waiting for payment...'));
             case 'accepted':
             case 'purchased':
             case 'awaiting_approval':
@@ -46,7 +46,7 @@ class _DeliveryFindingRunnerPageState
             case 'completed':
               return _AcceptedView(request: request);
             case 'cancelled':
-              return const Center(child: Text('Request dibatalkan.'));
+              return const Center(child: Text('Request cancelled.'));
             default:
               return const _FindingRunnerView();
           }
