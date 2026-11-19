@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../services/fare_service.dart';
+import '../services/delivery_fare_service.dart';
 import '../widgets/khidma_design.dart';
 import 'delivery_request_page.dart';
 
@@ -130,7 +130,7 @@ class _Hero extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      'Fee from RM ${FareService.minimumFare.toStringAsFixed(2)}',
+                      'Fee from RM ${DeliveryFareService.minimumDeliveryFee.toStringAsFixed(2)}',
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
