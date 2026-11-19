@@ -57,7 +57,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
     _debounce = Timer(const Duration(milliseconds: 250), () {
       if (mounted) setState(() => _query = value.trim().toLowerCase());
     });
-    setState(() {}); // untuk update butang clear serta-merta
+    setState(() {}); // to update the clear button immediately
   }
 
   void _clearSearch() {
@@ -114,11 +114,11 @@ class _MarketplacePageState extends State<MarketplacePage> {
   String get _sortLabel {
     switch (_sort) {
       case _Sort.priceLow:
-        return 'Harga rendah';
+        return 'Low price';
       case _Sort.priceHigh:
-        return 'Harga tinggi';
+        return 'High price';
       case _Sort.newest:
-        return 'Terbaru';
+        return 'Newest';
     }
   }
 
@@ -224,7 +224,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
                     onChanged: _onSearchChanged,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      hintText: 'Cari barang, kategori, lokasi...',
+                      hintText: 'Search items, categories, locations...',
                       prefixIcon: const Icon(Icons.search_rounded),
                       suffixIcon: _searchController.text.isEmpty
                           ? null
@@ -305,7 +305,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
                             Expanded(
                               child: Text(
                                 _hasFilter
-                                    ? '${listings.length} barang dijumpai'
+                                    ? '${listings.length} items found'
                                     : 'Fresh on campus',
                                 style: Theme.of(context).textTheme.titleMedium
                                     ?.copyWith(
@@ -495,7 +495,7 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              hasFilter ? 'Tiada barang dijumpai' : 'Belum ada barang',
+              hasFilter ? 'No items found' : 'No listings yet',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
@@ -503,8 +503,8 @@ class _EmptyState extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               hasFilter
-                  ? 'Cuba kata kunci lain atau tukar kategori.'
-                  : 'Jadi orang pertama yang jual sesuatu.',
+                  ? 'Try another keyword or category.'
+                  : 'Be the first to list an item.',
               textAlign: TextAlign.center,
               style: TextStyle(color: KhidmaColors.mutedInk),
             ),
@@ -513,7 +513,7 @@ class _EmptyState extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: onReset,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Reset carian'),
+                label: const Text('Reset search'),
               ),
             ],
           ],
