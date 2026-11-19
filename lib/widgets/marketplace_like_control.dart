@@ -78,27 +78,20 @@ class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
         await _service.setLiked(widget.listingId, target);
         applied = target;
       }
-      final snapshot = await _service.getLikeSnapshot(widget.listingId);
+    } catch (_) {
       if (!mounted) return;
       setState(() {
-        _serverCount = snapshot['count'] as int;
-        _serverLiked = snapshot['liked'] as bool;
+        _desiredLiked = _serverLiked;
         _optimisticCount = null;
-        _desiredLiked = null;
-      });
-    } catch (error) {
-      if (!mounted) return;
-      final snapshot = await _service.getLikeSnapshot(widget.listingId);
-      if (!mounted) return;
-      setState(() {
-        _serverCount = snapshot['count'] as int;
-        _serverLiked = snapshot['liked'] as bool;
-        _optimisticCount = null;
-        _desiredLiked = null;
       });
       await AppOverlay.error('Like belum berjaya', 'Cuba lagi sebentar.');
     } finally {
-      if (mounted) setState(() => _working = false);
+      if (mounted) {
+        setState(() {
+          _working = false;
+          if (_desiredLiked == _serverLiked) _desiredLiked = null;
+        });
+      }
     }
   }
 
