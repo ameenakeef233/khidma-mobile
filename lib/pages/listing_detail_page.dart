@@ -116,7 +116,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Hantar ke mana?',
+                'Where should it be delivered?',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 16),
@@ -145,7 +145,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
     try {
       if (listing.pickupLat == null || listing.pickupLng == null) {
         throw const MarketplaceException(
-          'Penjual belum setup lokasi pickup untuk delivery.',
+          'The seller has not set a pickup location for delivery.',
         );
       }
 
@@ -168,7 +168,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
       if (activeCount == 0 && mounted) {
         await AppOverlay.warning(
           'No drivers online',
-          'Delivery request boleh diteruskan, tetapi mungkin mengambil masa untuk diterima.',
+          'You can continue with the delivery request, but it may take longer to be accepted.',
         );
       }
 
@@ -190,7 +190,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
           );
           final uri = Uri.parse(url);
           if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-            throw const PaymentException('Tidak dapat membuka pautan bayaran.');
+            throw const PaymentException('Unable to open the payment link.');
           }
           return created;
         },
@@ -213,7 +213,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
     } on PaymentException catch (error) {
       if (mounted) await AppOverlay.error('Unable to open payment', error.message);
     } catch (error) {
-      if (mounted) await AppOverlay.error('Something went wrong', 'Ralat: $error');
+      if (mounted) await AppOverlay.error('Something went wrong', 'Error: $error');
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -410,7 +410,7 @@ class _SellerOrdersSection extends StatelessWidget {
         final orders = snapshot.data!;
         if (orders.isEmpty) {
           return Text(
-            'Belum ada pembeli berminat.',
+            'No interested buyers yet.',
             style: TextStyle(color: KhidmaColors.mutedInk),
           );
         }
@@ -555,21 +555,21 @@ class _DealMethodInfo extends StatelessWidget {
       case 'delivery':
         title = 'Delivery (Khidma)';
         subtitle =
-            'Boleh bayar online, runner Khidma akan ambil & hantar barang.';
+            'Pay online and a Khidma runner will collect and deliver the item.';
         icon = Icons.delivery_dining_outlined;
         break;
       case 'cod':
         title = 'Cash on Delivery';
         subtitle = (listing.codFee == null || listing.codFee == 0)
-            ? 'Bayar tunai bila barang sampai. Tiada fee tambahan.'
-            : 'Bayar tunai bila barang sampai. Fee COD: RM ${listing.codFee!.toStringAsFixed(2)}.';
+            ? 'Pay cash when the item arrives. No additional fee.'
+            : 'Pay cash when the item arrives. COD fee: RM ${listing.codFee!.toStringAsFixed(2)}.';
         icon = Icons.payments_outlined;
         break;
       default:
         title = 'Meetup';
         subtitle = (listing.meetupInfo?.isNotEmpty ?? false)
             ? listing.meetupInfo!
-            : 'Hubungi penjual untuk atur tempat jumpa.';
+            : 'Contact the seller to arrange a meetup.';
         icon = Icons.handshake_outlined;
     }
 
