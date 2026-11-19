@@ -77,25 +77,40 @@ class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
     if (_working) return;
     _working = true;
     try {
-      bool applied = _appliedLiked;
-      while (_desiredLiked != null && _desiredLiked != applied) {
-        final target = _desiredLiked!;
-        await _service.setLiked(widget.listingId, target);
-        applied = target;
-        _appliedLiked = target;
-      }
-      try {
-        final snapshot = await _service.getLikeSnapshot(widget.listingId);
+      while (_desiredLiked != null) {
+        bool applied = _appliedLiked;
+        while (_desiredLiked != null && _desiredLiked != applied) {
+          final target = _desiredLiked!;
+          await _service.setLiked(widget.listingId, target);
+          applied = target;
+          _appliedLiked = target;
+        }
+
+        Map<String, Object>? snapshot;
+        try {
+          snapshot = await _service.getLikeSnapshot(widget.listingId);
+        } catch (_) {
+          // If realtime is available, it can reconcile the optimistic state.
+        }
         if (!mounted) return;
+        if (snapshot == null) {
+          if (_desiredLiked == _appliedLiked) break;
+          continue;
+        }
+        final count = snapshot['count'] as int;
+        final liked = snapshot['liked'] as bool;
         setState(() {
-          _serverCount = snapshot['count'] as int;
-          _serverLiked = snapshot['liked'] as bool;
-          _appliedLiked = _serverLiked;
-          _optimisticCount = null;
-          _desiredLiked = null;
+          _serverCount = count;
+          _serverLiked = liked;
+          _appliedLiked = liked;
+          if (_desiredLiked == liked) {
+            _optimisticCount = null;
+            _desiredLiked = null;
+          } else {
+            _optimisticCount = count + (_desiredLiked! ? 1 : -1);
+          }
         });
-      } catch (_) {
-        // Realtime streams will reconcile the optimistic state if refresh fails.
+        if (_desiredLiked == null) break;
       }
     } catch (_) {
       if (!mounted) return;
