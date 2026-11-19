@@ -328,7 +328,7 @@ class _DeliveryJobsTab extends StatelessWidget {
             final items = snapshot.data!;
             if (items.isEmpty) {
               return const _Empty(
-                'Belum ada job.',
+                'No jobs yet.',
                 icon: Icons.work_outline,
               );
             }
