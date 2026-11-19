@@ -159,16 +159,16 @@ class _DriverJobCardState extends State<_DriverJobCard> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Selesaikan trip?'),
-          content: const Text('Pastikan passenger dah sampai di destinasi.'),
+          title: const Text('Complete trip?'),
+          content: const Text('Make sure the passenger has arrived at the destination.'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Belum'),
+              child: const Text('Not yet'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Ya, selesai'),
+              child: const Text('Yes, complete'),
             ),
           ],
         ),
@@ -198,7 +198,7 @@ class _DriverJobCardState extends State<_DriverJobCard> {
     final starting = b.status == 'accepted';
 
     return TripCardShell(
-      title: starting ? 'Pergi ambil passenger' : 'Dalam perjalanan',
+      title: starting ? 'Head to pickup' : 'On the way',
       color: starting ? Colors.green : kBlue,
       fare: b.fare,
       status: b.status,
@@ -230,7 +230,7 @@ class _DriverJobCardState extends State<_DriverJobCard> {
                 : Icon(
                     starting ? Icons.play_arrow_rounded : Icons.flag_rounded,
                   ),
-            label: Text(starting ? 'MULA TRIP' : 'SELESAI TRIP'),
+            label: Text(starting ? 'START TRIP' : 'COMPLETE TRIP'),
             style: FilledButton.styleFrom(
               backgroundColor: starting ? kBlue : kGreen,
               minimumSize: const Size.fromHeight(52),
@@ -266,7 +266,7 @@ class _NewBookingCardState extends State<_NewBookingCard> {
     } on BookingException catch (e) {
       _toast(e.message);
     } catch (_) {
-      _toast('Gagal terima booking.');
+      _toast('Failed to accept booking.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
