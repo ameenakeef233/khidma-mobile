@@ -739,7 +739,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     if (_pickup == null || _destination == null || _route == null) return;
     setState(() => _isBooking = true);
     try {
-      final fare = DeliveryFareService.serviceFee(_route!.distanceKm, _category);
+      final fare = FareService.estimate(_route!.distanceKm);
       await AppOverlay.run(
         'Requesting your ride...',
         () => _bookingService.createBooking(
