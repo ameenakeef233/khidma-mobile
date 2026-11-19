@@ -130,19 +130,19 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
 
   String get _title {
     switch (widget.booking.status) {
-      case 'finding_driver': return 'Mencari driver';
+      case 'finding_driver': return 'Finding a driver';
       case 'accepted': return widget.isDriver ? 'Heading to pick up passenger' : 'Driver is heading to pickup';
-      case 'in_progress': return 'Dalam perjalanan';
+      case 'in_progress': return 'On the way';
       default: return 'Trip aktif';
     }
   }
 
   String get _subtitle {
     switch (widget.booking.status) {
-      case 'finding_driver': return 'Khidma sedang mencari driver untuk perjalanan kau.';
-      case 'accepted': return widget.isDriver ? 'Navigate ke lokasi pickup dan mulakan trip bila passenger dah naik.' : 'Driver sedang menuju ke lokasi pickup. Bersedia ya.';
+      case 'finding_driver': return 'Khidma is finding a driver for your trip.';
+      case 'accepted': return widget.isDriver ? 'Navigate to the pickup location and start the trip once the passenger is onboard.' : 'The driver is heading to the pickup location. Please be ready.';
       case 'in_progress': return 'Perjalanan sedang berlangsung ke destinasi.';
-      default: return 'Status perjalanan kau akan dikemas kini di sini.';
+      default: return 'Your trip status will be updated here.';
     }
   }
 
@@ -150,13 +150,13 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Batalkan booking?'),
+        title: const Text('Cancel booking?'),
         content: Text(widget.booking.status == 'accepted'
-            ? 'Driver sedang menuju ke pickup. Kau pasti nak batalkan?'
-            : 'Kami akan hentikan pencarian driver.'),
+            ? 'The driver is heading to pickup. Are you sure you want to cancel?'
+            : 'We will stop looking for a driver.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Tak jadi')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Ya, batal')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep booking')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Yes, cancel')),
         ],
       ),
     );
@@ -178,11 +178,11 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Selesaikan trip?'),
+          title: const Text('Complete trip?'),
           content: const Text('Pastikan passenger dah sampai destinasi.'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Ya, selesai')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Yes, complete')),
           ],
         ),
       );
@@ -197,7 +197,7 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
           await BookingService().completeTrip(b.id);
         }
       });
-      if (mounted) await AppOverlay.success(starting ? 'Trip started' : 'Trip completed', starting ? 'Perjalanan dah bermula.' : 'Trip dah selesai.');
+      if (mounted) await AppOverlay.success(starting ? 'Trip started' : 'Trip completed', starting ? 'Your trip has started.' : 'Your trip is complete.');
     } on BookingException catch (e) {
       if (mounted) await AppOverlay.error('Unable to update trip', e.message);
     } finally {
@@ -260,7 +260,7 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
               Container(
                 padding: const EdgeInsets.all(13),
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-                child: const Row(children: [SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)), SizedBox(width: 10), Expanded(child: Text('Menunggu driver menerima booking...', style: TextStyle(fontWeight: FontWeight.w600)))]),
+                child: const Row(children: [SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)), SizedBox(width: 10), Expanded(child: Text('Waiting for a driver to accept your booking...', style: TextStyle(fontWeight: FontWeight.w600)))]),
               )
             else ...[
               PersonChip(userId: widget.isDriver ? b.riderId : b.driverId!, subtitle: widget.isDriver ? 'Passenger' : 'Driver Khidma'),
@@ -284,7 +284,7 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
               SizedBox(width: double.infinity, child: FilledButton.icon(
                 onPressed: _advancing ? null : _advanceTrip,
                 icon: _advancing ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Icon(onTrip ? Icons.flag_rounded : Icons.play_arrow_rounded),
-                label: Text(_advancing ? 'Please wait...' : onTrip ? 'SELESAI TRIP' : 'MULA TRIP'),
+                label: Text(_advancing ? 'Please wait...' : onTrip ? 'COMPLETE TRIP' : 'START TRIP'),
                 style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), backgroundColor: onTrip ? KhidmaColors.primary : kBlue),
               )),
             ],
@@ -383,7 +383,7 @@ class _TransportHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'GERAKAN',
+          'TRIP',
           style: Theme.of(context).textTheme.labelLarge?.copyWith(
             color: KhidmaColors.primary,
             fontWeight: FontWeight.w900,
@@ -1346,10 +1346,10 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                                         const SizedBox(width: 8),
                                         _SummaryTile(icon: Icons.schedule, label: 'Time', value: formatDuration(_route!.duration)),
                                         const SizedBox(width: 8),
-                                        _SummaryTile(icon: Icons.payments_outlined, label: 'Fare', value: 'RM ${DeliveryFareService.serviceFee(_route!.distanceKm, _category).toStringAsFixed(2)}', highlight: true),
+                                        _SummaryTile(icon: Icons.payments_outlined, label: 'Fare', value: 'RM ${FareService.estimate(_route!.distanceKm).toStringAsFixed(2)}', highlight: true),
                                       ])
                                     else
-                                      const _RouteMessage(message: 'Pilih pickup dan destination untuk lihat anggaran.'),
+                                      const _RouteMessage(message: 'Select pickup and destination to see an estimate.'),
                                     const SizedBox(height: 10),
                                     SizedBox(
                                       width: double.infinity,
@@ -1918,7 +1918,7 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
       _routeError = null;
     });
     try {
-      final fare = FareService.estimate(_route!.distanceKm);
+      final fare = DeliveryFareService.serviceFee(_route!.distanceKm, _category);
       final requestId = await _deliveryService.createRequest(
         pickupName: _pickup!.name,
         pickupLat: _pickup!.latitude,
@@ -2049,7 +2049,7 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
               borderRadius: KhidmaLayout.smallRadius,
             ),
             child: Text(
-              'Distance: ${_route!.distanceKm.toStringAsFixed(1)} km · Estimated service fee: RM ${FareService.estimate(_route!.distanceKm).toStringAsFixed(2)}',
+              'Distance: ${_route!.distanceKm.toStringAsFixed(1)} km · Estimated service fee: RM ${DeliveryFareService.serviceFee(_route!.distanceKm, _category).toStringAsFixed(2)}',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
