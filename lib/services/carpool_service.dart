@@ -128,6 +128,7 @@ class CarpoolService {
 
   Future<void> updateRide({
     required String rideId,
+    required int expectedTotalSeats,
     required String pickupName,
     required double pickupLat,
     required double pickupLng,
@@ -151,15 +152,35 @@ class CarpoolService {
             'destination_lng': destinationLng,
             'departure_at': departureAt.toUtc().toIso8601String(),
             'total_seats': totalSeats,
+            'seats_remaining': totalSeats,
             'price_per_seat': pricePerSeat,
             'notes': notes,
           })
           .eq('id', rideId)
           .eq('driver_id', _client.auth.currentUser?.id ?? '')
           .eq('status', 'open')
+          .eq('total_seats', expectedTotalSeats)
+          .eq('seats_remaining', expectedTotalSeats)
           .select('id');
       if (changed.isEmpty) {
-        throw const CarpoolException('Ride is no longer available for editing or cancellation.');
+        throw const CarpoolException('Ride availability changed. Reopen the ride to edit its latest details.');
+      }
+    } on PostgrestException catch (error) {
+      throw CarpoolException(error.message);
+    }
+  }
+
+  Future<void> updateRideNotes(String rideId, String? notes) async {
+    try {
+      final changed = await _client
+          .from('carpool_rides')
+          .update({'notes': notes})
+          .eq('id', rideId)
+          .eq('driver_id', _client.auth.currentUser?.id ?? '')
+          .inFilter('status', ['open', 'full'])
+          .select('id');
+      if (changed.isEmpty) {
+        throw const CarpoolException('This ride can no longer be edited.');
       }
     } on PostgrestException catch (error) {
       throw CarpoolException(error.message);
