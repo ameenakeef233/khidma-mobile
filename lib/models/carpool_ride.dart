@@ -6,6 +6,8 @@ class CarpoolRide {
     required this.pickupLat,
     required this.pickupLng,
     required this.destinationName,
+    this.destinationLat = 0,
+    this.destinationLng = 0,
     required this.departureAt,
     required this.totalSeats,
     required this.seatsRemaining,
@@ -21,6 +23,8 @@ class CarpoolRide {
   final double pickupLat;
   final double pickupLng;
   final String destinationName;
+  final double destinationLat;
+  final double destinationLng;
   final DateTime departureAt;
   final int totalSeats;
   final int seatsRemaining;
@@ -53,6 +57,8 @@ class CarpoolRide {
       pickupLat: (map['pickup_lat'] as num?)?.toDouble() ?? 0,
       pickupLng: (map['pickup_lng'] as num?)?.toDouble() ?? 0,
       destinationName: map['destination_name'] as String? ?? '',
+      destinationLat: (map['destination_lat'] as num?)?.toDouble() ?? 0,
+      destinationLng: (map['destination_lng'] as num?)?.toDouble() ?? 0,
       departureAt: DateTime.parse(map['departure_at'] as String),
       totalSeats: map['total_seats'] as int? ?? 0,
       seatsRemaining: map['seats_remaining'] as int? ?? 0,
