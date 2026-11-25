@@ -60,6 +60,9 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
     _notesController = TextEditingController(text: widget.ride.notes ?? '');
   }
 
+  bool get _notesOnly => widget.ride.seatsRemaining != widget.ride.totalSeats ||
+      widget.ride.status == 'full';
+
   int get _seats => int.tryParse(_seatsController.text.trim()) ?? 0;
 
   double get _oldTotal => widget.ride.pricePerSeat * widget.ride.totalSeats;
@@ -146,9 +149,10 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
   }
 
   Future<void> _submit() async {
+    if (_isSubmitting) return;
     final seats = _seats;
     final perSeat = _perSeat(seats);
-    if (!_hasCoords(_pickup) || !_hasCoords(_destination) || seats <= 0 || perSeat == null || _routeLoading) {
+    if (!_notesOnly && (!_hasCoords(_pickup) || !_hasCoords(_destination) || seats <= 0 || perSeat == null || _routeLoading)) {
       setState(() => _error = 'Please complete all fields and wait for the fare.');
       return;
     }
@@ -159,8 +163,13 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
     });
 
     try {
+      if (_notesOnly) {
+        await _carpoolService.updateRideNotes(widget.ride.id,
+            _notesController.text.trim().isEmpty ? null : _notesController.text.trim());
+      } else {
       await _carpoolService.updateRide(
         rideId: widget.ride.id,
+        expectedTotalSeats: widget.ride.totalSeats,
         pickupName: _pickup!.name,
         pickupLat: _pickup!.latitude,
         pickupLng: _pickup!.longitude,
@@ -174,6 +183,7 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
             ? null
             : _notesController.text.trim(),
       );
+      }
       if (mounted) {
         await AppOverlay.success('Ride updated', 'Your carpool ride details have been saved.');
         if (mounted) Navigator.pop(context);
@@ -196,8 +206,8 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
   Widget build(BuildContext context) {
     final seats = _seats;
     final perSeat = _perSeat(seats);
-    final canSave = !_isSubmitting && !_routeLoading && seats > 0 &&
-        perSeat != null && _hasCoords(_pickup) && _hasCoords(_destination);
+    final canSave = !_isSubmitting && (_notesOnly || (!_routeLoading && seats > 0 &&
+        perSeat != null && _hasCoords(_pickup) && _hasCoords(_destination)));
 
     return Scaffold(
       appBar: AppBar(title: const Text('Edit Ride')),
@@ -207,6 +217,12 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (_notesOnly)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 16),
+                child: Text('Passengers have joined. Only notes can be edited.'),
+              ),
+            if (!_notesOnly) ...[
             LocationAutocompleteField(
               label: 'Pickup location',
               icon: Icons.my_location_rounded,
@@ -258,7 +274,7 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: const InputDecoration(
-                labelText: 'Seats available',
+                labelText: 'Total seats',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -271,6 +287,7 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
               error: _routeError,
             ),
             const SizedBox(height: 15),
+            ],
             TextField(
               controller: _notesController,
               maxLines: 2,
