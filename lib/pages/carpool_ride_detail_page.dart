@@ -389,6 +389,17 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                   ),
                   const SizedBox(height: 16),
                 ],
+                if (ride.status == 'full') ...[
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Edit notes'),
+                    onPressed: _isBusy ? null : () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => EditCarpoolRidePage(ride: ride)),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 _DriverRequestsSection(
                   rideId: ride.id,
                   carpoolService: _carpoolService,
