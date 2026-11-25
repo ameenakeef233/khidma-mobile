@@ -32,6 +32,7 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
   bool _locationChanged = false;
   double? _distanceKm; // hanya ada bila lokasi diubah
   bool _routeLoading = false;
+  int _routeRequest = 0;
   String? _routeError;
   bool _isSubmitting = false;
   String? _error;
@@ -71,9 +72,11 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
       l != null && !(l.latitude == 0 && l.longitude == 0);
 
   Future<void> _updateRoute() async {
+    final request = ++_routeRequest;
     if (!_hasCoords(_pickup) || !_hasCoords(_destination)) {
       setState(() {
         _distanceKm = null;
+        _routeLoading = false;
         _routeError = 'Please select both pickup and destination again to recalculate the fare.';
       });
       return;
@@ -88,11 +91,17 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
         pickup: _pickup!,
         destination: _destination!,
       );
-      if (mounted) setState(() => _distanceKm = r.distanceKm);
+      if (mounted && request == _routeRequest) {
+        setState(() => _distanceKm = r.distanceKm);
+      }
     } on RoutesException catch (e) {
-      if (mounted) setState(() => _routeError = e.message);
+      if (mounted && request == _routeRequest) {
+        setState(() => _routeError = e.message);
+      }
     } finally {
-      if (mounted) setState(() => _routeLoading = false);
+      if (mounted && request == _routeRequest) {
+        setState(() => _routeLoading = false);
+      }
     }
   }
 
@@ -110,22 +119,27 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
           ? null
           : FareService.carpoolPerSeat(_distanceKm!, seats);
     }
+    if (seats == widget.ride.totalSeats) return widget.ride.pricePerSeat;
     return double.parse((_oldTotal / seats).toStringAsFixed(2));
   }
 
   Future<void> _pickDateTime() async {
+    final now = DateTime.now();
+    final lastDate = now.add(const Duration(days: 30));
+    final initialDate = _departureAt.isBefore(now) ? now :
+        (_departureAt.isAfter(lastDate) ? lastDate : _departureAt);
     final pickedDate = await showDatePicker(
       context: context,
-      initialDate: _departureAt,
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 30)),
+      initialDate: initialDate,
+      firstDate: now,
+      lastDate: lastDate,
     );
     if (pickedDate == null || !mounted) return;
     final pickedTime = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(_departureAt),
     );
-    if (pickedTime == null) return;
+    if (pickedTime == null || !mounted) return;
     setState(() {
       _departureAt = DateTime(
         pickedDate.year,
@@ -153,6 +167,10 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
     final seats = _seats;
     final perSeat = _perSeat(seats);
     final notesOnly = _notesOnly;
+    if (!notesOnly && !_departureAt.isAfter(DateTime.now())) {
+      setState(() => _error = 'Choose a departure time in the future.');
+      return;
+    }
     if (!notesOnly && (!_hasCoords(_pickup) || !_hasCoords(_destination) || seats <= 0 || perSeat == null || _routeLoading)) {
       setState(() => _error = 'Please complete all fields and wait for the fare.');
       return;
