@@ -10,6 +10,7 @@ import '../services/carpool_service.dart';
 import '../services/delivery_service.dart';
 import '../services/marketplace_service.dart';
 import '../widgets/khidma_design.dart';
+import '../widgets/trip_ui.dart' show fmtDateTime;
 import 'booking_detail_page.dart';
 import 'carpool_ride_detail_page.dart';
 import 'delivery_detail_page.dart';
@@ -79,7 +80,7 @@ class MyActivityPage extends StatelessWidget {
         body: TabBarView(
           children: [
             _RidesTab(),
-            _CarpoolTab(),
+            CarpoolActivityTab(),
             _DeliveryTab(),
             const _MarketTab(),
           ],
@@ -128,8 +129,9 @@ class _RidesTab extends StatelessWidget {
 }
 
 // ---------------- CARPOOL ----------------
-class _CarpoolTab extends StatelessWidget {
-  final _service = CarpoolService();
+class CarpoolActivityTab extends StatelessWidget {
+  CarpoolActivityTab({super.key, CarpoolService? service}) : _service = service ?? CarpoolService();
+  final CarpoolService _service;
 
   @override
   Widget build(BuildContext context) {
@@ -140,23 +142,24 @@ class _CarpoolTab extends StatelessWidget {
         return _SplitList<CarpoolBooking>(
           items: snapshot.data!,
           isPast: (b) => _isPast(b.status),
-          emptyText: 'Tiada carpool lagi.',
+          emptyText: 'No carpool journeys yet.',
+          ongoingEmptyText: 'No ongoing journeys.',
           emptyIcon: Icons.groups_outlined,
-          builder: (booking) => FutureBuilder<CarpoolRide?>(
-            future: _service.getRide(booking.rideId),
+          builder: (booking) => StreamBuilder<CarpoolRide?>(
+            stream: _service.watchRide(booking.rideId),
             builder: (context, rideSnap) {
               final ride = rideSnap.data;
               return _ActivityCard(
                 pickup: ride?.pickupName ?? '...',
                 destination: ride?.destinationName ?? '...',
-                statusLabel: booking.status,
-                statusColor: _statusColor(booking.status),
+                statusLabel: (ride?.journeyStatus(booking.status) ?? booking.status).replaceAll('_', ' '),
+                statusColor: _statusColor(ride?.journeyStatus(booking.status) ?? booking.status),
                 price: ride == null
                     ? null
                     : 'RM ${ride.pricePerSeat.toStringAsFixed(2)}',
                 meta: ride == null
                     ? null
-                    : '${_fmt(ride.departureAt)} · ${booking.seatsRequested} seat · ${booking.paymentStatus == 'paid' ? 'Paid' : 'Unpaid'}',
+                    : '${fmtDateTime(ride.departureAt)} · ${booking.seatsRequested} seat · ${booking.paymentStatus == 'paid' ? 'Paid' : 'Unpaid'}',
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -345,6 +348,7 @@ class _SplitList<T> extends StatelessWidget {
     required this.builder,
     required this.emptyText,
     required this.emptyIcon,
+    this.ongoingEmptyText = 'Tiada yang sedang berjalan.',
   });
 
   final List<T> items;
@@ -352,6 +356,7 @@ class _SplitList<T> extends StatelessWidget {
   final Widget Function(T) builder;
   final String emptyText;
   final IconData emptyIcon;
+  final String ongoingEmptyText;
 
   @override
   Widget build(BuildContext context) {
@@ -368,7 +373,7 @@ class _SplitList<T> extends StatelessWidget {
       children: [
         _SectionLabel('Ongoing', count: ongoing.length),
         if (ongoing.isEmpty)
-          const _Empty('Tiada yang sedang berjalan.', icon: Icons.hourglass_empty)
+          _Empty(ongoingEmptyText, icon: Icons.hourglass_empty)
         else
           ...ongoing.map(builder),
         if (past.isNotEmpty) ...[

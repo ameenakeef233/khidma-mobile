@@ -53,7 +53,7 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
       latitude: 0,
       longitude: 0,
     );
-    _departureAt = widget.ride.departureAt;
+    _departureAt = widget.ride.departureAt.toLocal();
     _seatsController = TextEditingController(
       text: widget.ride.totalSeats.toString(),
     )..addListener(() => setState(() {}));

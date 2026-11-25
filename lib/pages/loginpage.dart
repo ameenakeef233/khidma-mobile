@@ -18,8 +18,6 @@ class _LoginPageState extends State<LoginPage> {
   bool _isLoading = false;
   String? _error;
 
-
-
   Future<void> _quickLogin(String email) async {
     _emailController.text = email;
     _passwordController.text = 'test123';
@@ -51,7 +49,9 @@ class _LoginPageState extends State<LoginPage> {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'An unexpected error occurred. Please try again.');
+        setState(
+          () => _error = 'An unexpected error occurred. Please try again.',
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -69,95 +69,108 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('KHIDMA Login')),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              'Welcome to KHIDMA',
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+      body: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - 48).clamp(0, double.infinity),
             ),
-            const SizedBox(height: 30),
-            TextField(
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 15),
-            TextField(
-              controller: _passwordController,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Password',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(_error!, style: const TextStyle(color: Colors.red)),
-            ],
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _isLoading ? null : _login,
-                child: _isLoading
-                    ? const SizedBox(
-                        height: 18,
-                        width: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Login'),
-              ),
-            ),
-            TextButton(
-              onPressed: _isLoading
-                  ? null
-                  : () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const RegisterPage()),
-                      );
-                    },
-              child: const Text('Create an account'),
-            ),
-            const SizedBox(height: 24),
-            const Divider(),
-            const SizedBox(height: 8),
-            const Text('Quick Login (Testing)', style: TextStyle(color: Colors.grey)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _QuickLoginChip(
-                  label: 'User 1',
-                  onTap: () => _quickLogin('user1@khidma.com'),
+                const Text(
+                  'Welcome to KHIDMA',
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
                 ),
-                _QuickLoginChip(
-                  label: 'User 2',
-                  onTap: () => _quickLogin('user2@khidma.com'),
+                const SizedBox(height: 30),
+                TextField(
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-                _QuickLoginChip(
-                  label: 'Driver 1',
-                  onTap: () => _quickLogin('driver1@khidma.com'),
+                const SizedBox(height: 15),
+                TextField(
+                  controller: _passwordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Password',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-                _QuickLoginChip(
-                  label: 'Driver 2',
-                  onTap: () => _quickLogin('driver2@khidma.com'),
+                if (_error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(_error!, style: const TextStyle(color: Colors.red)),
+                ],
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _isLoading ? null : _login,
+                    child: _isLoading
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text('Login'),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _isLoading
+                      ? null
+                      : () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const RegisterPage(),
+                            ),
+                          );
+                        },
+                  child: const Text('Create an account'),
+                ),
+                const SizedBox(height: 24),
+                const Divider(),
+                const SizedBox(height: 8),
+                const Text(
+                  'Quick Login (Testing)',
+                  style: TextStyle(color: Colors.grey),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _QuickLoginChip(
+                      label: 'User 1',
+                      onTap: () => _quickLogin('user1@khidma.com'),
+                    ),
+                    _QuickLoginChip(
+                      label: 'User 2',
+                      onTap: () => _quickLogin('user2@khidma.com'),
+                    ),
+                    _QuickLoginChip(
+                      label: 'Driver 1',
+                      onTap: () => _quickLogin('driver1@khidma.com'),
+                    ),
+                    _QuickLoginChip(
+                      label: 'Driver 2',
+                      onTap: () => _quickLogin('driver2@khidma.com'),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
+
 class _QuickLoginChip extends StatelessWidget {
   const _QuickLoginChip({required this.label, required this.onTap});
   final String label;

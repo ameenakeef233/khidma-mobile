@@ -21,6 +21,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../services/driver_status_service.dart';
 import '../models/carpool_ride.dart';
+import '../models/carpool_booking.dart';
 import '../services/auth_service.dart';
 import '../services/carpool_service.dart';
 import 'carpool_ride_detail_page.dart';
@@ -1733,7 +1734,7 @@ class _CarpoolModeState extends State<_CarpoolMode> {
       children: [
         Row(
           children: [
-            const Expanded(child: SectionHeader(title: 'Available rides')),
+            Expanded(child: SectionHeader(title: _isDriver ? 'My rides' : 'Available rides')),
             if (_isDriver)
               TextButton.icon(
                 onPressed: () async {
@@ -1750,8 +1751,36 @@ class _CarpoolModeState extends State<_CarpoolMode> {
           ],
         ),
         const SizedBox(height: 6),
-        const Text('Find a seat with students heading your way.'),
+        Text(_isDriver ? 'Manage your posted rides and view their history.' : 'Find a seat with students heading your way.'),
         const SizedBox(height: 16),
+        if (!_isDriver)
+          StreamBuilder<List<CarpoolBooking>>(
+            stream: _carpoolService.watchMyBookingsAsRider(),
+            builder: (context, snapshot) => Column(
+              children: [
+                for (final booking in snapshot.data ?? <CarpoolBooking>[])
+                  if (booking.status == 'accepted')
+                    StreamBuilder<CarpoolRide?>(
+                      stream: _carpoolService.watchRide(booking.rideId),
+                      builder: (context, rideSnapshot) {
+                        final ride = rideSnapshot.data;
+                        if (ride == null || ride.isFinished) return const SizedBox.shrink();
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Your journey', style: TextStyle(fontWeight: FontWeight.w700)),
+                            CarpoolRideCard(
+                              ride: ride,
+                              onTap: () => Navigator.push(context, MaterialPageRoute(
+                                builder: (_) => CarpoolRideDetailPage(rideId: ride.id))),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+              ],
+            ),
+          ),
         StreamBuilder<List<CarpoolRide>>(
           stream: _isDriver
               ? _carpoolService.watchMyRidesAsDriver()

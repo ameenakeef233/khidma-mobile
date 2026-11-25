@@ -16,41 +16,54 @@ import 'edit_carpool_ride_page.dart';
 import '../widgets/trip_ui.dart';
 
 class CarpoolRideDetailPage extends StatefulWidget {
-  const CarpoolRideDetailPage({super.key, required this.rideId});
+  const CarpoolRideDetailPage({super.key, required this.rideId, this.carpoolService});
 
   final String rideId;
+  final CarpoolService? carpoolService;
 
   @override
   State<CarpoolRideDetailPage> createState() => _CarpoolRideDetailPageState();
 }
 
 class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
-  final _carpoolService = CarpoolService();
+  late final _carpoolService = widget.carpoolService ?? CarpoolService();
   final _profileService = ProfileService();
   final _paymentService = PaymentService();
   bool _isBusy = false;
+  late final _rideStream = _carpoolService.watchRide(widget.rideId);
 
   String? get _myId => Supabase.instance.client.auth.currentUser?.id;
 
-  String _formatDateTime(DateTime dt) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mac',
-      'Apr',
-      'Mei',
-      'Jun',
-      'Jul',
-      'Ogo',
-      'Sep',
-      'Okt',
-      'Nov',
-      'Dis',
-    ];
-    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-    final period = dt.hour >= 12 ? 'PM' : 'AM';
-    final minute = dt.minute.toString().padLeft(2, '0');
-    return '${dt.day} ${months[dt.month - 1]} · $hour12:$minute $period';
+  Future<void> _changeJourney(CarpoolRide ride) async {
+    if (_isBusy) return;
+    setState(() => _isBusy = true);
+    final starting = ride.canStart;
+    final action = starting ? 'Start' : 'Complete';
+    try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text('$action trip?'),
+          content: Text(starting
+              ? 'Passengers can no longer join or leave once the trip starts.'
+              : 'Mark this journey and its confirmed passenger bookings as completed? Payment status will not change.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text('$action Trip')),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+      await AppOverlay.run(starting ? 'Starting trip...' : 'Completing trip...',
+          () => starting ? _carpoolService.startRide(ride.id) : _carpoolService.completeRide(ride.id));
+      if (mounted) await AppOverlay.success(starting ? 'Trip started' : 'Trip completed');
+    } on CarpoolException catch (error) {
+      if (mounted) await AppOverlay.error('Unable to update trip', error.message);
+    } catch (_) {
+      if (mounted) await AppOverlay.error('Unable to update trip', 'Please check your connection and try again.');
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
   }
 
   Future<void> _requestSeats(CarpoolRide ride) async {
@@ -165,7 +178,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
       backgroundColor: KhidmaColors.background,
       appBar: AppBar(title: const Text('Ride details')),
       body: StreamBuilder<CarpoolRide?>(
-        stream: _carpoolService.watchRide(widget.rideId),
+        stream: _rideStream,
         builder: (context, rideSnapshot) {
           final ride = rideSnapshot.data;
           if (ride == null) {
@@ -220,7 +233,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                     child: _InfoTile(
                       icon: Icons.schedule,
                       label: 'Departure',
-                      value: _formatDateTime(ride.departureAt),
+                      value: fmtDateTime(ride.departureAt),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -262,7 +275,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                         const Spacer(),
                         Text(
                           ride.seatsRemaining == 0
-                              ? 'Penuh'
+                              ? 'Full'
                               : '${ride.seatsRemaining} remaining',
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
@@ -290,6 +303,15 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
               const SizedBox(height: 20),
 
               if (isDriverOfRide) ...[
+                if (ride.canStart || ride.canComplete) ...[
+                  FilledButton.icon(
+                    icon: Icon(ride.canStart ? Icons.play_arrow : Icons.flag_outlined),
+                    label: Text(ride.canStart ? 'Start Trip' : 'Complete Trip'),
+                    onPressed: _isBusy ? null : () => _changeJourney(ride),
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 if (ride.status == 'open') ...[
                   Row(
                     children: [
@@ -303,7 +325,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size.fromHeight(48),
                           ),
-                          onPressed: () async {
+                          onPressed: _isBusy ? null : () async {
                             final confirm = await showDialog<bool>(
                               context: context,
                               builder: (context) => AlertDialog(
@@ -355,7 +377,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size.fromHeight(48),
                           ),
-                          onPressed: () => Navigator.push(
+                          onPressed: _isBusy ? null : () => Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (_) => EditCarpoolRidePage(ride: ride),
@@ -460,7 +482,7 @@ class _DriverRequestsSection extends StatelessWidget {
       builder: (context, snapshot) {
         if (!snapshot.hasData) return const SizedBox.shrink();
         final bookings = snapshot.data!
-            .where((booking) => booking.status == 'accepted')
+            .where((booking) => booking.status == 'accepted' || booking.status == 'completed')
             .toList();
         if (bookings.isEmpty) {
           return Text(
@@ -607,8 +629,8 @@ class _RiderRequestSection extends StatelessWidget {
         if (my == null || my.status == 'cancelled' || my.status == 'rejected') {
           return FilledButton.icon(
             icon: const Icon(Icons.event_seat_outlined),
-            label: Text(full ? 'Ride full' : 'Join 1 seat'),
-            onPressed: (isBusy || full) ? null : onRequestSeats,
+            label: Text(!ride.isPreStart ? 'Joining unavailable' : full ? 'Ride full' : 'Join 1 seat'),
+            onPressed: (isBusy || !ride.canJoin(DateTime.now())) ? null : onRequestSeats,
             style: FilledButton.styleFrom(
               backgroundColor: KhidmaColors.primary,
               minimumSize: const Size.fromHeight(54),
@@ -623,26 +645,13 @@ class _RiderRequestSection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (my.status == 'pending') ...[
+            if (my.status == 'pending')
               _banner(
                 Icons.hourglass_top_rounded,
                 Colors.orange,
-                'Seat confirmed',
-                'Your seat is reserved for this ride.',
+                'Request pending',
+                'This booking has not been confirmed.',
               ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.close, color: Colors.red),
-                label: const Text(
-                  'Cancel request',
-                  style: TextStyle(color: Colors.red),
-                ),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                ),
-                onPressed: () => carpoolService.cancelBooking(my.id),
-              ),
-            ],
             if (my.status == 'rejected' || my.status == 'cancelled')
               _banner(
                 Icons.cancel_outlined,
@@ -650,15 +659,19 @@ class _RiderRequestSection extends StatelessWidget {
                 my.status == 'rejected' ? 'Request rejected' : 'Request cancelled',
                 'You can find another ride.',
               ),
-            if (my.status == 'accepted') ...[
+            if (my.status == 'accepted' || my.status == 'completed') ...[
               _banner(
                 Icons.check_circle_outline,
                 Colors.green,
-                'Seat confirmed',
-                'You have joined this ride. Be ready for pickup.',
+                ride.journeyStatus(my.status) == 'completed' ? 'Journey completed'
+                    : ride.status == 'in_progress' ? 'Trip in progress'
+                    : ride.status == 'cancelled' ? 'Ride cancelled' : 'Seat confirmed',
+                ride.isFinished ? 'You can view this journey in your history.'
+                    : ride.status == 'in_progress' ? 'Your journey is underway.'
+                    : 'You have joined this ride. Be ready for pickup.',
               ),
               const SizedBox(height: 12),
-              LiveDriverDistanceCard(
+              if (!ride.isFinished) LiveDriverDistanceCard(
                 driverId: ride.driverId,
                 targetLat: ride.pickupLat,
                 targetLng: ride.pickupLng,
@@ -698,7 +711,7 @@ class _RiderRequestSection extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 14),
-              SosButton(referenceType: 'carpool_ride', referenceId: ride.id),
+              if (!ride.isFinished) SosButton(referenceType: 'carpool_ride', referenceId: ride.id),
               const SizedBox(height: 12),
               if (my.paymentStatus == 'paid')
                 _banner(
@@ -707,7 +720,7 @@ class _RiderRequestSection extends StatelessWidget {
                   'Payment completed',
                   'For cancellations and refunds, contact Khidma support.',
                 )
-              else if (ride.departureAt.isAfter(DateTime.now().add(const Duration(hours: 1))))
+              else if (ride.canLeave(my.status, my.paymentStatus, DateTime.now()))
                 OutlinedButton.icon(
                   icon: const Icon(Icons.logout_rounded, color: Colors.red),
                   label: const Text(
@@ -724,7 +737,7 @@ class _RiderRequestSection extends StatelessWidget {
                   Icons.lock_clock_outlined,
                   Colors.orange,
                   'Cancellation closed',
-                  'Seats are locked one hour before departure.',
+                  ride.isPreStart ? 'Seats are locked one hour before departure.' : 'Leaving is unavailable after the trip starts or ends.',
                 ),
             ],
           ],

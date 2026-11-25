@@ -9,8 +9,8 @@ const kGreen = Color(0xFF2FB36D);
 
 String fmtDateTime(DateTime dt) {
   const months = [
-    'Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun',
-    'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis',
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
   ];
   final l = dt.toLocal();
   final h = l.hour % 12 == 0 ? 12 : l.hour % 12;
@@ -302,7 +302,7 @@ class CarpoolRideCard extends StatelessWidget {
                     StatusChip(ride.status)
                   else
                     Text(
-                      full ? 'Penuh' : '${ride.seatsRemaining} seat baki',
+                      full ? 'Full' : '${ride.seatsRemaining} seats available',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,

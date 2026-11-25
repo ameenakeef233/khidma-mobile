@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/carpool_booking.dart';
+import 'available_carpool_rides.dart';
 import '../models/carpool_ride.dart';
 
 class CarpoolService {
@@ -46,12 +47,12 @@ class CarpoolService {
   }
 
   Stream<List<CarpoolRide>> watchAvailableRides() {
-    return _client
+    return availableCarpoolRides(_client
         .from('carpool_rides')
         .stream(primaryKey: ['id'])
         .eq('status', 'open')
         .order('departure_at')
-        .map((rows) => rows.map(CarpoolRide.fromMap).toList());
+        .map((rows) => rows.map(CarpoolRide.fromMap).toList()));
   }
 
   Stream<List<CarpoolRide>> watchMyRidesAsDriver() {
@@ -93,12 +94,33 @@ class CarpoolService {
         });
   }
 
+  Future<void> startRide(String rideId) => _transition('start_carpool_ride', rideId);
+
+  Future<void> completeRide(String rideId) => _transition('complete_carpool_ride', rideId);
+
+  Future<void> _transition(String rpc, String rideId) async {
+    if (_client.auth.currentUser == null) {
+      throw const CarpoolException('Please log in again.');
+    }
+    try {
+      await _client.rpc(rpc, params: {'p_ride_id': rideId});
+    } on PostgrestException catch (error) {
+      throw CarpoolException(error.message);
+    }
+  }
+
   Future<void> cancelRide(String rideId) async {
     try {
-      await _client
+      final changed = await _client
           .from('carpool_rides')
           .update({'status': 'cancelled'})
-          .eq('id', rideId);
+          .eq('id', rideId)
+          .eq('driver_id', _client.auth.currentUser?.id ?? '')
+          .eq('status', 'open')
+          .select('id');
+      if (changed.isEmpty) {
+        throw const CarpoolException('Ride is no longer available for editing or cancellation.');
+      }
     } on PostgrestException catch (error) {
       throw CarpoolException(error.message);
     }
@@ -118,7 +140,7 @@ class CarpoolService {
     String? notes,
   }) async {
     try {
-      await _client
+      final changed = await _client
           .from('carpool_rides')
           .update({
             'pickup_name': pickupName,
@@ -132,7 +154,13 @@ class CarpoolService {
             'price_per_seat': pricePerSeat,
             'notes': notes,
           })
-          .eq('id', rideId);
+          .eq('id', rideId)
+          .eq('driver_id', _client.auth.currentUser?.id ?? '')
+          .eq('status', 'open')
+          .select('id');
+      if (changed.isEmpty) {
+        throw const CarpoolException('Ride is no longer available for editing or cancellation.');
+      }
     } on PostgrestException catch (error) {
       throw CarpoolException(error.message);
     }

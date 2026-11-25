@@ -29,6 +29,22 @@ class CarpoolRide {
   final String status;
   final DateTime createdAt;
 
+  bool get isPreStart => status == 'open' || status == 'full';
+  bool get canStart => isPreStart;
+  bool get canComplete => status == 'in_progress';
+  bool get isFinished => status == 'completed' || status == 'cancelled';
+  bool canJoin(DateTime now) =>
+      status == 'open' && seatsRemaining > 0 && departureAt.isAfter(now);
+  bool canLeave(String bookingStatus, String paymentStatus, DateTime now) =>
+      isPreStart &&
+      bookingStatus == 'accepted' &&
+      paymentStatus != 'paid' &&
+      departureAt.isAfter(now.add(const Duration(hours: 1)));
+  String journeyStatus(String bookingStatus) =>
+      bookingStatus == 'accepted' && (status == 'in_progress' || isFinished)
+      ? status
+      : bookingStatus;
+
   factory CarpoolRide.fromMap(Map<String, dynamic> map) {
     return CarpoolRide(
       id: map['id'] as String,
