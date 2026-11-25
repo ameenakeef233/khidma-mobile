@@ -152,7 +152,8 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
     if (_isSubmitting) return;
     final seats = _seats;
     final perSeat = _perSeat(seats);
-    if (!_notesOnly && (!_hasCoords(_pickup) || !_hasCoords(_destination) || seats <= 0 || perSeat == null || _routeLoading)) {
+    final notesOnly = _notesOnly;
+    if (!notesOnly && (!_hasCoords(_pickup) || !_hasCoords(_destination) || seats <= 0 || perSeat == null || _routeLoading)) {
       setState(() => _error = 'Please complete all fields and wait for the fare.');
       return;
     }
@@ -163,10 +164,14 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
     });
 
     try {
-      if (_notesOnly) {
+      if (notesOnly) {
         await _carpoolService.updateRideNotes(widget.ride.id,
             _notesController.text.trim().isEmpty ? null : _notesController.text.trim());
       } else {
+        if (perSeat == null) {
+          setState(() => _error = 'Please wait for the fare.');
+          return;
+        }
       await _carpoolService.updateRide(
         rideId: widget.ride.id,
         expectedTotalSeats: widget.ride.totalSeats,
