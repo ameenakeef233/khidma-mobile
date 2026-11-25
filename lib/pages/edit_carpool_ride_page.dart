@@ -50,8 +50,8 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
       placeId: 'existing_destination',
       name: widget.ride.destinationName,
       address: '',
-      latitude: 0,
-      longitude: 0,
+      latitude: widget.ride.destinationLat,
+      longitude: widget.ride.destinationLng,
     );
     _departureAt = widget.ride.departureAt.toLocal();
     _seatsController = TextEditingController(
@@ -136,8 +136,8 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
 
   String get _formattedDateTime {
     const months = [
-      'Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis',
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
     ];
     final hour12 = _departureAt.hour % 12 == 0 ? 12 : _departureAt.hour % 12;
     final period = _departureAt.hour >= 12 ? 'PM' : 'AM';
@@ -148,7 +148,7 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
   Future<void> _submit() async {
     final seats = _seats;
     final perSeat = _perSeat(seats);
-    if (_pickup == null || _destination == null || seats <= 0 || perSeat == null) {
+    if (!_hasCoords(_pickup) || !_hasCoords(_destination) || seats <= 0 || perSeat == null || _routeLoading) {
       setState(() => _error = 'Please complete all fields and wait for the fare.');
       return;
     }
@@ -196,7 +196,8 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
   Widget build(BuildContext context) {
     final seats = _seats;
     final perSeat = _perSeat(seats);
-    final canSave = !_isSubmitting && seats > 0 && perSeat != null;
+    final canSave = !_isSubmitting && !_routeLoading && seats > 0 &&
+        perSeat != null && _hasCoords(_pickup) && _hasCoords(_destination);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Edit Ride')),
