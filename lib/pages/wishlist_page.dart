@@ -23,10 +23,15 @@ class _WishlistPageState extends State<WishlistPage> {
   }
 
   Future<void> _refresh() async {
+    if (!mounted) return;
     setState(() {
       _future = _marketplaceService.getMyWishlist();
     });
-    await _future;
+    try {
+      await _future;
+    } catch (_) {
+      // FutureBuilder displays the error and retry action.
+    }
   }
 
   @override
@@ -38,12 +43,22 @@ class _WishlistPageState extends State<WishlistPage> {
         child: FutureBuilder<List<MarketplaceListing>>(
           future: _future,
           builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError) {
+              return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Text('Unable to load wishlist.'),
+                TextButton(onPressed: _refresh, child: const Text('Retry')),
+              ]));
+            }
             if (!snapshot.hasData) {
               return const Center(child: CircularProgressIndicator());
             }
             final listings = snapshot.data!;
             if (listings.isEmpty) {
               return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 children: const [
                   Padding(
                     padding: EdgeInsets.all(40),
@@ -55,6 +70,7 @@ class _WishlistPageState extends State<WishlistPage> {
               );
             }
             return ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               itemCount: listings.length,
               separatorBuilder: (_, _) => const SizedBox(height: 10),
@@ -86,13 +102,14 @@ class _WishlistPageState extends State<WishlistPage> {
                     subtitle: Text(
                       'RM ${listing.price.toStringAsFixed(2)} · ${listing.status}',
                     ),
-                    onTap: () {
-                      Navigator.push(
+                    onTap: () async {
+                      await Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (_) => ListingDetailPage(listing: listing),
                         ),
                       );
+                      if (mounted) await _refresh();
                     },
                   ),
                 );
