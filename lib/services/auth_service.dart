@@ -55,9 +55,12 @@ class AuthService {
     }
   }
 
-  Future<int> getCurrentUserRole() async {
+  Future<int> getCurrentUserRole({bool strict = false}) async {
     final userId = _client.auth.currentUser?.id;
-    if (userId == null) return 1;
+    if (userId == null) {
+      if (strict) throw const AuthServiceException('Please sign in again.');
+      return 1;
+    }
     try {
       final response = await _client
           .from('profiles')
@@ -66,6 +69,7 @@ class AuthService {
           .single();
       return response['role'] as int? ?? 1;
     } on PostgrestException {
+      if (strict) rethrow;
       return 1;
     }
   }
