@@ -78,6 +78,44 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
     }
   }
 
+  Future<void> _buyInPerson(MarketplaceListing listing) async {
+    if (_isBusy || listing.status != 'available') return;
+    setState(() => _isBusy = true);
+    try {
+      final total = listing.price +
+          (listing.dealMethod == 'cod' ? listing.codFee ?? 0 : 0);
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Confirm purchase'),
+          content: Text('Total: RM ${total.toStringAsFixed(2)}. Arrange payment and collection with the seller.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Confirm')),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+      final orderId = await AppOverlay.run('Preparing purchase...', () async {
+        final id = await _marketplaceService.getOrCreateOrder(
+          listingId: listing.id, sellerId: listing.sellerId, amount: listing.price,
+        );
+        await _marketplaceService.setDealMethod(id, listing.dealMethod);
+        return id;
+      });
+      if (!mounted) return;
+      await AppOverlay.success('Purchase request ready', 'Arrange collection and payment with the seller.');
+      if (!mounted) return;
+      Navigator.push(context, MaterialPageRoute(builder: (_) =>
+        MarketplaceChatPage(orderId: orderId, otherPartyName: 'Seller')));
+    } catch (error) {
+      if (mounted) await AppOverlay.error('Unable to prepare purchase',
+          error is MarketplaceException ? error.message : 'Please try again.');
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
+  }
+
   Future<SelectedLocation?> _pickDestination() async {
     double? lat;
     double? lng;
@@ -384,16 +422,18 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        if (listing.status != 'sold' &&
-                            listing.dealMethod == 'delivery')
+                        if (listing.status == 'available' &&
+                            ['delivery', 'cod', 'meetup'].contains(listing.dealMethod))
                           SizedBox(
                             width: double.infinity,
                             child: FilledButton.icon(
                               icon: const Icon(Icons.payment),
-                              label: const Text('Buy with Delivery'),
+                              label: Text(listing.dealMethod == 'delivery' ? 'Buy with Delivery' : 'Buy Now'),
                               onPressed: _isBusy
                                   ? null
-                                  : () => _buyWithDelivery(listing),
+                                  : () => listing.dealMethod == 'delivery'
+                                      ? _buyWithDelivery(listing)
+                                      : _buyInPerson(listing),
                               style: FilledButton.styleFrom(
                                 backgroundColor: KhidmaColors.primary,
                               ),
