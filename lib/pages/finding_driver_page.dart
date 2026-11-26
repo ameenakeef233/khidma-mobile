@@ -135,6 +135,9 @@ class _BookedLayoutState extends State<_BookedLayout> {
   }
 
   Future<void> _cancel() async {
+    if (_isCancelling) return;
+    setState(() => _isCancelling = true);
+    try {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -154,8 +157,6 @@ class _BookedLayoutState extends State<_BookedLayout> {
     );
     if (ok != true || !mounted) return;
 
-    setState(() => _isCancelling = true);
-    try {
       await AppOverlay.run(
         'Cancelling...',
         () => _bookingService.cancelBooking(widget.booking.id),
