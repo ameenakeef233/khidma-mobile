@@ -50,9 +50,10 @@ class _DeliveryFlowPanelState extends State<DeliveryFlowPanel> {
   }
 
   Future<void> _run(Future<void> Function() action) async {
+    if (_busy) return;
     setState(() => _busy = true);
     try {
-      await action();
+      await AppOverlay.run('Updating delivery...', action);
       if (mounted) {
         await AppOverlay.success('Updated successfully', 'Delivery information has been updated.');
       }
@@ -66,8 +67,16 @@ class _DeliveryFlowPanelState extends State<DeliveryFlowPanel> {
   }
 
   Future<void> _pick(ImageSource source) async {
-    final x = await ImagePicker().pickImage(source: source, imageQuality: 70);
-    if (x != null && mounted) setState(() => _receipt = File(x.path));
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final x = await ImagePicker().pickImage(source: source, imageQuality: 70);
+      if (x != null && mounted) setState(() => _receipt = File(x.path));
+    } catch (_) {
+      _toast('Unable to open the image picker.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   void _chooseSource() {
@@ -101,7 +110,7 @@ class _DeliveryFlowPanelState extends State<DeliveryFlowPanel> {
 
   Future<void> _submitPurchase() async {
     final cost = double.tryParse(_costCtrl.text.trim());
-    if (cost == null || cost <= 0) {
+    if (cost == null || !cost.isFinite || cost <= 0) {
       AppOverlay.warning('Invalid item price', 'Enter the actual item price.');
       return;
     }
@@ -161,7 +170,8 @@ class _DeliveryFlowPanelState extends State<DeliveryFlowPanel> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(14),
             child: Image.network(r.receiptUrl!,
-                height: 160, width: double.infinity, fit: BoxFit.cover),
+                height: 160, width: double.infinity, fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const Text('Receipt image unavailable.')),
           ),
         );
 
