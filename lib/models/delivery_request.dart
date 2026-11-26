@@ -7,6 +7,8 @@ class DeliveryRequest {
     required this.pickupLat,
     required this.pickupLng,
     required this.destinationName,
+    this.destinationLat = 0,
+    this.destinationLng = 0,
     required this.category,
     required this.instructions,
     required this.distanceKm,
@@ -26,6 +28,8 @@ class DeliveryRequest {
   final double pickupLat;
   final double pickupLng;
   final String destinationName;
+  final double destinationLat;
+  final double destinationLng;
   final String category;
   final String instructions;
   final double distanceKm;
@@ -46,6 +50,8 @@ class DeliveryRequest {
       pickupLat: (map['pickup_lat'] as num?)?.toDouble() ?? 0,
       pickupLng: (map['pickup_lng'] as num?)?.toDouble() ?? 0,
       destinationName: map['destination_name'] as String? ?? '',
+      destinationLat: (map['destination_lat'] as num?)?.toDouble() ?? 0,
+      destinationLng: (map['destination_lng'] as num?)?.toDouble() ?? 0,
       category: map['category'] as String? ?? 'others',
       instructions: map['instructions'] as String? ?? '',
       distanceKm: (map['distance_km'] as num?)?.toDouble() ?? 0,
