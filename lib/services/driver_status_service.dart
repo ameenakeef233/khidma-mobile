@@ -69,7 +69,9 @@ class DriverStatusService {
           final lat = rows.first['current_lat'] as num?;
           final lng = rows.first['current_lng'] as num?;
           if (lat == null || lng == null ||
-              !validLocation(lat.toDouble(), lng.toDouble())) return null;
+              !validLocation(lat.toDouble(), lng.toDouble())) {
+            return null;
+          }
           return {'lat': lat.toDouble(), 'lng': lng.toDouble()};
         });
   }
