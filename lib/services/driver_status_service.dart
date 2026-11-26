@@ -43,7 +43,12 @@ class DriverStatusService {
         .eq('id', userId);
   }
 
+  static bool validLocation(double lat, double lng) =>
+      lat.isFinite && lng.isFinite && lat >= -90 && lat <= 90 &&
+      lng >= -180 && lng <= 180;
+
   Future<void> updateMyLocation(double lat, double lng) async {
+    if (!validLocation(lat, lng)) return;
     final userId = _client.auth.currentUser?.id;
     if (userId == null) return;
     try {
@@ -63,7 +68,8 @@ class DriverStatusService {
           if (rows.isEmpty) return null;
           final lat = rows.first['current_lat'] as num?;
           final lng = rows.first['current_lng'] as num?;
-          if (lat == null || lng == null) return null;
+          if (lat == null || lng == null ||
+              !validLocation(lat.toDouble(), lng.toDouble())) return null;
           return {'lat': lat.toDouble(), 'lng': lng.toDouble()};
         });
   }
