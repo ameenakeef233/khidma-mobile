@@ -71,7 +71,8 @@ class _TransportPageState extends State<TransportPage> {
         if (snapshot.hasError) return const Center(child: Text('Unable to load your journey. Please reconnect.'));
         if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
         final ride = snapshot.data;
-        if (ride == null || ride.isFinished) return _guardCarpool(bookings, index + 1, fallback);
+        if (ride == null) return const Center(child: Text('Unable to verify your active journey. Please reconnect.'));
+        if (ride.isFinished) return _guardCarpool(bookings, index + 1, fallback);
         return Center(child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -118,7 +119,9 @@ class _TransportPageState extends State<TransportPage> {
             final useDriverBooking = _isDriver && driverActive != null;
             final activeBooking = useDriverBooking ? driverActive : riderActive;
             Widget content;
-            if (riderSnapshot.data == null || driverSnapshot.data == null) {
+            if (riderSnapshot.hasError || driverSnapshot.hasError) {
+              content = const Center(child: Text('Unable to load your trips. Please reconnect.'));
+            } else if (riderSnapshot.data == null || driverSnapshot.data == null) {
               content = const Center(child: CircularProgressIndicator());
             } else {
               content = _SoloMode(
@@ -128,7 +131,10 @@ class _TransportPageState extends State<TransportPage> {
                 onModeChanged: (i) => setState(() => _mode = i),
               );
             }
-            if (useDriverBooking && activeBooking != null) {
+            if (riderSnapshot.hasError || driverSnapshot.hasError ||
+                riderSnapshot.data == null || driverSnapshot.data == null) {
+              // Do not expose booking controls until both trip streams are ready.
+            } else if (useDriverBooking && activeBooking != null) {
               content = DriverLocationBroadcaster(child: content);
             } else if (activeBooking == null) {
               final fallback = content;
