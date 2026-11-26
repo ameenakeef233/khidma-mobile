@@ -76,7 +76,7 @@ class BookingService {
   Future<void> acceptBooking(String bookingId) async {
     final driverId = _client.auth.currentUser?.id;
     if (driverId == null) {
-      throw const BookingException('Sila log masuk semula.');
+      throw const BookingException('Please log in again.');
     }
     final result = await _client
         .from('transport_bookings')
@@ -120,11 +120,16 @@ class BookingService {
   }
 
   Future<void> cancelBooking(String bookingId) async {
+    final uid = _client.auth.currentUser?.id;
+    if (uid == null) {
+      throw const BookingException('Please log in again.');
+    }
     try {
       final res = await _client
           .from('transport_bookings')
           .update({'status': 'cancelled'})
           .eq('id', bookingId)
+          .or('rider_id.eq.$uid,driver_id.eq.$uid')
           .inFilter('status', ['finding_driver', 'accepted'])
           .select();
       if (res.isEmpty) {
@@ -156,12 +161,15 @@ class BookingService {
     required String error,
   }) async {
     final uid = _client.auth.currentUser?.id;
+    if (uid == null) {
+      throw const BookingException('Please log in again.');
+    }
     try {
       final res = await _client
           .from('transport_bookings')
           .update({'status': to})
           .eq('id', bookingId)
-          .eq('driver_id', uid ?? '')
+          .eq('driver_id', uid)
           .eq('status', from)
           .select();
       if (res.isEmpty) throw BookingException(error);
