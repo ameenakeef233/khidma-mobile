@@ -46,7 +46,7 @@ void main() {
     test('start delivery enforces prior status for $category', () async {
       final client = await clientFor((r) async {
         expect(r.url.queryParameters['driver_id'], 'eq.qa-rider');
-        expect(r.url.queryParameters['status'], category == 'food' ? 'in.(purchased)' : 'in.(accepted)');
+        expect(r.url.queryParameters['status'], category == 'food' ? 'in.("purchased")' : 'in.("accepted")');
         expect(jsonDecode(r.body), {'status': 'in_progress'});
         return response(r, '[{"id":"qa"}]');
       });
