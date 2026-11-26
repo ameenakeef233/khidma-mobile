@@ -38,6 +38,7 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
   late Stream<TransportBooking?> _bookingStream = _bookingService.watchBooking(widget.bookingId);
 
   Future<void> _payNow(TransportBooking booking) async {
+    if (_isPaying || _isMarkingPaid) return;
     setState(() => _isPaying = true);
     try {
       await AppOverlay.run('Preparing payment...', () async {
@@ -60,6 +61,7 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
   }
 
   Future<void> _markAsPaid(String bookingId) async {
+    if (_isPaying || _isMarkingPaid) return;
     setState(() => _isMarkingPaid = true);
     try {
       await AppOverlay.run('Updating payment status...', () async {
@@ -79,6 +81,7 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
   }
 
   String _formatDateTime(DateTime dt) {
+    dt = dt.toLocal();
     const months = [
       'Jan',
       'Feb',
