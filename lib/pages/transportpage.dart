@@ -60,6 +60,8 @@ class _TransportPageState extends State<TransportPage> {
       _carpoolService.watchMyBookingsAsRider();
   final Map<String, Stream<CarpoolRide?>> _carpoolRideStreams = {};
   bool _isDriver = false;
+  bool _roleLoaded = false;
+  bool _roleFailed = false;
 
   int _streamGeneration = 0;
 
@@ -70,7 +72,22 @@ class _TransportPageState extends State<TransportPage> {
       _carpoolBookingsStream = _carpoolService.watchMyBookingsAsRider();
       _carpoolRideStreams.clear();
       _streamGeneration++;
+      _roleLoaded = false;
+      _roleFailed = false;
     });
+    _loadTripRole();
+  }
+
+  Future<void> _loadTripRole() async {
+    final generation = _streamGeneration;
+    try {
+      final role = await AuthService().getCurrentUserRole();
+      if (!mounted || generation != _streamGeneration) return;
+      setState(() { _isDriver = role == 2; _roleLoaded = true; });
+    } catch (_) {
+      if (!mounted || generation != _streamGeneration) return;
+      setState(() => _roleFailed = true);
+    }
   }
 
   Widget _tripLoadError(String message) => Center(
@@ -87,10 +104,11 @@ class _TransportPageState extends State<TransportPage> {
     if (index >= bookings.length) return fallback;
     final booking = bookings[index];
     return StreamBuilder<CarpoolRide?>(
+      key: ValueKey(booking.rideId),
       stream: _carpoolRideStreams.putIfAbsent(booking.rideId,
           () => _carpoolService.watchRide(booking.rideId)),
       builder: (context, snapshot) {
-        if (snapshot.hasError) return _tripLoadError('Unable to load your journey.');
+        if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) return _tripLoadError('Unable to load your journey.');
         if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
         final ride = snapshot.data;
         if (ride == null) return _tripLoadError('Unable to verify your active journey.');
@@ -107,9 +125,7 @@ class _TransportPageState extends State<TransportPage> {
   @override
   void initState() {
     super.initState();
-    AuthService().getCurrentUserRole().then((role) {
-      if (mounted) setState(() => _isDriver = role == 2);
-    });
+    _loadTripRole();
     khidmaAgentLog(
       location: 'transportpage.dart:initState',
       message: 'transport_page_instantiated',
@@ -138,9 +154,10 @@ class _TransportPageState extends State<TransportPage> {
             final useDriverBooking = _isDriver && driverActive != null;
             final activeBooking = useDriverBooking ? driverActive : riderActive;
             Widget content;
-            if (riderSnapshot.hasError || driverSnapshot.hasError) {
+            if (_roleFailed || riderSnapshot.hasError || driverSnapshot.hasError ||
+                riderSnapshot.connectionState == ConnectionState.done || driverSnapshot.connectionState == ConnectionState.done) {
               content = _tripLoadError('Unable to load your trips.');
-            } else if (riderSnapshot.data == null || driverSnapshot.data == null) {
+            } else if (!_roleLoaded || riderSnapshot.data == null || driverSnapshot.data == null) {
               content = const Center(child: CircularProgressIndicator());
             } else {
               content = _SoloMode(
@@ -150,8 +167,9 @@ class _TransportPageState extends State<TransportPage> {
                 onModeChanged: (i) => setState(() => _mode = i),
               );
             }
-            if (riderSnapshot.hasError || driverSnapshot.hasError ||
-                riderSnapshot.data == null || driverSnapshot.data == null) {
+            if (_roleFailed || riderSnapshot.hasError || driverSnapshot.hasError ||
+                riderSnapshot.connectionState == ConnectionState.done || driverSnapshot.connectionState == ConnectionState.done ||
+                !_roleLoaded || riderSnapshot.data == null || driverSnapshot.data == null) {
               // Do not expose booking controls until both trip streams are ready.
             } else if (useDriverBooking && activeBooking != null) {
               content = DriverLocationBroadcaster(child: content);
