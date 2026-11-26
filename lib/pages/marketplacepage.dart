@@ -21,7 +21,8 @@ class MarketplacePage extends StatefulWidget {
 
 class _MarketplacePageState extends State<MarketplacePage> {
   final _service = MarketplaceService();
-  late final Stream<List<MarketplaceListing>> _stream = _service.watchListings();
+  late Stream<List<MarketplaceListing>> _stream = _service.watchListings();
+  int _streamGeneration = 0;
   final _searchController = TextEditingController();
   Timer? _debounce;
 
@@ -261,7 +262,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
                       scrollDirection: Axis.horizontal,
                       children: [
                         _CategoryChip(
-                          label: 'Semua',
+                          label: 'All',
                           icon: Icons.grid_view_rounded,
                           selected: _selectedCategory == null,
                           onTap: () =>
@@ -287,8 +288,19 @@ class _MarketplacePageState extends State<MarketplacePage> {
             // ===== HASIL =====
             Expanded(
               child: StreamBuilder<List<MarketplaceListing>>(
+                key: ValueKey(_streamGeneration),
                 stream: _stream,
                 builder: (context, snapshot) {
+                  if (snapshot.hasError ||
+                      snapshot.connectionState == ConnectionState.done) {
+                    return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      const Text('Unable to load marketplace.'),
+                      TextButton(onPressed: () => setState(() {
+                        _streamGeneration++;
+                        _stream = _service.watchListings();
+                      }), child: const Text('Retry')),
+                    ]));
+                  }
                   if (!snapshot.hasData) {
                     return const Center(child: CircularProgressIndicator());
                   }
