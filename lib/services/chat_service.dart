@@ -36,7 +36,7 @@ class ChatService {
 
   Future<void> sendImage(String bookingId, File imageFile) async {
     final userId = _client.auth.currentUser?.id;
-    if (userId == null) throw const ChatException('Sila log masuk semula.');
+    if (userId == null) throw const ChatException('Please log in again.');
     try {
       final ext = imageFile.path.split('.').last;
       final path = '$bookingId/${DateTime.now().millisecondsSinceEpoch}.$ext';
