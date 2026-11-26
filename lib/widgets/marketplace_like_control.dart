@@ -27,6 +27,12 @@ class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
   bool _working = false;
   bool _loadedCount = false;
   bool _loadedLiked = false;
+  bool _streamFailed = false;
+  bool get _ready => _loadedCount && _loadedLiked && !_streamFailed;
+
+  void _streamError() {
+    if (mounted) setState(() => _streamFailed = true);
+  }
 
   bool get _liked => _desiredLiked ?? _serverLiked;
   int get _count => _optimisticCount ?? _serverCount;
@@ -41,7 +47,7 @@ class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
         _loadedCount = true;
         if (_optimisticCount == count) _optimisticCount = null;
       });
-    });
+    }, onError: (Object error) => _streamError(), onDone: _streamError);
     _likedSub = _service.watchIsLikedByMe(widget.listingId).listen((liked) {
       if (!mounted) return;
       setState(() {
@@ -53,7 +59,7 @@ class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
           _desiredLiked = null;
         }
       });
-    });
+    }, onError: (Object error) => _streamError(), onDone: _streamError);
   }
 
   @override
@@ -64,11 +70,12 @@ class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
   }
 
   void _tap() {
+    if (!_ready || _working) return;
     final next = !(_desiredLiked ?? _appliedLiked);
     setState(() {
       _desiredLiked = next;
       final visibleCount = _optimisticCount ?? _serverCount;
-      _optimisticCount = visibleCount + (next ? 1 : -1);
+      _optimisticCount = (visibleCount + (next ? 1 : -1)).clamp(0, 2147483647).toInt();
     });
     _sync();
   }
@@ -78,9 +85,10 @@ class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
     _working = true;
     try {
       bool applied = _appliedLiked;
-      while (_desiredLiked != null && _desiredLiked != applied) {
+      while (mounted && _desiredLiked != null && _desiredLiked != applied) {
         final target = _desiredLiked!;
         await _service.setLiked(widget.listingId, target);
+        if (!mounted) return;
         applied = target;
         _appliedLiked = target;
       }
@@ -90,7 +98,7 @@ class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
         _desiredLiked = _appliedLiked;
         _optimisticCount = null;
       });
-      await AppOverlay.error('Like belum berjaya', 'Cuba lagi sebentar.');
+      await AppOverlay.error('Unable to update like', 'Please try again.');
     } finally {
       if (mounted) {
         setState(() {
@@ -105,7 +113,7 @@ class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
   Widget build(BuildContext context) {
     final liked = _liked;
     final count = _count;
-    final pending = !_loadedCount || !_loadedLiked;
+    final pending = !_ready;
     final heart = AnimatedSwitcher(
       duration: const Duration(milliseconds: 160),
       transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
@@ -121,7 +129,7 @@ class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
         color: Colors.white.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
-          onTap: _tap,
+          onTap: _ready && !_working ? _tap : null,
           borderRadius: BorderRadius.circular(14),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
@@ -131,7 +139,7 @@ class _MarketplaceLikeControlState extends State<MarketplaceLikeControl> {
       );
     }
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      IconButton(onPressed: _tap, tooltip: liked ? 'Unlike' : 'Like', icon: heart),
+      IconButton(onPressed: _ready && !_working ? _tap : null, tooltip: liked ? 'Unlike' : 'Like', icon: heart),
       Text(pending ? '— like' : '$count like'),
     ]);
   }
