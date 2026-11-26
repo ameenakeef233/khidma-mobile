@@ -29,17 +29,29 @@ class FindingDriverPage extends StatefulWidget {
 class _FindingDriverPageState extends State<FindingDriverPage> {
   final _bookingService = BookingService();
   bool _completionHandled = false;
+  late Stream<TransportBooking?> _bookingStream = _bookingService.watchBooking(widget.bookingId);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFEAEFF5),
       body: StreamBuilder<TransportBooking?>(
-        stream: _bookingService.watchBooking(widget.bookingId),
+        stream: _bookingStream,
         builder: (context, snapshot) {
           final booking = snapshot.data;
+          if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) {
+            return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Text('Unable to load booking.'),
+              TextButton(onPressed: () => setState(() {
+                _bookingStream = _bookingService.watchBooking(widget.bookingId);
+              }), child: const Text('Retry')),
+              TextButton(onPressed: () => Navigator.maybePop(context), child: const Text('Back')),
+            ]));
+          }
           if (booking == null) {
-            return const Center(child: CircularProgressIndicator());
+            return snapshot.connectionState == ConnectionState.waiting
+                ? const Center(child: CircularProgressIndicator())
+                : Center(child: TextButton(onPressed: () => Navigator.maybePop(context), child: const Text('Booking not found. Go back')));
           }
           if (booking.status == 'completed') {
             if (!_completionHandled) {
@@ -54,7 +66,7 @@ class _FindingDriverPageState extends State<FindingDriverPage> {
                 if (mounted &&
                     completedRoute != null &&
                     completedRoute.isActive) {
-                  Navigator.of(context).removeRoute(completedRoute);
+                  Navigator.of(this.context).removeRoute(completedRoute);
                 }
               });
             }
