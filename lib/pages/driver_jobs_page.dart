@@ -77,9 +77,10 @@ class _DriverJobsPageState extends State<DriverJobsPage> {
   }
 
   Future<void> _acceptDelivery(String requestId) async {
+    if (_busyIds.contains(requestId)) return;
     setState(() => _busyIds.add(requestId));
     try {
-      await _deliveryService.acceptRequest(requestId);
+      await AppOverlay.run('Accepting delivery...', () => _deliveryService.acceptRequest(requestId));
       if (mounted) {
         await AppOverlay.success(
           'Delivery accepted',
@@ -275,7 +276,7 @@ class _CarpoolJobsTab extends StatelessWidget {
 }
 
 // ---------------- DELIVERY ----------------
-class _DeliveryJobsTab extends StatelessWidget {
+class _DeliveryJobsTab extends StatefulWidget {
   const _DeliveryJobsTab({
     required this.deliveryService,
     required this.busyIds,
@@ -286,14 +287,25 @@ class _DeliveryJobsTab extends StatelessWidget {
   final ValueChanged<String> onAccept;
 
   @override
+  State<_DeliveryJobsTab> createState() => _DeliveryJobsTabState();
+}
+
+class _DeliveryJobsTabState extends State<_DeliveryJobsTab> {
+  late Stream<List<DeliveryRequest>> _available = widget.deliveryService.watchAvailableRequests();
+  late Stream<List<DeliveryRequest>> _accepted = widget.deliveryService.watchMyAcceptedRequests();
+
+  @override
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
         const _SectionLabel('Available'),
         StreamBuilder<List<DeliveryRequest>>(
-          stream: deliveryService.watchAvailableRequests(),
+          stream: _available,
           builder: (context, snapshot) {
+            if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) {
+              return TextButton(onPressed: () => setState(() => _available = widget.deliveryService.watchAvailableRequests()), child: const Text('Unable to load jobs. Retry'));
+            }
             if (!snapshot.hasData) return const _Loading();
             final items = snapshot.data!;
             if (items.isEmpty) {
@@ -311,8 +323,8 @@ class _DeliveryJobsTab extends StatelessWidget {
                   meta: d.instructions,
                   metaLines: 2,
                   action: _AcceptButton(
-                    busy: busyIds.contains(d.id),
-                    onPressed: () => onAccept(d.id),
+                    busy: widget.busyIds.contains(d.id),
+                    onPressed: () => widget.onAccept(d.id),
                   ),
                 );
               }).toList(),
@@ -322,8 +334,11 @@ class _DeliveryJobsTab extends StatelessWidget {
         const SizedBox(height: 16),
         const _SectionLabel('My Jobs'),
         StreamBuilder<List<DeliveryRequest>>(
-          stream: deliveryService.watchMyAcceptedRequests(),
+          stream: _accepted,
           builder: (context, snapshot) {
+            if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) {
+              return TextButton(onPressed: () => setState(() => _accepted = widget.deliveryService.watchMyAcceptedRequests()), child: const Text('Unable to load jobs. Retry'));
+            }
             if (!snapshot.hasData) return const _Loading();
             final items = snapshot.data!;
             if (items.isEmpty) {
