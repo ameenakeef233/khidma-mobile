@@ -36,6 +36,7 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
   late String _category;
   RouteResult? _route;
   bool _isRouteLoading = false;
+  int _routeGeneration = 0;
   String? _routeError;
   bool _isSubmitting = false;
   double? _currentLat;
@@ -164,18 +165,22 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
   }
 
   Future<void> _updateRoute() async {
-    if (_pickup == null || _destination == null) return;
+    final generation = ++_routeGeneration;
+    if (_pickup == null || _destination == null) {
+      setState(() => _isRouteLoading = false);
+      return;
+    }
     setState(() => _isRouteLoading = true);
     try {
       final route = await _routesService.computeRoute(
         pickup: _pickup!,
         destination: _destination!,
       );
-      if (mounted) setState(() => _route = route);
+      if (mounted && generation == _routeGeneration) setState(() => _route = route);
     } on RoutesException catch (error) {
-      if (mounted) setState(() => _routeError = error.message);
+      if (mounted && generation == _routeGeneration) setState(() => _routeError = error.message);
     } finally {
-      if (mounted) setState(() => _isRouteLoading = false);
+      if (mounted && generation == _routeGeneration) setState(() => _isRouteLoading = false);
     }
   }
 
@@ -193,12 +198,13 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
   }
 
   Future<void> _submit() async {
+    if (_isSubmitting || _isRouteLoading) return;
     if (_pickup == null || _destination == null || _route == null) return;
     if (_instructionsController.text.trim().isEmpty) {
       setState(() => _routeError = 'Please write instructions for the runner.');
       return;
     }
-    if (_needsBudget && (_budget == null || _budget! <= 0)) {
+    if (_needsBudget && (_budget == null || !_budget!.isFinite || _budget! <= 0)) {
       setState(() => _routeError = 'Enter your maximum item budget.');
       return;
     }
