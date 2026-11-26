@@ -55,7 +55,35 @@ class _TransportPageState extends State<TransportPage> {
       _bookingService.watchMyBookingsAsRider();
   late final Stream<List<TransportBooking>> _driverJobsStream =
       _bookingService.watchMyAcceptedJobs();
+  final _carpoolService = CarpoolService();
+  late final Stream<List<CarpoolBooking>> _carpoolBookingsStream =
+      _carpoolService.watchMyBookingsAsRider();
+  final Map<String, Stream<CarpoolRide?>> _carpoolRideStreams = {};
   bool _isDriver = false;
+
+  Widget _guardCarpool(List<CarpoolBooking> bookings, int index, Widget fallback) {
+    if (index >= bookings.length) return fallback;
+    final booking = bookings[index];
+    return StreamBuilder<CarpoolRide?>(
+      stream: _carpoolRideStreams.putIfAbsent(booking.rideId,
+          () => _carpoolService.watchRide(booking.rideId)),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) return const Center(child: Text('Unable to load your journey. Please reconnect.'));
+        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+        final ride = snapshot.data;
+        if (ride == null || ride.isFinished) return _guardCarpool(bookings, index + 1, fallback);
+        return Center(child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text('You have an active carpool journey.', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 12),
+            CarpoolRideCard(ride: ride, onTap: () => Navigator.push(context,
+              MaterialPageRoute(builder: (_) => CarpoolRideDetailPage(rideId: ride.id)))),
+          ]),
+        ));
+      },
+    );
+  }
 
   @override
   void initState() {
@@ -102,6 +130,17 @@ class _TransportPageState extends State<TransportPage> {
             }
             if (useDriverBooking && activeBooking != null) {
               content = DriverLocationBroadcaster(child: content);
+            } else if (activeBooking == null) {
+              final fallback = content;
+              content = StreamBuilder<List<CarpoolBooking>>(
+                stream: _carpoolBookingsStream,
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) return const Center(child: Text('Unable to load your bookings. Please reconnect.'));
+                  if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+                  final active = snapshot.data!.where((b) => b.status == 'accepted' || b.status == 'pending').toList();
+                  return _guardCarpool(active, 0, fallback);
+                },
+              );
             }
             return Scaffold(
               backgroundColor: KhidmaColors.background,
