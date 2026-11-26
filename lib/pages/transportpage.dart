@@ -178,7 +178,7 @@ class _TransportPageState extends State<TransportPage> {
               content = StreamBuilder<List<CarpoolBooking>>(
                 stream: _carpoolBookingsStream,
                 builder: (context, snapshot) {
-                  if (snapshot.hasError) return _tripLoadError('Unable to load your bookings.');
+                  if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) return _tripLoadError('Unable to load your bookings.');
                   if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
                   final active = snapshot.data!.where((b) => b.status == 'accepted' || b.status == 'pending').toList();
                   return _guardCarpool(active, 0, fallback);
