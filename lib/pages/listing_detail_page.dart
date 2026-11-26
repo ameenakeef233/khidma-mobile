@@ -97,11 +97,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
       );
       if (confirmed != true || !mounted) return;
       final orderId = await AppOverlay.run('Preparing purchase...', () async {
-        final id = await _marketplaceService.getOrCreateOrder(
-          listingId: listing.id, sellerId: listing.sellerId, amount: listing.price,
-        );
-        await _marketplaceService.setDealMethod(id, listing.dealMethod);
-        return id;
+        return _marketplaceService.confirmPurchase(listing.id, total);
       });
       if (!mounted) return;
       await AppOverlay.success('Purchase request ready', 'Arrange collection and payment with the seller.');
