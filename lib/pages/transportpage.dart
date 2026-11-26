@@ -187,6 +187,9 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
   }
 
   Future<void> _cancel() async {
+    if (_cancelling || _advancing) return;
+    setState(() => _cancelling = true);
+    try {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -201,8 +204,6 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
       ),
     );
     if (ok != true || !mounted) return;
-    setState(() => _cancelling = true);
-    try {
       await AppOverlay.run('Cancelling booking...', () => BookingService().cancelBooking(widget.booking.id));
     } on BookingException catch (e) {
       AppOverlay.error('Could not cancel booking', e.message);
@@ -212,14 +213,18 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
   }
 
   Future<void> _advanceTrip() async {
+    if (_advancing || _cancelling) return;
     final b = widget.booking;
+    if (b.status != 'accepted' && b.status != 'in_progress') return;
+    setState(() => _advancing = true);
+    try {
     final starting = b.status == 'accepted';
     if (!starting) {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
           title: const Text('Complete trip?'),
-          content: const Text('Pastikan passenger dah sampai destinasi.'),
+          content: const Text('Make sure the passenger has reached the destination.'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
             FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Yes, complete')),
@@ -228,8 +233,6 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
       );
       if (confirmed != true || !mounted) return;
     }
-    setState(() => _advancing = true);
-    try {
       await AppOverlay.run(starting ? 'Starting trip...' : 'Completing trip...', () async {
         if (starting) {
           await BookingService().startTrip(b.id);
