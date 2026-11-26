@@ -95,24 +95,34 @@ class DeliveryService {
     if (driverId == null) {
       throw const DeliveryException('Please log in again.');
     }
+    try {
     final result = await _client
         .from('delivery_requests')
         .update({'driver_id': driverId, 'status': 'accepted'})
         .eq('id', requestId)
         .eq('status', 'finding_driver')
+        .neq('rider_id', driverId)
         .select();
     if (result.isEmpty) {
-      throw const DeliveryException('This request has already been accepted by another runner.');
+      throw const DeliveryException('This request is no longer available to you.');
+    }
+    } on PostgrestException catch (e) {
+      throw DeliveryException(e.message);
     }
   }
 
   Future<void> cancelRequest(String requestId) async {
+    final uid = _client.auth.currentUser?.id;
+    if (uid == null) throw const DeliveryException('Please sign in again.');
     try {
-      await _client
+      final changed = await _client
           .from('delivery_requests')
           .update({'status': 'cancelled'})
           .eq('id', requestId)
-          .inFilter('status', ['finding_driver', 'accepted']);
+          .or('rider_id.eq.$uid,driver_id.eq.$uid')
+          .inFilter('status', ['finding_driver', 'accepted'])
+          .select('id');
+      if (changed.isEmpty) throw const DeliveryException('This request can no longer be cancelled.');
     } on PostgrestException catch (error) {
       throw DeliveryException(error.message);
     }
@@ -154,13 +164,14 @@ class DeliveryService {
     Map<String, dynamic> extra = const {},
   }) async {
     final uid = _client.auth.currentUser?.id;
+    if (uid == null) throw const DeliveryException('Please sign in again.');
     try {
       var q = _client
           .from('delivery_requests')
           .update({'status': to, ...extra})
           .eq('id', id)
           .inFilter('status', from);
-      if (asColumn != null) q = q.eq(asColumn, uid ?? '');
+      if (asColumn != null) q = q.eq(asColumn, uid);
       final res = await q.select();
       if (res.isEmpty) throw DeliveryException(error);
     } on PostgrestException catch (e) {
@@ -174,10 +185,18 @@ class DeliveryService {
     required double itemCost,
     required String receiptUrl,
   }) async {
+    final uid = _client.auth.currentUser?.id;
+    if (uid == null) throw const DeliveryException('Please sign in again.');
+    if (!itemCost.isFinite || itemCost < 0 || receiptUrl.trim().isEmpty) {
+      throw const DeliveryException('Enter a valid item cost and receipt.');
+    }
     final row = await _client
         .from('delivery_requests')
         .select('item_budget')
         .eq('id', id)
+        .eq('driver_id', uid)
+        .eq('status', 'accepted')
+        .inFilter('category', ['food', 'essentials'])
         .single();
     final budget = (row['item_budget'] as num?)?.toDouble();
     final over = budget != null && itemCost > budget;
