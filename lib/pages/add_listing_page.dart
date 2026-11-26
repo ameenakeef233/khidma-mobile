@@ -87,11 +87,12 @@ class _AddListingPageState extends State<AddListingPage> {
   }
 
   Future<void> _submit() async {
+    if (_isSubmitting) return;
     final name = _nameController.text.trim();
     final priceText = _priceController.text.trim();
     final price = double.tryParse(priceText);
 
-    if (name.isEmpty || price == null || price < 0) {
+    if (name.isEmpty || price == null || !price.isFinite || price < 0) {
       setState(() => _error = 'Please enter a valid item name and price.');
       return;
     }
@@ -102,9 +103,9 @@ class _AddListingPageState extends State<AddListingPage> {
     });
 
     try {
-      final codFee = double.tryParse(_codFeeController.text.trim()) ?? 0;
-      if (_dealMethod == 'cod' && (codFee < 0 || codFee > 5)) {
-        setState(() => _error = 'Fee COD kena antara RM0 - RM5.');
+      final codFee = double.tryParse(_codFeeController.text.trim());
+      if (_dealMethod == 'cod' && (codFee == null || !codFee.isFinite || codFee < 0 || codFee > 5)) {
+        setState(() => _error = 'COD fee must be between RM0 and RM5.');
         return;
       }
       if (_dealMethod == 'delivery' && _pickupLocation == null) {
@@ -227,7 +228,7 @@ class _AddListingPageState extends State<AddListingPage> {
             ),
             const SizedBox(height: 20),
             Text(
-              'Cara Deal',
+              'Deal method',
               style: Theme.of(
                 context,
               ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
