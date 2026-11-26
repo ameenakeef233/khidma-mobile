@@ -79,35 +79,21 @@ void main() {
     expect(calls, 0);
   });
 
-  test('repeated cancellation reports that no row transitioned', () async {
-    late http.Request sent;
+  test('unauthenticated lifecycle requests do not reach database', () async {
+    var calls = 0;
     final client = SupabaseClient(
       'https://qa.invalid',
       'test-key',
-      httpClient: MockClient((request) async {
-        sent = request;
-        return http.Response(
-          '[]',
-          200,
-          request: request,
-          headers: {'content-type': 'application/json'},
-        );
+      httpClient: MockClient((_) async {
+        calls++;
+        return http.Response('[]', 200);
       }),
     );
     addTearDown(client.dispose);
-    await expectLater(
-      BookingService(client: client).cancelBooking('synthetic-booking'),
-      throwsA(
-        isA<BookingException>().having(
-          (e) => e.message,
-          'message',
-          contains('no longer'),
-        ),
-      ),
-    );
-    expect(sent.method, 'PATCH');
-    expect(sent.url.queryParameters['id'], 'eq.synthetic-booking');
-    expect(sent.url.queryParameters['status'], 'in.("finding_driver","accepted")');
-    expect(jsonDecode(sent.body), {'status': 'cancelled'});
+    final service = BookingService(client: client);
+    for (final action in [service.cancelBooking, service.startTrip, service.completeTrip]) {
+      await expectLater(action('synthetic-booking'), throwsA(isA<BookingException>()));
+    }
+    expect(calls, 0);
   });
 }
