@@ -14,6 +14,7 @@ import '../widgets/live_driver_distance_card.dart';
 import '../widgets/sos_button.dart';
 import 'edit_carpool_ride_page.dart';
 import '../widgets/trip_ui.dart';
+import '../widgets/driver_location_broadcaster.dart';
 
 class CarpoolRideDetailPage extends StatefulWidget {
   const CarpoolRideDetailPage({super.key, required this.rideId, this.carpoolService});
@@ -148,6 +149,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
   }
 
   Future<void> _payNow(CarpoolBooking booking, CarpoolRide ride) async {
+    if (_isBusy || ride.status == 'cancelled') return;
     setState(() => _isBusy = true);
     try {
       await AppOverlay.run(
@@ -164,7 +166,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
           }
         },
       );
-      if (mounted) await AppOverlay.info('Payment page opened', 'Complete your payment to confirm the booking.');
+      if (mounted) await AppOverlay.info('Payment page opened', 'Your seat is already confirmed. Complete your payment on the payment page.');
     } on PaymentException catch (error) {
       if (mounted) await AppOverlay.error('Unable to open payment', error.message);
     } catch (error) {
@@ -199,7 +201,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
           final isDriverOfRide = ride.driverId == _myId;
           final joined = ride.totalSeats - ride.seatsRemaining;
 
-          return ListView(
+          final content = ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
             children: [
               // Kad utama: driver + route
@@ -430,6 +432,9 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                 ),
             ],
           );
+          return isDriverOfRide && !ride.isFinished
+              ? DriverLocationBroadcaster(child: content)
+              : content;
         },
       ),
     );
@@ -693,8 +698,8 @@ class _RiderRequestSection extends StatelessWidget {
               ),
             if (my.status == 'accepted' || my.status == 'completed') ...[
               _banner(
-                Icons.check_circle_outline,
-                Colors.green,
+                ride.status == 'cancelled' ? Icons.cancel_outlined : Icons.check_circle_outline,
+                ride.status == 'cancelled' ? Colors.red : Colors.green,
                 ride.journeyStatus(my.status) == 'completed' ? 'Journey completed'
                     : ride.status == 'in_progress' ? 'Trip in progress'
                     : ride.status == 'cancelled' ? 'Ride cancelled' : 'Seat confirmed',
@@ -730,7 +735,7 @@ class _RiderRequestSection extends StatelessWidget {
                   }
                 },
               ),
-              if (my.paymentStatus != 'paid') ...[
+              if (my.paymentStatus != 'paid' && ride.status != 'cancelled') ...[
                 const SizedBox(height: 10),
                 FilledButton.icon(
                   icon: const Icon(Icons.payment),
@@ -764,7 +769,7 @@ class _RiderRequestSection extends StatelessWidget {
                   ),
                   onPressed: isBusy ? null : () => onLeaveRide(my),
                 )
-              else
+              else if (!ride.isFinished)
                 _banner(
                   Icons.lock_clock_outlined,
                   Colors.orange,
