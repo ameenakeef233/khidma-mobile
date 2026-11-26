@@ -2,7 +2,7 @@ begin;
 create or replace function public.create_marketplace_delivery_order(
  p_listing_id uuid, p_destination_name text, p_destination_lat double precision,
  p_destination_lng double precision, p_distance_km double precision, p_fare double precision
-) returns jsonb language plpgsql security invoker set search_path = public as $$
+) returns jsonb language plpgsql security definer set search_path = public as $$
 declare
  v_buyer uuid := auth.uid();
  v_listing public.marketplace_listings%rowtype;
@@ -12,7 +12,7 @@ declare
 begin
  if v_buyer is null then raise exception 'Please sign in again.'; end if;
  perform pg_advisory_xact_lock(hashtextextended('khidma:market:' || p_listing_id::text || ':' || v_buyer::text, 0));
- select * into v_listing from public.marketplace_listings where id=p_listing_id;
+ select * into v_listing from public.marketplace_listings where id=p_listing_id for update;
  if not found or v_listing.status is distinct from 'available'
    or v_listing.deal_method is distinct from 'delivery' or v_listing.seller_id=v_buyer
  then raise exception 'Listing unavailable for delivery.'; end if;
@@ -31,7 +31,7 @@ begin
    if v_order.delivery_request_id is not null then
      raise exception 'A delivery order already exists. Open your existing order.';
    end if;
-   if v_order.payment_status is distinct from 'unpaid' or v_order.deal_method is not null then
+   if v_order.status is distinct from 'pending' or v_order.seller_id is distinct from v_listing.seller_id or v_order.payment_status is distinct from 'unpaid' or v_order.deal_method is not null then
      raise exception 'An existing order must be resolved first.';
    end if;
    v_id := v_order.id;
