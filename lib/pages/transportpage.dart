@@ -81,7 +81,7 @@ class _TransportPageState extends State<TransportPage> {
   Future<void> _loadTripRole() async {
     final generation = _streamGeneration;
     try {
-      final role = await AuthService().getCurrentUserRole();
+      final role = await AuthService().getCurrentUserRole(strict: true);
       if (!mounted || generation != _streamGeneration) return;
       setState(() { _isDriver = role == 2; _roleLoaded = true; });
     } catch (_) {
