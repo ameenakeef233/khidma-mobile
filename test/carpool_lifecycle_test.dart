@@ -58,11 +58,16 @@ class FixtureService extends CarpoolService {
   }
 
   @override
-  Stream<List<CarpoolBooking>> watchBookingsForRide(String id) =>
-      Stream.value([]);
+  Stream<List<CarpoolBooking>> watchBookingsForRide(String id) async* {
+    yield [];
+    yield* bookingChanges.stream;
+  }
   @override
-  Stream<CarpoolBooking?> watchMyBookingForRide(String id) =>
-      Stream.value(passenger);
+  Stream<CarpoolBooking?> watchMyBookingForRide(String id) async* {
+    yield passenger;
+    yield* bookingChanges.stream.map((bookings) =>
+        bookings.where((booking) => booking.rideId == id).firstOrNull);
+  }
   @override
   Future<void> startRide(String id) async {
     starts++;
