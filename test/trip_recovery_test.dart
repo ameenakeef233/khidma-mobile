@@ -12,6 +12,7 @@ void main() {
         expect(request.url.path, '/rest/v1/profiles');
         expect(request.url.queryParameters['id'], 'eq.qa-rider');
         return http.Response('{"role":$role}', 200,
+            request: request,
             headers: {'content-type': 'application/json'});
       });
       addTearDown(client.dispose);
@@ -20,8 +21,9 @@ void main() {
   }
 
   test('strict recovery rejects failed role lookup rather than assuming student', () async {
-    final client = await clientFor((_) async => http.Response(
-        '{"message":"Unavailable","code":"PGRST000"}', 503,
+    final client = await clientFor((request) async => http.Response(
+        '{"message":"Unavailable","code":"PGRST000"}', 400,
+        request: request,
         headers: {'content-type': 'application/json'}));
     addTearDown(client.dispose);
     final service = AuthService(client: client);
