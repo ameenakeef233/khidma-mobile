@@ -248,17 +248,38 @@ class _MarketTabState extends State<_MarketTab> {
 }
 
 /// Dikongsi dengan Driver Hub (selling = true).
-class MarketplaceOrdersList extends StatelessWidget {
+class MarketplaceOrdersList extends StatefulWidget {
   const MarketplaceOrdersList({super.key, required this.selling});
 
   final bool selling;
 
   @override
+  State<MarketplaceOrdersList> createState() => _MarketplaceOrdersListState();
+}
+
+class _MarketplaceOrdersListState extends State<MarketplaceOrdersList> {
+  final service = MarketplaceService();
+  int generation = 0;
+  late Stream<List<Map<String, dynamic>>> orders = _load();
+  Stream<List<Map<String, dynamic>>> _load() => widget.selling ? service.watchMySalesRaw() : service.watchMyPurchasesRaw();
+  @override
+  void didUpdateWidget(covariant MarketplaceOrdersList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selling != widget.selling) { generation++; orders = _load(); }
+  }
+  @override
   Widget build(BuildContext context) {
-    final service = MarketplaceService();
+    final selling = widget.selling;
     return StreamBuilder<List<Map<String, dynamic>>>(
-      stream: selling ? service.watchMySalesRaw() : service.watchMyPurchasesRaw(),
+      key: ValueKey(generation),
+      stream: orders,
       builder: (context, snapshot) {
+        if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) {
+          return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text('Unable to load orders.'),
+            TextButton(onPressed: () => setState(() { generation++; orders = _load(); }), child: const Text('Retry')),
+          ]));
+        }
         if (!snapshot.hasData) return const _Loading();
         final rows = snapshot.data!;
         if (rows.isEmpty) {
@@ -266,7 +287,7 @@ class MarketplaceOrdersList extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             children: [
               _Empty(
-                selling ? 'Belum ada pesanan masuk.' : 'Belum ada pembelian.',
+                selling ? 'No incoming orders yet.' : 'No purchases yet.',
                 icon: Icons.storefront_outlined,
               ),
             ],
@@ -320,7 +341,7 @@ class _OrderCardState extends State<_OrderCard> {
           if (created != null) _fmt(created),
         ];
         return _ActivityCard(
-          title: listing?.name ?? 'Loading...',
+          title: listing?.name ?? (snapshot.connectionState == ConnectionState.waiting ? 'Loading...' : 'Listing unavailable'),
           titleIcon: Icons.storefront_outlined,
           statusLabel: payment == 'paid' ? 'paid' : 'unpaid',
           statusColor: _statusColor(payment),
