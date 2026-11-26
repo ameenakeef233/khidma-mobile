@@ -73,15 +73,11 @@ class _TransportPageState extends State<TransportPage> {
         final ride = snapshot.data;
         if (ride == null) return const Center(child: Text('Unable to verify your active journey. Please reconnect.'));
         if (ride.isFinished) return _guardCarpool(bookings, index + 1, fallback);
-        return Center(child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('You have an active carpool journey.', style: TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
-            CarpoolRideCard(ride: ride, onTap: () => Navigator.push(context,
-              MaterialPageRoute(builder: (_) => CarpoolRideDetailPage(rideId: ride.id)))),
-          ]),
-        ));
+        return _SoloMode(
+          mode: 1,
+          activeCarpoolRide: ride,
+          onModeChanged: (i) => setState(() => _mode = i),
+        );
       },
     );
   }
@@ -460,10 +456,11 @@ class _TransportHeader extends StatelessWidget {
 }
 
 class _SoloMode extends StatefulWidget {
-  const _SoloMode({super.key, required this.mode, required this.onModeChanged, this.activeBooking, this.activeBookingIsDriver = false});
+  const _SoloMode({super.key, required this.mode, required this.onModeChanged, this.activeBooking, this.activeBookingIsDriver = false, this.activeCarpoolRide});
 
   final int mode;
   final TransportBooking? activeBooking;
+  final CarpoolRide? activeCarpoolRide;
   final bool activeBookingIsDriver;
   final ValueChanged<int> onModeChanged;
 
@@ -1287,7 +1284,12 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                             const SizedBox(height: 14),
                             if (widget.activeBooking != null)
                               _ActiveTripSheet(booking: widget.activeBooking!, isDriver: widget.activeBookingIsDriver, route: _activeRoute)
-                            else ...[
+                            else if (widget.activeCarpoolRide != null) ...[
+                              const Text('Your active carpool journey', style: TextStyle(fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 12),
+                              CarpoolRideCard(ride: widget.activeCarpoolRide!, onTap: () => Navigator.push(context,
+                                MaterialPageRoute(builder: (_) => CarpoolRideDetailPage(rideId: widget.activeCarpoolRide!.id)))),
+                            ] else ...[
                               _modeSwitch(),
                               const SizedBox(height: 18),
                               if (solo) ...[
@@ -1372,7 +1374,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                             ] else
                               const _CarpoolMode(key: ValueKey('carpool')),
                             ],
-                            if (solo && widget.activeBooking == null) ...[
+                            if (solo && widget.activeBooking == null && widget.activeCarpoolRide == null) ...[
                               const SizedBox(height: 14),
                               Container(
                                 padding: const EdgeInsets.fromLTRB(0, 12, 0, 24),
