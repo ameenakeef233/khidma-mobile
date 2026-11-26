@@ -17,6 +17,7 @@ class DeliveryFindingRunnerPage extends StatefulWidget {
 class _DeliveryFindingRunnerPageState
     extends State<DeliveryFindingRunnerPage> {
   final _deliveryService = DeliveryService();
+  late Stream<DeliveryRequest?> _requestStream = _deliveryService.watchRequest(widget.requestId);
 
   @override
   Widget build(BuildContext context) {
@@ -30,11 +31,19 @@ class _DeliveryFindingRunnerPageState
         ),
       ),
       body: StreamBuilder<DeliveryRequest?>(
-        stream: _deliveryService.watchRequest(widget.requestId),
+        stream: _requestStream,
         builder: (context, snapshot) {
+          if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) {
+            return Center(child: TextButton(
+              onPressed: () => setState(() => _requestStream = _deliveryService.watchRequest(widget.requestId)),
+              child: const Text('Unable to load delivery. Retry'),
+            ));
+          }
           final request = snapshot.data;
           if (request == null) {
-            return const Center(child: CircularProgressIndicator());
+            return snapshot.connectionState == ConnectionState.waiting
+                ? const Center(child: CircularProgressIndicator())
+                : const Center(child: Text('Delivery request not found.'));
           }
           switch (request.status) {
             case 'pending_payment':
@@ -92,7 +101,7 @@ class _AcceptedView extends StatelessWidget {
             const Icon(Icons.check_circle, color: Colors.green, size: 64),
             const SizedBox(height: 16),
             Text(
-              'Runner found!',
+              request.status == 'completed' ? 'Delivery completed' : request.status == 'in_progress' ? 'Delivery in progress' : request.status == 'awaiting_approval' ? 'Purchase awaiting approval' : 'Runner found!',
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),
