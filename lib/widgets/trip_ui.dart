@@ -113,8 +113,9 @@ class PersonChip extends StatelessWidget {
             CircleAvatar(
               radius: radius,
               backgroundColor: KhidmaColors.softGreen,
-              backgroundImage: url != null ? NetworkImage(url) : null,
-              child: url == null
+              backgroundImage: url != null && url.isNotEmpty ? NetworkImage(url) : null,
+              onBackgroundImageError: url != null && url.isNotEmpty ? (_, _) {} : null,
+              child: url == null || url.isEmpty
                   ? Icon(
                       Icons.person,
                       size: radius,
@@ -219,7 +220,7 @@ class SeatMeter extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(4),
       child: LinearProgressIndicator(
-        value: total == 0 ? 0 : joined / total,
+        value: total <= 0 ? 0 : (joined / total).clamp(0.0, 1.0).toDouble(),
         minHeight: 6,
         backgroundColor: const Color(0xFFE6EAE7),
       ),
