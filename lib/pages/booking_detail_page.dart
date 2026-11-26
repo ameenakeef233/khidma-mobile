@@ -35,7 +35,7 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
   bool _isMarkingPaid = false;
   bool _isPaying = false;
   bool _cancelling = false;
-  late final Stream<TransportBooking?> _bookingStream = _bookingService.watchBooking(widget.bookingId);
+  late Stream<TransportBooking?> _bookingStream = _bookingService.watchBooking(widget.bookingId);
 
   Future<void> _payNow(TransportBooking booking) async {
     setState(() => _isPaying = true);
@@ -47,7 +47,7 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
         );
         final uri = Uri.parse(url);
         if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-          throw const PaymentException('Tidak dapat membuka pautan bayaran.');
+          throw const PaymentException('Unable to open the payment link.');
         }
       });
     } on PaymentException catch (error) {
@@ -68,7 +68,7 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
       if (mounted) {
         await AppOverlay.success(
           'Payment updated',
-          'Booking ditandakan sebagai sudah dibayar.',
+          'Booking marked as paid.',
         );
       }
     } on BookingException catch (error) {
@@ -82,16 +82,16 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
     const months = [
       'Jan',
       'Feb',
-      'Mac',
+      'Mar',
       'Apr',
-      'Mei',
+      'May',
       'Jun',
       'Jul',
-      'Ogo',
+      'Aug',
       'Sep',
-      'Okt',
+      'Oct',
       'Nov',
-      'Dis',
+      'Dec',
     ];
     final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
     final period = dt.hour >= 12 ? 'PM' : 'AM';
@@ -201,6 +201,17 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
       stream: _bookingStream,
       builder: (context, snapshot) {
         final booking = snapshot.data;
+        if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Booking details')),
+            body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Text('Unable to load booking.'),
+              TextButton(onPressed: () => setState(() {
+                _bookingStream = _bookingService.watchBooking(widget.bookingId);
+              }), child: const Text('Retry')),
+            ])),
+          );
+        }
         if (booking == null) {
           return Scaffold(
             appBar: AppBar(title: const Text('Booking details')),
@@ -235,32 +246,32 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
         Color color;
         switch (status) {
           case 'accepted':
-            title = widget.isDriver ? 'Pergi ambil passenger' : 'Driver dalam perjalanan';
-            sub = 'Sila bersedia di lokasi pickup.';
+            title = widget.isDriver ? 'Heading to pick up passenger' : 'Driver is heading to pickup';
+            sub = 'Please be ready at the pickup location.';
             icon = Icons.directions_car_filled_rounded;
             color = Colors.green;
             break;
           case 'in_progress':
-            title = 'Dalam perjalanan';
-            sub = 'Selamat sampai ke destinasi.';
+            title = 'On the way';
+            sub = 'Your trip is in progress.';
             icon = Icons.route_rounded;
             color = kBlue;
             break;
           case 'completed':
-            title = 'Trip selesai';
-            sub = 'Terima kasih kerana menggunakan Khidma.';
+            title = 'Trip completed';
+            sub = 'Thank you for using Khidma.';
             icon = Icons.check_circle_rounded;
             color = Colors.green;
             break;
           case 'cancelled':
-            title = 'Booking dibatalkan';
-            sub = 'Trip ni dah dibatalkan.';
+            title = 'Booking cancelled';
+            sub = 'This trip has been cancelled.';
             icon = Icons.cancel_rounded;
             color = Colors.red;
             break;
           default:
-            title = 'Mencari driver...';
-            sub = 'Kami sedang cari driver terbaik untuk kau.';
+            title = 'Finding a driver...';
+            sub = 'We are looking for a driver for your trip.';
             icon = Icons.search_rounded;
             color = Colors.orange;
         }
