@@ -306,6 +306,9 @@ class MarketplaceService {
         throw const MarketplaceException('Listing unavailable or not owned by you.');
       }
     } on PostgrestException catch (error) {
+      if (error.code == '23503') {
+        throw const MarketplaceException('This listing has order history and cannot be deleted. Mark it as sold instead.');
+      }
       throw MarketplaceException(error.message);
     }
   }
