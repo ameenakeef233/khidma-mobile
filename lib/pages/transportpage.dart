@@ -51,15 +51,37 @@ class TransportPage extends StatefulWidget {
 class _TransportPageState extends State<TransportPage> {
   int _mode = 0;
   final _bookingService = BookingService();
-  late final Stream<List<TransportBooking>> _myBookingsStream =
+  late Stream<List<TransportBooking>> _myBookingsStream =
       _bookingService.watchMyBookingsAsRider();
-  late final Stream<List<TransportBooking>> _driverJobsStream =
+  late Stream<List<TransportBooking>> _driverJobsStream =
       _bookingService.watchMyAcceptedJobs();
   final _carpoolService = CarpoolService();
-  late final Stream<List<CarpoolBooking>> _carpoolBookingsStream =
+  late Stream<List<CarpoolBooking>> _carpoolBookingsStream =
       _carpoolService.watchMyBookingsAsRider();
   final Map<String, Stream<CarpoolRide?>> _carpoolRideStreams = {};
   bool _isDriver = false;
+
+  int _streamGeneration = 0;
+
+  void _retryTrips() {
+    setState(() {
+      _myBookingsStream = _bookingService.watchMyBookingsAsRider();
+      _driverJobsStream = _bookingService.watchMyAcceptedJobs();
+      _carpoolBookingsStream = _carpoolService.watchMyBookingsAsRider();
+      _carpoolRideStreams.clear();
+      _streamGeneration++;
+    });
+  }
+
+  Widget _tripLoadError(String message) => Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(message, textAlign: TextAlign.center),
+        TextButton(onPressed: _retryTrips, child: const Text('Retry')),
+      ],
+    ),
+  );
 
   Widget _guardCarpool(List<CarpoolBooking> bookings, int index, Widget fallback) {
     if (index >= bookings.length) return fallback;
@@ -68,10 +90,10 @@ class _TransportPageState extends State<TransportPage> {
       stream: _carpoolRideStreams.putIfAbsent(booking.rideId,
           () => _carpoolService.watchRide(booking.rideId)),
       builder: (context, snapshot) {
-        if (snapshot.hasError) return const Center(child: Text('Unable to load your journey. Please reconnect.'));
+        if (snapshot.hasError) return _tripLoadError('Unable to load your journey.');
         if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
         final ride = snapshot.data;
-        if (ride == null) return const Center(child: Text('Unable to verify your active journey. Please reconnect.'));
+        if (ride == null) return _tripLoadError('Unable to verify your active journey.');
         if (ride.isFinished) return _guardCarpool(bookings, index + 1, fallback);
         return _SoloMode(
           mode: 1,
@@ -99,6 +121,7 @@ class _TransportPageState extends State<TransportPage> {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<TransportBooking>>(
+      key: ValueKey(_streamGeneration),
       stream: _myBookingsStream,
       builder: (context, riderSnapshot) {
         return StreamBuilder<List<TransportBooking>>(
@@ -116,7 +139,7 @@ class _TransportPageState extends State<TransportPage> {
             final activeBooking = useDriverBooking ? driverActive : riderActive;
             Widget content;
             if (riderSnapshot.hasError || driverSnapshot.hasError) {
-              content = const Center(child: Text('Unable to load your trips. Please reconnect.'));
+              content = _tripLoadError('Unable to load your trips.');
             } else if (riderSnapshot.data == null || driverSnapshot.data == null) {
               content = const Center(child: CircularProgressIndicator());
             } else {
@@ -137,7 +160,7 @@ class _TransportPageState extends State<TransportPage> {
               content = StreamBuilder<List<CarpoolBooking>>(
                 stream: _carpoolBookingsStream,
                 builder: (context, snapshot) {
-                  if (snapshot.hasError) return const Center(child: Text('Unable to load your bookings. Please reconnect.'));
+                  if (snapshot.hasError) return _tripLoadError('Unable to load your bookings.');
                   if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
                   final active = snapshot.data!.where((b) => b.status == 'accepted' || b.status == 'pending').toList();
                   return _guardCarpool(active, 0, fallback);
