@@ -24,6 +24,7 @@ class DeliveryDetailPage extends StatefulWidget {
 
 class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
   final _deliveryService = DeliveryService();
+  late Stream<DeliveryRequest?> _requestStream = _deliveryService.watchRequest(widget.requestId);
   final _profileService = ProfileService();
   final _paymentService = PaymentService();
   bool _isMarkingPaid = false;
@@ -32,6 +33,7 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
   String? get _myId => Supabase.instance.client.auth.currentUser?.id;
 
   Future<void> _markAsPaid(String requestId) async {
+    if (_isMarkingPaid || _isPaying) return;
     setState(() => _isMarkingPaid = true);
     try {
       await AppOverlay.run('Updating payment status...', () async {
@@ -51,6 +53,7 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
   }
 
   Future<void> _payNow(DeliveryRequest request) async {
+    if (_isMarkingPaid || _isPaying) return;
     setState(() => _isPaying = true);
     try {
       await AppOverlay.run('Preparing payment...', () async {
@@ -88,14 +91,22 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Delivery Details')),
       body: StreamBuilder<DeliveryRequest?>(
-        stream: _deliveryService.watchRequest(widget.requestId),
+        stream: _requestStream,
         builder: (context, snapshot) {
+          if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) {
+            return Center(child: TextButton(
+              onPressed: () => setState(() => _requestStream = _deliveryService.watchRequest(widget.requestId)),
+              child: const Text('Unable to load delivery. Retry'),
+            ));
+          }
           final request = snapshot.data;
           if (request == null) {
-            return const Center(child: CircularProgressIndicator());
+            return snapshot.connectionState == ConnectionState.waiting
+                ? const Center(child: CircularProgressIndicator())
+                : const Center(child: Text('Delivery request not found.'));
           }
 
-          final isDriver = request.driverId == _myId;
+          final isDriver = _myId != null && request.driverId == _myId;
           final otherPartyId = isDriver ? request.riderId : request.driverId;
 
           return SingleChildScrollView(
@@ -191,12 +202,12 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                 ),
                 const SizedBox(height: 24),
                 DeliveryFlowPanel(request: request, isDriver: isDriver),
-                if (request.status == 'accepted' && otherPartyId != null) ...[
+                if (['accepted', 'in_progress'].contains(request.status) && otherPartyId != null) ...[
                   if (!isDriver)
                     LiveDriverDistanceCard(
                       driverId: otherPartyId,
-                      targetLat: request.pickupLat,
-                      targetLng: request.pickupLng,
+                      targetLat: request.status == 'in_progress' ? request.destinationLat : request.pickupLat,
+                      targetLng: request.status == 'in_progress' ? request.destinationLng : request.pickupLng,
                     ),
                   const SizedBox(height: 12),
                   SosButton(
