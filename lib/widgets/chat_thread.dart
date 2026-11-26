@@ -37,13 +37,14 @@ class _ChatThreadState extends State<ChatThread> {
   final _scroll = ScrollController();
   final _picker = ImagePicker();
   bool _sendingImage = false;
+  bool _sendingText = false;
   int _lastCount = 0;
 
   String? get _myId => Supabase.instance.client.auth.currentUser?.id;
 
   void _toEnd({bool animate = true}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scroll.hasClients) return;
+      if (!mounted || !_scroll.hasClients) return;
       final end = _scroll.position.maxScrollExtent;
       if (animate) {
         _scroll.animateTo(
@@ -69,24 +70,30 @@ class _ChatThreadState extends State<ChatThread> {
   }
 
   Future<void> _sendText() async {
+    if (_sendingText || !mounted) return;
     final text = _controller.text.trim();
     if (text.isEmpty) return;
-    _controller.clear();
+    setState(() => _sendingText = true);
+    final draft = _controller.text;
     try {
       await widget.onSendText(text);
+      if (mounted && _controller.text == draft) _controller.clear();
     } catch (e) {
       _error(e);
+    } finally {
+      if (mounted) setState(() => _sendingText = false);
     }
   }
 
   Future<void> _sendImage() async {
-    final picked = await _picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 70,
-    );
-    if (picked == null) return;
+    if (!mounted || _sendingImage) return;
     setState(() => _sendingImage = true);
     try {
+      final picked = await _picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 70,
+      );
+      if (!mounted || picked == null) return;
       await widget.onSendImage(File(picked.path));
     } catch (e) {
       _error(e);
@@ -113,6 +120,9 @@ class _ChatThreadState extends State<ChatThread> {
             child: StreamBuilder<List<ChatItem>>(
               stream: widget.stream,
               builder: (context, snap) {
+                if (snap.hasError || snap.connectionState == ConnectionState.done) {
+                  return const Center(child: Text('Unable to load messages. Reopen this chat to reconnect.'));
+                }
                 if (!snap.hasData) {
                   return const Center(child: CircularProgressIndicator());
                 }
@@ -186,7 +196,7 @@ class _ChatThreadState extends State<ChatThread> {
                   ),
                   const SizedBox(width: 8),
                   IconButton.filled(
-                    onPressed: _sendText,
+                    onPressed: _sendingText ? null : _sendText,
                     style: IconButton.styleFrom(
                       backgroundColor: KhidmaColors.primary,
                     ),
@@ -261,6 +271,10 @@ class _Bubble extends StatelessWidget {
                         item.imageUrl!,
                         height: 180,
                         fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => const SizedBox(
+                          height: 100, width: 180,
+                          child: Center(child: Text('Image unavailable')),
+                        ),
                         loadingBuilder: (c, child, p) => p == null
                             ? child
                             : const SizedBox(
