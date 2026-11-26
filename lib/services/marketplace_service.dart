@@ -10,6 +10,22 @@ class MarketplaceService {
 
   final SupabaseClient _client;
 
+  String _requireUser() {
+    final id = _client.auth.currentUser?.id;
+    if (id == null) {
+      throw const MarketplaceException('Please log in again.');
+    }
+    return id;
+  }
+
+  void _validateListing(String name, double price, double? codFee) {
+    if (name.trim().isEmpty || !price.isFinite || price < 0 ||
+        (codFee != null && (!codFee.isFinite || codFee < 0))) {
+      throw const MarketplaceException('Enter a valid listing name and price.');
+    }
+  }
+
+
   Stream<List<Map<String, dynamic>>> watchMyPurchasesRaw() {
     final userId = _client.auth.currentUser?.id;
     return _client
@@ -77,6 +93,7 @@ class MarketplaceService {
     if (userId == null) {
       throw const MarketplaceException('Please log in again.');
     }
+    _validateListing(name, price, dealMethod == 'cod' ? codFee : null);
     try {
       String? imageUrl;
       if (imageFile != null) {
@@ -119,7 +136,10 @@ class MarketplaceService {
   }) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
-      throw const MarketplaceException('Sila log masuk semula.');
+      throw const MarketplaceException('Please log in again.');
+    }
+    if (userId == sellerId || !amount.isFinite || amount < 0) {
+      throw const MarketplaceException('Invalid purchase request.');
     }
     try {
       final existing = await _client
@@ -212,8 +232,10 @@ class MarketplaceService {
     double? pickupLat,
     double? pickupLng,
   }) async {
+    final userId = _requireUser();
+    _validateListing(name, price, dealMethod == 'cod' ? codFee : null);
     try {
-      await _client
+      final rows = await _client
           .from('marketplace_listings')
           .update({
             'name': name,
@@ -228,7 +250,12 @@ class MarketplaceService {
             'pickup_lat': dealMethod == 'delivery' ? pickupLat : null,
             'pickup_lng': dealMethod == 'delivery' ? pickupLng : null,
           })
-          .eq('id', listingId);
+          .eq('id', listingId)
+          .eq('seller_id', userId)
+          .select('id');
+      if (rows.isEmpty) {
+        throw const MarketplaceException('Listing unavailable or not owned by you.');
+      }
     } on PostgrestException catch (error) {
       throw MarketplaceException(error.message);
     }
@@ -244,7 +271,17 @@ class MarketplaceService {
   }) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
-      throw const MarketplaceException('Sila log masuk semula.');
+      throw const MarketplaceException('Please log in again.');
+    }
+    if (listing.sellerId == userId || listing.status != 'available' ||
+        listing.pickupLat == null || listing.pickupLng == null ||
+        !listing.pickupLat!.isFinite || !listing.pickupLng!.isFinite ||
+        listing.pickupLat!.abs() > 90 || listing.pickupLng!.abs() > 180 ||
+        !destinationLat.isFinite || !destinationLng.isFinite ||
+        destinationLat.abs() > 90 || destinationLng.abs() > 180 ||
+        !distanceKm.isFinite || distanceKm < 0 ||
+        !deliveryFare.isFinite || deliveryFare < 0) {
+      throw const MarketplaceException('Invalid delivery order or location.');
     }
     try {
       final deliveryResponse = await _client
@@ -288,8 +325,13 @@ class MarketplaceService {
   }
 
   Future<void> deleteListing(String listingId) async {
+    final userId = _requireUser();
     try {
-      await _client.from('marketplace_listings').delete().eq('id', listingId);
+      final rows = await _client.from('marketplace_listings').delete()
+          .eq('id', listingId).eq('seller_id', userId).select('id');
+      if (rows.isEmpty) {
+        throw const MarketplaceException('Listing unavailable or not owned by you.');
+      }
     } on PostgrestException catch (error) {
       throw MarketplaceException(error.message);
     }
@@ -366,11 +408,15 @@ class MarketplaceService {
   }
 
   Future<void> markAsSold(String listingId) async {
+    final userId = _requireUser();
     try {
-      await _client
+      final rows = await _client
           .from('marketplace_listings')
           .update({'status': 'sold'})
-          .eq('id', listingId);
+          .eq('id', listingId).eq('seller_id', userId).select('id');
+      if (rows.isEmpty) {
+        throw const MarketplaceException('Listing unavailable or not owned by you.');
+      }
     } on PostgrestException catch (error) {
       throw MarketplaceException(error.message);
     }
