@@ -34,6 +34,8 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
   final _paymentService = PaymentService();
   bool _isMarkingPaid = false;
   bool _isPaying = false;
+  bool _cancelling = false;
+  late final Stream<TransportBooking?> _bookingStream = _bookingService.watchBooking(widget.bookingId);
 
   Future<void> _payNow(TransportBooking booking) async {
     setState(() => _isPaying = true);
@@ -98,6 +100,9 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
   }
 
   Future<void> _cancel(TransportBooking booking) async {
+    if (_cancelling || _advancing) return;
+    setState(() => _cancelling = true);
+    try {
     final accepted = booking.status == 'accepted';
     final confirm = await showDialog<bool>(
       context: context,
@@ -105,46 +110,48 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
         title: const Text('Cancel booking?'),
         content: Text(
           accepted
-              ? 'Driver dah dalam perjalanan ke tempat kau. Cancel juga?'
-              : 'Kami akan berhenti cari driver untuk trip ni.',
+              ? 'The driver is heading to pickup. Cancel anyway?'
+              : 'We will stop looking for a driver.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Tak jadi'),
+            child: const Text('Keep booking'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Ya, cancel'),
+            child: const Text('Yes, cancel'),
           ),
         ],
       ),
     );
     if (confirm != true || !mounted) return;
-    try {
       await AppOverlay.run('Cancelling booking...', () async {
         await _bookingService.cancelBooking(booking.id);
       });
       if (mounted) {
-        await AppOverlay.success('Booking cancelled', 'Booking kau berjaya dibatalkan.');
+        await AppOverlay.success('Booking cancelled', 'Your booking has been cancelled.');
         if (mounted) Navigator.pop(context);
       }
     } on BookingException catch (error) {
       if (mounted) await AppOverlay.error('Cancellation failed', error.message);
+    } finally {
+      if (mounted) setState(() => _cancelling = false);
     }
   }
 
     bool _advancing = false;
 
   Future<void> _startTrip(String id) async {
+    if (_advancing || _cancelling) return;
     setState(() => _advancing = true);
     try {
       await AppOverlay.run('Starting trip...', () async {
         await _bookingService.startTrip(id);
       });
       if (mounted) {
-        await AppOverlay.success('Trip started', 'Perjalanan kini bermula.');
+        await AppOverlay.success('Trip started', 'Your trip has started.');
       }
     } on BookingException catch (e) {
       if (mounted) await AppOverlay.error('Unable to start trip', e.message);
@@ -154,31 +161,32 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
   }
 
   Future<void> _completeTrip(String id) async {
+    if (_advancing || _cancelling) return;
+    setState(() => _advancing = true);
+    try {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Selesaikan trip?'),
-        content: const Text('Pastikan passenger dah sampai di destinasi.'),
+        title: const Text('Complete trip?'),
+        content: const Text('Make sure the passenger has reached the destination.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Belum'),
+            child: const Text('Not yet'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Ya, selesai'),
+            child: const Text('Yes, complete'),
           ),
         ],
       ),
     );
-    if (ok != true) return;
-    setState(() => _advancing = true);
-    try {
+    if (ok != true || !mounted) return;
       await AppOverlay.run('Completing trip...', () async {
         await _bookingService.completeTrip(id);
       });
       if (mounted) {
-        await AppOverlay.success('Trip completed', 'Trip berjaya diselesaikan.');
+        await AppOverlay.success('Trip completed', 'Your trip is complete.');
       }
     } on BookingException catch (e) {
       if (mounted) await AppOverlay.error('Unable to complete trip', e.message);
@@ -190,13 +198,17 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<TransportBooking?>(
-      stream: _bookingService.watchBooking(widget.bookingId),
+      stream: _bookingStream,
       builder: (context, snapshot) {
         final booking = snapshot.data;
         if (booking == null) {
           return Scaffold(
             appBar: AppBar(title: const Text('Booking details')),
-            body: const Center(child: CircularProgressIndicator()),
+            body: Center(child: snapshot.hasError
+                ? const Text('Unable to load booking. Please reconnect.')
+                : snapshot.connectionState == ConnectionState.waiting
+                    ? const CircularProgressIndicator()
+                    : const Text('Booking not found.')),
           );
         }
 
