@@ -248,6 +248,7 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
     );
     if (ok != true || !mounted) return;
       await AppOverlay.run('Cancelling booking...', () => BookingService().cancelBooking(widget.booking.id));
+      await AppOverlay.success('Booking cancelled', 'Your booking has been cancelled.');
     } on BookingException catch (e) {
       AppOverlay.error('Could not cancel booking', e.message);
     } finally {
@@ -283,7 +284,7 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
           await BookingService().completeTrip(b.id);
         }
       });
-      if (mounted) await AppOverlay.success(starting ? 'Trip started' : 'Trip completed', starting ? 'Your trip has started.' : 'Your trip is complete.');
+      await AppOverlay.success(starting ? 'Trip started' : 'Trip completed', starting ? 'Your trip has started.' : 'Your trip is complete.');
     } on BookingException catch (e) {
       if (mounted) await AppOverlay.error('Unable to update trip', e.message);
     } finally {
