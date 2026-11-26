@@ -41,6 +41,7 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
   double? _fetchedLng;
   DateTime? _fetchedAt;
   bool _fetching = false;
+  int _generation = 0;
 
   // jarak terjauh yang pernah dilihat = baseline bar
   double _baselineKm = 0;
@@ -48,20 +49,55 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
   @override
   void initState() {
     super.initState();
+    _subscribe();
+    _timer = Timer.periodic(const Duration(seconds: 20), (_) => _maybeFetchRoute());
+  }
+
+  void _clearLocation() {
+    if (!mounted) return;
+    setState(() {
+      _generation++;
+      _lat = null;
+      _lng = null;
+      _resetRoute();
+    });
+  }
+
+  void _resetRoute() {
+    _roadKm = null;
+    _etaMin = null;
+    _fetchedLat = null;
+    _fetchedLng = null;
+    _fetchedAt = null;
+    _baselineKm = 0;
+  }
+
+  void _subscribe() {
     _sub = DriverStatusService().watchDriverLocation(widget.driverId).listen((
       loc,
     ) {
-      if (loc == null || !mounted) return;
+      if (!mounted) return;
+      if (loc == null) { _clearLocation(); return; }
       setState(() {
         _lat = loc['lat'];
         _lng = loc['lng'];
       });
       _maybeFetchRoute();
-    });
-    _timer = Timer.periodic(
-      const Duration(seconds: 20),
-      (_) => _maybeFetchRoute(),
-    );
+    }, onError: (Object error) => _clearLocation(), onDone: _clearLocation);
+  }
+
+  @override
+  void didUpdateWidget(covariant LiveDriverDistanceCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.driverId != widget.driverId) {
+      _sub?.cancel();
+      _clearLocation();
+      _subscribe();
+    } else if (oldWidget.targetLat != widget.targetLat || oldWidget.targetLng != widget.targetLng) {
+      _generation++;
+      _resetRoute();
+      _maybeFetchRoute();
+    }
   }
 
   @override
@@ -112,6 +148,7 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
     }
 
     _fetching = true;
+    final generation = _generation;
     try {
       final result = await _routes.computeRoute(
         pickup: SelectedLocation(
@@ -129,7 +166,7 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
           longitude: widget.targetLng,
         ),
       );
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _roadKm = result.distanceKm;
         _etaMin = _parseMinutes(result.duration);
@@ -138,12 +175,14 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
         _fetchedAt = DateTime.now();
       });
     } catch (_) {
-      // gagal: kekal guna garis lurus
-      _fetchedLat = lat;
-      _fetchedLng = lng;
-      _fetchedAt = DateTime.now();
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        _roadKm = null;
+        _etaMin = null;
+      });
     } finally {
       _fetching = false;
+      if (mounted && generation != _generation) _maybeFetchRoute();
     }
   }
 
@@ -165,7 +204,7 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
             ),
             const SizedBox(width: 12),
             Text(
-              'Menunggu lokasi driver...',
+              'Waiting for driver location...',
               style: TextStyle(color: KhidmaColors.mutedInk),
             ),
           ],
