@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 // import 'package:google_fonts/google_fonts.dart';
 import 'pages/loginpage.dart';
+import 'navigation/main_navigation.dart';
 import 'widgets/khidma_theme.dart';
 import 'widgets/app_overlay.dart';
 
@@ -65,7 +66,10 @@ class KhidmaApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'KHIDMA',
       theme: KhidmaTheme.light(),
-      home: const LoginPage(),
+      home: Supabase.instance.client.auth.currentSession != null &&
+              !Supabase.instance.client.auth.currentSession!.isExpired
+          ? const MainNavigation()
+          : const LoginPage(),
       navigatorKey: appNavigatorKey,
     );
   }
