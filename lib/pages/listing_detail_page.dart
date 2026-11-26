@@ -35,11 +35,15 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
   final _profileService = ProfileService();
   final _paymentService = PaymentService();
   bool _isBusy = false;
+  late Stream<MarketplaceListing?> _listingStream =
+      _marketplaceService.watchListing(widget.listing.id);
+  int _listingGeneration = 0;
 
   bool get _isSeller =>
       Supabase.instance.client.auth.currentUser?.id == widget.listing.sellerId;
 
   Future<void> _chatWithSeller() async {
+    if (_isBusy) return;
     setState(() => _isBusy = true);
     try {
       final chatDetails = await AppOverlay.run(
@@ -141,6 +145,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
   }
 
   Future<void> _buyWithDelivery(MarketplaceListing listing) async {
+    if (_isBusy || listing.status != 'available') return;
     setState(() => _isBusy = true);
     try {
       if (listing.pickupLat == null || listing.pickupLng == null) {
@@ -150,7 +155,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
       }
 
       final destination = await _pickDestination();
-      if (destination == null) return;
+      if (destination == null || !mounted) return;
 
       final route = await RoutesService().computeRoute(
         pickup: SelectedLocation(
@@ -172,6 +177,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
         );
       }
 
+      if (!mounted) return;
       final ids = await AppOverlay.run(
         'Creating delivery order and preparing payment...',
         () async {
@@ -220,6 +226,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
   }
 
   Future<void> _markAsSold() async {
+    if (_isBusy) return;
     setState(() => _isBusy = true);
     try {
       await AppOverlay.run(
@@ -243,10 +250,25 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Listing Details')),
       body: StreamBuilder<MarketplaceListing?>(
-        stream: _marketplaceService.watchListing(widget.listing.id),
-        initialData: widget.listing,
+        key: ValueKey(_listingGeneration),
+        stream: _listingStream,
         builder: (context, listingSnapshot) {
-          final listing = listingSnapshot.data ?? widget.listing;
+          if (listingSnapshot.hasError ||
+              listingSnapshot.connectionState == ConnectionState.done) {
+            return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Text('Unable to load listing.'),
+              TextButton(onPressed: () => setState(() {
+                _listingGeneration++;
+                _listingStream = _marketplaceService.watchListing(widget.listing.id);
+              }), child: const Text('Retry')),
+            ]));
+          }
+          final listing = listingSnapshot.data;
+          if (listing == null) {
+            return listingSnapshot.connectionState == ConnectionState.waiting
+                ? const Center(child: CircularProgressIndicator())
+                : const Center(child: Text('Listing no longer available.'));
+          }
           return SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
