@@ -30,7 +30,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
   final _profileService = ProfileService();
   final _paymentService = PaymentService();
   bool _isBusy = false;
-  late final _rideStream = _carpoolService.watchRide(widget.rideId);
+  late Stream<CarpoolRide?> _rideStream = _carpoolService.watchRide(widget.rideId);
 
   String? get _myId => Supabase.instance.client.auth.currentUser?.id;
 
@@ -67,6 +67,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
   }
 
   Future<void> _requestSeats(CarpoolRide ride) async {
+    if (_isBusy) return;
     setState(() => _isBusy = true);
     try {
       await AppOverlay.run(
@@ -89,6 +90,9 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
   }
 
   Future<void> _leaveRide(CarpoolBooking booking) async {
+    if (_isBusy) return;
+    setState(() => _isBusy = true);
+    try {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -110,8 +114,6 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
       ),
     );
     if (confirm != true || !mounted) return;
-    setState(() => _isBusy = true);
-    try {
       await AppOverlay.run(
         'Leaving carpool...',
         () => _carpoolService.cancelBooking(booking.id),
@@ -181,8 +183,18 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
         stream: _rideStream,
         builder: (context, rideSnapshot) {
           final ride = rideSnapshot.data;
+          if (rideSnapshot.hasError || rideSnapshot.connectionState == ConnectionState.done) {
+            return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Text('Unable to load ride.'),
+              TextButton(onPressed: () => setState(() {
+                _rideStream = _carpoolService.watchRide(widget.rideId);
+              }), child: const Text('Retry')),
+            ]));
+          }
           if (ride == null) {
-            return const Center(child: CircularProgressIndicator());
+            return rideSnapshot.connectionState == ConnectionState.waiting
+                ? const Center(child: CircularProgressIndicator())
+                : const Center(child: Text('Ride not found.'));
           }
           final isDriverOfRide = ride.driverId == _myId;
           final joined = ride.totalSeats - ride.seatsRemaining;
@@ -491,7 +503,10 @@ class _DriverRequestsSection extends StatelessWidget {
     return StreamBuilder<List<CarpoolBooking>>(
       stream: carpoolService.watchBookingsForRide(rideId),
       builder: (context, snapshot) {
-        if (!snapshot.hasData) return const SizedBox.shrink();
+        if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) {
+          return const Text('Unable to load passengers. Reopen ride details to retry.');
+        }
+        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
         final bookings = snapshot.data!
             .where((booking) => booking.status == 'accepted' || booking.status == 'completed')
             .toList();
@@ -634,6 +649,12 @@ class _RiderRequestSection extends StatelessWidget {
     return StreamBuilder<CarpoolBooking?>(
       stream: carpoolService.watchMyBookingForRide(ride.id),
       builder: (context, snapshot) {
+        if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) {
+          return const Text('Unable to load your booking. Reopen ride details to retry.');
+        }
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
         final my = snapshot.data;
         final full = ride.seatsRemaining == 0;
 
@@ -684,8 +705,8 @@ class _RiderRequestSection extends StatelessWidget {
               const SizedBox(height: 12),
               if (!ride.isFinished) LiveDriverDistanceCard(
                 driverId: ride.driverId,
-                targetLat: ride.pickupLat,
-                targetLng: ride.pickupLng,
+                targetLat: ride.status == 'in_progress' ? ride.destinationLat : ride.pickupLat,
+                targetLng: ride.status == 'in_progress' ? ride.destinationLng : ride.pickupLng,
               ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
