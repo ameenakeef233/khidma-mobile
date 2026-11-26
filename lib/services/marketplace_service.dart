@@ -142,26 +142,9 @@ class MarketplaceService {
       throw const MarketplaceException('Invalid purchase request.');
     }
     try {
-      final existing = await _client
-          .from('marketplace_orders')
-          .select('id')
-          .eq('listing_id', listingId)
-          .eq('buyer_id', userId)
-          .maybeSingle();
-      if (existing != null) {
-        return existing['id'] as String;
-      }
-      final created = await _client
-          .from('marketplace_orders')
-          .insert({
-            'listing_id': listingId,
-            'buyer_id': userId,
-            'seller_id': sellerId,
-            'amount': amount,
-          })
-          .select('id')
-          .single();
-      return created['id'] as String;
+      return await _client.rpc('get_or_create_marketplace_order', params: {
+        'p_listing_id': listingId,
+      }) as String;
     } on PostgrestException catch (error) {
       throw MarketplaceException(error.message);
     }
@@ -194,6 +177,21 @@ class MarketplaceService {
         .eq('id', orderId)
         .single();
     return MarketplaceOrder.fromMap(row);
+  }
+
+  Future<String> confirmPurchase(String listingId, double total) async {
+    _requireUser();
+    if (!total.isFinite || total < 0) {
+      throw const MarketplaceException('Invalid purchase total.');
+    }
+    try {
+      return await _client.rpc('confirm_marketplace_purchase', params: {
+        'p_listing_id': listingId,
+        'p_expected_total': double.parse(total.toStringAsFixed(2)),
+      }) as String;
+    } on PostgrestException catch (error) {
+      throw MarketplaceException(error.message);
+    }
   }
 
   Future<void> setDealMethod(String orderId, String dealMethod) async {
@@ -284,41 +282,16 @@ class MarketplaceService {
       throw const MarketplaceException('Invalid delivery order or location.');
     }
     try {
-      final deliveryResponse = await _client
-          .from('delivery_requests')
-          .insert({
-            'rider_id': userId,
-            'status': 'pending_payment',
-            'pickup_name': listing.pickupName ?? listing.location ?? 'Seller location',
-            'pickup_lat': listing.pickupLat ?? 0,
-            'pickup_lng': listing.pickupLng ?? 0,
-            'destination_name': destinationName,
-            'destination_lat': destinationLat,
-            'destination_lng': destinationLng,
-            'category': 'parcel',
-            'instructions': 'Collect "${listing.name}" from the seller and deliver it to the buyer.',
-            'distance_km': distanceKm,
-            'fare': deliveryFare,
-          })
-          .select('id')
-          .single();
-      final deliveryRequestId = deliveryResponse['id'] as String;
-
-      final orderResponse = await _client
-          .from('marketplace_orders')
-          .insert({
-            'listing_id': listing.id,
-            'buyer_id': userId,
-            'seller_id': listing.sellerId,
-            'amount': listing.price,
-            'deal_method': 'delivery',
-            'delivery_request_id': deliveryRequestId,
-          })
-          .select('id')
-          .single();
-      final orderId = orderResponse['id'] as String;
-
-      return {'orderId': orderId, 'deliveryRequestId': deliveryRequestId};
+      final result = await _client.rpc('create_marketplace_delivery_order', params: {
+        'p_listing_id': listing.id,
+        'p_destination_name': destinationName,
+        'p_destination_lat': destinationLat,
+        'p_destination_lng': destinationLng,
+        'p_distance_km': distanceKm,
+        'p_fare': deliveryFare,
+      }) as Map<String, dynamic>;
+      return {'orderId': result['orderId'] as String,
+        'deliveryRequestId': result['deliveryRequestId'] as String};
     } on PostgrestException catch (error) {
       throw MarketplaceException(error.message);
     }
