@@ -19,6 +19,7 @@ class _DriverLocationBroadcasterState
     extends State<DriverLocationBroadcaster> {
   final _driverStatusService = DriverStatusService();
   Timer? _timer;
+  bool _pushing = false;
 
   @override
   void initState() {
@@ -31,13 +32,20 @@ class _DriverLocationBroadcasterState
   }
 
   Future<void> _pushLocation() async {
+    if (!mounted || _pushing) return;
+    _pushing = true;
     try {
       final position = await Geolocator.getCurrentPosition();
+      if (!mounted) return;
       await _driverStatusService.updateMyLocation(
         position.latitude,
         position.longitude,
       );
-    } catch (_) {}
+    } catch (_) {
+      // Retry on the next scheduled update.
+    } finally {
+      _pushing = false;
+    }
   }
 
   @override
