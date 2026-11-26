@@ -105,8 +105,10 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
       Navigator.push(context, MaterialPageRoute(builder: (_) =>
         MarketplaceChatPage(orderId: orderId, otherPartyName: 'Seller')));
     } catch (error) {
-      if (mounted) await AppOverlay.error('Unable to prepare purchase',
+      if (mounted) {
+        await AppOverlay.error('Unable to prepare purchase',
           error is MarketplaceException ? error.message : 'Please try again.');
+      }
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
