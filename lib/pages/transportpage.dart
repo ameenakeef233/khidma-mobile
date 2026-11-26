@@ -526,6 +526,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
   RouteResult? _activeRoute;
   DateTime? _lastActiveRouteFetch;
   bool _activeRouteFetching = false;
+  int _activeRouteGeneration = 0;
   String? _subscribedDriverId;
   SelectedLocation? _pickup;
   SelectedLocation? _destination;
@@ -571,6 +572,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     if (oldWidget.activeBooking?.id != widget.activeBooking?.id ||
         oldWidget.activeBooking?.status != widget.activeBooking?.status ||
         oldWidget.activeBooking?.driverId != widget.activeBooking?.driverId) {
+      _activeRouteGeneration++;
       _activeRoute = null;
       _lastActiveRouteFetch = null;
       _syncActiveBooking(widget.activeBooking);
@@ -593,25 +595,45 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
       return;
     }
     _pickup = SelectedLocation(placeId: 'active_pickup', name: booking.pickupName, address: booking.pickupName, latitude: booking.pickupLat, longitude: booking.pickupLng);
+    _destination = null;
     if (booking.destinationLat != null && booking.destinationLng != null) {
       _destination = SelectedLocation(placeId: 'active_destination', name: booking.destinationName, address: booking.destinationName, latitude: booking.destinationLat!, longitude: booking.destinationLng!);
     }
     if (booking.driverId != _subscribedDriverId) {
       _driverLocationSub?.cancel();
+      _driverMarkerTimer?.cancel();
       _subscribedDriverId = booking.driverId;
       _liveDriverLocation = null;
       _displayDriverLocation = null;
       if (booking.driverId != null) {
         _driverLocationSub = _driverStatusService.watchDriverLocation(booking.driverId!).listen((loc) {
-          if (loc == null || !mounted) return;
+          if (!mounted || _subscribedDriverId != booking.driverId) return;
+          if (loc == null) { _clearLiveDriverLocation(); return; }
           final next = LatLng(loc['lat']!, loc['lng']!);
           setState(() => _liveDriverLocation = next);
           _animateDriverMarker(next);
-          _refreshActiveRoute(widget.activeBooking ?? booking, next);
+          final current = widget.activeBooking;
+          if (current != null) _refreshActiveRoute(current, next);
+        }, onError: (Object error) {
+          if (_subscribedDriverId == booking.driverId) _clearLiveDriverLocation();
+        }, onDone: () {
+          if (_subscribedDriverId == booking.driverId) _clearLiveDriverLocation();
         });
       }
     }
     if (booking.driverId == null) _activeRoute = null;
+  }
+
+  void _clearLiveDriverLocation() {
+    if (!mounted) return;
+    _driverMarkerTimer?.cancel();
+    setState(() {
+      _activeRouteGeneration++;
+      _liveDriverLocation = null;
+      _displayDriverLocation = null;
+      _activeRoute = null;
+      _lastActiveRouteFetch = null;
+    });
   }
 
   void _animateDriverMarker(LatLng target) {
@@ -636,15 +658,23 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     final last = _lastActiveRouteFetch;
     if (last != null && DateTime.now().difference(last).inSeconds < 25) return;
     _activeRouteFetching = true;
+    final generation = _activeRouteGeneration;
     _lastActiveRouteFetch = DateTime.now();
     try {
       final route = await _routesService.computeRoute(
         pickup: SelectedLocation(placeId: 'driver_live', name: 'Driver', address: '', latitude: driver.latitude, longitude: driver.longitude),
         destination: target,
       );
-      if (mounted && widget.activeBooking?.id == booking.id) setState(() => _activeRoute = route);
+      if (mounted && generation == _activeRouteGeneration && widget.activeBooking?.id == booking.id) setState(() => _activeRoute = route);
     } catch (_) { /* keep last route / direct fallback */ }
-    finally { _activeRouteFetching = false; }
+    finally {
+      _activeRouteFetching = false;
+      final current = widget.activeBooking;
+      final location = _liveDriverLocation;
+      if (mounted && generation != _activeRouteGeneration && current != null && location != null) {
+        _refreshActiveRoute(current, location);
+      }
+    }
   }
 
   @override
