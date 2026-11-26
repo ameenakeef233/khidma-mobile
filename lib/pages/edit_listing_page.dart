@@ -50,11 +50,12 @@ class _EditListingPageState extends State<EditListingPage> {
   }
 
   Future<void> _submit() async {
+    if (_isSubmitting) return;
     final name = _nameController.text.trim();
     final price = double.tryParse(_priceController.text.trim());
 
-    if (name.isEmpty || price == null || price < 0) {
-      setState(() => _error = 'Sila isi nama dan harga dengan betul.');
+    if (name.isEmpty || price == null || !price.isFinite || price < 0) {
+      setState(() => _error = 'Please enter a valid item name and price.');
       return;
     }
 
@@ -64,9 +65,14 @@ class _EditListingPageState extends State<EditListingPage> {
     });
 
     try {
-      final codFee = double.tryParse(_codFeeController.text.trim()) ?? 0;
-      if (_dealMethod == 'cod' && (codFee < 0 || codFee > 5)) {
-        setState(() => _error = 'Fee COD kena antara RM0 - RM5.');
+      final codFee = double.tryParse(_codFeeController.text.trim());
+      if (_dealMethod == 'cod' && (codFee == null || !codFee.isFinite || codFee < 0 || codFee > 5)) {
+        setState(() => _error = 'COD fee must be between RM0 and RM5.');
+        return;
+      }
+      if (_dealMethod == 'delivery' &&
+          (widget.listing.pickupLat == null || widget.listing.pickupLng == null)) {
+        setState(() => _error = 'A pickup location is required for delivery.');
         return;
       }
       await _marketplaceService.updateListing(
@@ -79,7 +85,11 @@ class _EditListingPageState extends State<EditListingPage> {
         location: _locationController.text.trim().isEmpty
             ? null
             : _locationController.text.trim(),
+        category: widget.listing.category,
         dealMethod: _dealMethod,
+        pickupName: widget.listing.pickupName,
+        pickupLat: widget.listing.pickupLat,
+        pickupLng: widget.listing.pickupLng,
         codFee: _dealMethod == 'cod' ? codFee : null,
         meetupInfo: _dealMethod == 'meetup'
             ? _meetupInfoController.text.trim()
@@ -119,7 +129,7 @@ class _EditListingPageState extends State<EditListingPage> {
             TextField(
               controller: _nameController,
               decoration: const InputDecoration(
-                labelText: 'Nama barang',
+                labelText: 'Item name',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -128,7 +138,7 @@ class _EditListingPageState extends State<EditListingPage> {
               controller: _descriptionController,
               maxLines: 3,
               decoration: const InputDecoration(
-                labelText: 'Penerangan',
+                labelText: 'Description',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -142,13 +152,13 @@ class _EditListingPageState extends State<EditListingPage> {
                 FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
               ],
               decoration: const InputDecoration(
-                labelText: 'Harga (RM)',
+                labelText: 'Price (RM)',
                 border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 20),
             Text(
-              'Cara Deal',
+              'Deal method',
               style: Theme.of(
                 context,
               ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
