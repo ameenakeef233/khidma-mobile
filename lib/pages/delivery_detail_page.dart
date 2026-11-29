@@ -24,7 +24,9 @@ class DeliveryDetailPage extends StatefulWidget {
 
 class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
   final _deliveryService = DeliveryService();
-  late Stream<DeliveryRequest?> _requestStream = _deliveryService.watchRequest(widget.requestId);
+  late Stream<DeliveryRequest?> _requestStream = _deliveryService.watchRequest(
+    widget.requestId,
+  );
   final _profileService = ProfileService();
   final _paymentService = PaymentService();
   bool _isMarkingPaid = false;
@@ -40,13 +42,11 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
         await _deliveryService.markAsPaid(requestId);
       });
       if (mounted) {
-        await AppOverlay.success(
-          'Payment updated',
-          'Delivery marked as paid.',
-        );
+        await AppOverlay.success('Payment updated', 'Delivery marked as paid.');
       }
     } on DeliveryException catch (error) {
-      if (mounted) await AppOverlay.error('Payment update failed', error.message);
+      if (mounted)
+        await AppOverlay.error('Payment update failed', error.message);
     } finally {
       if (mounted) setState(() => _isMarkingPaid = false);
     }
@@ -57,10 +57,7 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
     setState(() => _isPaying = true);
     try {
       await AppOverlay.run('Preparing payment...', () async {
-        final url = await _paymentService.createPaymentUrl(
-          bookingId: 'delivery:${request.id}',
-          fare: request.fare + (request.itemCost ?? 0),
-        );
+        final url = await _paymentService.createDeliveryPaymentUrl(request.id);
         final uri = Uri.parse(url);
         if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
           throw const PaymentException('Unable to open the payment link.');
@@ -93,11 +90,18 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
       body: StreamBuilder<DeliveryRequest?>(
         stream: _requestStream,
         builder: (context, snapshot) {
-          if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) {
-            return Center(child: TextButton(
-              onPressed: () => setState(() => _requestStream = _deliveryService.watchRequest(widget.requestId)),
-              child: const Text('Unable to load delivery. Retry'),
-            ));
+          if (snapshot.hasError ||
+              snapshot.connectionState == ConnectionState.done) {
+            return Center(
+              child: TextButton(
+                onPressed: () => setState(
+                  () => _requestStream = _deliveryService.watchRequest(
+                    widget.requestId,
+                  ),
+                ),
+                child: const Text('Unable to load delivery. Retry'),
+              ),
+            );
           }
           final request = snapshot.data;
           if (request == null) {
@@ -174,12 +178,14 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                 ),
                 _DetailRow(
                   label: 'Delivery fee',
-                  value: 'RM ${DeliveryFareService.deliveryFee(request.distanceKm).toStringAsFixed(2)}',
+                  value:
+                      'RM ${DeliveryFareService.deliveryFee(request.distanceKm).toStringAsFixed(2)}',
                 ),
                 if (DeliveryFareService.assistanceFee(request.category) > 0)
                   _DetailRow(
                     label: 'Shopping assistance',
-                    value: 'RM ${DeliveryFareService.assistanceFee(request.category).toStringAsFixed(2)}',
+                    value:
+                        'RM ${DeliveryFareService.assistanceFee(request.category).toStringAsFixed(2)}',
                   ),
                 _DetailRow(
                   label: 'Service fee',
@@ -202,12 +208,17 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                 ),
                 const SizedBox(height: 24),
                 DeliveryFlowPanel(request: request, isDriver: isDriver),
-                if (['accepted', 'in_progress'].contains(request.status) && otherPartyId != null) ...[
+                if (['accepted', 'in_progress'].contains(request.status) &&
+                    otherPartyId != null) ...[
                   if (!isDriver)
                     LiveDriverDistanceCard(
                       driverId: otherPartyId,
-                      targetLat: request.status == 'in_progress' ? request.destinationLat : request.pickupLat,
-                      targetLng: request.status == 'in_progress' ? request.destinationLng : request.pickupLng,
+                      targetLat: request.status == 'in_progress'
+                          ? request.destinationLat
+                          : request.pickupLat,
+                      targetLng: request.status == 'in_progress'
+                          ? request.destinationLng
+                          : request.pickupLng,
                     ),
                   const SizedBox(height: 12),
                   SosButton(
@@ -251,7 +262,9 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                           context: context,
                           builder: (context) => AlertDialog(
                             title: const Text('Cancel Request'),
-                            content: const Text('Cancel this delivery request?'),
+                            content: const Text(
+                              'Cancel this delivery request?',
+                            ),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(context, false),
@@ -269,9 +282,14 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                         );
                         if (confirm == true) {
                           try {
-                            await AppOverlay.run('Cancelling delivery request...', () {
-                              return _deliveryService.cancelRequest(request.id);
-                            });
+                            await AppOverlay.run(
+                              'Cancelling delivery request...',
+                              () {
+                                return _deliveryService.cancelRequest(
+                                  request.id,
+                                );
+                              },
+                            );
                             if (context.mounted) {
                               await AppOverlay.success(
                                 'Request cancelled',
@@ -281,7 +299,10 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                             }
                           } on DeliveryException catch (error) {
                             if (context.mounted) {
-                              await AppOverlay.error('Cancellation failed', error.message);
+                              await AppOverlay.error(
+                                'Cancellation failed',
+                                error.message,
+                              );
                             }
                           }
                         }
@@ -294,8 +315,10 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                   ),
                   const SizedBox(height: 12),
                 ],
-                if (!isDriver &&
-                    otherPartyId != null &&
+                if (_myId == request.riderId &&
+                    (otherPartyId != null ||
+                        request.status == 'pending_payment') &&
+                    request.status != 'cancelled' &&
                     request.paymentStatus != 'paid') ...[
                   const SizedBox(height: 12),
                   SizedBox(

@@ -35,8 +35,8 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
   final _profileService = ProfileService();
   final _paymentService = PaymentService();
   bool _isBusy = false;
-  late Stream<MarketplaceListing?> _listingStream =
-      _marketplaceService.watchListing(widget.listing.id);
+  late Stream<MarketplaceListing?> _listingStream = _marketplaceService
+      .watchListing(widget.listing.id);
   int _listingGeneration = 0;
 
   bool get _isSeller =>
@@ -54,7 +54,9 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
             sellerId: widget.listing.sellerId,
             amount: widget.listing.price,
           );
-          final seller = await _profileService.getProfile(widget.listing.sellerId);
+          final seller = await _profileService.getProfile(
+            widget.listing.sellerId,
+          );
           return (orderId: orderId, sellerName: seller?.name ?? 'Seller');
         },
       );
@@ -70,9 +72,11 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
         );
       }
     } on MarketplaceException catch (error) {
-      if (mounted) await AppOverlay.error('Unable to open seller chat', error.message);
+      if (mounted)
+        await AppOverlay.error('Unable to open seller chat', error.message);
     } catch (error) {
-      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
+      if (mounted)
+        await AppOverlay.error('Something went wrong', error.toString());
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -82,16 +86,25 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
     if (_isBusy || listing.status != 'available') return;
     setState(() => _isBusy = true);
     try {
-      final total = listing.price +
+      final total =
+          listing.price +
           (listing.dealMethod == 'cod' ? listing.codFee ?? 0 : 0);
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Confirm purchase'),
-          content: Text('Total: RM ${total.toStringAsFixed(2)}. Arrange payment and collection with the seller.'),
+          content: Text(
+            'Total: RM ${total.toStringAsFixed(2)}. Arrange payment and collection with the seller.',
+          ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Confirm')),
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Confirm'),
+            ),
           ],
         ),
       );
@@ -100,14 +113,24 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
         return _marketplaceService.confirmPurchase(listing.id, total);
       });
       if (!mounted) return;
-      await AppOverlay.success('Purchase request ready', 'Arrange collection and payment with the seller.');
+      await AppOverlay.success(
+        'Purchase request ready',
+        'Arrange collection and payment with the seller.',
+      );
       if (!mounted) return;
-      Navigator.push(context, MaterialPageRoute(builder: (_) =>
-        MarketplaceChatPage(orderId: orderId, otherPartyName: 'Seller')));
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              MarketplaceChatPage(orderId: orderId, otherPartyName: 'Seller'),
+        ),
+      );
     } catch (error) {
       if (mounted) {
-        await AppOverlay.error('Unable to prepare purchase',
-          error is MarketplaceException ? error.message : 'Please try again.');
+        await AppOverlay.error(
+          'Unable to prepare purchase',
+          error is MarketplaceException ? error.message : 'Please try again.',
+        );
       }
     } finally {
       if (mounted) setState(() => _isBusy = false);
@@ -184,6 +207,38 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
     if (_isBusy || listing.status != 'available') return;
     setState(() => _isBusy = true);
     try {
+      // Recover the stored quote before asking for a new destination or creating
+      // another order. Network errors must not fall through to another checkout.
+      final existing = await _marketplaceService.getDeliveryCheckout(
+        listing.id,
+      );
+      if (!mounted) return;
+      if (existing != null) {
+        if (existing.awaitingPayment) {
+          await AppOverlay.run('Reopening payment...', () async {
+            final url = await _paymentService.createPaymentUrl(
+              bookingId: 'market:${existing.orderId}',
+              fare: existing.total,
+            );
+            if (!await launchUrl(
+              Uri.parse(url),
+              mode: LaunchMode.externalApplication,
+            )) {
+              throw const PaymentException('Unable to open the payment link.');
+            }
+          });
+        }
+        if (!mounted) return;
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => DeliveryFindingRunnerPage(
+              requestId: existing.deliveryRequestId,
+            ),
+          ),
+        );
+        return;
+      }
       if (listing.pickupLat == null || listing.pickupLng == null) {
         throw const MarketplaceException(
           'The seller has not set a pickup location for delivery.',
@@ -238,7 +293,10 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
         },
       );
       if (mounted) {
-        await AppOverlay.info('Payment page opened', 'Complete payment to continue with delivery.');
+        await AppOverlay.info(
+          'Payment page opened',
+          'Complete payment to continue with delivery.',
+        );
       }
 
       if (mounted) {
@@ -251,11 +309,17 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
         );
       }
     } on MarketplaceException catch (error) {
-      if (mounted) await AppOverlay.error('Unable to create delivery order', error.message);
+      if (mounted)
+        await AppOverlay.error(
+          'Unable to create delivery order',
+          error.message,
+        );
     } on PaymentException catch (error) {
-      if (mounted) await AppOverlay.error('Unable to open payment', error.message);
+      if (mounted)
+        await AppOverlay.error('Unable to open payment', error.message);
     } catch (error) {
-      if (mounted) await AppOverlay.error('Something went wrong', 'Error: $error');
+      if (mounted)
+        await AppOverlay.error('Something went wrong', 'Error: $error');
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -273,9 +337,11 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
         await AppOverlay.success('Listing marked as sold');
       }
     } on MarketplaceException catch (error) {
-      if (mounted) await AppOverlay.error('Unable to update listing', error.message);
+      if (mounted)
+        await AppOverlay.error('Unable to update listing', error.message);
     } catch (error) {
-      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
+      if (mounted)
+        await AppOverlay.error('Something went wrong', error.toString());
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -291,13 +357,23 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
         builder: (context, listingSnapshot) {
           if (listingSnapshot.hasError ||
               listingSnapshot.connectionState == ConnectionState.done) {
-            return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Text('Unable to load listing.'),
-              TextButton(onPressed: () => setState(() {
-                _listingGeneration++;
-                _listingStream = _marketplaceService.watchListing(widget.listing.id);
-              }), child: const Text('Retry')),
-            ]));
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Unable to load listing.'),
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _listingGeneration++;
+                      _listingStream = _marketplaceService.watchListing(
+                        widget.listing.id,
+                      );
+                    }),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            );
           }
           final listing = listingSnapshot.data;
           if (listing == null) {
@@ -421,17 +497,25 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                         ),
                         const SizedBox(height: 12),
                         if (listing.status == 'available' &&
-                            ['delivery', 'cod', 'meetup'].contains(listing.dealMethod))
+                            [
+                              'delivery',
+                              'cod',
+                              'meetup',
+                            ].contains(listing.dealMethod))
                           SizedBox(
                             width: double.infinity,
                             child: FilledButton.icon(
                               icon: const Icon(Icons.payment),
-                              label: Text(listing.dealMethod == 'delivery' ? 'Buy with Delivery' : 'Buy Now'),
+                              label: Text(
+                                listing.dealMethod == 'delivery'
+                                    ? 'Buy with Delivery'
+                                    : 'Buy Now',
+                              ),
                               onPressed: _isBusy
                                   ? null
                                   : () => listing.dealMethod == 'delivery'
-                                      ? _buyWithDelivery(listing)
-                                      : _buyInPerson(listing),
+                                        ? _buyWithDelivery(listing)
+                                        : _buyInPerson(listing),
                               style: FilledButton.styleFrom(
                                 backgroundColor: KhidmaColors.primary,
                               ),
@@ -524,9 +608,14 @@ class _BuyerOrderTileState extends State<_BuyerOrderTile> {
       );
       if (mounted) await AppOverlay.success('Payment status updated');
     } on MarketplaceException catch (error) {
-      if (mounted) await AppOverlay.error('Unable to update payment status', error.message);
+      if (mounted)
+        await AppOverlay.error(
+          'Unable to update payment status',
+          error.message,
+        );
     } catch (error) {
-      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
+      if (mounted)
+        await AppOverlay.error('Something went wrong', error.toString());
     } finally {
       if (mounted) setState(() => _isMarking = false);
     }
@@ -669,4 +758,3 @@ class _DealMethodInfo extends StatelessWidget {
     );
   }
 }
-

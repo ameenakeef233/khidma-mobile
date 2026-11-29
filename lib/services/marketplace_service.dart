@@ -1,12 +1,15 @@
 import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../models/marketplace_order.dart';
 import '../models/marketplace_listing.dart';
+import 'delivery_fare_service.dart';
+import '../models/marketplace_delivery_checkout.dart';
 
 class MarketplaceService {
   MarketplaceService({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
 
@@ -19,12 +22,13 @@ class MarketplaceService {
   }
 
   void _validateListing(String name, double price, double? codFee) {
-    if (name.trim().isEmpty || !price.isFinite || price < 0 ||
+    if (name.trim().isEmpty ||
+        !price.isFinite ||
+        price < 0 ||
         (codFee != null && (!codFee.isFinite || codFee < 0))) {
       throw const MarketplaceException('Enter a valid listing name and price.');
     }
   }
-
 
   Stream<List<Map<String, dynamic>>> watchMyPurchasesRaw() {
     final userId = _client.auth.currentUser?.id;
@@ -142,9 +146,10 @@ class MarketplaceService {
       throw const MarketplaceException('Invalid purchase request.');
     }
     try {
-      return await _client.rpc('get_or_create_marketplace_order', params: {
-        'p_listing_id': listingId,
-      }) as String;
+      return await _client.rpc(
+        'get_or_create_marketplace_order',
+        params: {'p_listing_id': listingId},
+      ) as String;
     } on PostgrestException catch (error) {
       throw MarketplaceException(error.message);
     }
@@ -185,10 +190,13 @@ class MarketplaceService {
       throw const MarketplaceException('Invalid purchase total.');
     }
     try {
-      return await _client.rpc('confirm_marketplace_purchase', params: {
-        'p_listing_id': listingId,
-        'p_expected_total': double.parse(total.toStringAsFixed(2)),
-      }) as String;
+      return await _client.rpc(
+        'confirm_marketplace_purchase',
+        params: {
+          'p_listing_id': listingId,
+          'p_expected_total': double.parse(total.toStringAsFixed(2)),
+        },
+      ) as String;
     } on PostgrestException catch (error) {
       throw MarketplaceException(error.message);
     }
@@ -252,8 +260,58 @@ class MarketplaceService {
           .eq('seller_id', userId)
           .select('id');
       if (rows.isEmpty) {
-        throw const MarketplaceException('Listing unavailable or not owned by you.');
+        throw const MarketplaceException(
+          'Listing unavailable or not owned by you.',
+        );
       }
+    } on PostgrestException catch (error) {
+      throw MarketplaceException(error.message);
+    }
+  }
+
+  Future<MarketplaceDeliveryCheckout?> getDeliveryCheckout(
+    String listingId,
+  ) async {
+    final buyerId = _requireUser();
+    try {
+      final row = await _client
+          .from('marketplace_orders')
+          .select(
+            'id, amount, status, payment_status, delivery_request_id, '
+            'delivery_requests(id, rider_id, status, fare)',
+          )
+          .eq('listing_id', listingId)
+          .eq('buyer_id', buyerId)
+          .eq('deal_method', 'delivery')
+          .order('created_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      if (row == null) return null;
+      final delivery = row['delivery_requests'] as Map<String, dynamic>?;
+      final itemAmount = (row['amount'] as num?)?.toDouble();
+      final deliveryFee = (delivery?['fare'] as num?)?.toDouble();
+      if (delivery == null ||
+          delivery['rider_id'] != buyerId ||
+          delivery['id'] != row['delivery_request_id'] ||
+          itemAmount == null ||
+          !itemAmount.isFinite ||
+          itemAmount < 0 ||
+          deliveryFee == null ||
+          !deliveryFee.isFinite ||
+          deliveryFee < 0) {
+        throw const MarketplaceException(
+          'Unable to recover the existing delivery order.',
+        );
+      }
+      return MarketplaceDeliveryCheckout(
+        orderId: row['id'] as String,
+        deliveryRequestId: row['delivery_request_id'] as String,
+        total: double.parse((itemAmount + deliveryFee).toStringAsFixed(2)),
+        awaitingPayment:
+            row['status'] == 'pending' &&
+            row['payment_status'] == 'unpaid' &&
+            delivery['status'] == 'pending_payment',
+      );
     } on PostgrestException catch (error) {
       throw MarketplaceException(error.message);
     }
@@ -271,27 +329,45 @@ class MarketplaceService {
     if (userId == null) {
       throw const MarketplaceException('Please log in again.');
     }
-    if (listing.sellerId == userId || listing.status != 'available' ||
-        listing.pickupLat == null || listing.pickupLng == null ||
-        !listing.pickupLat!.isFinite || !listing.pickupLng!.isFinite ||
-        listing.pickupLat!.abs() > 90 || listing.pickupLng!.abs() > 180 ||
-        !destinationLat.isFinite || !destinationLng.isFinite ||
-        destinationLat.abs() > 90 || destinationLng.abs() > 180 ||
-        !distanceKm.isFinite || distanceKm < 0 ||
-        !deliveryFare.isFinite || deliveryFare < 0) {
+    if (listing.sellerId == userId ||
+        listing.status != 'available' ||
+        listing.pickupLat == null ||
+        listing.pickupLng == null ||
+        !listing.pickupLat!.isFinite ||
+        !listing.pickupLng!.isFinite ||
+        listing.pickupLat!.abs() > 90 ||
+        listing.pickupLng!.abs() > 180 ||
+        !destinationLat.isFinite ||
+        !destinationLng.isFinite ||
+        destinationLat.abs() > 90 ||
+        destinationLng.abs() > 180 ||
+        !distanceKm.isFinite ||
+        distanceKm < 0 ||
+        !deliveryFare.isFinite ||
+        deliveryFare < 0 ||
+        destinationName.trim().isEmpty ||
+        !listing.price.isFinite ||
+        listing.price < 0 ||
+        deliveryFare != DeliveryFareService.deliveryFee(distanceKm)) {
       throw const MarketplaceException('Invalid delivery order or location.');
     }
     try {
-      final result = await _client.rpc('create_marketplace_delivery_order', params: {
-        'p_listing_id': listing.id,
-        'p_destination_name': destinationName,
-        'p_destination_lat': destinationLat,
-        'p_destination_lng': destinationLng,
-        'p_distance_km': distanceKm,
-        'p_fare': deliveryFare,
-      }) as Map<String, dynamic>;
-      return {'orderId': result['orderId'] as String,
-        'deliveryRequestId': result['deliveryRequestId'] as String};
+      final result = await _client.rpc(
+        'create_marketplace_delivery_order',
+        params: {
+          'p_listing_id': listing.id,
+          'p_destination_name': destinationName,
+          'p_destination_lat': destinationLat,
+          'p_destination_lng': destinationLng,
+          'p_distance_km': distanceKm,
+          'p_fare': deliveryFare,
+          'p_expected_price': listing.price,
+        },
+      ) as Map<String, dynamic>;
+      return {
+        'orderId': result['orderId'] as String,
+        'deliveryRequestId': result['deliveryRequestId'] as String,
+      };
     } on PostgrestException catch (error) {
       throw MarketplaceException(error.message);
     }
@@ -300,14 +376,22 @@ class MarketplaceService {
   Future<void> deleteListing(String listingId) async {
     final userId = _requireUser();
     try {
-      final rows = await _client.from('marketplace_listings').delete()
-          .eq('id', listingId).eq('seller_id', userId).select('id');
+      final rows = await _client
+          .from('marketplace_listings')
+          .delete()
+          .eq('id', listingId)
+          .eq('seller_id', userId)
+          .select('id');
       if (rows.isEmpty) {
-        throw const MarketplaceException('Listing unavailable or not owned by you.');
+        throw const MarketplaceException(
+          'Listing unavailable or not owned by you.',
+        );
       }
     } on PostgrestException catch (error) {
       if (error.code == '23503') {
-        throw const MarketplaceException('This listing has order history and cannot be deleted. Mark it as sold instead.');
+        throw const MarketplaceException(
+          'This listing has order history and cannot be deleted. Mark it as sold instead.',
+        );
       }
       throw MarketplaceException(error.message);
     }
@@ -389,9 +473,13 @@ class MarketplaceService {
       final rows = await _client
           .from('marketplace_listings')
           .update({'status': 'sold'})
-          .eq('id', listingId).eq('seller_id', userId).select('id');
+          .eq('id', listingId)
+          .eq('seller_id', userId)
+          .select('id');
       if (rows.isEmpty) {
-        throw const MarketplaceException('Listing unavailable or not owned by you.');
+        throw const MarketplaceException(
+          'Listing unavailable or not owned by you.',
+        );
       }
     } on PostgrestException catch (error) {
       throw MarketplaceException(error.message);

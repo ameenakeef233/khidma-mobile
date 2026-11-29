@@ -1,0 +1,18 @@
+# Bug register — 2026-11-29
+
+| ID | Severity | Reproduction / evidence | Root cause | Affected | Fix / test | Status |
+|---|---|---|---|---|---|---|
+| MKT-QUOTE-01 | P1 | SQL accepts p_fare=0 for 5km; current Dart formula is 4.50 | RPC trusts caller fee | Marketplace/delivery/payment | New quote migration and SQL fixture; Dart contract test | IMPLEMENTED — NOT VERIFIED |
+| MKT-QUOTE-02 | P1 | Seller changes price while buyer selects destination; RPC stores new price but UI pays old listing price | Missing expected-price comparison | Marketplace/payment | Expected price argument and atomic guard | IMPLEMENTED — NOT VERIFIED |
+| MKT-RECOVERY-01 | P1 | After create succeeds, payment link failure leaves linked request; retry RPC rejects existing request, history reopens listing | No resumable checkout path | Marketplace/delivery | Pending | Source-confirmed; runtime reproduction pending |
+| PAY-01 | P0 | Callback uses submitted success/ref directly and resets linked delivery to finding_driver | No provider verification or atomic replay guard | All paid services | Isolated payment work pending; do not use real payments | Source-confirmed; not deployed fix |
+
+No fix committed or simulator-retested yet. Prior bug IDs/results remain in historical QA reports.
+
+| ADM-MKT-01 | P1 | POST valid listing returns 500, isolated HTTP test | Missing Str import | Admin marketplace | Import + create regression | AUTOMATED TESTS PASSED |
+| ADM-MKT-02 | P2 | PUT COD listing fails validation | COD omitted from admin methods | Admin/mobile marketplace | Validation + selector + edit regression | AUTOMATED TESTS PASSED |
+| ADM-MKT-03 | P1 | DELETE history-protected listing returns 500 | FK violation not handled | Admin/order history | Scoped FK error handling + rendered redirect regression | AUTOMATED TESTS PASSED |
+
+| ADM-WD-01 | P1 | Process twice changes timestamp; process/reject terminal status rewrites history | Unconditional updates | Admin withdrawals | Pending-only atomic conditional update, 3 regression tests | AUTOMATED TESTS PASSED |
+
+MKT-RECOVERY-01 now partially implemented in listing/service; remains IMPLEMENTED — NOT VERIFIED and incomplete for unavailable listings/provider idempotency.

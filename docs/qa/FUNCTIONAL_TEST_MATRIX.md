@@ -1,0 +1,32 @@
+# Functional test matrix
+
+Current-session matrix; historical scenario evidence remains in the existing QA reports.
+
+| Test ID | Module/feature | Role | Preconditions/steps | Expected | Actual | Environment/evidence | Status | Bug/fix/commit |
+|---|---|---|---|---|---|---|---|---|
+| BASE-01 | Flutter suite | QA | Run flutter test | All pass | SDK cache denied | Local /private/tmp/khidma-flutter-test.log | BLOCKED | — |
+| BASE-02 | Dual simulators | user/driver | Inventory then original launch scripts | Both running | Inventory denied | Local simctl | BLOCKED | — |
+| ADMIN-BASE | Admin regression | all test roles | SQLite memory; php artisan test | Suite passes | 42 tests/368 assertions pass | /private/tmp/khidma-admin-test.log | AUTOMATED TESTS PASSED | baseline 334d365 |
+| AUTH-UI-01 | Empty login | anonymous | Tap Login empty | Reject | Required fields message | iPhone 17 integrated installed revision unknown; CUA AX | SIMULATOR TESTS PASSED | none |
+| AUTH-UI-02 | QA login | User 1 | Existing quick login | Home | Home shown | Same installed build | SIMULATOR TESTS PASSED | none |
+| MKT-UI-01 | Search/reset | User 1 | No-match term; Reset search | Empty then restored | As expected | Same installed build, CUA AX | SIMULATOR TESTS PASSED | none |
+| MKT-UI-02 | Listing validation | User 1 | Sell; Post listing empty | Reject | Valid name/price message | Same installed build | SIMULATOR TESTS PASSED | none |
+| MKT-QUOTE | Delivery quote | buyer | New Dart/SQL tests | Reject stale price/incorrect fee | Not executed | Runtime permission blocked | IMPLEMENTED — NOT VERIFIED | MKT-QUOTE-01/02 |
+| ADM-MKT | Listing create/COD edit/history deletion | admin | Synthetic SQLite, 4 HTTP tests | Valid CRUD; preserve history | 4 pass | MarketplaceManagementTest | AUTOMATED TESTS PASSED | ADM-MKT-01/02/03; uncommitted |
+| ADM-WD | Withdrawal terminal/replay guards | admin | Synthetic SQLite, 3 HTTP tests | Pending only; immutable final state | 3 pass | WithdrawalTransitionTest | AUTOMATED TESTS PASSED | ADM-WD-01; uncommitted |
+
+## Module status (current-session scope)
+
+| Module | Status / remaining evidence |
+|---|---|
+| 01 Authentication/Profile | Installed-build login smoke passed; full lifecycle pending |
+| 02 Solo | Historical coverage only; current multi-user regression pending |
+| 03 Carpool | Historical coverage only; current concurrency/GPS regression pending |
+| 04 Delivery | Source inspected; current complete lifecycle pending |
+| 05 Marketplace | Installed-build search/validation passed; local quote/recovery unverified; concurrency prepared |
+| 06 Payments | Source-confirmed callback integrity blocker; isolated provider suite pending |
+| 07 Earnings/Withdrawals | Admin conditional transition regression passes; eligibility/balance/atomic mobile withdrawal pending |
+| 08 Chat/Notifications | Two-participant verification pending |
+| 09 Location/Maps/SOS | GPS launch configuration inspected; actual scenarios pending |
+| 10 Admin | 49 automated tests pass; browser/service access blocked |
+| 11 Cross-module | Not verified; no full journey claimed |

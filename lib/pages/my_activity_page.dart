@@ -15,15 +15,25 @@ import 'booking_detail_page.dart';
 import 'carpool_ride_detail_page.dart';
 import 'delivery_detail_page.dart';
 import 'finding_driver_page.dart';
-import 'listing_detail_page.dart';
+import 'marketplace_chat_page.dart';
 
 const _pastStatuses = {'completed', 'cancelled', 'rejected', 'expired'};
 bool _isPast(String status) => _pastStatuses.contains(status);
 
 String _fmt(DateTime dt) {
   const months = [
-    'Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun',
-    'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis',
+    'Jan',
+    'Feb',
+    'Mac',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Ogo',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Dis',
   ];
   final l = dt.toLocal();
   final h = l.hour % 12 == 0 ? 12 : l.hour % 12;
@@ -130,7 +140,8 @@ class _RidesTab extends StatelessWidget {
 
 // ---------------- CARPOOL ----------------
 class CarpoolActivityTab extends StatelessWidget {
-  CarpoolActivityTab({super.key, CarpoolService? service}) : _service = service ?? CarpoolService();
+  CarpoolActivityTab({super.key, CarpoolService? service})
+    : _service = service ?? CarpoolService();
   final CarpoolService _service;
 
   @override
@@ -152,8 +163,12 @@ class CarpoolActivityTab extends StatelessWidget {
               return _ActivityCard(
                 pickup: ride?.pickupName ?? '...',
                 destination: ride?.destinationName ?? '...',
-                statusLabel: (ride?.journeyStatus(booking.status) ?? booking.status).replaceAll('_', ' '),
-                statusColor: _statusColor(ride?.journeyStatus(booking.status) ?? booking.status),
+                statusLabel:
+                    (ride?.journeyStatus(booking.status) ?? booking.status)
+                        .replaceAll('_', ' '),
+                statusColor: _statusColor(
+                  ride?.journeyStatus(booking.status) ?? booking.status,
+                ),
                 price: ride == null
                     ? null
                     : 'RM ${ride.pricePerSeat.toStringAsFixed(2)}',
@@ -261,12 +276,18 @@ class _MarketplaceOrdersListState extends State<MarketplaceOrdersList> {
   final service = MarketplaceService();
   int generation = 0;
   late Stream<List<Map<String, dynamic>>> orders = _load();
-  Stream<List<Map<String, dynamic>>> _load() => widget.selling ? service.watchMySalesRaw() : service.watchMyPurchasesRaw();
+  Stream<List<Map<String, dynamic>>> _load() => widget.selling
+      ? service.watchMySalesRaw()
+      : service.watchMyPurchasesRaw();
   @override
   void didUpdateWidget(covariant MarketplaceOrdersList oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.selling != widget.selling) { generation++; orders = _load(); }
+    if (oldWidget.selling != widget.selling) {
+      generation++;
+      orders = _load();
+    }
   }
+
   @override
   Widget build(BuildContext context) {
     final selling = widget.selling;
@@ -274,11 +295,23 @@ class _MarketplaceOrdersListState extends State<MarketplaceOrdersList> {
       key: ValueKey(generation),
       stream: orders,
       builder: (context, snapshot) {
-        if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) {
-          return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('Unable to load orders.'),
-            TextButton(onPressed: () => setState(() { generation++; orders = _load(); }), child: const Text('Retry')),
-          ]));
+        if (snapshot.hasError ||
+            snapshot.connectionState == ConnectionState.done) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Unable to load orders.'),
+                TextButton(
+                  onPressed: () => setState(() {
+                    generation++;
+                    orders = _load();
+                  }),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          );
         }
         if (!snapshot.hasData) return const _Loading();
         final rows = snapshot.data!;
@@ -341,20 +374,30 @@ class _OrderCardState extends State<_OrderCard> {
           if (created != null) _fmt(created),
         ];
         return _ActivityCard(
-          title: listing?.name ?? (snapshot.connectionState == ConnectionState.waiting ? 'Loading...' : 'Listing unavailable'),
+          title:
+              listing?.name ??
+              (snapshot.connectionState == ConnectionState.waiting
+                  ? 'Loading...'
+                  : 'Listing unavailable'),
           titleIcon: Icons.storefront_outlined,
           statusLabel: payment == 'paid' ? 'paid' : 'unpaid',
           statusColor: _statusColor(payment),
           price: 'RM ${amount.toStringAsFixed(2)}',
           meta: metaParts.join(' · '),
-          onTap: listing == null
-              ? null
-              : () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ListingDetailPage(listing: listing),
-                  ),
-                ),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) =>
+                  !widget.selling && widget.row['delivery_request_id'] != null
+                  ? DeliveryDetailPage(
+                      requestId: widget.row['delivery_request_id'] as String,
+                    )
+                  : MarketplaceChatPage(
+                      orderId: widget.row['id'] as String,
+                      otherPartyName: widget.selling ? 'Buyer' : 'Seller',
+                    ),
+            ),
+          ),
         );
       },
     );

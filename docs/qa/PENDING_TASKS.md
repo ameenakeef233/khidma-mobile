@@ -1,0 +1,10 @@
+# Pending tasks
+
+All 11 modules in MASTER_TASK.md remain subject to its definition of done.
+1. Obtain permitted local runtime access; fetch both repositories, run baseline and original simulator scripts.
+2. Marketplace concurrency/authenticated roles, pricing, stale checkout, interrupted recovery, history compatibility.
+3. Payment callback verification/idempotency with isolated mocks; no real payments.
+4. Delivery lifecycle, earnings/withdrawals with synthetic financial records.
+5. Authentication/profile/account deletion and transport/carpool regression.
+6. Two-party chat/realtime/location, controlled SOS, admin browser integration.
+7. Consolidated regression, reviewed local commits, deployment approval package where needed.
