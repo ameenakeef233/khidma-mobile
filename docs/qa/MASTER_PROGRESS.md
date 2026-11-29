@@ -112,3 +112,5 @@ Payment follow-up: transport/carpool client flows now reload and validate server
 Earnings follow-up: withdrawal insertion now rechecks paid/completed earnings minus pending/processed withdrawals; over-balance requests are rejected and covered by regression test. Suite is 90 passing. Atomic concurrent balance enforcement remains pending because no withdrawal schema/RPC is present locally.
 
 Account follow-up: successful delete-account completion now clears the local auth session; synthetic regression passes. Suite is 91 passing.
+
+Carpool payment follow-up closes the remaining direct mutation loophole with rider/unpaid/status filters. Suite is 92 passing.

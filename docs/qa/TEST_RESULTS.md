@@ -101,3 +101,4 @@ Browser fixture isolation finding: Laravel artisan serve defaults discard most i
 
 - Earnings: over-balance withdrawal is rejected after re-reading current earnings/claims; targeted and full regression tests pass. Atomic concurrent withdrawal behavior remains unverified by design.
 - Auth/profile: successful synthetic account deletion clears the local auth session; full suite remains green at 91 tests.
+- Carpool cash payment: rider ownership and lifecycle guard regression passes; full suite is 92 tests.

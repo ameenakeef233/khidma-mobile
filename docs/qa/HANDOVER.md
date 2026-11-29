@@ -135,3 +135,10 @@ Exact next action: commit the earnings guard, then continue independent two-part
 - Full mobile suite is **91 tests passed**. No live account deletion was performed; only a synthetic local HTTP client was used.
 
 Exact next action: commit the account lifecycle guard, then continue remaining direct multi-user and cross-module verification.
+
+## Carpool payment checkpoint — 2026-11-29
+
+- The remaining `CarpoolService.markBookingAsPaid` direct update is now scoped to the authenticated rider, unpaid state, and accepted/completed booking status.
+- Targeted carpool tests and the full mobile suite pass: **92 tests passed**.
+
+Exact next action: commit this final payment-ownership guard, then continue unresolved two-party delivery/chat/location and cross-module evidence.

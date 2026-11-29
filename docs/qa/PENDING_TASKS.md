@@ -18,3 +18,5 @@ Payment amount validation is now also covered for transport/carpool and the serv
 Withdrawal balance is now rechecked client-side before insertion; full suite is 90 passing. Do not mark atomic concurrent balance enforcement complete until a scoped local schema/RPC or approved hosted test target exists.
 
 Account deletion session cleanup is now covered; full suite is 91 passing. Direct live account deletion remains intentionally unperformed.
+
+Carpool cash-payment ownership is now covered; full suite is 92 passing. Remaining modules still require direct two-party and cross-module evidence.

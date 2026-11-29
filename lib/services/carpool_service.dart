@@ -47,12 +47,14 @@ class CarpoolService {
   }
 
   Stream<List<CarpoolRide>> watchAvailableRides() {
-    return availableCarpoolRides(_client
-        .from('carpool_rides')
-        .stream(primaryKey: ['id'])
-        .eq('status', 'open')
-        .order('departure_at')
-        .map((rows) => rows.map(CarpoolRide.fromMap).toList()));
+    return availableCarpoolRides(
+      _client
+          .from('carpool_rides')
+          .stream(primaryKey: ['id'])
+          .eq('status', 'open')
+          .order('departure_at')
+          .map((rows) => rows.map(CarpoolRide.fromMap).toList()),
+    );
   }
 
   Stream<List<CarpoolRide>> watchMyRidesAsDriver() {
@@ -94,9 +96,11 @@ class CarpoolService {
         });
   }
 
-  Future<void> startRide(String rideId) => _transition('start_carpool_ride', rideId);
+  Future<void> startRide(String rideId) =>
+      _transition('start_carpool_ride', rideId);
 
-  Future<void> completeRide(String rideId) => _transition('complete_carpool_ride', rideId);
+  Future<void> completeRide(String rideId) =>
+      _transition('complete_carpool_ride', rideId);
 
   Future<void> _transition(String rpc, String rideId) async {
     if (_client.auth.currentUser == null) {
@@ -119,7 +123,9 @@ class CarpoolService {
           .eq('status', 'open')
           .select('id');
       if (changed.isEmpty) {
-        throw const CarpoolException('Ride is no longer available for editing or cancellation.');
+        throw const CarpoolException(
+          'Ride is no longer available for editing or cancellation.',
+        );
       }
     } on PostgrestException catch (error) {
       throw CarpoolException(error.message);
@@ -163,7 +169,9 @@ class CarpoolService {
           .eq('seats_remaining', expectedTotalSeats)
           .select('id');
       if (changed.isEmpty) {
-        throw const CarpoolException('Ride availability changed. Reopen the ride to edit its latest details.');
+        throw const CarpoolException(
+          'Ride availability changed. Reopen the ride to edit its latest details.',
+        );
       }
     } on PostgrestException catch (error) {
       throw CarpoolException(error.message);
@@ -240,11 +248,24 @@ class CarpoolService {
   }
 
   Future<void> markBookingAsPaid(String bookingId) async {
+    final uid = _client.auth.currentUser?.id;
+    if (uid == null) {
+      throw const CarpoolException('Please log in again.');
+    }
     try {
-      await _client
+      final changed = await _client
           .from('carpool_bookings')
           .update({'payment_status': 'paid'})
-          .eq('id', bookingId);
+          .eq('id', bookingId)
+          .eq('rider_id', uid)
+          .eq('payment_status', 'unpaid')
+          .inFilter('status', ['accepted', 'completed'])
+          .select('id');
+      if (changed.isEmpty) {
+        throw const CarpoolException(
+          'This booking is not eligible for payment confirmation.',
+        );
+      }
     } on PostgrestException catch (error) {
       throw CarpoolException(error.message);
     }

@@ -24,3 +24,4 @@ MKT-RECOVERY-01 now partially implemented in listing/service; remains IMPLEMENTE
 - Payment amount integrity follow-up: transport/carpool reused cached fare values and `create-payment` trusted client amounts. Both now reload/validate caller-scoped server rows; contract and client tests pass. Edge runtime/deployment remains unperformed.
 - Earnings: withdrawal service could trust a stale UI balance. It now rechecks current earned/claimed totals before insert; over-balance regression passes. Atomic multi-request prevention still requires a missing schema/RPC.
 - Account lifecycle: delete-account returned to Login while retaining the deleted client session. The service now signs out after successful deletion; synthetic regression passes.
+- Carpool payment: direct `markBookingAsPaid` lacked rider/state filters. Guarded to the authenticated rider's unpaid accepted/completed booking; regression passes.

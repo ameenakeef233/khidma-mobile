@@ -212,4 +212,25 @@ void main() {
       );
     },
   );
+
+  test(
+    'carpool cash payment is scoped to the rider and an unpaid booking',
+    () async {
+      late http.Request sent;
+      final client = await clientFor((r) async {
+        sent = r;
+        return http.Response(
+          '[{"id":"qa-booking"}]',
+          200,
+          request: r,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      addTearDown(client.dispose);
+      await CarpoolService(client: client).markBookingAsPaid('qa-booking');
+      expect(sent.url.queryParameters['rider_id'], 'eq.qa-rider');
+      expect(sent.url.queryParameters['payment_status'], 'eq.unpaid');
+      expect(sent.url.queryParameters['status'], 'in.("accepted","completed")');
+    },
+  );
 }
