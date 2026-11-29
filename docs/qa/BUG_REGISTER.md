@@ -25,3 +25,4 @@ MKT-RECOVERY-01 now partially implemented in listing/service; remains IMPLEMENTE
 - Earnings: withdrawal service could trust a stale UI balance. It now rechecks current earned/claimed totals before insert; over-balance regression passes. Atomic multi-request prevention still requires a missing schema/RPC.
 - Account lifecycle: delete-account returned to Login while retaining the deleted client session. The service now signs out after successful deletion; synthetic regression passes.
 - Carpool payment: direct `markBookingAsPaid` lacked rider/state filters. Guarded to the authenticated rider's unpaid accepted/completed booking; regression passes.
+- Payment function context: server-side amount validation now requires a user JWT/RLS-scoped context rather than relying on anonymous access; contract test passes.

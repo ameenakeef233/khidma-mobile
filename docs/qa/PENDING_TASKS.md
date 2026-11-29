@@ -20,3 +20,5 @@ Withdrawal balance is now rechecked client-side before insertion; full suite is 
 Account deletion session cleanup is now covered; full suite is 91 passing. Direct live account deletion remains intentionally unperformed.
 
 Carpool cash-payment ownership is now covered; full suite is 92 passing. Remaining modules still require direct two-party and cross-module evidence.
+
+Payment function caller-auth context is now explicit. Remaining Edge runtime verification still depends on local Docker/Podman and no live deployment is authorized.

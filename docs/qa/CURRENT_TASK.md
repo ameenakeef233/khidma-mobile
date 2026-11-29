@@ -114,3 +114,5 @@ Earnings follow-up now rechecks available balance before withdrawal insertion; t
 Account deletion now signs out the local client after successful Edge Function completion; synthetic regression coverage passes. Full suite is 91 passing.
 
 Carpool cash confirmation now has the same rider/unpaid/lifecycle guard; full suite is 92 passing.
+
+The payment function now explicitly requires a user JWT before caller-scoped amount validation; contract and full-suite tests remain green.

@@ -114,3 +114,5 @@ Earnings follow-up: withdrawal insertion now rechecks paid/completed earnings mi
 Account follow-up: successful delete-account completion now clears the local auth session; synthetic regression passes. Suite is 91 passing.
 
 Carpool payment follow-up closes the remaining direct mutation loophole with rider/unpaid/status filters. Suite is 92 passing.
+
+Payment function auth is explicit user-JWT mode for RLS-scoped amount checks; source contract and full suite pass. Edge runtime/deployment remains blocked by missing Docker/Podman and not attempted.

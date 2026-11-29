@@ -85,7 +85,7 @@ async function expectedFare(ctx: any, bookingId: string): Promise<number | null>
 console.info("server started");
 
 export default {
-  fetch: withSupabase({ auth: ["publishable", "secret"] }, async (req, ctx) => {
+  fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
     const { bookingId, fare }: ReqPayload = await req.json();
 
     if (typeof bookingId !== "string" || !finitePositive(fare)) {

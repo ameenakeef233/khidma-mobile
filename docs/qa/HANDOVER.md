@@ -142,3 +142,7 @@ Exact next action: commit the account lifecycle guard, then continue remaining d
 - Targeted carpool tests and the full mobile suite pass: **92 tests passed**.
 
 Exact next action: commit this final payment-ownership guard, then continue unresolved two-party delivery/chat/location and cross-module evidence.
+
+## Final payment-auth checkpoint — 2026-11-29
+
+`create-payment` now requires `withSupabase({ auth: "user" })`, ensuring its server-side fare lookup uses the caller's RLS identity. Contract test and the complete **92-test** mobile suite pass. No Edge Function was served or deployed because Docker/Podman remains unavailable.

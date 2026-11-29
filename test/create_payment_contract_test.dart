@@ -10,6 +10,7 @@ void main() {
           .readAsStringSync();
 
       expect(source, contains('ctx.supabase'));
+      expect(source, contains('withSupabase({ auth: "user" }'));
       expect(source, contains('function expectedFare'));
       expect(source, contains('data.payment_status !== "unpaid"'));
       expect(source, contains('sameCents(fare, expected)'));
