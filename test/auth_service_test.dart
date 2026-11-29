@@ -7,6 +7,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fyptest/services/auth_service.dart';
 import 'package:fyptest/services/booking_service.dart';
 
+import 'carpool_service_test.dart' show clientFor;
+
 void main() {
   test(
     'invalid credentials surface auth failure without profile writes',
@@ -91,9 +93,35 @@ void main() {
     );
     addTearDown(client.dispose);
     final service = BookingService(client: client);
-    for (final action in [service.cancelBooking, service.startTrip, service.completeTrip]) {
-      await expectLater(action('synthetic-booking'), throwsA(isA<BookingException>()));
+    for (final action in [
+      service.cancelBooking,
+      service.startTrip,
+      service.completeTrip,
+    ]) {
+      await expectLater(
+        action('synthetic-booking'),
+        throwsA(isA<BookingException>()),
+      );
     }
     expect(calls, 0);
+  });
+
+  test('successful account deletion clears the local auth session', () async {
+    final client = await clientFor((request) async {
+      expect(
+        request.url.path,
+        anyOf('/functions/v1/delete-account', '/auth/v1/logout'),
+      );
+      return http.Response(
+        '{}',
+        200,
+        request: request,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+    addTearDown(client.dispose);
+    expect(client.auth.currentUser, isNotNull);
+    await AuthService(client: client).deleteAccount();
+    expect(client.auth.currentUser, isNull);
   });
 }

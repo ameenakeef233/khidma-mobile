@@ -128,3 +128,10 @@ Exact next action: commit this payment batch, then continue delivery/chat/locati
 - Full mobile suite is now **90 tests passed**. This is a client-side race mitigation only; no withdrawal balance RPC/schema exists in the repository, so atomic concurrent enforcement remains explicitly pending and no hosted migration was attempted.
 
 Exact next action: commit the earnings guard, then continue independent two-party delivery/chat/location and admin/cross-module checks.
+
+## Account lifecycle checkpoint — 2026-11-29
+
+- Successful account deletion now clears the local Supabase auth session after the Edge Function succeeds; regression coverage verifies the user is signed out.
+- Full mobile suite is **91 tests passed**. No live account deletion was performed; only a synthetic local HTTP client was used.
+
+Exact next action: commit the account lifecycle guard, then continue remaining direct multi-user and cross-module verification.

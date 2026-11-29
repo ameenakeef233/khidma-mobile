@@ -100,3 +100,4 @@ Browser fixture isolation finding: Laravel artisan serve defaults discard most i
 - Fresh isolated PostgreSQL DB `khidma_07b_disposable_market_resume3`: quote assertions passed; authenticated chat/meetup/delivery/chat-delivery races each produced one consistent order/linkage.
 
 - Earnings: over-balance withdrawal is rejected after re-reading current earnings/claims; targeted and full regression tests pass. Atomic concurrent withdrawal behavior remains unverified by design.
+- Auth/profile: successful synthetic account deletion clears the local auth session; full suite remains green at 91 tests.

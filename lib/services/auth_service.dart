@@ -21,7 +21,9 @@ class AuthService {
 
     final user = response.user;
     if (user == null) {
-      throw const AuthServiceException('Registration failed. Please try again.');
+      throw const AuthServiceException(
+        'Registration failed. Please try again.',
+      );
     }
 
     try {
@@ -50,8 +52,11 @@ class AuthService {
   Future<void> deleteAccount() async {
     try {
       await _client.functions.invoke('delete-account');
+      await _client.auth.signOut();
     } on FunctionException catch (error) {
-      throw AuthServiceException(error.reasonPhrase ?? 'Unable to delete account.');
+      throw AuthServiceException(
+        error.reasonPhrase ?? 'Unable to delete account.',
+      );
     }
   }
 

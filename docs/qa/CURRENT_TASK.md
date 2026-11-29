@@ -110,3 +110,5 @@ Latest mobile source passes 86 Flutter tests. Cash-payment mutation guards scope
 Payment follow-up is now implemented: transport/carpool reload server-side fare data and the `create-payment` Edge Function rejects client amount mismatches for every supported reference. Full suite is 89 passing; fresh disposable quote/concurrency fixtures pass. Next is local commit and remaining two-party delivery/chat/location verification.
 
 Earnings follow-up now rechecks available balance before withdrawal insertion; the full suite is 90 passing. True atomic withdrawal enforcement remains blocked by the absence of a withdrawal-balance RPC/schema in this repository and the no-live-deployment boundary.
+
+Account deletion now signs out the local client after successful Edge Function completion; synthetic regression coverage passes. Full suite is 91 passing.

@@ -110,3 +110,5 @@ Verified current source: 86 Flutter tests pass; analyzer has no errors (56 warni
 Payment follow-up: transport/carpool client flows now reload and validate server-side fare/seat state; `create-payment` enforces caller-scoped expected amounts for all references. Suite is 89 passing. Fresh disposable PostgreSQL quote + four authenticated races pass. No hosted migration/function deployment.
 
 Earnings follow-up: withdrawal insertion now rechecks paid/completed earnings minus pending/processed withdrawals; over-balance requests are rejected and covered by regression test. Suite is 90 passing. Atomic concurrent balance enforcement remains pending because no withdrawal schema/RPC is present locally.
+
+Account follow-up: successful delete-account completion now clears the local auth session; synthetic regression passes. Suite is 91 passing.

@@ -16,3 +16,5 @@ Completed in this batch: 86-test mobile regression, current-source dual simulato
 Payment amount validation is now also covered for transport/carpool and the server-side `create-payment` function. Current full suite is 89 passing; fresh local PostgreSQL quote/concurrency fixtures pass. Remaining modules are unchanged and still require direct evidence.
 
 Withdrawal balance is now rechecked client-side before insertion; full suite is 90 passing. Do not mark atomic concurrent balance enforcement complete until a scoped local schema/RPC or approved hosted test target exists.
+
+Account deletion session cleanup is now covered; full suite is 91 passing. Direct live account deletion remains intentionally unperformed.
