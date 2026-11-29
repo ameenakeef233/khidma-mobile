@@ -16,3 +16,8 @@ No fix committed or simulator-retested yet. Prior bug IDs/results remain in hist
 | ADM-WD-01 | P1 | Process twice changes timestamp; process/reject terminal status rewrites history | Unconditional updates | Admin withdrawals | Pending-only atomic conditional update, 3 regression tests | AUTOMATED TESTS PASSED |
 
 MKT-RECOVERY-01 now partially implemented in listing/service; remains IMPLEMENTED — NOT VERIFIED and incomplete for unavailable listings/provider idempotency.
+
+## 2026-11-29 continuation updates
+
+- `PAY-01`: callback hash validation, POST-only handling, unpaid/state guards, and Marketplace delivery transition guard implemented. Source contract test passes; live Edge runtime remains unverified because local Docker/Podman is unavailable. No deployment.
+- New functional guards fixed: transport/delivery cash payment could be written without driver/lifecycle ownership; Marketplace seller could mark delivery orders paid; notification mutations were not owner-scoped. Regression tests now cover each guard.

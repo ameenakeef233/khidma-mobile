@@ -8,3 +8,7 @@ All 11 modules in MASTER_TASK.md remain subject to its definition of done.
 5. Authentication/profile/account deletion and transport/carpool regression.
 6. Two-party chat/realtime/location, controlled SOS, admin browser integration.
 7. Consolidated regression, reviewed local commits, deployment approval package where needed.
+
+## Updated continuation checkpoint
+
+Completed in this batch: 86-test mobile regression, current-source dual simulator rebuild, cash-payment ownership/lifecycle guards, Marketplace seller payment-method guard, notification owner scoping, and ToyyibPay callback source protections. Remaining: local Edge runtime test after Docker/Podman availability, two-party delivery/chat/location UI verification, atomic earnings/withdrawal balance policy where schema exists, and final consolidated matrix. No live deployment or financial transaction is authorized.

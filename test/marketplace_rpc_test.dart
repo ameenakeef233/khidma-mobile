@@ -70,6 +70,44 @@ void main() {
       throwsA(isA<MarketplaceException>()),
     );
   });
+
+  test(
+    'seller cash confirmation is scoped to an unpaid COD or meetup order',
+    () async {
+      late http.Request sent;
+      final client = await clientFor((r) async {
+        sent = r;
+        return http.Response(
+          '[{"id":"order-id"}]',
+          200,
+          request: r,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      addTearDown(client.dispose);
+      await MarketplaceService(client: client).markOrderAsPaid('order-id');
+      expect(sent.url.queryParameters['seller_id'], 'eq.qa-rider');
+      expect(sent.url.queryParameters['status'], 'eq.pending');
+      expect(sent.url.queryParameters['payment_status'], 'eq.unpaid');
+      expect(sent.url.queryParameters['deal_method'], 'in.("cod","meetup")');
+    },
+  );
+
+  test('delivery orders cannot be marked paid by the seller', () async {
+    final client = await clientFor(
+      (r) async => http.Response(
+        '[]',
+        200,
+        request: r,
+        headers: {'content-type': 'application/json'},
+      ),
+    );
+    addTearDown(client.dispose);
+    await expectLater(
+      MarketplaceService(client: client).markOrderAsPaid('delivery-order'),
+      throwsA(isA<MarketplaceException>()),
+    );
+  });
   test('checkout rejection is surfaced without fallback writes', () async {
     var calls = 0;
     final client = await clientFor((r) async {

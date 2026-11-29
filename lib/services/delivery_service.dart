@@ -6,7 +6,7 @@ import '../models/delivery_request.dart';
 
 class DeliveryService {
   DeliveryService({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
 
@@ -20,7 +20,8 @@ class DeliveryService {
     required String category,
     required String instructions,
     required double distanceKm,
-    required double fare, double? itemBudget,
+    required double fare,
+    double? itemBudget,
   }) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
@@ -96,16 +97,18 @@ class DeliveryService {
       throw const DeliveryException('Please log in again.');
     }
     try {
-    final result = await _client
-        .from('delivery_requests')
-        .update({'driver_id': driverId, 'status': 'accepted'})
-        .eq('id', requestId)
-        .eq('status', 'finding_driver')
-        .neq('rider_id', driverId)
-        .select();
-    if (result.isEmpty) {
-      throw const DeliveryException('This request is no longer available to you.');
-    }
+      final result = await _client
+          .from('delivery_requests')
+          .update({'driver_id': driverId, 'status': 'accepted'})
+          .eq('id', requestId)
+          .eq('status', 'finding_driver')
+          .neq('rider_id', driverId)
+          .select();
+      if (result.isEmpty) {
+        throw const DeliveryException(
+          'This request is no longer available to you.',
+        );
+      }
     } on PostgrestException catch (e) {
       throw DeliveryException(e.message);
     }
@@ -122,24 +125,44 @@ class DeliveryService {
           .or('rider_id.eq.$uid,driver_id.eq.$uid')
           .inFilter('status', ['finding_driver', 'accepted'])
           .select('id');
-      if (changed.isEmpty) throw const DeliveryException('This request can no longer be cancelled.');
+      if (changed.isEmpty) {
+        throw const DeliveryException(
+          'This request can no longer be cancelled.',
+        );
+      }
     } on PostgrestException catch (error) {
       throw DeliveryException(error.message);
     }
   }
 
   Future<void> markAsPaid(String requestId) async {
+    final uid = _client.auth.currentUser?.id;
+    if (uid == null) throw const DeliveryException('Please sign in again.');
     try {
-      await _client
+      final changed = await _client
           .from('delivery_requests')
           .update({'payment_status': 'paid'})
-          .eq('id', requestId);
+          .eq('id', requestId)
+          .eq('driver_id', uid)
+          .eq('payment_status', 'unpaid')
+          .inFilter('status', [
+            'accepted',
+            'purchased',
+            'in_progress',
+            'completed',
+          ])
+          .select('id');
+      if (changed.isEmpty) {
+        throw const DeliveryException(
+          'This delivery is not eligible for cash payment confirmation.',
+        );
+      }
     } on PostgrestException catch (error) {
       throw DeliveryException(error.message);
     }
   }
 
-    static bool requiresPurchase(String category) =>
+  static bool requiresPurchase(String category) =>
       category == 'food' || category == 'essentials';
 
   Future<String> uploadReceipt(File file) async {
@@ -211,36 +234,36 @@ class DeliveryService {
   }
 
   Future<void> approvePurchase(String id) => _move(
-        id,
-        from: ['awaiting_approval'],
-        to: 'purchased',
-        error: 'Could not approve.',
-        asColumn: 'rider_id',
-      );
+    id,
+    from: ['awaiting_approval'],
+    to: 'purchased',
+    error: 'Could not approve.',
+    asColumn: 'rider_id',
+  );
 
   Future<void> declinePurchase(String id) => _move(
-        id,
-        from: ['awaiting_approval'],
-        to: 'cancelled',
-        error: 'Could not decline.',
-        asColumn: 'rider_id',
-      );
+    id,
+    from: ['awaiting_approval'],
+    to: 'cancelled',
+    error: 'Could not decline.',
+    asColumn: 'rider_id',
+  );
 
   Future<void> startDelivery(String id, String category) => _move(
-        id,
-        from: requiresPurchase(category) ? ['purchased'] : ['accepted'],
-        to: 'in_progress',
-        error: 'Could not start delivery.',
-        asColumn: 'driver_id',
-      );
+    id,
+    from: requiresPurchase(category) ? ['purchased'] : ['accepted'],
+    to: 'in_progress',
+    error: 'Could not start delivery.',
+    asColumn: 'driver_id',
+  );
 
   Future<void> completeDelivery(String id) => _move(
-        id,
-        from: ['in_progress'],
-        to: 'completed',
-        error: 'Could not complete delivery.',
-        asColumn: 'driver_id',
-      );
+    id,
+    from: ['in_progress'],
+    to: 'completed',
+    error: 'Could not complete delivery.',
+    asColumn: 'driver_id',
+  );
 }
 
 class DeliveryException implements Exception {

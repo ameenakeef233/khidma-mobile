@@ -102,3 +102,13 @@ Temporary storage had been cleared; recreated same PostgreSQL17 cluster path, so
 Next: payment reference/quote lookup for linked deliveries and history navigation independent of listing availability; mock tests then hot restart and UI retest. Hosted Marketplace RPC deployment remains blocked pending separate approval; no live checkout claims.
 
 Browser fixture isolation finding: Laravel artisan serve defaults discard most inherited env overrides when .env exists. First synthetic login failed; no admin write occurred. Stopped server immediately after source diagnosis, restarted with --no-reload to preserve explicit SQLite/mail/session settings. Disposable fixture password verified locally; no real credentials used. QA database /private/tmp/khidma-admin-browser.sqlite, loopback port8017. Use --no-reload for all future isolated browser servers.
+
+## Resume checkpoint — 2026-11-29 current source
+
+- Mobile batch passes **86 Flutter tests**; analyzer has no errors (56 warnings/info remain).
+- Added authenticated/lifecycle guards for transport, delivery, Marketplace seller cash confirmation, and notification mutations, with regression coverage.
+- ToyyibPay callback now requires POST, validates the documented MD5 callback hash, ignores replayed/non-payable states, and only resets linked Marketplace delivery from `pending_payment`. Source contract test passes. Local Edge serving is blocked by unavailable Docker/Podman; no deployment was attempted.
+- `./run_driver.sh` and `./run_user.sh` rebuilt current source successfully on iPhone 17 and iPhone 17 Pro. User simulator visibly reached Home → Profile; no new runtime assertion was observed during smoke navigation.
+- Admin remains at `fea72fb`; prior 49 tests/409 assertions and isolated browser CRUD/history-protection verification remain valid. Admin worktree is clean.
+
+Exact next action: commit this mobile batch after final diff review, then continue two-party delivery/chat/location and earnings atomicity checks. Do not deploy migrations or Edge Functions.

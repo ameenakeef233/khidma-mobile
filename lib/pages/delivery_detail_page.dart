@@ -45,8 +45,9 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
         await AppOverlay.success('Payment updated', 'Delivery marked as paid.');
       }
     } on DeliveryException catch (error) {
-      if (mounted)
+      if (mounted) {
         await AppOverlay.error('Payment update failed', error.message);
+      }
     } finally {
       if (mounted) setState(() => _isMarkingPaid = false);
     }
@@ -339,7 +340,14 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                     ),
                   ),
                 ],
-                if (isDriver && request.paymentStatus != 'paid') ...[
+                if (isDriver &&
+                    request.paymentStatus != 'paid' &&
+                    [
+                      'accepted',
+                      'purchased',
+                      'in_progress',
+                      'completed',
+                    ].contains(request.status)) ...[
                   const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,

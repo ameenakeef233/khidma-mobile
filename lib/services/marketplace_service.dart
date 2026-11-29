@@ -165,11 +165,22 @@ class MarketplaceService {
   }
 
   Future<void> markOrderAsPaid(String orderId) async {
+    final userId = _requireUser();
     try {
-      await _client
+      final changed = await _client
           .from('marketplace_orders')
           .update({'payment_status': 'paid'})
-          .eq('id', orderId);
+          .eq('id', orderId)
+          .eq('seller_id', userId)
+          .eq('status', 'pending')
+          .eq('payment_status', 'unpaid')
+          .inFilter('deal_method', ['cod', 'meetup'])
+          .select('id');
+      if (changed.isEmpty) {
+        throw const MarketplaceException(
+          'Only an unpaid COD or meetup order can be marked paid by the seller.',
+        );
+      }
     } on PostgrestException catch (error) {
       throw MarketplaceException(error.message);
     }

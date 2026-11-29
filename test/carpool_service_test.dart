@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fyptest/services/carpool_service.dart';
+import 'package:fyptest/services/booking_service.dart';
 
 Future<SupabaseClient> clientFor(
   Future<http.Response> Function(http.Request) handler,
@@ -185,6 +186,30 @@ void main() {
       );
       expect(sent.url.queryParameters['status'], 'eq.open');
       expect(sent.url.queryParameters['driver_id'], 'eq.qa-rider');
+    },
+  );
+
+  test(
+    'cash payment is scoped to the driver and an unpaid active booking',
+    () async {
+      late http.Request sent;
+      final client = await clientFor((r) async {
+        sent = r;
+        return http.Response(
+          '[{"id":"qa-booking"}]',
+          200,
+          request: r,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      addTearDown(client.dispose);
+      await BookingService(client: client).markAsPaid('qa-booking');
+      expect(sent.url.queryParameters['driver_id'], 'eq.qa-rider');
+      expect(sent.url.queryParameters['payment_status'], 'eq.unpaid');
+      expect(
+        sent.url.queryParameters['status'],
+        'in.("accepted","in_progress","completed")',
+      );
     },
   );
 }

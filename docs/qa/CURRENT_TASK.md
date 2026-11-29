@@ -102,3 +102,7 @@ Temporary storage had been cleared; recreated same PostgreSQL17 cluster path, so
 Next: payment reference/quote lookup for linked deliveries and history navigation independent of listing availability; mock tests then hot restart and UI retest. Hosted Marketplace RPC deployment remains blocked pending separate approval; no live checkout claims.
 
 Browser fixture isolation finding: Laravel artisan serve defaults discard most inherited env overrides when .env exists. First synthetic login failed; no admin write occurred. Stopped server immediately after source diagnosis, restarted with --no-reload to preserve explicit SQLite/mail/session settings. Disposable fixture password verified locally; no real credentials used. QA database /private/tmp/khidma-admin-browser.sqlite, loopback port8017. Use --no-reload for all future isolated browser servers.
+
+## Current checkpoint — 2026-11-29
+
+Latest mobile source passes 86 Flutter tests. Cash-payment mutation guards scope by authenticated owner, lifecycle, unpaid state, and eligible deal method; notification mutations scope by owner. ToyyibPay callback authenticity/replay protections are implemented but only source-contract tested because local Edge serving requires unavailable Docker/Podman. Both simulator scripts rebuilt current source successfully; next is local commit, then remaining two-party delivery/chat/location and withdrawal atomicity work.

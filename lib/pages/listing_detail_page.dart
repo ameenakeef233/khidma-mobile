@@ -671,7 +671,8 @@ class _BuyerOrderTileState extends State<_BuyerOrderTile> {
                   );
                 },
               ),
-              if (widget.order.paymentStatus != 'paid')
+              if (widget.order.paymentStatus != 'paid' &&
+                  ['cod', 'meetup'].contains(widget.order.dealMethod))
                 TextButton(
                   onPressed: _isMarking ? null : _markPaid,
                   child: _isMarking

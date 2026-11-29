@@ -4,7 +4,7 @@ import '../models/transport_booking.dart';
 
 class BookingService {
   BookingService({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
 
@@ -85,7 +85,9 @@ class BookingService {
         .eq('status', 'finding_driver')
         .select();
     if (result.isEmpty) {
-      throw const BookingException('This booking has already been accepted by another driver.');
+      throw const BookingException(
+        'This booking has already been accepted by another driver.',
+      );
     }
   }
 
@@ -108,12 +110,26 @@ class BookingService {
         .order('created_at', ascending: false)
         .map((rows) => rows.map(TransportBooking.fromMap).toList());
   }
+
   Future<void> markAsPaid(String bookingId) async {
+    final uid = _client.auth.currentUser?.id;
+    if (uid == null) {
+      throw const BookingException('Please log in again.');
+    }
     try {
-      await _client
+      final changed = await _client
           .from('transport_bookings')
           .update({'payment_status': 'paid'})
-          .eq('id', bookingId);
+          .eq('id', bookingId)
+          .eq('driver_id', uid)
+          .eq('payment_status', 'unpaid')
+          .inFilter('status', ['accepted', 'in_progress', 'completed'])
+          .select('id');
+      if (changed.isEmpty) {
+        throw const BookingException(
+          'This booking is not eligible for cash payment confirmation.',
+        );
+      }
     } on PostgrestException catch (error) {
       throw BookingException(error.message);
     }
@@ -133,26 +149,28 @@ class BookingService {
           .inFilter('status', ['finding_driver', 'accepted'])
           .select();
       if (res.isEmpty) {
-        throw const BookingException('This booking can no longer be cancelled.');
+        throw const BookingException(
+          'This booking can no longer be cancelled.',
+        );
       }
     } on PostgrestException catch (e) {
       throw BookingException(e.message);
     }
   }
 
-    Future<void> startTrip(String bookingId) => _advance(
-        bookingId,
-        from: 'accepted',
-        to: 'in_progress',
-        error: 'Unable to start trip.',
-      );
+  Future<void> startTrip(String bookingId) => _advance(
+    bookingId,
+    from: 'accepted',
+    to: 'in_progress',
+    error: 'Unable to start trip.',
+  );
 
   Future<void> completeTrip(String bookingId) => _advance(
-        bookingId,
-        from: 'in_progress',
-        to: 'completed',
-        error: 'Unable to complete trip.',
-      );
+    bookingId,
+    from: 'in_progress',
+    to: 'completed',
+    error: 'Unable to complete trip.',
+  );
 
   Future<void> _advance(
     String bookingId, {

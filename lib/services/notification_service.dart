@@ -19,11 +19,23 @@ class NotificationService {
   }
 
   Future<void> deleteNotification(String id) async {
-    await _client.from('notifications').delete().eq('id', id);
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return;
+    await _client
+        .from('notifications')
+        .delete()
+        .eq('id', id)
+        .eq('user_id', userId);
   }
 
   Future<void> markAsRead(String id) async {
-    await _client.from('notifications').update({'is_read': true}).eq('id', id);
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return;
+    await _client
+        .from('notifications')
+        .update({'is_read': true})
+        .eq('id', id)
+        .eq('user_id', userId);
   }
 
   Future<void> markAllAsRead() async {

@@ -30,3 +30,10 @@ Current-session matrix; historical scenario evidence remains in the existing QA 
 | 09 Location/Maps/SOS | GPS launch configuration inspected; actual scenarios pending |
 | 10 Admin | 49 automated tests pass; browser/service access blocked |
 | 11 Cross-module | Not verified; no full journey claimed |
+
+## 2026-11-29 continuation evidence
+
+| MOBILE-REGRESSION | Full Flutter suite | all | `flutter test` | No test failures | 86 passed | Local elevated Flutter run | PASS |
+| PAY-CALLBACK-CONTRACT | ToyyibPay callback integrity | provider callback | Source contract assertions | POST/hash/unpaid/state guards present | Contract test passed; Edge serve blocked by missing Docker/Podman | Local source only; no deployment | PASS — runtime pending |
+| CASH-PAY-AUTH | Transport/delivery/Marketplace cash confirmation | driver/seller | Authenticated owner + lifecycle filters | Unauthorized, stale, and delivery-online orders rejected | Regression tests passed | Local MockClient | PASS |
+| NOTIFICATION-AUTH | Notification mutation ownership | authenticated user | Mark/read/delete own notification | Query includes authenticated owner | Regression test passed | Local MockClient | PASS |

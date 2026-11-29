@@ -35,7 +35,9 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
   bool _isMarkingPaid = false;
   bool _isPaying = false;
   bool _cancelling = false;
-  late Stream<TransportBooking?> _bookingStream = _bookingService.watchBooking(widget.bookingId);
+  late Stream<TransportBooking?> _bookingStream = _bookingService.watchBooking(
+    widget.bookingId,
+  );
 
   Future<void> _payNow(TransportBooking booking) async {
     if (_isPaying || _isMarkingPaid) return;
@@ -68,13 +70,12 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
         await _bookingService.markAsPaid(bookingId);
       });
       if (mounted) {
-        await AppOverlay.success(
-          'Payment updated',
-          'Booking marked as paid.',
-        );
+        await AppOverlay.success('Payment updated', 'Booking marked as paid.');
       }
     } on BookingException catch (error) {
-      if (mounted) await AppOverlay.error('Payment update failed', error.message);
+      if (mounted) {
+        await AppOverlay.error('Payment update failed', error.message);
+      }
     } finally {
       if (mounted) setState(() => _isMarkingPaid = false);
     }
@@ -106,35 +107,38 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
     if (_cancelling || _advancing) return;
     setState(() => _cancelling = true);
     try {
-    final accepted = booking.status == 'accepted';
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Cancel booking?'),
-        content: Text(
-          accepted
-              ? 'The driver is heading to pickup. Cancel anyway?'
-              : 'We will stop looking for a driver.',
+      final accepted = booking.status == 'accepted';
+      final confirm = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Cancel booking?'),
+          content: Text(
+            accepted
+                ? 'The driver is heading to pickup. Cancel anyway?'
+                : 'We will stop looking for a driver.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Keep booking'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              style: FilledButton.styleFrom(backgroundColor: Colors.red),
+              child: const Text('Yes, cancel'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep booking'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Yes, cancel'),
-          ),
-        ],
-      ),
-    );
-    if (confirm != true || !mounted) return;
+      );
+      if (confirm != true || !mounted) return;
       await AppOverlay.run('Cancelling booking...', () async {
         await _bookingService.cancelBooking(booking.id);
       });
       if (mounted) {
-        await AppOverlay.success('Booking cancelled', 'Your booking has been cancelled.');
+        await AppOverlay.success(
+          'Booking cancelled',
+          'Your booking has been cancelled.',
+        );
         if (mounted) Navigator.pop(context);
       }
     } on BookingException catch (error) {
@@ -144,7 +148,7 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
     }
   }
 
-    bool _advancing = false;
+  bool _advancing = false;
 
   Future<void> _startTrip(String id) async {
     if (_advancing || _cancelling) return;
@@ -167,24 +171,26 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
     if (_advancing || _cancelling) return;
     setState(() => _advancing = true);
     try {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Complete trip?'),
-        content: const Text('Make sure the passenger has reached the destination.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Not yet'),
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Complete trip?'),
+          content: const Text(
+            'Make sure the passenger has reached the destination.',
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Yes, complete'),
-          ),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Not yet'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Yes, complete'),
+            ),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
       await AppOverlay.run('Completing trip...', () async {
         await _bookingService.completeTrip(id);
       });
@@ -204,42 +210,59 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
       stream: _bookingStream,
       builder: (context, snapshot) {
         final booking = snapshot.data;
-        if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) {
+        if (snapshot.hasError ||
+            snapshot.connectionState == ConnectionState.done) {
           return Scaffold(
             appBar: AppBar(title: const Text('Booking details')),
-            body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Text('Unable to load booking.'),
-              TextButton(onPressed: () => setState(() {
-                _bookingStream = _bookingService.watchBooking(widget.bookingId);
-              }), child: const Text('Retry')),
-            ])),
+            body: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Unable to load booking.'),
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _bookingStream = _bookingService.watchBooking(
+                        widget.bookingId,
+                      );
+                    }),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ),
           );
         }
         if (booking == null) {
           return Scaffold(
             appBar: AppBar(title: const Text('Booking details')),
-            body: Center(child: snapshot.hasError
-                ? const Text('Unable to load booking. Please reconnect.')
-                : snapshot.connectionState == ConnectionState.waiting
-                    ? const CircularProgressIndicator()
-                    : const Text('Booking not found.')),
+            body: Center(
+              child: snapshot.hasError
+                  ? const Text('Unable to load booking. Please reconnect.')
+                  : snapshot.connectionState == ConnectionState.waiting
+                  ? const CircularProgressIndicator()
+                  : const Text('Booking not found.'),
+            ),
           );
         }
 
         final status = booking.status;
-        final otherPartyId =
-            widget.isDriver ? booking.riderId : booking.driverId;
+        final otherPartyId = widget.isDriver
+            ? booking.riderId
+            : booking.driverId;
         // final canSos = status == 'accepted' || status == 'in_progress';
         final canSos = status == 'in_progress';
-        final canCancel = !widget.isDriver &&
+        final canCancel =
+            !widget.isDriver &&
             (status == 'finding_driver' || status == 'accepted');
-        final needsPay = !widget.isDriver &&
+        final needsPay =
+            !widget.isDriver &&
             otherPartyId != null &&
             booking.paymentStatus != 'paid' &&
             status != 'cancelled';
-        final driverMarkPay = widget.isDriver &&
+        final driverMarkPay =
+            widget.isDriver &&
             booking.paymentStatus != 'paid' &&
-            status != 'cancelled';
+            ['accepted', 'in_progress', 'completed'].contains(status);
         final canStart = widget.isDriver && status == 'accepted';
         final canComplete = widget.isDriver && status == 'in_progress';
 
@@ -249,7 +272,9 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
         Color color;
         switch (status) {
           case 'accepted':
-            title = widget.isDriver ? 'Heading to pick up passenger' : 'Driver is heading to pickup';
+            title = widget.isDriver
+                ? 'Heading to pick up passenger'
+                : 'Driver is heading to pickup';
             sub = 'Please be ready at the pickup location.';
             icon = Icons.directions_car_filled_rounded;
             color = Colors.green;
@@ -374,8 +399,9 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
                       trailing: IconButton.filledTonal(
                         icon: const Icon(Icons.chat_bubble_outline),
                         onPressed: () async {
-                          final profile =
-                              await _profileService.getProfile(otherPartyId);
+                          final profile = await _profileService.getProfile(
+                            otherPartyId,
+                          );
                           if (context.mounted) {
                             Navigator.push(
                               context,
@@ -393,7 +419,9 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
             ),
 
             // Live jarak driver
-            if (!widget.isDriver && status == 'accepted' && otherPartyId != null) ...[
+            if (!widget.isDriver &&
+                status == 'accepted' &&
+                otherPartyId != null) ...[
               const SizedBox(height: 12),
               LiveDriverDistanceCard(
                 driverId: otherPartyId,
@@ -421,10 +449,16 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
                     padding: EdgeInsets.symmetric(vertical: 14),
                     child: Divider(height: 1),
                   ),
-                  _row(Icons.schedule, 'Pickup time',
-                      _formatDateTime(booking.scheduledAt.toLocal())),
-                  _row(Icons.straighten, 'Distance',
-                      '${booking.distanceKm.toStringAsFixed(1)} km'),
+                  _row(
+                    Icons.schedule,
+                    'Pickup time',
+                    _formatDateTime(booking.scheduledAt.toLocal()),
+                  ),
+                  _row(
+                    Icons.straighten,
+                    'Distance',
+                    '${booking.distanceKm.toStringAsFixed(1)} km',
+                  ),
                   _row(
                     Icons.account_balance_wallet_outlined,
                     'Payment',
@@ -457,12 +491,19 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
           ],
         );
 
-        final hasBar = canSos || canCancel || needsPay || driverMarkPay ||
-            canStart || canComplete;
+        final hasBar =
+            canSos ||
+            canCancel ||
+            needsPay ||
+            driverMarkPay ||
+            canStart ||
+            canComplete;
         return Scaffold(
           backgroundColor: KhidmaColors.background,
           appBar: AppBar(title: const Text('Booking details')),
-          body: widget.isDriver && (status == 'accepted' || status == 'in_progress')
+          body:
+              widget.isDriver &&
+                  (status == 'accepted' || status == 'in_progress')
               ? DriverLocationBroadcaster(child: body)
               : body,
           bottomNavigationBar: !hasBar
@@ -472,20 +513,18 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
                     decoration: const BoxDecoration(
                       color: Colors.white,
-                      border: Border(
-                        top: BorderSide(color: Color(0xFFF0F2F1)),
-                      ),
+                      border: Border(top: BorderSide(color: Color(0xFFF0F2F1))),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                                                if (widget.isDriver &&
+                        if (widget.isDriver &&
                             (status == 'accepted' ||
                                 status == 'in_progress')) ...[
                           NavigateButton(booking: booking),
                           const SizedBox(height: 10),
                         ],
-                                                if (canStart || canComplete) ...[
+                        if (canStart || canComplete) ...[
                           FilledButton.icon(
                             icon: _advancing
                                 ? const SizedBox(
@@ -496,17 +535,21 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
                                       color: Colors.white,
                                     ),
                                   )
-                                : Icon(canStart
-                                    ? Icons.play_arrow_rounded
-                                    : Icons.flag_rounded),
-                            label: Text(canStart
-                                ? 'MULA TRIP (PASSENGER DAH NAIK)'
-                                : 'SELESAI TRIP'),
+                                : Icon(
+                                    canStart
+                                        ? Icons.play_arrow_rounded
+                                        : Icons.flag_rounded,
+                                  ),
+                            label: Text(
+                              canStart
+                                  ? 'MULA TRIP (PASSENGER DAH NAIK)'
+                                  : 'SELESAI TRIP',
+                            ),
                             onPressed: _advancing
                                 ? null
                                 : () => canStart
-                                    ? _startTrip(booking.id)
-                                    : _completeTrip(booking.id),
+                                      ? _startTrip(booking.id)
+                                      : _completeTrip(booking.id),
                             style: FilledButton.styleFrom(
                               backgroundColor: canStart ? kBlue : kGreen,
                               minimumSize: const Size.fromHeight(54),
@@ -531,8 +574,9 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
                                   )
                                 : const Icon(Icons.payment),
                             label: Text(_isPaying ? 'Membuka...' : 'Pay now'),
-                            onPressed:
-                                _isPaying ? null : () => _payNow(booking),
+                            onPressed: _isPaying
+                                ? null
+                                : () => _payNow(booking),
                             style: FilledButton.styleFrom(
                               minimumSize: const Size.fromHeight(50),
                             ),
@@ -548,7 +592,8 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
                               minimumSize: const Size.fromHeight(50),
                             ),
                           ),
-                        if ((needsPay || driverMarkPay) && (canSos || canCancel))
+                        if ((needsPay || driverMarkPay) &&
+                            (canSos || canCancel))
                           const SizedBox(height: 10),
                         if (canSos || canCancel)
                           Row(
@@ -560,11 +605,15 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
                                     referenceId: booking.id,
                                   ),
                                 ),
-                              if (canSos && canCancel) const SizedBox(width: 10),
+                              if (canSos && canCancel)
+                                const SizedBox(width: 10),
                               if (canCancel)
                                 Expanded(
                                   child: OutlinedButton.icon(
-                                    icon: const Icon(Icons.close, color: Colors.red),
+                                    icon: const Icon(
+                                      Icons.close,
+                                      color: Colors.red,
+                                    ),
                                     label: const Text(
                                       'Cancel',
                                       style: TextStyle(color: Colors.red),

@@ -85,3 +85,10 @@ Temporary storage had been cleared; recreated same PostgreSQL17 cluster path, so
 Next: payment reference/quote lookup for linked deliveries and history navigation independent of listing availability; mock tests then hot restart and UI retest. Hosted Marketplace RPC deployment remains blocked pending separate approval; no live checkout claims.
 
 Browser fixture isolation finding: Laravel artisan serve defaults discard most inherited env overrides when .env exists. First synthetic login failed; no admin write occurred. Stopped server immediately after source diagnosis, restarted with --no-reload to preserve explicit SQLite/mail/session settings. Disposable fixture password verified locally; no real credentials used. QA database /private/tmp/khidma-admin-browser.sqlite, loopback port8017. Use --no-reload for all future isolated browser servers.
+
+## 2026-11-29 current verification
+
+- Mobile: `flutter test` **86 passed**; targeted delivery, carpool, Marketplace, notification, and callback-contract tests passed.
+- Mobile analyzer: no errors; 56 warnings/info remain.
+- Simulator: both scripts built and launched current source on iPhone 17 and iPhone 17 Pro; user smoke reached Home → Profile.
+- Edge callback: source contract test passed; `supabase functions serve` could not run because Docker/Podman is unavailable. No live function/migration deployment.
