@@ -89,6 +89,50 @@ void main() {
     expect(calls.single.url.queryParameters['driver_id'], 'eq.qa-rider');
     expect(calls.single.url.queryParameters['status'], 'eq.pending');
   });
+
+  test(
+    'withdrawal amount is rechecked against current available earnings',
+    () async {
+      final calls = <http.Request>[];
+      final client = await clientFor((request) async {
+        calls.add(request);
+        if (request.url.path.endsWith('/transport_bookings')) {
+          return _json(request, [
+            {'fare': 10},
+          ]);
+        }
+        if (request.url.path.endsWith('/delivery_requests') ||
+            request.url.path.endsWith('/carpool_bookings') ||
+            request.url.path.endsWith('/marketplace_orders')) {
+          return _json(request, []);
+        }
+        if (request.url.path.endsWith('/withdrawal_requests') &&
+            request.method == 'GET') {
+          return _json(request, [
+            {'amount': 3},
+          ]);
+        }
+        throw StateError('Withdrawal insert must not be reached.');
+      });
+      addTearDown(client.dispose);
+      await expectLater(
+        EarningsService(client: client).requestWithdrawal(
+          amount: 8,
+          bankName: 'Bank',
+          accountNumber: '1234',
+          accountHolderName: 'QA',
+        ),
+        throwsA(
+          isA<EarningsException>().having(
+            (e) => e.message,
+            'message',
+            'Baki pendapatan tidak mencukupi.',
+          ),
+        ),
+      );
+      expect(calls.every((request) => request.method != 'POST'), isTrue);
+    },
+  );
 }
 
 http.Response _json(http.Request request, Object body) => http.Response(

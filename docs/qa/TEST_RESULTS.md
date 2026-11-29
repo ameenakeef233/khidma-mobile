@@ -98,3 +98,5 @@ Browser fixture isolation finding: Laravel artisan serve defaults discard most i
 - Transport/carpool payment reference tests and `create-payment` server-side amount contract test pass.
 - Full mobile suite after payment reload changes: **89 passed**.
 - Fresh isolated PostgreSQL DB `khidma_07b_disposable_market_resume3`: quote assertions passed; authenticated chat/meetup/delivery/chat-delivery races each produced one consistent order/linkage.
+
+- Earnings: over-balance withdrawal is rejected after re-reading current earnings/claims; targeted and full regression tests pass. Atomic concurrent withdrawal behavior remains unverified by design.

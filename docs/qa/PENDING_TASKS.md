@@ -14,3 +14,5 @@ All 11 modules in MASTER_TASK.md remain subject to its definition of done.
 Completed in this batch: 86-test mobile regression, current-source dual simulator rebuild, cash-payment ownership/lifecycle guards, Marketplace seller payment-method guard, notification owner scoping, and ToyyibPay callback source protections. Remaining: local Edge runtime test after Docker/Podman availability, two-party delivery/chat/location UI verification, atomic earnings/withdrawal balance policy where schema exists, and final consolidated matrix. No live deployment or financial transaction is authorized.
 
 Payment amount validation is now also covered for transport/carpool and the server-side `create-payment` function. Current full suite is 89 passing; fresh local PostgreSQL quote/concurrency fixtures pass. Remaining modules are unchanged and still require direct evidence.
+
+Withdrawal balance is now rechecked client-side before insertion; full suite is 90 passing. Do not mark atomic concurrent balance enforcement complete until a scoped local schema/RPC or approved hosted test target exists.

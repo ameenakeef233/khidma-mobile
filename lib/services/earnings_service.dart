@@ -115,6 +115,12 @@ class EarningsService {
       );
     }
     try {
+      final earned = await getTotalEarned();
+      final claimed = await getTotalClaimed();
+      final available = (earned - claimed).clamp(0, double.infinity).toDouble();
+      if (amount > available) {
+        throw const EarningsException('Baki pendapatan tidak mencukupi.');
+      }
       await _client.from('withdrawal_requests').insert({
         'driver_id': userId,
         'amount': amount,

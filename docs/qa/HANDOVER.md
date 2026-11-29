@@ -121,3 +121,10 @@ Exact next action: commit this mobile batch after final diff review, then contin
 - Fresh disposable PostgreSQL database `khidma_07b_disposable_market_resume3` passed Marketplace quote SQL and all four authenticated concurrency races. TCP remained disabled; no hosted state changed.
 
 Exact next action: commit this payment batch, then continue delivery/chat/location multi-user checks and document any schema-dependent withdrawal atomicity blocker.
+
+## Earnings checkpoint — 2026-11-29
+
+- `requestWithdrawal` now re-reads current paid/completed earnings and pending/processed withdrawals before inserting, rejecting requests above the current available balance. Regression coverage passes.
+- Full mobile suite is now **90 tests passed**. This is a client-side race mitigation only; no withdrawal balance RPC/schema exists in the repository, so atomic concurrent enforcement remains explicitly pending and no hosted migration was attempted.
+
+Exact next action: commit the earnings guard, then continue independent two-party delivery/chat/location and admin/cross-module checks.
