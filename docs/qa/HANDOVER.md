@@ -105,7 +105,7 @@ Browser fixture isolation finding: Laravel artisan serve defaults discard most i
 
 ## Resume checkpoint — 2026-11-29 current source
 
-- Mobile batch passes **86 Flutter tests**; analyzer has no errors (56 warnings/info remain).
+- Mobile batch passes **86 Flutter tests**; analyzer has no errors (70 warnings/info remain after current formatter diagnostics).
 - Added authenticated/lifecycle guards for transport, delivery, Marketplace seller cash confirmation, and notification mutations, with regression coverage.
 - ToyyibPay callback now requires POST, validates the documented MD5 callback hash, ignores replayed/non-payable states, and only resets linked Marketplace delivery from `pending_payment`. Source contract test passes. Local Edge serving is blocked by unavailable Docker/Podman; no deployment was attempted.
 - `./run_driver.sh` and `./run_user.sh` rebuilt current source successfully on iPhone 17 and iPhone 17 Pro. User simulator visibly reached Home → Profile; no new runtime assertion was observed during smoke navigation.
