@@ -112,3 +112,12 @@ Browser fixture isolation finding: Laravel artisan serve defaults discard most i
 - Admin remains at `fea72fb`; prior 49 tests/409 assertions and isolated browser CRUD/history-protection verification remain valid. Admin worktree is clean.
 
 Exact next action: commit this mobile batch after final diff review, then continue two-party delivery/chat/location and earnings atomicity checks. Do not deploy migrations or Edge Functions.
+
+## Payment source checkpoint — 2026-11-29
+
+- Transport and carpool payment links now reload the authenticated booking/ride rows, validate unpaid lifecycle state, and calculate the amount from server-side fare/seat data before opening ToyyibPay.
+- `create-payment` now validates the caller-scoped server-side amount for transport, carpool, delivery, and Marketplace references before bill creation; mismatches return 409. Contract coverage and client payment tests pass.
+- Full mobile suite after this change: **89 tests passed**. Both simulator PTYs hot-restarted current source successfully.
+- Fresh disposable PostgreSQL database `khidma_07b_disposable_market_resume3` passed Marketplace quote SQL and all four authenticated concurrency races. TCP remained disabled; no hosted state changed.
+
+Exact next action: commit this payment batch, then continue delivery/chat/location multi-user checks and document any schema-dependent withdrawal atomicity blocker.

@@ -44,10 +44,7 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
     setState(() => _isPaying = true);
     try {
       await AppOverlay.run('Preparing payment...', () async {
-        final url = await _paymentService.createPaymentUrl(
-          bookingId: booking.id,
-          fare: booking.fare,
-        );
+        final url = await _paymentService.createTransportPaymentUrl(booking.id);
         final uri = Uri.parse(url);
         if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
           throw const PaymentException('Unable to open the payment link.');

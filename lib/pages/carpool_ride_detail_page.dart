@@ -17,7 +17,11 @@ import '../widgets/trip_ui.dart';
 import '../widgets/driver_location_broadcaster.dart';
 
 class CarpoolRideDetailPage extends StatefulWidget {
-  const CarpoolRideDetailPage({super.key, required this.rideId, this.carpoolService});
+  const CarpoolRideDetailPage({
+    super.key,
+    required this.rideId,
+    this.carpoolService,
+  });
 
   final String rideId;
   final CarpoolService? carpoolService;
@@ -31,7 +35,9 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
   final _profileService = ProfileService();
   final _paymentService = PaymentService();
   bool _isBusy = false;
-  late Stream<CarpoolRide?> _rideStream = _carpoolService.watchRide(widget.rideId);
+  late Stream<CarpoolRide?> _rideStream = _carpoolService.watchRide(
+    widget.rideId,
+  );
 
   String? get _myId => Supabase.instance.client.auth.currentUser?.id;
 
@@ -45,23 +51,41 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
         context: context,
         builder: (context) => AlertDialog(
           title: Text('$action trip?'),
-          content: Text(starting
-              ? 'Passengers can no longer join or leave once the trip starts.'
-              : 'Mark this journey and its confirmed passenger bookings as completed? Payment status will not change.'),
+          content: Text(
+            starting
+                ? 'Passengers can no longer join or leave once the trip starts.'
+                : 'Mark this journey and its confirmed passenger bookings as completed? Payment status will not change.',
+          ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text('$action Trip')),
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text('$action Trip'),
+            ),
           ],
         ),
       );
       if (confirmed != true || !mounted) return;
-      await AppOverlay.run(starting ? 'Starting trip...' : 'Completing trip...',
-          () => starting ? _carpoolService.startRide(ride.id) : _carpoolService.completeRide(ride.id));
-      if (mounted) await AppOverlay.success(starting ? 'Trip started' : 'Trip completed');
+      await AppOverlay.run(
+        starting ? 'Starting trip...' : 'Completing trip...',
+        () => starting
+            ? _carpoolService.startRide(ride.id)
+            : _carpoolService.completeRide(ride.id),
+      );
+      if (mounted)
+        await AppOverlay.success(starting ? 'Trip started' : 'Trip completed');
     } on CarpoolException catch (error) {
-      if (mounted) await AppOverlay.error('Unable to update trip', error.message);
+      if (mounted)
+        await AppOverlay.error('Unable to update trip', error.message);
     } catch (_) {
-      if (mounted) await AppOverlay.error('Unable to update trip', 'Please check your connection and try again.');
+      if (mounted)
+        await AppOverlay.error(
+          'Unable to update trip',
+          'Please check your connection and try again.',
+        );
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -84,7 +108,8 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
     } on CarpoolException catch (error) {
       if (mounted) await AppOverlay.error('Unable to join ride', error.message);
     } catch (error) {
-      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
+      if (mounted)
+        await AppOverlay.error('Something went wrong', error.toString());
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -94,27 +119,27 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
     if (_isBusy) return;
     setState(() => _isBusy = true);
     try {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Leave this carpool?'),
-        content: const Text(
-          'Your seat will be released and made available to another student.',
+      final confirm = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Leave this carpool?'),
+          content: const Text(
+            'Your seat will be released and made available to another student.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Keep seat'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              style: FilledButton.styleFrom(backgroundColor: Colors.red),
+              child: const Text('Leave ride'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep seat'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Leave ride'),
-          ),
-        ],
-      ),
-    );
-    if (confirm != true || !mounted) return;
+      );
+      if (confirm != true || !mounted) return;
       await AppOverlay.run(
         'Leaving carpool...',
         () => _carpoolService.cancelBooking(booking.id),
@@ -126,9 +151,11 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
         );
       }
     } on CarpoolException catch (error) {
-      if (mounted) await AppOverlay.error('Unable to leave ride', error.message);
+      if (mounted)
+        await AppOverlay.error('Unable to leave ride', error.message);
     } catch (error) {
-      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
+      if (mounted)
+        await AppOverlay.error('Something went wrong', error.toString());
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -140,11 +167,14 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
         'Updating payment status...',
         () => _carpoolService.markBookingAsPaid(bookingId),
       );
-      if (mounted) await AppOverlay.success('Payment updated', 'Booking marked as paid.');
+      if (mounted)
+        await AppOverlay.success('Payment updated', 'Booking marked as paid.');
     } on CarpoolException catch (error) {
-      if (mounted) await AppOverlay.error('Unable to update payment', error.message);
+      if (mounted)
+        await AppOverlay.error('Unable to update payment', error.message);
     } catch (error) {
-      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
+      if (mounted)
+        await AppOverlay.error('Something went wrong', error.toString());
     }
   }
 
@@ -152,25 +182,24 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
     if (_isBusy || ride.status == 'cancelled') return;
     setState(() => _isBusy = true);
     try {
-      await AppOverlay.run(
-        'Preparing payment...',
-        () async {
-          final total = ride.pricePerSeat * booking.seatsRequested;
-          final url = await _paymentService.createPaymentUrl(
-            bookingId: 'carpool:${booking.id}',
-            fare: total,
-          );
-          final uri = Uri.parse(url);
-          if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-            throw const PaymentException('Unable to open the payment link.');
-          }
-        },
-      );
-      if (mounted) await AppOverlay.info('Payment page opened', 'Your seat is already confirmed. Complete your payment on the payment page.');
+      await AppOverlay.run('Preparing payment...', () async {
+        final url = await _paymentService.createCarpoolPaymentUrl(booking.id);
+        final uri = Uri.parse(url);
+        if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+          throw const PaymentException('Unable to open the payment link.');
+        }
+      });
+      if (mounted)
+        await AppOverlay.info(
+          'Payment page opened',
+          'Your seat is already confirmed. Complete your payment on the payment page.',
+        );
     } on PaymentException catch (error) {
-      if (mounted) await AppOverlay.error('Unable to open payment', error.message);
+      if (mounted)
+        await AppOverlay.error('Unable to open payment', error.message);
     } catch (error) {
-      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
+      if (mounted)
+        await AppOverlay.error('Something went wrong', error.toString());
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -185,13 +214,22 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
         stream: _rideStream,
         builder: (context, rideSnapshot) {
           final ride = rideSnapshot.data;
-          if (rideSnapshot.hasError || rideSnapshot.connectionState == ConnectionState.done) {
-            return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Text('Unable to load ride.'),
-              TextButton(onPressed: () => setState(() {
-                _rideStream = _carpoolService.watchRide(widget.rideId);
-              }), child: const Text('Retry')),
-            ]));
+          if (rideSnapshot.hasError ||
+              rideSnapshot.connectionState == ConnectionState.done) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Unable to load ride.'),
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _rideStream = _carpoolService.watchRide(widget.rideId);
+                    }),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            );
           }
           if (ride == null) {
             return rideSnapshot.connectionState == ConnectionState.waiting
@@ -220,7 +258,9 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                         Expanded(
                           child: PersonChip(
                             userId: ride.driverId,
-                            subtitle: isDriverOfRide ? 'You (driver)' : 'Driver',
+                            subtitle: isDriverOfRide
+                                ? 'You (driver)'
+                                : 'Driver',
                             radius: 26,
                           ),
                         ),
@@ -319,10 +359,14 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
               if (isDriverOfRide) ...[
                 if (ride.canStart || ride.canComplete) ...[
                   FilledButton.icon(
-                    icon: Icon(ride.canStart ? Icons.play_arrow : Icons.flag_outlined),
+                    icon: Icon(
+                      ride.canStart ? Icons.play_arrow : Icons.flag_outlined,
+                    ),
                     label: Text(ride.canStart ? 'Start Trip' : 'Complete Trip'),
                     onPressed: _isBusy ? null : () => _changeJourney(ride),
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
                   ),
                   const SizedBox(height: 16),
                 ],
@@ -339,48 +383,57 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size.fromHeight(48),
                           ),
-                          onPressed: _isBusy ? null : () async {
-                            final confirm = await showDialog<bool>(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: const Text('Cancel Ride'),
-                                content: const Text(
-                                  'Cancel this ride? Riders who have already requested will be notified.',
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.pop(context, false),
-                                    child: const Text('Cancel'),
-                                  ),
-                                  FilledButton(
-                                    onPressed: () =>
-                                        Navigator.pop(context, true),
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: Colors.red,
+                          onPressed: _isBusy
+                              ? null
+                              : () async {
+                                  final confirm = await showDialog<bool>(
+                                    context: context,
+                                    builder: (context) => AlertDialog(
+                                      title: const Text('Cancel Ride'),
+                                      content: const Text(
+                                        'Cancel this ride? Riders who have already requested will be notified.',
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(context, false),
+                                          child: const Text('Cancel'),
+                                        ),
+                                        FilledButton(
+                                          onPressed: () =>
+                                              Navigator.pop(context, true),
+                                          style: FilledButton.styleFrom(
+                                            backgroundColor: Colors.red,
+                                          ),
+                                          child: const Text('Cancel Ride'),
+                                        ),
+                                      ],
                                     ),
-                                    child: const Text('Cancel Ride'),
-                                  ),
-                                ],
-                              ),
-                            );
-                            if (confirm == true) {
-                              try {
-                                await AppOverlay.run(
-                                  'Cancelling ride...',
-                                  () => _carpoolService.cancelRide(ride.id),
-                                );
-                                if (context.mounted) {
-                                  await AppOverlay.success('Ride cancelled');
-                                  if (context.mounted) Navigator.pop(context);
-                                }
-                              } catch (error) {
-                                if (context.mounted) {
-                                  await AppOverlay.error('Unable to cancel ride', error.toString());
-                                }
-                              }
-                            }
-                          },
+                                  );
+                                  if (confirm == true) {
+                                    try {
+                                      await AppOverlay.run(
+                                        'Cancelling ride...',
+                                        () =>
+                                            _carpoolService.cancelRide(ride.id),
+                                      );
+                                      if (context.mounted) {
+                                        await AppOverlay.success(
+                                          'Ride cancelled',
+                                        );
+                                        if (context.mounted)
+                                          Navigator.pop(context);
+                                      }
+                                    } catch (error) {
+                                      if (context.mounted) {
+                                        await AppOverlay.error(
+                                          'Unable to cancel ride',
+                                          error.toString(),
+                                        );
+                                      }
+                                    }
+                                  }
+                                },
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -391,12 +444,15 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size.fromHeight(48),
                           ),
-                          onPressed: _isBusy ? null : () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => EditCarpoolRidePage(ride: ride),
-                            ),
-                          ),
+                          onPressed: _isBusy
+                              ? null
+                              : () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        EditCarpoolRidePage(ride: ride),
+                                  ),
+                                ),
                         ),
                       ),
                     ],
@@ -407,10 +463,14 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                   OutlinedButton.icon(
                     icon: const Icon(Icons.edit_outlined),
                     label: const Text('Edit notes'),
-                    onPressed: _isBusy ? null : () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => EditCarpoolRidePage(ride: ride)),
-                    ),
+                    onPressed: _isBusy
+                        ? null
+                        : () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => EditCarpoolRidePage(ride: ride),
+                            ),
+                          ),
                   ),
                   const SizedBox(height: 16),
                 ],
@@ -490,6 +550,7 @@ class _InfoTile extends StatelessWidget {
     );
   }
 }
+
 class _DriverRequestsSection extends StatelessWidget {
   const _DriverRequestsSection({
     required this.rideId,
@@ -508,12 +569,19 @@ class _DriverRequestsSection extends StatelessWidget {
     return StreamBuilder<List<CarpoolBooking>>(
       stream: carpoolService.watchBookingsForRide(rideId),
       builder: (context, snapshot) {
-        if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) {
-          return const Text('Unable to load passengers. Reopen ride details to retry.');
+        if (snapshot.hasError ||
+            snapshot.connectionState == ConnectionState.done) {
+          return const Text(
+            'Unable to load passengers. Reopen ride details to retry.',
+          );
         }
-        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+        if (!snapshot.hasData)
+          return const Center(child: CircularProgressIndicator());
         final bookings = snapshot.data!
-            .where((booking) => booking.status == 'accepted' || booking.status == 'completed')
+            .where(
+              (booking) =>
+                  booking.status == 'accepted' || booking.status == 'completed',
+            )
             .toList();
         if (bookings.isEmpty) {
           return Text(
@@ -654,8 +722,11 @@ class _RiderRequestSection extends StatelessWidget {
     return StreamBuilder<CarpoolBooking?>(
       stream: carpoolService.watchMyBookingForRide(ride.id),
       builder: (context, snapshot) {
-        if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) {
-          return const Text('Unable to load your booking. Reopen ride details to retry.');
+        if (snapshot.hasError ||
+            snapshot.connectionState == ConnectionState.done) {
+          return const Text(
+            'Unable to load your booking. Reopen ride details to retry.',
+          );
         }
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -666,8 +737,16 @@ class _RiderRequestSection extends StatelessWidget {
         if (my == null || my.status == 'cancelled' || my.status == 'rejected') {
           return FilledButton.icon(
             icon: const Icon(Icons.event_seat_outlined),
-            label: Text(!ride.isPreStart ? 'Joining unavailable' : full ? 'Ride full' : 'Join 1 seat'),
-            onPressed: (isBusy || !ride.canJoin(DateTime.now())) ? null : onRequestSeats,
+            label: Text(
+              !ride.isPreStart
+                  ? 'Joining unavailable'
+                  : full
+                  ? 'Ride full'
+                  : 'Join 1 seat',
+            ),
+            onPressed: (isBusy || !ride.canJoin(DateTime.now()))
+                ? null
+                : onRequestSeats,
             style: FilledButton.styleFrom(
               backgroundColor: KhidmaColors.primary,
               minimumSize: const Size.fromHeight(54),
@@ -693,26 +772,41 @@ class _RiderRequestSection extends StatelessWidget {
               _banner(
                 Icons.cancel_outlined,
                 Colors.red,
-                my.status == 'rejected' ? 'Request rejected' : 'Request cancelled',
+                my.status == 'rejected'
+                    ? 'Request rejected'
+                    : 'Request cancelled',
                 'You can find another ride.',
               ),
             if (my.status == 'accepted' || my.status == 'completed') ...[
               _banner(
-                ride.status == 'cancelled' ? Icons.cancel_outlined : Icons.check_circle_outline,
+                ride.status == 'cancelled'
+                    ? Icons.cancel_outlined
+                    : Icons.check_circle_outline,
                 ride.status == 'cancelled' ? Colors.red : Colors.green,
-                ride.journeyStatus(my.status) == 'completed' ? 'Journey completed'
-                    : ride.status == 'in_progress' ? 'Trip in progress'
-                    : ride.status == 'cancelled' ? 'Ride cancelled' : 'Seat confirmed',
-                ride.isFinished ? 'You can view this journey in your history.'
-                    : ride.status == 'in_progress' ? 'Your journey is underway.'
+                ride.journeyStatus(my.status) == 'completed'
+                    ? 'Journey completed'
+                    : ride.status == 'in_progress'
+                    ? 'Trip in progress'
+                    : ride.status == 'cancelled'
+                    ? 'Ride cancelled'
+                    : 'Seat confirmed',
+                ride.isFinished
+                    ? 'You can view this journey in your history.'
+                    : ride.status == 'in_progress'
+                    ? 'Your journey is underway.'
                     : 'You have joined this ride. Be ready for pickup.',
               ),
               const SizedBox(height: 12),
-              if (!ride.isFinished) LiveDriverDistanceCard(
-                driverId: ride.driverId,
-                targetLat: ride.status == 'in_progress' ? ride.destinationLat : ride.pickupLat,
-                targetLng: ride.status == 'in_progress' ? ride.destinationLng : ride.pickupLng,
-              ),
+              if (!ride.isFinished)
+                LiveDriverDistanceCard(
+                  driverId: ride.driverId,
+                  targetLat: ride.status == 'in_progress'
+                      ? ride.destinationLat
+                      : ride.pickupLat,
+                  targetLng: ride.status == 'in_progress'
+                      ? ride.destinationLng
+                      : ride.pickupLng,
+                ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 icon: const Icon(Icons.chat_bubble_outline),
@@ -748,7 +842,8 @@ class _RiderRequestSection extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 14),
-              if (!ride.isFinished) SosButton(referenceType: 'carpool_ride', referenceId: ride.id),
+              if (!ride.isFinished)
+                SosButton(referenceType: 'carpool_ride', referenceId: ride.id),
               const SizedBox(height: 12),
               if (my.paymentStatus == 'paid')
                 _banner(
@@ -757,7 +852,11 @@ class _RiderRequestSection extends StatelessWidget {
                   'Payment completed',
                   'For cancellations and refunds, contact Khidma support.',
                 )
-              else if (ride.canLeave(my.status, my.paymentStatus, DateTime.now()))
+              else if (ride.canLeave(
+                my.status,
+                my.paymentStatus,
+                DateTime.now(),
+              ))
                 OutlinedButton.icon(
                   icon: const Icon(Icons.logout_rounded, color: Colors.red),
                   label: const Text(
@@ -774,7 +873,9 @@ class _RiderRequestSection extends StatelessWidget {
                   Icons.lock_clock_outlined,
                   Colors.orange,
                   'Cancellation closed',
-                  ride.isPreStart ? 'Seats are locked one hour before departure.' : 'Leaving is unavailable after the trip starts or ends.',
+                  ride.isPreStart
+                      ? 'Seats are locked one hour before departure.'
+                      : 'Leaving is unavailable after the trip starts or ends.',
                 ),
             ],
           ],

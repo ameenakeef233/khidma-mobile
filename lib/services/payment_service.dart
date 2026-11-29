@@ -66,6 +66,74 @@ class PaymentService {
     }
   }
 
+  Future<String> createTransportPaymentUrl(String bookingId) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) {
+      throw const PaymentException('Please log in again.');
+    }
+    try {
+      final booking = await _client
+          .from('transport_bookings')
+          .select('id, rider_id, status, payment_status, fare')
+          .eq('id', bookingId)
+          .eq('rider_id', userId)
+          .single();
+      final fare = (booking['fare'] as num?)?.toDouble();
+      if (booking['payment_status'] != 'unpaid' ||
+          ['cancelled', 'rejected'].contains(booking['status']) ||
+          fare == null ||
+          !fare.isFinite ||
+          fare <= 0) {
+        throw const PaymentException('This booking is not awaiting payment.');
+      }
+      return await createPaymentUrl(bookingId: bookingId, fare: fare);
+    } on PostgrestException catch (error) {
+      throw PaymentException(error.message);
+    }
+  }
+
+  Future<String> createCarpoolPaymentUrl(String bookingId) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) {
+      throw const PaymentException('Please log in again.');
+    }
+    try {
+      final booking = await _client
+          .from('carpool_bookings')
+          .select(
+            'id, rider_id, status, payment_status, seats_requested, '
+            'carpool_rides(price_per_seat, status)',
+          )
+          .eq('id', bookingId)
+          .eq('rider_id', userId)
+          .single();
+      final ride = booking['carpool_rides'] as Map<String, dynamic>?;
+      final seats = (booking['seats_requested'] as num?)?.toInt();
+      final price = (ride?['price_per_seat'] as num?)?.toDouble();
+      final total = seats != null && price != null ? seats * price : double.nan;
+      if (booking['payment_status'] != 'unpaid' ||
+          !['accepted', 'completed'].contains(booking['status']) ||
+          ride?['status'] == 'cancelled' ||
+          seats == null ||
+          seats <= 0 ||
+          price == null ||
+          !price.isFinite ||
+          price <= 0 ||
+          !total.isFinite ||
+          total <= 0) {
+        throw const PaymentException(
+          'This carpool booking is not awaiting payment.',
+        );
+      }
+      return await createPaymentUrl(
+        bookingId: 'carpool:$bookingId',
+        fare: total,
+      );
+    } on PostgrestException catch (error) {
+      throw PaymentException(error.message);
+    }
+  }
+
   Future<String> createPaymentUrl({
     required String bookingId,
     required double fare,

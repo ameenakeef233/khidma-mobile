@@ -21,3 +21,4 @@ MKT-RECOVERY-01 now partially implemented in listing/service; remains IMPLEMENTE
 
 - `PAY-01`: callback hash validation, POST-only handling, unpaid/state guards, and Marketplace delivery transition guard implemented. Source contract test passes; live Edge runtime remains unverified because local Docker/Podman is unavailable. No deployment.
 - New functional guards fixed: transport/delivery cash payment could be written without driver/lifecycle ownership; Marketplace seller could mark delivery orders paid; notification mutations were not owner-scoped. Regression tests now cover each guard.
+- Payment amount integrity follow-up: transport/carpool reused cached fare values and `create-payment` trusted client amounts. Both now reload/validate caller-scoped server rows; contract and client tests pass. Edge runtime/deployment remains unperformed.

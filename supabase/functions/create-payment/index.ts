@@ -13,16 +13,93 @@ const TOYYIBPAY_BASE_URL =
 const CALLBACK_URL = Deno.env.get("TOYYIBPAY_CALLBACK_URL") ?? "";
 const RETURN_URL = Deno.env.get("TOYYIBPAY_RETURN_URL") ?? TOYYIBPAY_BASE_URL;
 
+function finitePositive(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+function sameCents(left: number, right: number): boolean {
+  return Math.round(left * 100) === Math.round(right * 100);
+}
+
+async function expectedFare(ctx: any, bookingId: string): Promise<number | null> {
+  const [kind, id] = bookingId.includes(":")
+    ? bookingId.split(":", 2)
+    : ["transport", bookingId];
+  if (!id) return null;
+
+  if (kind === "transport") {
+    const { data, error } = await ctx.supabase
+      .from("transport_bookings")
+      .select("status, payment_status, fare")
+      .eq("id", id)
+      .single();
+    if (error || !data || data.payment_status !== "unpaid" ||
+        data.status === "cancelled" || data.status === "rejected") return null;
+    return finitePositive(Number(data.fare)) ? Number(data.fare) : null;
+  }
+
+  if (kind === "carpool") {
+    const { data, error } = await ctx.supabase
+      .from("carpool_bookings")
+      .select("status, payment_status, seats_requested, carpool_rides(price_per_seat, status)")
+      .eq("id", id)
+      .single();
+    const ride = data?.carpool_rides;
+    const total = Number(data?.seats_requested) * Number(ride?.price_per_seat);
+    if (error || !data || data.payment_status !== "unpaid" ||
+        !["accepted", "completed"].includes(data.status) ||
+        ride?.status === "cancelled" || !finitePositive(total)) return null;
+    return total;
+  }
+
+  if (kind === "delivery") {
+    const { data, error } = await ctx.supabase
+      .from("delivery_requests")
+      .select("status, payment_status, fare, item_cost")
+      .eq("id", id)
+      .single();
+    const total = Number(data?.fare) + Number(data?.item_cost ?? 0);
+    if (error || !data || data.payment_status !== "unpaid" ||
+        data.status === "cancelled" || data.status === "rejected" ||
+        !finitePositive(total)) return null;
+    return total;
+  }
+
+  if (kind === "market") {
+    const { data, error } = await ctx.supabase
+      .from("marketplace_orders")
+      .select("status, payment_status, amount, deal_method, delivery_requests(fare, item_cost, status, payment_status)")
+      .eq("id", id)
+      .single();
+    const delivery = data?.delivery_requests;
+    const total = Number(data?.amount) + (delivery ? Number(delivery.fare) : 0);
+    if (error || !data || data.status !== "pending" || data.payment_status !== "unpaid" ||
+        (delivery && (delivery.payment_status !== "unpaid" ||
+          ["cancelled", "rejected"].includes(delivery.status))) ||
+        !finitePositive(total)) return null;
+    return total;
+  }
+  return null;
+}
+
 console.info("server started");
 
 export default {
-  fetch: withSupabase({ auth: ["publishable", "secret"] }, async (req, _ctx) => {
+  fetch: withSupabase({ auth: ["publishable", "secret"] }, async (req, ctx) => {
     const { bookingId, fare }: ReqPayload = await req.json();
 
-    if (!bookingId || !fare) {
+    if (typeof bookingId !== "string" || !finitePositive(fare)) {
       return Response.json(
         { error: "bookingId dan fare diperlukan." },
         { status: 400 },
+      );
+    }
+
+    const expected = await expectedFare(ctx, bookingId);
+    if (expected == null || !sameCents(fare, expected)) {
+      return Response.json(
+        { error: "Jumlah bayaran tidak sepadan dengan tempahan." },
+        { status: 409 },
       );
     }
 

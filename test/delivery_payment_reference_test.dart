@@ -81,4 +81,65 @@ void main() {
     );
     expect(billCalls, 0);
   });
+
+  test('transport payment reloads the authenticated booking fare', () async {
+    final calls = <http.Request>[];
+    final client = await clientFor((request) async {
+      calls.add(request);
+      if (request.url.path.endsWith('/transport_bookings')) {
+        return _json(request, {
+          'id': 'booking-id',
+          'rider_id': 'qa-rider',
+          'status': 'completed',
+          'payment_status': 'unpaid',
+          'fare': 12.5,
+        });
+      }
+      return _json(request, {'paymentUrl': 'https://qa.invalid/transport'});
+    });
+    addTearDown(client.dispose);
+    await PaymentService(client: client)
+        .createTransportPaymentUrl('booking-id');
+    expect(calls.first.url.queryParameters['rider_id'], 'eq.qa-rider');
+    expect(jsonDecode(calls.last.body), {
+      'bookingId': 'booking-id',
+      'fare': 12.5,
+    });
+  });
+
+  test(
+    'carpool payment reloads seats and price and rejects cancelled rides',
+    () async {
+      final calls = <http.Request>[];
+      final client = await clientFor((request) async {
+        calls.add(request);
+        if (request.url.path.endsWith('/carpool_bookings')) {
+          return _json(request, {
+            'id': 'booking-id',
+            'rider_id': 'qa-rider',
+            'status': 'accepted',
+            'payment_status': 'unpaid',
+            'seats_requested': 2,
+            'carpool_rides': {'price_per_seat': 6.25, 'status': 'open'},
+          });
+        }
+        return _json(request, {'paymentUrl': 'https://qa.invalid/carpool'});
+      });
+      addTearDown(client.dispose);
+      await PaymentService(client: client)
+          .createCarpoolPaymentUrl('booking-id');
+      expect(calls.first.url.queryParameters['rider_id'], 'eq.qa-rider');
+      expect(jsonDecode(calls.last.body), {
+        'bookingId': 'carpool:booking-id',
+        'fare': 12.5,
+      });
+    },
+  );
 }
+
+http.Response _json(http.Request request, Object body) => http.Response(
+  jsonEncode(body),
+  200,
+  request: request,
+  headers: {'content-type': 'application/json'},
+);

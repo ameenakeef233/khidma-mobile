@@ -106,3 +106,5 @@ Browser fixture isolation finding: Laravel artisan serve defaults discard most i
 ## Current checkpoint — 2026-11-29
 
 Latest mobile source passes 86 Flutter tests. Cash-payment mutation guards scope by authenticated owner, lifecycle, unpaid state, and eligible deal method; notification mutations scope by owner. ToyyibPay callback authenticity/replay protections are implemented but only source-contract tested because local Edge serving requires unavailable Docker/Podman. Both simulator scripts rebuilt current source successfully; next is local commit, then remaining two-party delivery/chat/location and withdrawal atomicity work.
+
+Payment follow-up is now implemented: transport/carpool reload server-side fare data and the `create-payment` Edge Function rejects client amount mismatches for every supported reference. Full suite is 89 passing; fresh disposable quote/concurrency fixtures pass. Next is local commit and remaining two-party delivery/chat/location verification.

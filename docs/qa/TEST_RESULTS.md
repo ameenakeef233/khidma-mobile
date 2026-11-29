@@ -92,3 +92,9 @@ Browser fixture isolation finding: Laravel artisan serve defaults discard most i
 - Mobile analyzer: no errors; 56 warnings/info remain.
 - Simulator: both scripts built and launched current source on iPhone 17 and iPhone 17 Pro; user smoke reached Home → Profile.
 - Edge callback: source contract test passed; `supabase functions serve` could not run because Docker/Podman is unavailable. No live function/migration deployment.
+
+## Payment follow-up
+
+- Transport/carpool payment reference tests and `create-payment` server-side amount contract test pass.
+- Full mobile suite after payment reload changes: **89 passed**.
+- Fresh isolated PostgreSQL DB `khidma_07b_disposable_market_resume3`: quote assertions passed; authenticated chat/meetup/delivery/chat-delivery races each produced one consistent order/linkage.
