@@ -263,12 +263,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   const SizedBox(height: 24),
                   const _SectionTitle('Activity'),
                   const SizedBox(height: 12),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: KhidmaColors.card,
-                      borderRadius: KhidmaLayout.cardRadius,
-                      boxShadow: KhidmaLayout.cardShadow,
-                    ),
+                  KhidmaMenuCard(
                     child: Column(
                       children: [
                         if (_role != 3) ...[
@@ -382,12 +377,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   const SizedBox(height: 24),
                   const _SectionTitle('Marketplace'),
                   const SizedBox(height: 12),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: KhidmaColors.card,
-                      borderRadius: KhidmaLayout.cardRadius,
-                      boxShadow: KhidmaLayout.cardShadow,
-                    ),
+                  KhidmaMenuCard(
                     child: ListTile(
                       leading: Icon(
                         Icons.storefront_outlined,
@@ -908,12 +898,7 @@ class _AccountMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: KhidmaColors.card,
-        borderRadius: KhidmaLayout.cardRadius,
-        boxShadow: KhidmaLayout.cardShadow,
-      ),
+    return KhidmaMenuCard(
       child: Column(
         children: [
           ListTile(

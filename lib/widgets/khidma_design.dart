@@ -19,3 +19,24 @@ abstract final class KhidmaLayout {
     BoxShadow(color: Color(0x143B2A22), blurRadius: 22, offset: Offset(0, 8)),
   ];
 }
+/// Card surface that keeps ListTile ink on top of the card decoration.
+class KhidmaMenuCard extends StatelessWidget {
+  const KhidmaMenuCard({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: const BoxDecoration(
+      color: KhidmaColors.card,
+      borderRadius: KhidmaLayout.cardRadius,
+      boxShadow: KhidmaLayout.cardShadow,
+    ),
+    child: Material(
+      type: MaterialType.transparency,
+      borderRadius: KhidmaLayout.cardRadius,
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    ),
+  );
+}
