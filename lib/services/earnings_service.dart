@@ -24,7 +24,8 @@ class EarningsService {
         .from('transport_bookings')
         .select('fare')
         .eq('driver_id', userId)
-        .eq('payment_status', 'paid');
+        .eq('payment_status', 'paid')
+        .eq('status', 'completed');
     for (final row in transportRows as List) {
       transport += (row['fare'] as num).toDouble();
     }
@@ -34,7 +35,8 @@ class EarningsService {
         .from('delivery_requests')
         .select('fare')
         .eq('driver_id', userId)
-        .eq('payment_status', 'paid');
+        .eq('payment_status', 'paid')
+        .eq('status', 'completed');
     for (final row in deliveryRows as List) {
       delivery += (row['fare'] as num).toDouble();
     }
@@ -42,8 +44,11 @@ class EarningsService {
     double carpool = 0;
     final carpoolRows = await _client
         .from('carpool_bookings')
-        .select('seats_requested, carpool_rides!inner(price_per_seat, driver_id)')
+        .select(
+          'seats_requested, carpool_rides!inner(price_per_seat, driver_id)',
+        )
         .eq('payment_status', 'paid')
+        .eq('status', 'completed')
         .eq('carpool_rides.driver_id', userId);
     for (final row in carpoolRows as List) {
       final seats = row['seats_requested'] as int;
@@ -100,6 +105,15 @@ class EarningsService {
     if (userId == null) {
       throw const EarningsException('Sila log masuk semula.');
     }
+    if (!amount.isFinite ||
+        amount <= 0 ||
+        bankName.trim().isEmpty ||
+        !RegExp(r'^\d+$').hasMatch(accountNumber.trim()) ||
+        accountHolderName.trim().isEmpty) {
+      throw const EarningsException(
+        'Sila masukkan maklumat pengeluaran yang sah.',
+      );
+    }
     try {
       await _client.from('withdrawal_requests').insert({
         'driver_id': userId,
@@ -115,11 +129,23 @@ class EarningsService {
   }
 
   Future<void> cancelWithdrawal(String requestId) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) {
+      throw const EarningsException('Sila log masuk semula.');
+    }
     try {
-      await _client
+      final rows = await _client
           .from('withdrawal_requests')
           .update({'status': 'cancelled'})
-          .eq('id', requestId);
+          .eq('id', requestId)
+          .eq('driver_id', userId)
+          .eq('status', 'pending')
+          .select('id');
+      if ((rows as List).isEmpty) {
+        throw const EarningsException(
+          'Pengeluaran ini tidak lagi menunggu tindakan.',
+        );
+      }
     } on PostgrestException catch (error) {
       throw EarningsException(error.message);
     }
