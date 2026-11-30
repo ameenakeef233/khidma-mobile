@@ -124,3 +124,5 @@ Finite remaining tasks and severity classification are frozen in `docs/qa/CLOSUR
 ### Final runtime verification — 2026-11-30
 
 Resolved the simulator-discovered realtime P1: direct listeners now consume transient Supabase channel errors. Both simulators were hot-restarted from current source with clean logs after the fix. `flutter test` 92/92 passed; `flutter analyze` reports 70 warnings/info and no errors; the simulator iOS build succeeded.
+
+Closure fix committed locally as `2ba8989`. No uncommitted mobile changes remain; admin remains clean at `fea72fb`.

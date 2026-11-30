@@ -123,4 +123,4 @@ Scope is frozen. Follow `docs/qa/CLOSURE_TASKS.md` and `docs/qa/DEPLOYMENT_PACKA
 
 ## Final runtime checkpoint — 2026-11-30
 
-Direct Supabase realtime listeners now handle transient channel errors without unhandled exceptions. Both current-source simulator sessions hot-restarted cleanly after the fix. Final checks: Flutter **92 passed**, analyzer **70 warnings/info / 0 errors**, and the iOS simulator build succeeded. Commit the fix and treat only the documented external backend/two-user evidence as remaining.
+Direct Supabase realtime listeners now handle transient channel errors without unhandled exceptions. Both current-source simulator sessions hot-restarted cleanly after the fix. Final checks: Flutter **92 passed**, analyzer **70 warnings/info / 0 errors**, and the iOS simulator build succeeded. Commit `2ba8989` is verified; treat only the documented external backend/two-user evidence as remaining.
