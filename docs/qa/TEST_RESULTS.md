@@ -106,6 +106,12 @@ Browser fixture isolation finding: Laravel artisan serve defaults discard most i
 
 ## Phase 2 backend preflight — 2026-11-30
 
+### Manual backup and restore — 2026-11-30
+
+- Private hosted public schema/data logical backup created; SHA-256 verified.
+- Disposable TCP-disabled PostgreSQL 17 restore succeeded after local-only role/auth stubs: 29 public tables, 20 public functions, 6 Marketplace orders, 2 withdrawal requests.
+- Hosted read-only classification remains unresolved for old accepted/unpaid and pending records; no hosted write or record mutation was performed.
+
 | Check | Environment | Actual result | Status |
 |---|---|---|---|
 | Flutter regression | current mobile source | 93 passed | PASS |

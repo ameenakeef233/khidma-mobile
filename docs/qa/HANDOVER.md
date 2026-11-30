@@ -180,4 +180,12 @@ Approval boundary: one consolidated approval is now required for migrations `202
 
 ## Controlled deployment gate — 2026-11-30
 
+### Backup and classification checkpoint — 2026-11-30
+
+- Created private logical backup `/private/tmp/khidma-manual-backup.sh8Ejw/`; schema/data hashes are recorded in `DEPLOYMENT_PACKAGE.md`.
+- Restored and verified in disposable TCP-disabled PostgreSQL 17 database `khidma_backup_restore_20261130102929`: 29 public tables, 20 public functions, 6 Marketplace orders, 2 withdrawals.
+- Repeated hosted preflight: target identity, PostgreSQL 17, RLS, constraints, triggers, RPC signatures, Edge versions, secret names, and record counts are read-only verified. Hosted listing FK remains CASCADE; protected RPCs remain absent; only cancelled withdrawals exist.
+- Existing active/pending rows remain unclassified: 36 transport-filter matches, 6 carpool bookings, 5 delivery requests, 6 pending Marketplace orders, newest 2026-11-26. Routes/payment states look like ordinary user data, so no safe QA classification can be inferred.
+- Exact next action: obtain one consolidated owner confirmation whether these rows are disposable QA fixtures or must be preserved as genuine workflows. Do not execute migrations or Edge deployments until recorded.
+
 The user approved deployment, but mandatory preflight failed: Supabase backup metadata reports PITR disabled, no listed backup, and no physical-backup timestamps. Existing active/pending transaction rows are also present and not yet classified as QA versus genuine workflows. Per the approval boundary, deployment stopped before any hosted write. Exact next action: establish/verify a recoverable backup or PITR point and classify active/pending rows, then rerun the full preflight before executing the approved package.

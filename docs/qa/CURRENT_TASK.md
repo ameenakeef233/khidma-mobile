@@ -135,4 +135,8 @@ Preparation is complete and committed as `e30060e`. Full local regression, analy
 
 ## Deployment blocked by mandatory preflight — 2026-11-30
 
+### Current blocker — record classification — 2026-11-30
+
+The logical backup/recovery blocker is resolved for this run: private schema/data dump checksummed and restored successfully in disposable TCP-disabled PostgreSQL 17. All other read-only preflight checks were repeated. Deployment is still paused because existing accepted/unpaid transport, carpool, delivery, and pending Marketplace records (newest 2026-11-26) have ordinary real-looking route/payment data and cannot be safely labeled QA without owner confirmation. No hosted records were changed.
+
 The approved deployment was intentionally not executed. `supabase backups list` returned `pitr_enabled=false`, `backups=null`, and empty physical-backup metadata. Hosted active/pending workflow rows also require classification. Resume only after a verified backup/PITR restore point and workflow classification are available.

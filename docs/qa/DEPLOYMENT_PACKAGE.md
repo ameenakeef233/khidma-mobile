@@ -10,6 +10,17 @@ The final read-only workflow check also found existing active/pending rows (incl
 
 ## Scope
 
+## Manual backup and isolated restore — 2026-11-30
+
+- Private logical public schema/data backup: `/private/tmp/khidma-manual-backup.sh8Ejw/` (directory mode 700; files mode 600).
+- SHA-256: schema `2df8e389a508a33b25d974fe457140bdc0ea9ecb46e9486ea227e5be0322307b`; data `1ccbb9701e0fa3fbcb8de2542160d982c63ba3a2348a79a67bf266daf861e1d0`.
+- Restored into disposable TCP-disabled PostgreSQL 17 database `khidma_backup_restore_20261130102929` using local-only owner/auth stubs. Restore succeeded: 29 public tables, 20 public functions, 6 Marketplace orders, 2 withdrawal requests.
+- This logical backup is the recovery artifact for this controlled run. Supabase-managed metadata still reports `pitr_enabled=false` and no listed physical backup.
+
+## Active/pending record classification gate — 2026-11-30
+
+Read-only classification found 36 transport rows matching the active/unpaid filter, 6 carpool bookings, 5 delivery requests, and 6 pending Marketplace orders. The newest matching rows are from 2026-11-26; many accepted/unpaid rows date from August–October. Their ordinary campus routes and payment states do not provide an unambiguous QA marker. No pending/processing withdrawal exists (2 historical withdrawals are cancelled). Do not alter or delete these records. Deployment remains paused until the owner classifies them as disposable QA fixtures or preserved genuine workflows.
+
 ## Hosted reconciliation evidence — 2026-11-30
 
 - Project identity: `hxrhegbxpigijevoxydj` (`KHIDMA`), region `ap-southeast-1`, status `ACTIVE_HEALTHY`, PostgreSQL `17.11`. Read-only Management API queries confirmed the target; no hosted writes were issued.
