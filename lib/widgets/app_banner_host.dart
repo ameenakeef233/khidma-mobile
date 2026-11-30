@@ -131,7 +131,16 @@ class _AppBannerHostState extends State<AppBannerHost> {
   @override
   void initState() {
     super.initState();
-    _subs.add(_notifs.watchNotifications().listen(_onNotifs));
+    // Realtime channels can close transiently (for example while a simulator
+    // changes network state).  This host is a best-effort notification layer;
+    // an error must not escape an unhandled stream subscription and take down
+    // the active user journey.  The next channel emission repopulates state.
+    _subs.add(
+      _notifs.watchNotifications().listen(
+        _onNotifs,
+        onError: (Object error) {},
+      ),
+    );
     if (widget.isDriver) {
       _refreshOnline();
       _statusTimer = Timer.periodic(
@@ -158,6 +167,7 @@ class _AppBannerHostState extends State<AppBannerHost> {
                 )
                 .toList(),
           ),
+          onError: (Object error) {},
         ),
       );
       _subs.add(
@@ -177,6 +187,7 @@ class _AppBannerHostState extends State<AppBannerHost> {
                 )
                 .toList(),
           ),
+          onError: (Object error) {},
         ),
       );
     }

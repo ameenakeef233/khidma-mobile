@@ -26,3 +26,7 @@ Payment function caller-auth context is now explicit. Remaining Edge runtime ver
 ## Frozen closure list — 2026-11-30
 
 See `docs/qa/CLOSURE_TASKS.md` for the finite P0/P1/P2 list and `docs/qa/DEPLOYMENT_PACKAGE.md` for the one consolidated backend review package. Do not add new scope.
+
+## Final runtime checkpoint — 2026-11-30
+
+The simulator-discovered realtime P1 is fixed: direct notification/offer, driver availability, and activity listeners now consume transient channel errors. Both current-source simulator sessions hot-restarted cleanly after the patch. Final mobile suite is 92 passing; analyzer has zero errors (70 warnings/info); simulator build succeeded. Remaining tasks are only the frozen external backend/two-user evidence items.

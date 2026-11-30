@@ -120,3 +120,7 @@ Payment function auth is explicit user-JWT mode for RLS-scoped amount checks; so
 ## Closure checkpoint — 2026-11-30
 
 Finite remaining tasks and severity classification are frozen in `docs/qa/CLOSURE_TASKS.md`. The single consolidated backend release package is `docs/qa/DEPLOYMENT_PACKAGE.md`. No new P0/P1 code defect was found in closure review; remaining work is external backend approval/runtime verification plus one bounded two-user matrix.
+
+### Final runtime verification — 2026-11-30
+
+Resolved the simulator-discovered realtime P1: direct listeners now consume transient Supabase channel errors. Both simulators were hot-restarted from current source with clean logs after the fix. `flutter test` 92/92 passed; `flutter analyze` reports 70 warnings/info and no errors; the simulator iOS build succeeded.

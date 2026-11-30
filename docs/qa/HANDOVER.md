@@ -155,3 +155,10 @@ Exact next action: commit this final payment-ownership guard, then continue unre
 - Driver simulator was switched to the approved synthetic `driver1` account and visibly showed Driver role, active status, earnings, withdrawal history, and the delivery/ride service surfaces. User simulator remains available on the separate iPhone 17 Pro window.
 
 Stopping condition is now explicit: after one consolidated deployment review/approval and the bounded two-user matrix, either close the project or document the exact external blocker; do not begin another general audit.
+
+## Realtime closure checkpoint — 2026-11-30
+
+- Final current-source hot restart on both simulators exposed repeated unhandled `RealtimeSubscribeException(channelError)` failures from direct realtime listeners. The banner notification/offer subscriptions, driver availability count, and activity snackbar listener now consume transient channel errors without escaping into the app zone.
+- Both simulators were hot-restarted after the fix with no realtime exception output; only expected GPS location logs remained. Final mobile evidence: `flutter test` **92 passed**; `flutter analyze` **70 warnings/info, zero errors**; `flutter build ios --simulator --no-codesign` succeeded and produced `build/ios/iphonesimulator/Runner.app`.
+
+Exact next action: commit this bounded realtime fix, then stop functional expansion. Remaining closure work is the external consolidated backend review/approval and the bounded two-user matrix against the approved backend target.

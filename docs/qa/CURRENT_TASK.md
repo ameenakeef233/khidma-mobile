@@ -120,3 +120,7 @@ The payment function now explicitly requires a user JWT before caller-scoped amo
 ## Closure task — 2026-11-30
 
 Scope is frozen. Follow `docs/qa/CLOSURE_TASKS.md` and `docs/qa/DEPLOYMENT_PACKAGE.md`. Do not add features or expand the audit. The next authorized action is one consolidated backend review/approval; independent local automated and read-only simulator evidence is already collected.
+
+## Final runtime checkpoint — 2026-11-30
+
+Direct Supabase realtime listeners now handle transient channel errors without unhandled exceptions. Both current-source simulator sessions hot-restarted cleanly after the fix. Final checks: Flutter **92 passed**, analyzer **70 warnings/info / 0 errors**, and the iOS simulator build succeeded. Commit the fix and treat only the documented external backend/two-user evidence as remaining.

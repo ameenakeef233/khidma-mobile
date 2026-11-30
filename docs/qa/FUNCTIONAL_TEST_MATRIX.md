@@ -45,3 +45,5 @@ Current-session matrix; historical scenario evidence remains in the existing QA 
 ## Closure disposition — 2026-11-30
 
 The matrix is frozen. Remaining rows requiring backend approval/runtime or controlled two-user data are listed in `CLOSURE_TASKS.md`; no additional exploratory scenarios are being added.
+
+| REALTIME-UI-01 | Realtime channel error lifecycle | user/driver | Current-source dual simulator hot restart | No unhandled channel exception; UI remains usable | Both simulators hot-restarted after listener guards; clean logs; 92-test suite passes | Local iOS simulators | PASS |

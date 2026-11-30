@@ -564,6 +564,9 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
       count,
     ) {
       if (mounted) setState(() => _activeDriverCount = count);
+    }, onError: (Object error) {
+      // Driver availability is supplemental UI; a transient realtime channel
+      // failure must not become an unhandled exception for the booking flow.
     });
   }
 

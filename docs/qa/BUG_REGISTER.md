@@ -30,3 +30,7 @@ MKT-RECOVERY-01 now partially implemented in listing/service; remains IMPLEMENTE
 ## Closure disposition — 2026-11-30
 
 Known P0/P1 source defects are fixed and committed. Remaining entries marked runtime/deployment-pending are external verification dependencies, not claims of completion. The finite disposition and stopping condition are recorded in `CLOSURE_TASKS.md` and `DEPLOYMENT_PACKAGE.md`.
+
+## Realtime listener disposition — 2026-11-30
+
+| REALTIME-UI-01 | P1 | Current-source dual simulator hot restart emitted unhandled `RealtimeSubscribeException(channelError)` from direct listeners | Direct subscriptions lacked `onError` handlers | Notifications/offers, driver availability, activity snackbars | Added fail-closed handlers; dual hot restart and observation clean; 92-test suite passes | FIXED — COMMITTED IN CLOSURE BATCH |

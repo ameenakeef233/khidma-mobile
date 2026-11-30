@@ -82,6 +82,9 @@ class _MainNavigationState extends State<MainNavigation> {
       }
       _knownIds = currentIds;
       _isFirstEmission = false;
+    }, onError: (Object error) {
+      // Activity snackbars are best-effort and must not surface a raw
+      // realtime channel error to the application zone.
     });
   }
 
