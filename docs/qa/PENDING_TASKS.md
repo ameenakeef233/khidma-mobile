@@ -1,5 +1,9 @@
 # Pending tasks
 
+## Final disposition — 2026-11-30
+
+No further independently executable Phase 3 task remains. The only external verification dependency is a valid signed synthetic ToyyibPay callback with replay against a dedicated QA record, requiring a safe isolated signer for `TOYYIBPAY_SECRET_KEY`. Do not disclose a production secret, create a real payment bill, or replay against genuine financial records. P2 analyzer/copy items and advanced security hardening are deferred. See `FINAL_REPORT.md`; historical lists below are superseded.
+
 All 11 modules in MASTER_TASK.md remain subject to its definition of done.
 1. Obtain permitted local runtime access; fetch both repositories, run baseline and original simulator scripts.
 2. Marketplace concurrency/authenticated roles, pricing, stale checkout, interrupted recovery, history compatibility.

@@ -1,5 +1,11 @@
 # Current continuation checkpoint — 2026-11-29
 
+## Final Phase 3 handover — 2026-11-30
+
+The independently executable frozen core journey matrix is complete. `FINAL_REPORT.md` is the authoritative closure report, including actual simulator/hosted evidence, final regression, FYP checklist, and explicit unverified cases. Admin code fixes are committed at `999e746`; mobile Phase 3 documentation is committed in the final local QA commit (inspect `git log -1`). Both remote tracking branches were fetched and had no new changes. No new backend deployment, real payment/payout, emergency call, destructive operation, push, or merge was done in Phase 3.
+
+Exact future action only if the deployment owner wants the outstanding payment evidence: provide a safe isolated callback signer for `TOYYIBPAY_SECRET_KEY` and a dedicated QA record, then verify valid success, linked-delivery transition, and repeated/concurrent callback idempotency without exposing the secret or touching genuine financial data. This is an external test dependency, not permission for further general development. Advanced security remains separately deferred. Stop the functional audit.
+
 Status: IN PROGRESS; no module meets full definition of done yet.
 
 ## Repository state
@@ -183,6 +189,13 @@ Approval boundary: one consolidated approval is now required for migrations `202
 ### Phase 3 authenticated admin and two-user checkpoint — 2026-11-30
 
 ### Phase 3 solo and SOS checkpoint — 2026-11-30
+
+### Phase 3 carpool and delivery checkpoint — 2026-11-30
+
+- Both repository worktrees are clean at mobile `fdb8d66` and admin `999e746`; the admin display fixes are committed and browser retested.
+- Current-source iPhone 17 driver and iPhone 17 Pro user completed a dedicated synthetic carpool: driver posted, user joined one seat, driver started and completed. Both screens showed completed/unpaid. Hosted ride `09fbfc42-c239-44d8-b521-5940afe7e5ee` and booking `de2057c2-c5a1-4e19-9e18-097900b7c836` are completed/unpaid; 2/3 seats remained.
+- User submitted a dedicated synthetic parcel via app, driver accepted in Driver Hub, started, then completed. User screen updated to `Delivery completed`. Hosted delivery `9ec7a657-6ac5-46df-b9da-f6909a516d0e` is completed/unpaid, fare RM 12.20, assigned to driver1. No physical collection or payment occurred.
+- Exact next: verify location synchronization if possible with a dedicated active QA booking, finish remaining bounded matrix checks, run final automated/SQL/build regressions, then write `FINAL_REPORT.md` and commit documentation. Valid signed payment callback success/replay still lacks safely accessible signing secret and must be reported as an external limitation.
 
 After admin fix `999e746`, full Laravel suite passed 51 tests/426 assertions and live admin browser retest showed the QA order's buyer, listing, seller, and RM 1.00 total. SOS queue now shows actual user/coordinates/reference/status. Created one controlled authenticated `qa_simulation` alert without invoking the dialer; it appeared in admin and only that QA alert was resolved. Hosted PostgreSQL verified alert `c22d56f2-0a3d-4996-9de9-cf9fab035a48` resolved with timestamp; prior three remain pending.
 

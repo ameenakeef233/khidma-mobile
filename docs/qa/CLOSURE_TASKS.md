@@ -1,5 +1,9 @@
 # KHIDMA final closure task list
 
+## Final disposition — 2026-11-30
+
+The approved backend rollout and all independently executable bounded Phase 3 checks are complete. `FINAL_REPORT.md` records the final matrix and demonstration checklist. One external test dependency remains: valid signed synthetic ToyyibPay success/replay with an isolated signer for `TOYYIBPAY_SECRET_KEY`; it was not claimed as passed. No further audit or functional expansion is planned. The predeployment P0/P1 lists below are historical.
+
 Updated 2026-11-30. This is the finite remaining list for the functional-completion phase.
 
 Deployment update 2026-11-30: the owner classified hosted active/pending rows as preserved QA fixtures. Eight approved pending migrations and two payment Edge Functions deployed successfully; the earlier P0 deployment blockers below are resolved by hosted object checks and safe rejection probes. Full signed success callback and two-user write journeys remain unverified P1 evidence gaps, not passed tests. The current checkpoint is `HANDOVER.md`.

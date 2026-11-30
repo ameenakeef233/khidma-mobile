@@ -1,5 +1,9 @@
 # Functional test matrix
 
+## Final bounded matrix — 2026-11-30
+
+The authoritative Phase 3 journey table, hosted record identifiers, evidence level, and limitations are in `FINAL_REPORT.md`. Direct simulator/hosted passes: solo, carpool, parcel delivery, Marketplace listing/meetup order, two-way seller/buyer chat and inbox, moving driver marker/ETA, controlled SOS/admin, and over-balance form rejection. Automated/isolated passes: Flutter 93, Laravel 51/426, Marketplace quote/four races, withdrawal sequential/concurrent, current-source iOS build. Hosted negative payment probes passed (401/405/409). Valid signed callback success/replay and fresh registration/driver approval are not marked as runtime passes. Historical rows below are retained for traceability and superseded where they say deployment was pending.
+
 Current-session matrix; historical scenario evidence remains in the existing QA reports.
 
 | Test ID | Module/feature | Role | Preconditions/steps | Expected | Actual | Environment/evidence | Status | Bug/fix/commit |

@@ -1,5 +1,9 @@
 # Bug register — 2026-11-29
 
+## Final Phase 3 disposition — 2026-11-30
+
+Previously recorded Marketplace, callback, withdrawal, realtime, and admin P0/P1 code fixes are committed and their applicable automated/isolated/hosted rejection tests passed. Admin blank-order and blank-SOS P1 display defects were browser-reproduced, fixed, regression-tested, browser-retested, and committed as `999e746`. No new reproducible P0/P1 defect was found in the bounded two-user simulator journeys. The valid signed success/replay callback is an external verification gap, not a passed test. Generic over-balance form copy is P2. See `FINAL_REPORT.md` for the final matrix and explicit limits; older statuses below are historical.
+
 | ID | Severity | Reproduction / evidence | Root cause | Affected | Fix / test | Status |
 |---|---|---|---|---|---|---|
 | MKT-QUOTE-01 | P1 | SQL accepts p_fare=0 for 5km; current Dart formula is 4.50 | RPC trusts caller fee | Marketplace/delivery/payment | New quote migration and SQL fixture; Dart contract test | IMPLEMENTED — NOT VERIFIED |

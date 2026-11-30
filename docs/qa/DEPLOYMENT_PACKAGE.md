@@ -1,6 +1,6 @@
 # KHIDMA consolidated backend deployment package
 
-Prepared 2026-11-30 and reconciled against the linked hosted project on 2026-11-30. This package is executable after one consolidated approval and is intentionally **not executed**.
+Prepared and reconciled against the linked hosted project on 2026-11-30. The approved package was subsequently executed as recorded below; the predeployment instructions remain for historical traceability. Do not rerun the migrations or Edge deployments.
 
 Execution update 2026-11-30: owner classified active/pending records as preserved QA fixtures. The verified manual backup and final record preflight passed. Exactly eight authorized pending migrations were applied and individually verified; only `create-payment` and `toyyibpay-callback` were deployed (versions 19 and 32). Hosted record counts stayed unchanged. Runtime rejection probes returned callback GET 405, invalid hash 401, anonymous payment 401. Earlier preflight sections below are retained as historical evidence.
 

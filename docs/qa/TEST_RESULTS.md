@@ -1,5 +1,14 @@
 # Test results — current session
 
+## Authoritative Phase 3 final regression — 2026-11-30
+
+- Flutter: 93 tests passed (`/private/tmp/khidma-phase3-flutter-test.log`). Analyzer: 0 errors, 70 warning/info diagnostics (`/private/tmp/khidma-phase3-analyze.log`). Current-source iOS simulator build passed (`/private/tmp/khidma-phase3-ios-build.log`).
+- Laravel: 51 tests passed, 426 assertions (`/private/tmp/khidma-phase3-admin-test.log`). Admin browser directly displayed the corrected Marketplace order and SOS queue after commit `999e746`.
+- Fresh TCP-disabled PostgreSQL 17 disposable databases: Marketplace sequential/quote, four authenticated checkout races, withdrawal sequential, and concurrent overdraw serialization passed. See `FINAL_REPORT.md` for database names.
+- Current-source dual simulators: dedicated solo, carpool, parcel delivery, two-way Marketplace chat, and dynamic live GPS marker/ETA passed. Controlled SOS was inserted through an authenticated data path without invoking the dialer, then displayed/resolved in the authenticated admin browser. Hosted rows and payment states were checked; see `FINAL_REPORT.md` for IDs.
+- Hosted safe payment probes: anonymous create-payment 401, authenticated amount mismatch 409 before bill creation, callback GET 405, invalid hash 401. Signed success/replay/linked-delivery mutation was not runtime tested because the isolated QA signer lacks `TOYYIBPAY_SECRET_KEY`.
+- Synthetic RM1,000 withdrawal form submission was rejected; hosted driver1 withdrawal count for the day was zero. No payout, payment, emergency call, or unrelated hosted record mutation occurred.
+
 | Check | Environment | Actual result | Status |
 |---|---|---|---|
 | Flutter baseline | local SDK | SDK cache permission denied before tests | BLOCKED |

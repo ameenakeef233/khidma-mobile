@@ -1,5 +1,9 @@
 # Current continuation checkpoint — 2026-11-29
 
+## Phase 3 final stopping point — 2026-11-30
+
+The bounded independently executable matrix and final regression are complete. The authoritative evidence and FYP checklist are in `FINAL_REPORT.md`. Mobile QA documentation is being committed; admin code fix `999e746` is already committed. No functional development or general audit should resume. The only external evidence dependency is a safely isolated valid signed ToyyibPay success/replay test using `TOYYIBPAY_SECRET_KEY` without disclosure or real transactions. Until then, do not claim successful online payment runtime verification. No new backend deployment is authorized.
+
 Status: IN PROGRESS; no module meets full definition of done yet.
 
 ## Repository state
