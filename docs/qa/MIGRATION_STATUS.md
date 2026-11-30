@@ -1,7 +1,11 @@
 # Migration status
 
-All eight local SQL migrations require read-only reconciliation with hosted history. No live deployment performed or authorized. Do not run blanket db push. Historical lifecycle manual deployment remains unverified.
+Phase 2 read-only reconciliation completed 2026-11-30 against hosted project `hxrhegbxpigijevoxydj` (PostgreSQL 17.11). The `supabase_migrations` schema/history table is absent, so actual hosted objects are authoritative. No live deployment was performed or authorized. Do not run blanket db push.
 
-New local migration 20261129000000_marketplace_delivery_quote.sql: NOT DEPLOYED, NOT TESTED. Replaces six-argument RPC with seven-argument expected-price contract; coordinated client rollout required. Distance remains caller-supplied; provider-derived distance validation remains payment/backend work.
+- Migrations 20261119000000 and 20261125000000 are already present and compatible: hosted instant-join and lifecycle RPCs plus `in_progress` status checks match the local intent. Do not replay them.
+- Migrations 20261126000000 through 20261126040000 are pending by object inspection: driver cancellation, active-booking guard, Marketplace order, Marketplace delivery, and Marketplace in-person RPCs are absent.
+- Hosted `marketplace_orders_listing_id_fkey` currently uses `ON DELETE CASCADE`; 20261126050000 is pending and changes it to `RESTRICT` after an order-count/data preflight.
+- 20261129000000 is pending. The hosted six-argument delivery RPC is absent, so the local migration now uses `DROP FUNCTION IF EXISTS` before creating the seven-argument quote contract. Coordinated client rollout remains required.
+- 20261130000000 is a new pending atomic withdrawal migration. It adds `request_withdrawal`/`cancel_withdrawal`, locks the approved driver's profile row, derives authoritative earnings, serializes concurrent requests, and revokes direct client withdrawal writes. Local sequential and concurrency fixtures pass.
 
-2026-11-29: callback source hardening and mobile guards are local-only changes. The Marketplace quote migration remains staged but undeployed; Edge Function local serving was unavailable because Docker/Podman is not installed. No hosted schema, function, or financial state was changed.
+2026-11-30: hosted `create-payment` v18 and `toyyibpay-callback` v31 were downloaded into a disposable directory and compared read-only; both lack current source protections and require deployment. Hosted `delete-account` v7 matches local source. No hosted schema, function, or financial state was changed.

@@ -77,7 +77,14 @@ void main() {
     final calls = <http.Request>[];
     final client = await clientFor((request) async {
       calls.add(request);
-      return _json(request, <Map<String, String>>[]);
+      return http.Response(
+        jsonEncode({
+          'message': 'Pengeluaran ini tidak lagi menunggu tindakan.',
+        }),
+        400,
+        request: request,
+        headers: {'content-type': 'application/json'},
+      );
     });
     addTearDown(client.dispose);
 
@@ -86,51 +93,68 @@ void main() {
       throwsA(isA<EarningsException>()),
     );
     expect(calls, hasLength(1));
-    expect(calls.single.url.queryParameters['driver_id'], 'eq.qa-rider');
-    expect(calls.single.url.queryParameters['status'], 'eq.pending');
+    expect(calls.single.url.path, '/rest/v1/rpc/cancel_withdrawal');
+    expect(jsonDecode(calls.single.body), {
+      'p_request_id': 'other-user-request',
+    });
+  });
+
+  test('server rejects withdrawal above available earnings', () async {
+    final client = await clientFor((request) async {
+      expect(request.url.path, '/rest/v1/rpc/request_withdrawal');
+      return http.Response(
+        jsonEncode({'message': 'Baki pendapatan tidak mencukupi.'}),
+        400,
+        request: request,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+    addTearDown(client.dispose);
+    await expectLater(
+      EarningsService(client: client).requestWithdrawal(
+        amount: 8,
+        bankName: 'Bank',
+        accountNumber: '1234',
+        accountHolderName: 'QA',
+      ),
+      throwsA(
+        isA<EarningsException>().having(
+          (e) => e.message,
+          'message',
+          'Baki pendapatan tidak mencukupi.',
+        ),
+      ),
+    );
   });
 
   test(
-    'withdrawal amount is rechecked against current available earnings',
+    'valid withdrawal delegates balance enforcement to protected RPC',
     () async {
-      final calls = <http.Request>[];
+      late http.Request sent;
       final client = await clientFor((request) async {
-        calls.add(request);
-        if (request.url.path.endsWith('/transport_bookings')) {
-          return _json(request, [
-            {'fare': 10},
-          ]);
-        }
-        if (request.url.path.endsWith('/delivery_requests') ||
-            request.url.path.endsWith('/carpool_bookings') ||
-            request.url.path.endsWith('/marketplace_orders')) {
-          return _json(request, []);
-        }
-        if (request.url.path.endsWith('/withdrawal_requests') &&
-            request.method == 'GET') {
-          return _json(request, [
-            {'amount': 3},
-          ]);
-        }
-        throw StateError('Withdrawal insert must not be reached.');
+        sent = request;
+        return http.Response(
+          jsonEncode('qa-withdrawal'),
+          200,
+          request: request,
+          headers: {'content-type': 'application/json'},
+        );
       });
       addTearDown(client.dispose);
-      await expectLater(
-        EarningsService(client: client).requestWithdrawal(
-          amount: 8,
-          bankName: 'Bank',
-          accountNumber: '1234',
-          accountHolderName: 'QA',
-        ),
-        throwsA(
-          isA<EarningsException>().having(
-            (e) => e.message,
-            'message',
-            'Baki pendapatan tidak mencukupi.',
-          ),
-        ),
+
+      await EarningsService(client: client).requestWithdrawal(
+        amount: 8,
+        bankName: 'Bank',
+        accountNumber: '1234',
+        accountHolderName: 'QA',
       );
-      expect(calls.every((request) => request.method != 'POST'), isTrue);
+      expect(sent.url.path, '/rest/v1/rpc/request_withdrawal');
+      expect(jsonDecode(sent.body), {
+        'p_amount': 8,
+        'p_bank_name': 'Bank',
+        'p_account_number': '1234',
+        'p_account_holder_name': 'QA',
+      });
     },
   );
 }

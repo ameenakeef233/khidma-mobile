@@ -162,3 +162,12 @@ Stopping condition is now explicit: after one consolidated deployment review/app
 - Both simulators were hot-restarted after the fix with no realtime exception output; only expected GPS location logs remained. Final mobile evidence: `flutter test` **92 passed**; `flutter analyze` **70 warnings/info, zero errors**; `flutter build ios --simulator --no-codesign` succeeded and produced `build/ios/iphonesimulator/Runner.app`.
 
 Verified commit: `2ba8989` (`Guard realtime listener errors during simulator sessions`). Stop functional expansion. Remaining closure work is the external consolidated backend review/approval and the bounded two-user matrix against the approved backend target.
+
+## Phase 2 backend checkpoint — 2026-11-30
+
+- Read-only hosted target confirmed: Supabase project `hxrhegbxpigijevoxydj`, `ACTIVE_HEALTHY`, PostgreSQL 17.11. The migration-history schema/table is absent, so reconciliation used actual hosted definitions.
+- Hosted carpool join/lifecycle objects are compatible with migrations 1–2 and were not replayed. Driver cancellation, active transport guard, Marketplace RPCs, quote RPC, protected order-history FK, and atomic withdrawal RPC are absent or incompatible as documented in `docs/qa/DEPLOYMENT_PACKAGE.md`.
+- Hosted Edge source comparison: `create-payment` v18 and `toyyibpay-callback` v31 are stale; `delete-account` v7 matches local source. No deployment occurred.
+- Added staged migration `20261130000000_atomic_withdrawal.sql`; Flutter now calls protected `request_withdrawal` and `cancel_withdrawal` RPCs instead of direct withdrawal writes. Disposable sequential and concurrent PostgreSQL fixtures pass.
+
+Exact next action: run the full local regression suite and reconcile the final package diff; then present one consolidated approval request for migrations 3–10 and the two stale Edge Functions. Do not deploy before explicit approval.

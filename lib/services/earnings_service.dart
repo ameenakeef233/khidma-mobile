@@ -115,20 +115,18 @@ class EarningsService {
       );
     }
     try {
-      final earned = await getTotalEarned();
-      final claimed = await getTotalClaimed();
-      final available = (earned - claimed).clamp(0, double.infinity).toDouble();
-      if (amount > available) {
-        throw const EarningsException('Baki pendapatan tidak mencukupi.');
-      }
-      await _client.from('withdrawal_requests').insert({
-        'driver_id': userId,
-        'amount': amount,
-        'bank_name': bankName,
-        'account_number': accountNumber,
-        'account_holder_name': accountHolderName,
-        'status': 'pending',
-      });
+      // Balance calculation and insertion are performed by one protected
+      // backend transaction. Client-side totals are presentation-only and can
+      // be stale when two withdrawal requests are submitted together.
+      await _client.rpc(
+        'request_withdrawal',
+        params: {
+          'p_amount': amount,
+          'p_bank_name': bankName,
+          'p_account_number': accountNumber,
+          'p_account_holder_name': accountHolderName,
+        },
+      );
     } on PostgrestException catch (error) {
       throw EarningsException(error.message);
     }
@@ -140,18 +138,10 @@ class EarningsService {
       throw const EarningsException('Sila log masuk semula.');
     }
     try {
-      final rows = await _client
-          .from('withdrawal_requests')
-          .update({'status': 'cancelled'})
-          .eq('id', requestId)
-          .eq('driver_id', userId)
-          .eq('status', 'pending')
-          .select('id');
-      if ((rows as List).isEmpty) {
-        throw const EarningsException(
-          'Pengeluaran ini tidak lagi menunggu tindakan.',
-        );
-      }
+      await _client.rpc(
+        'cancel_withdrawal',
+        params: {'p_request_id': requestId},
+      );
     } on PostgrestException catch (error) {
       throw EarningsException(error.message);
     }

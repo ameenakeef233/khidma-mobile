@@ -34,3 +34,8 @@ Known P0/P1 source defects are fixed and committed. Remaining entries marked run
 ## Realtime listener disposition — 2026-11-30
 
 | REALTIME-UI-01 | P1 | Current-source dual simulator hot restart emitted unhandled `RealtimeSubscribeException(channelError)` from direct listeners | Direct subscriptions lacked `onError` handlers | Notifications/offers, driver availability, activity snackbars | Added fail-closed handlers; dual hot restart and observation clean; 92-test suite passes | FIXED — COMMITTED IN CLOSURE BATCH |
+
+## Phase 2 backend disposition — 2026-11-30
+
+| WITHDRAWAL-RACE-01 | P0 | Two concurrent client balance checks could both insert withdrawals against one available balance | No protected hosted operation; direct table insert was allowed to authenticated roles | Earnings/withdrawals | Added `request_withdrawal` profile-row lock, authoritative earnings calculation, direct-write revocation, Flutter RPC client, and isolated concurrency regression | IMPLEMENTED LOCALLY — PENDING APPROVED DEPLOYMENT |
+| BACKEND-RECON-01 | P1 | Hosted project had no migration history and stale payment/callback functions | Manual SQL deployments were not represented in local history; hosted functions predated current guards | Backend integration | Object-level reconciliation and executable package updated; no live writes | PACKAGE READY — PENDING APPROVAL |

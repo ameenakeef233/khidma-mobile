@@ -126,3 +126,7 @@ Finite remaining tasks and severity classification are frozen in `docs/qa/CLOSUR
 Resolved the simulator-discovered realtime P1: direct listeners now consume transient Supabase channel errors. Both simulators were hot-restarted from current source with clean logs after the fix. `flutter test` 92/92 passed; `flutter analyze` reports 70 warnings/info and no errors; the simulator iOS build succeeded.
 
 Closure fix committed locally as `2ba8989`. No uncommitted mobile changes remain; admin remains clean at `fea72fb`.
+
+### Phase 2 backend checkpoint — 2026-11-30
+
+Read-only hosted reconciliation is complete. Migration history is unavailable in the hosted schema, but actual objects show carpool migrations 1–2 applied manually and compatible; migrations 3–10 remain pending or require reconciliation. Hosted payment/callback functions are stale versus local source. Atomic withdrawal enforcement is now represented by migration 20261130000000 and the Flutter service uses its RPCs. Local withdrawal sequential and concurrency tests pass; no hosted writes were issued.

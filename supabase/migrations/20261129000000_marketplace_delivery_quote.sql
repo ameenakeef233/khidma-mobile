@@ -1,7 +1,7 @@
 -- Staged only: requires reviewed live deployment approval.
 -- Replaces the unchecked six-argument endpoint; no client fallback is safe.
 begin;
-drop function public.create_marketplace_delivery_order(uuid,text,double precision,double precision,double precision,double precision);
+drop function if exists public.create_marketplace_delivery_order(uuid,text,double precision,double precision,double precision,double precision);
 create or replace function public.create_marketplace_delivery_order(
  p_listing_id uuid, p_destination_name text, p_destination_lat double precision,
  p_destination_lng double precision, p_distance_km double precision, p_fare double precision, p_expected_price numeric

@@ -103,3 +103,17 @@ Browser fixture isolation finding: Laravel artisan serve defaults discard most i
 - Auth/profile: successful synthetic account deletion clears the local auth session; full suite remains green at 91 tests.
 - Carpool cash payment: rider ownership and lifecycle guard regression passes; full suite is 92 tests.
 - Payment function auth contract: `withSupabase({ auth: "user" })` is present before server-side amount lookup; contract test passes.
+
+## Phase 2 backend preflight — 2026-11-30
+
+| Check | Environment | Actual result | Status |
+|---|---|---|---|
+| Flutter regression | current mobile source | 93 passed | PASS |
+| Flutter analyzer | current mobile source | 70 warnings/info, 0 errors | PASS — warnings remain |
+| iOS simulator build | current mobile source | `Runner.app` built successfully | PASS |
+| Dual simulator hot restart | iPhone 17 + iPhone 17 Pro | both restarted current source; no realtime exception output | PASS |
+| Laravel regression | admin repository | 49 tests, 409 assertions | PASS |
+| Withdrawal SQL fixture | disposable PostgreSQL 17, TCP disabled | sequential assertions passed | PASS |
+| Withdrawal concurrency | disposable PostgreSQL 17, TCP disabled | one concurrent request succeeded; one rejected for insufficient balance | PASS |
+| Marketplace quote/concurrency | disposable PostgreSQL 17, TCP disabled | quote plus four authenticated races passed | PASS |
+| Hosted Supabase inspection | project hxrhegbxpigijevoxydj | read-only schema/functions/policies/Edge versions reconciled; no writes | PASS |

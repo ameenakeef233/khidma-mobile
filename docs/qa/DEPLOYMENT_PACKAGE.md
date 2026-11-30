@@ -1,8 +1,35 @@
 # KHIDMA consolidated backend deployment package
 
-Prepared 2026-11-30. This package is review-ready and intentionally **not executed**.
+Prepared 2026-11-30 and reconciled against the linked hosted project on 2026-11-30. This package is executable after one consolidated approval and is intentionally **not executed**.
 
 ## Scope
+
+## Hosted reconciliation evidence — 2026-11-30
+
+- Project identity: `hxrhegbxpigijevoxydj` (`KHIDMA`), region `ap-southeast-1`, status `ACTIVE_HEALTHY`, PostgreSQL `17.11`. Read-only Management API queries confirmed the target; no hosted writes were issued.
+- `supabase_migrations.schema_migrations` and its schema are absent. The nine local migration IDs therefore cannot be classified from history and were reconciled by actual objects.
+- Hosted carpool state contains `join_carpool_ride(uuid, integer)`, `leave_carpool_ride(uuid)`, `start_carpool_ride(uuid)`, and `complete_carpool_ride(uuid)` plus the `in_progress` lifecycle checks. These match migrations 1–2 sufficiently to skip replay. `cancel_carpool_ride(uuid)` is absent, so migration 3 is pending.
+- Hosted active-booking guard triggers are absent, so migration 4 is pending.
+- Hosted Marketplace order, six-argument delivery, in-person, and seven-argument quote RPCs are absent. Migrations 5–7 and 9 are pending; migration 9 supersedes the six-argument contract and now safely drops it only if present.
+- Hosted `marketplace_orders_listing_id_fkey` is present with `ON DELETE CASCADE`, not the local protected-history `RESTRICT` definition. Migration 8 is pending and requires an order-count/data preflight before changing the action.
+- Hosted withdrawal schema is `withdrawal_requests(id, driver_id, amount, bank_name, account_number, account_holder_name, status, created_at, processed_at)`; earnings are derived from the four paid/completed source tables. No withdrawal RPC exists. Migration 10 is pending.
+- Hosted Edge Functions: `create-payment` v18 and `toyyibpay-callback` v31 differ from current source; `delete-account` v7 matches current source. Only the first two require deployment.
+- Read-only data preflight returned 6 Marketplace orders (2 linked deliveries, 0 null listing IDs), 6 delivery requests, and 2 withdrawal requests. This is compatible with the planned FK action change, but the counts must be rechecked immediately before deployment.
+
+### Migration classification
+
+| Migration | Hosted classification | Required action |
+|---|---|---|
+| 20261119000000 instant carpool join | Already applied, compatible | Skip; retain object-level evidence |
+| 20261125000000 carpool trip lifecycle | Already applied, compatible | Skip; retain object-level evidence |
+| 20261126000000 carpool driver cancellation | Pending | Apply |
+| 20261126010000 active transport booking guard | Pending | Apply |
+| 20261126020000 Marketplace order RPC | Pending | Apply |
+| 20261126030000 Marketplace delivery RPC | Pending | Apply |
+| 20261126040000 Marketplace in-person RPC | Pending | Apply |
+| 20261126050000 preserve order history | Pending; hosted FK is incompatible (`CASCADE`) | Apply after data preflight |
+| 20261129000000 Marketplace delivery quote | Pending; six-argument RPC absent | Apply modified `IF EXISTS` drop |
+| 20261130000000 atomic withdrawal | Pending | Apply with current mobile client |
 
 ### Database migrations, in order
 
@@ -15,24 +42,45 @@ Prepared 2026-11-30. This package is review-ready and intentionally **not execut
 7. `20261126040000_marketplace_in_person_rpc.sql`
 8. `20261126050000_marketplace_preserve_order_history.sql`
 9. `20261129000000_marketplace_delivery_quote.sql`
+10. `20261130000000_atomic_withdrawal.sql`
 
-The final migration changes the Marketplace delivery RPC contract from six to seven arguments and requires the current mobile client (`1b458d4` and later).
+Migrations 1 and 2 are already present as compatible hosted objects and must be skipped, not replayed. Migration 9 uses `DROP FUNCTION IF EXISTS` because the hosted six-argument Marketplace delivery RPC is absent. Migration 10 adds the protected withdrawal/cancellation RPCs and revokes direct client withdrawal writes. The current mobile client is required after migrations 9–10.
 
 ### Edge Functions
 
-- `create-payment`: requires a user JWT, validates caller-scoped server amounts, then creates a ToyyibPay bill. Current client compatibility: `6ac0d01`, `5db585d`.
-- `toyyibpay-callback`: POST-only, validates the documented ToyyibPay MD5 callback hash, applies unpaid/state guards, and prevents linked delivery status regression. Current source: `7cfd54f`.
-- `delete-account`: existing authenticated account deletion endpoint; current client clears its local session after success (`d42faf3`).
+- `create-payment`: **deploy required**. Hosted version 18 lacks caller authentication and server-side amount validation; deploy the current source from `supabase/functions/create-payment/index.ts`.
+- `toyyibpay-callback`: **deploy required**. Hosted version 31 lacks POST/hash/replay/state guards; deploy the current source from `supabase/functions/toyyibpay-callback/index.ts`.
+- `delete-account`: **no deployment required**. Hosted version 7 source matches the local function; the client-only session cleanup is in `d42faf3`.
 
 ## Deployment order
 
 1. Freeze the hosted database and function release versions; take a metadata/schema backup.
-2. Reconcile hosted migration history against all nine local files. Do not replay migrations already present.
-3. Apply migrations 1–9 in filename order using the approved migration mechanism.
-4. Deploy `create-payment`, `toyyibpay-callback`, and `delete-account` together.
-5. Confirm function secrets/configuration: ToyyibPay secret/category/base URL/callback URL, Supabase URL, and required publishable/secret keys. Never print values.
-6. Run verification queries and the no-real-payment callback smoke test.
-7. Only then run the final two-user simulator/admin matrix.
+2. Reconcile hosted objects, not migration history alone: the hosted migration schema/table is absent. Skip migrations 1–2 because compatible carpool RPCs/constraints are present; apply 3–10 in order, with migration 9's `IF EXISTS` drop.
+3. Before applying migration 8, verify the order count and confirm the existing `marketplace_orders_listing_id_fkey` cascade-to-restrict change preserves all current rows.
+4. Apply migrations 3–10 using the approved SQL Editor/migration mechanism; do not use blanket `supabase db push`.
+5. Deploy only `create-payment` and `toyyibpay-callback`. Do not redeploy unchanged `delete-account`.
+6. Confirm function secrets/configuration: ToyyibPay secret/category/base URL/callback URL, Supabase URL, and required publishable/secret keys. Never print values.
+7. Run verification queries and the no-real-payment callback smoke test.
+8. Only then run the final two-user simulator/admin matrix.
+
+## Executable commands after approval
+
+Run from the mobile repository, with the linked ref verified and a recorded backup/PITR point:
+
+```bash
+supabase db query --linked --project-ref hxrhegbxpigijevoxydj --file supabase/migrations/20261126000000_carpool_driver_cancellation.sql
+supabase db query --linked --project-ref hxrhegbxpigijevoxydj --file supabase/migrations/20261126010000_active_transport_booking_guard.sql
+supabase db query --linked --project-ref hxrhegbxpigijevoxydj --file supabase/migrations/20261126020000_marketplace_order_rpc.sql
+supabase db query --linked --project-ref hxrhegbxpigijevoxydj --file supabase/migrations/20261126030000_marketplace_delivery_rpc.sql
+supabase db query --linked --project-ref hxrhegbxpigijevoxydj --file supabase/migrations/20261126040000_marketplace_in_person_rpc.sql
+supabase db query --linked --project-ref hxrhegbxpigijevoxydj --file supabase/migrations/20261126050000_marketplace_preserve_order_history.sql
+supabase db query --linked --project-ref hxrhegbxpigijevoxydj --file supabase/migrations/20261129000000_marketplace_delivery_quote.sql
+supabase db query --linked --project-ref hxrhegbxpigijevoxydj --file supabase/migrations/20261130000000_atomic_withdrawal.sql
+supabase functions deploy create-payment --project-ref hxrhegbxpigijevoxydj --use-api
+supabase functions deploy toyyibpay-callback --project-ref hxrhegbxpigijevoxydj --use-api
+```
+
+Do not execute these commands in Phase 2 preparation. The first two carpool migrations are deliberately omitted because their compatible definitions are already hosted; `delete-account` is deliberately omitted because hosted v7 matches local source.
 
 ## Client/backend compatibility
 
@@ -46,9 +94,11 @@ The final migration changes the Marketplace delivery RPC contract from six to se
 - Confirm target project/environment and current migration history.
 - Confirm backups and a rollback owner.
 - Confirm Edge runtime can load `node:crypto` and the Supabase server context used by the callback/payment functions.
+- ToyyibPay's official [API Reference](https://toyyibpay.com/apireference/) documents POST callback fields (`status`, `order_id`, `refno`, `hash`) and MD5 validation as `MD5(userSecretKey + status + order_id + refno + "ok")`; the committed callback implementation matches that formula and rejects invalid signatures before mutation.
 - Confirm RLS policies allow caller-scoped payment reads without exposing other users.
 - Confirm no pending real payments, payouts, or emergency workflows are active.
-- Confirm the withdrawal schema/RPC decision has been approved; this repository currently has no atomic balance RPC.
+- Confirm the new withdrawal RPC migration has been reviewed. It locks the driver's profile row, derives earnings from the hosted tables, accounts for pending/processed claims, and revokes direct client INSERT/UPDATE/DELETE while leaving the admin database role unaffected.
+- Confirm a current database backup/PITR restore point and rollback owner in the Supabase dashboard. The CLI/API inspection available here does not expose backup availability, so this is a mandatory approval-time check.
 
 ## Verification queries/checks
 
@@ -59,19 +109,20 @@ The final migration changes the Marketplace delivery RPC contract from six to se
 - Verify a signed success callback marks only an unpaid eligible record and a repeated callback is a no-op.
 - Verify an invalid callback hash returns 401 and changes no rows.
 - Verify `create-payment` rejects an amount mismatch with 409.
-- Verify withdrawal atomicity using the approved RPC/schema fixture before allowing financial demonstrations.
+- Verify `request_withdrawal` and `cancel_withdrawal` signatures, grants, and revoked table writes.
+- Verify valid, insufficient, invalid, unauthorized, cancellation, rollback, and concurrent withdrawal cases; the disposable local fixture and concurrency test already pass.
 
 ## Recovery
 
 - Stop the release if any migration or function smoke check fails.
 - Do not run blanket `db push` or destructive down migrations.
-- Restore the recorded database backup only under the deployment owner’s change procedure.
-- Revert Edge Functions to the previous version if callback/payment smoke checks fail.
+- Restore the recorded dashboard backup/PITR point only under the deployment owner’s change procedure; do not use destructive down migrations.
+- Revert Edge Functions to the recorded hosted versions (create-payment v18, toyyibpay-callback v31) if callback/payment smoke checks fail.
 - Keep the current mobile client out of the demonstration until the seven-argument RPC and payment function are both available.
 
 ## Known risks
 
-- Hosted migration history has not been reconciled in this workspace.
-- Local Edge serving is blocked by missing Docker/Podman.
-- Withdrawal atomic enforcement is not represented in the repository.
+- Hosted migration history schema is absent, so object-level reconciliation is authoritative; manually applied objects are not represented in migration history.
+- Local Edge serving is blocked by missing Docker/Podman; hosted source was downloaded and compared read-only.
+- Existing hosted Marketplace listing history currently uses `ON DELETE CASCADE`; migration 8 changes it to `RESTRICT` and must be reviewed against the current order count before execution.
 - No real payment, payout, emergency call, or live destructive operation is authorized by this task.

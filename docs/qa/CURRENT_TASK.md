@@ -124,3 +124,7 @@ Scope is frozen. Follow `docs/qa/CLOSURE_TASKS.md` and `docs/qa/DEPLOYMENT_PACKA
 ## Final runtime checkpoint — 2026-11-30
 
 Direct Supabase realtime listeners now handle transient channel errors without unhandled exceptions. Both current-source simulator sessions hot-restarted cleanly after the fix. Final checks: Flutter **92 passed**, analyzer **70 warnings/info / 0 errors**, and the iOS simulator build succeeded. Commit `2ba8989` is verified; treat only the documented external backend/two-user evidence as remaining.
+
+## Phase 2 backend implementation checkpoint — 2026-11-30
+
+Hosted state is reconciled read-only. Carpool lifecycle is already present; Marketplace RPCs, active booking guard, driver cancellation, protected history FK, and withdrawal RPC are not. The new atomic withdrawal migration and protected Flutter RPC client are implemented and pass isolated sequential/concurrency tests. Edge comparison shows only `create-payment` and `toyyibpay-callback` need deployment; `delete-account` is unchanged. Next: final local regression and one consolidated approval package.
