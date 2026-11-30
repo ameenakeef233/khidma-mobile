@@ -180,6 +180,22 @@ Approval boundary: one consolidated approval is now required for migrations `202
 
 ## Controlled deployment gate — 2026-11-30
 
+### Phase 3 authenticated admin and two-user checkpoint — 2026-11-30
+
+### Phase 3 solo and SOS checkpoint — 2026-11-30
+
+After admin fix `999e746`, full Laravel suite passed 51 tests/426 assertions and live admin browser retest showed the QA order's buyer, listing, seller, and RM 1.00 total. SOS queue now shows actual user/coordinates/reference/status. Created one controlled authenticated `qa_simulation` alert without invoking the dialer; it appeared in admin and only that QA alert was resolved. Hosted PostgreSQL verified alert `c22d56f2-0a3d-4996-9de9-cf9fab035a48` resolved with timestamp; prior three remain pending.
+
+Two-user solo QA journey completed directly in the original simulators: user1 requested 2 Jalan Putra 1/17 to UiTM Segamat (RM 27.48), driver1 received notification and accepted in Driver Hub, started and completed trip. Hosted booking `afb6fb9e-0863-4cc0-b124-f4571a88958e` is `completed`, `unpaid`, driver assigned. No money moved. User delivery parcel form was opened but location selection was not completed; no delivery record was created. Next: carpool/delivery two-user journeys, final regression, and `FINAL_REPORT.md`. Signed callback success/replay still lacks a signing secret in safe QA tooling.
+
+User manually authenticated the actual Laravel admin browser at `127.0.0.1:8017`; it reads the hosted KHIDMA data (dashboard 5 users/2 drivers/47 transport bookings before new QA records). A dedicated driver1 listing `6d1e61f9-cd50-4923-8ff6-9752641adb73` was posted via iPhone 17 and appeared on user1's iPhone 17 Pro. Buyer/seller exchanged two synthetic Marketplace messages; seller inbox and buyer chat both showed them. Buyer confirmed a meetup purchase (no provider bill): order `eec9ced4-8d68-4f93-965b-55c36803bc7b` is pending/unpaid, amount RM 1.00, linked to the QA listing in hosted PostgreSQL.
+
+Authenticated `create-payment` mismatch on an existing QA order returned 409 without a bill. Invalid callback signature returned 401 previously; a valid signed callback remains unavailable because the ToyyibPay signing secret is not available locally. Do not disclose it or claim success/replay behavior as runtime verified.
+
+Actual admin browser exposed two P1 schema display defects: Marketplace Orders showed blank people/product and RM 0.00, and SOS Alerts showed blank rows. Fixed relationships/amount and SOS hosted field mapping/one-way resolution in admin commit `999e746`. Full Laravel suite now 51 tests/426 assertions. Browser retest displayed the QA order correctly. A controlled authenticated SOS REST insert with synthetic reference `7d51e767-55cc-4808-9f3a-985f58e51b5b` appeared in admin and only that QA alert was resolved; three earlier alerts remained pending. No dialer, real call, or external notification was triggered.
+
+Next: complete bounded solo/carpool/delivery simulator journeys and hosted record checks, then final regression and `FINAL_REPORT.md`. Do not repeat backend deployment.
+
 ### Approved deployment execution — 2026-11-30
 
 ### Phase 3 bounded regression checkpoint — 2026-11-30

@@ -135,6 +135,12 @@ Preparation is complete and committed as `e30060e`. Full local regression, analy
 
 ## Deployment blocked by mandatory preflight — 2026-11-30
 
+### Phase 3 current checkpoint — 2026-11-30
+
+Solo transport now directly passed on both current-source simulators and hosted DB; synthetic booking `afb6fb9e-0863-4cc0-b124-f4571a88958e` completed/unpaid. SOS controlled QA alert appeared and was resolved in authenticated admin, with hosted DB verification; prior alerts preserved. Delivery form opened but no request created. Next: carpool/delivery, final regression/report. Signed callback success/replay remains unverified without provider signing secret.
+
+Actual two-user Marketplace listing, buyer/seller chat, meetup order, hosted DB, and admin order synchronization passed with dedicated QA data. Authenticated payment amount mismatch returned 409. Controlled SOS insert/admin resolution passed without a dialer. Admin P1 order and SOS display bugs fixed in `999e746`; Laravel 51/426 passes. Remaining bounded work: solo/carpool/delivery complete simulator journeys and database checks, valid signed callback success/replay if secret can be used safely, final regression and report.
+
 ### Deployment gate resolved — 2026-11-30
 
 ### Current Phase 3 task — 2026-11-30

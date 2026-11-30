@@ -106,6 +106,17 @@ Browser fixture isolation finding: Laravel artisan serve defaults discard most i
 
 ## Phase 2 backend preflight — 2026-11-30
 
+### Phase 3 direct integration — 2026-11-30
+
+- Two-user solo simulator lifecycle passed: request → driver inbox/Driver Hub → accept → start → complete. Hosted booking `afb6fb9e-0863-4cc0-b124-f4571a88958e` verified completed/unpaid with assigned driver and RM 27.48 fare.
+- Controlled QA SOS admin resolve passed in browser; hosted alert `c22d56f2-0a3d-4996-9de9-cf9fab035a48` verified resolved with timestamp, existing three alerts untouched.
+
+- Authenticated QA buyer amount mismatch: deployed create-payment returned HTTP 409; no bill request was made.
+- Driver iPhone 17 published dedicated QA meetup listing; buyer iPhone 17 Pro saw it, exchanged two-way chat, and confirmed a pending/unpaid RM 1.00 order. Hosted PostgreSQL verified listing/order and two messages.
+- Authenticated Laravel admin browser reflected listing/order. Marketplace Orders display P1 fixed and retested; SOS queue display P1 fixed and retested. Admin commit `999e746`; full suite 51/426 passed.
+- Controlled QA SOS record inserted through authenticated app data path, then resolved through admin UI. Three pre-existing alerts remained pending. No emergency dialer or external notification was invoked.
+- Valid signed callback success/replay still unverified: signing secret is available to deployed function but not to isolated local test tooling. Do not print or export it.
+
 ### Deployment and Phase 3 regression — 2026-11-30
 
 - Eight approved migrations applied in order and verified; final counts 6 Marketplace orders, 2 linked deliveries, 6 delivery requests, 2 withdrawals.
