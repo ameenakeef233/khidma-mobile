@@ -116,3 +116,7 @@ Account follow-up: successful delete-account completion now clears the local aut
 Carpool payment follow-up closes the remaining direct mutation loophole with rider/unpaid/status filters. Suite is 92 passing.
 
 Payment function auth is explicit user-JWT mode for RLS-scoped amount checks; source contract and full suite pass. Edge runtime/deployment remains blocked by missing Docker/Podman and not attempted.
+
+## Closure checkpoint — 2026-11-30
+
+Finite remaining tasks and severity classification are frozen in `docs/qa/CLOSURE_TASKS.md`. The single consolidated backend release package is `docs/qa/DEPLOYMENT_PACKAGE.md`. No new P0/P1 code defect was found in closure review; remaining work is external backend approval/runtime verification plus one bounded two-user matrix.

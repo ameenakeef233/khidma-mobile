@@ -146,3 +146,12 @@ Exact next action: commit this final payment-ownership guard, then continue unre
 ## Final payment-auth checkpoint — 2026-11-29
 
 `create-payment` now requires `withSupabase({ auth: "user" })`, ensuring its server-side fare lookup uses the caller's RLS identity. Contract test and the complete **92-test** mobile suite pass. No Edge Function was served or deployed because Docker/Podman remains unavailable.
+
+## Final closure checkpoint — 2026-11-30
+
+- Closure scope is frozen. The finite remaining list is in `docs/qa/CLOSURE_TASKS.md`; the consolidated deployment/review package is `docs/qa/DEPLOYMENT_PACKAGE.md`.
+- No new P0/P1 code defects were found in the committed implementation. Remaining P0/P1 items are external: approved backend rollout/runtime verification, atomic withdrawal enforcement absent from the repository, and one controlled two-user core-journey matrix after the backend target is available.
+- Current mobile branch is clean and 10 commits ahead of its remote tracking branch. Admin is clean and one commit ahead. No force push, merge, live deployment, real payment, payout, SOS call, or destructive live operation was performed.
+- Driver simulator was switched to the approved synthetic `driver1` account and visibly showed Driver role, active status, earnings, withdrawal history, and the delivery/ride service surfaces. User simulator remains available on the separate iPhone 17 Pro window.
+
+Stopping condition is now explicit: after one consolidated deployment review/approval and the bounded two-user matrix, either close the project or document the exact external blocker; do not begin another general audit.

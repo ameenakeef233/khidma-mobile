@@ -41,3 +41,7 @@ Current-session matrix; historical scenario evidence remains in the existing QA 
 | WITHDRAWAL-BALANCE | Withdrawal available-balance validation | driver | Re-read earnings and claimed totals before insert | Over-balance request rejected | Regression + 90-suite pass | Local MockClient; atomic RPC absent | PASS — atomic concurrency pending |
 | ACCOUNT-DELETE-SESSION | Delete-account session cleanup | authenticated user | Successful function response | Local auth session cleared | Synthetic regression + 91-suite pass | Local MockClient; no live deletion | PASS |
 | CARPOOL-CASH-AUTH | Carpool cash confirmation ownership | rider | Authenticated rider + unpaid accepted/completed booking | Unauthorized/stale updates rejected | Regression + 92-suite pass | Local MockClient | PASS |
+
+## Closure disposition — 2026-11-30
+
+The matrix is frozen. Remaining rows requiring backend approval/runtime or controlled two-user data are listed in `CLOSURE_TASKS.md`; no additional exploratory scenarios are being added.

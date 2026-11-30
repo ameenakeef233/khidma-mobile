@@ -22,3 +22,7 @@ Account deletion session cleanup is now covered; full suite is 91 passing. Direc
 Carpool cash-payment ownership is now covered; full suite is 92 passing. Remaining modules still require direct two-party and cross-module evidence.
 
 Payment function caller-auth context is now explicit. Remaining Edge runtime verification still depends on local Docker/Podman and no live deployment is authorized.
+
+## Frozen closure list — 2026-11-30
+
+See `docs/qa/CLOSURE_TASKS.md` for the finite P0/P1/P2 list and `docs/qa/DEPLOYMENT_PACKAGE.md` for the one consolidated backend review package. Do not add new scope.

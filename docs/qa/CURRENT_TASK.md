@@ -116,3 +116,7 @@ Account deletion now signs out the local client after successful Edge Function c
 Carpool cash confirmation now has the same rider/unpaid/lifecycle guard; full suite is 92 passing.
 
 The payment function now explicitly requires a user JWT before caller-scoped amount validation; contract and full-suite tests remain green.
+
+## Closure task — 2026-11-30
+
+Scope is frozen. Follow `docs/qa/CLOSURE_TASKS.md` and `docs/qa/DEPLOYMENT_PACKAGE.md`. Do not add features or expand the audit. The next authorized action is one consolidated backend review/approval; independent local automated and read-only simulator evidence is already collected.
