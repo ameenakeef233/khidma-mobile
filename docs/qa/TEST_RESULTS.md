@@ -106,6 +106,17 @@ Browser fixture isolation finding: Laravel artisan serve defaults discard most i
 
 ## Phase 2 backend preflight — 2026-11-30
 
+### Deployment and Phase 3 regression — 2026-11-30
+
+- Eight approved migrations applied in order and verified; final counts 6 Marketplace orders, 2 linked deliveries, 6 delivery requests, 2 withdrawals.
+- Hosted create-payment v19 and toyyibpay-callback v32 active; safe rejection probes 401 anonymous payment, 405 callback GET, 401 invalid callback hash.
+- Flutter test: 93 passed. Laravel: 49 tests, 409 assertions. Analyzer: 70 warnings/info, zero errors.
+- Original driver/user scripts rebuilt and launched current source on both booted simulators. Driver Marketplace and profile/earnings surfaces loaded. Full two-user journey matrix remains in progress.
+- Buyer iPhone 17 Pro current-source session showed `user1` profile, ride history, Marketplace Buying orders, and seller chat opening. Driver iPhone 17 showed `driver1` profile, earnings and Marketplace listings. No chat message, payment, payout or SOS action was sent.
+- Fresh disposable PostgreSQL 17 final run: Marketplace quote SQL and four authenticated races passed; withdrawal sequential SQL and concurrent overdraw race passed. Databases `khidma_07b_disposable_market_final_104452` and `khidma_07b_disposable_market_withdraw_104452`, TCP disabled.
+- Laravel admin 49 tests/409 assertions passed. The earlier isolated localhost browser CRUD/history protection flow remains valid; the final attempt to reach `admin.test/admin` timed out. Hosted admin browser integration is not claimed.
+- Signed success callback, authenticated amount mismatch, full two-party write journeys, and controlled SOS/admin synchronization were not executed against hosted QA records; they remain bounded P1 verification gaps. Invalid callback/anonymous payment rejections are runtime verified.
+
 ### Manual backup and restore — 2026-11-30
 
 - Private hosted public schema/data logical backup created; SHA-256 verified.

@@ -180,6 +180,14 @@ Approval boundary: one consolidated approval is now required for migrations `202
 
 ## Controlled deployment gate — 2026-11-30
 
+### Approved deployment execution — 2026-11-30
+
+### Phase 3 bounded regression checkpoint — 2026-11-30
+
+Fresh disposable local PostgreSQL tests passed Marketplace quote and four concurrency races, plus withdrawal sequential and concurrent overdraw. Both current-source simulator sessions are live (driver PTY 31422, user PTY 1814). Direct UI evidence: driver Marketplace/profile/earnings; buyer profile, ride history, Marketplace Buying, and seller chat opening. No live financial, SOS, or chat write occurred. Laravel 49/409 and Flutter 93 passed. `admin.test/admin` browser navigation timed out; earlier isolated admin browser CRUD verification remains recorded. Signed success callback, authenticated fare mismatch, and full two-user write journey matrix remain unverified. Do not declare final project closure until bounded gaps are completed or explicitly accepted as external blockers. Exact next action: test those remaining flows with designated synthetic QA records and accessible admin UI, then issue closure report.
+
+Owner confirmed all existing active/pending records are QA fixtures and instructed preservation. The verified manual backup remained available with matching SHA-256 hashes. Final preflight: target `hxrhegbxpigijevoxydj` healthy PostgreSQL 17.11; 6 Marketplace orders, 2 linked deliveries, 0 null listing IDs, 6 delivery requests, and 2 cancelled withdrawals. Applied exactly eight approved migrations (`20261126000000` through `20261130000000`, omitting already compatible carpool join/lifecycle), each transactionally and verified after execution. Deployed only `create-payment` v19 and `toyyibpay-callback` v32; `delete-account` remains v7. Reloaded PostgREST schema. Final counts unchanged; listing FK is RESTRICT; both booking triggers exist; authenticated direct withdrawal INSERT/UPDATE are revoked and RPC execution granted. Safe hosted probes: callback GET 405, invalid hash 401, anonymous payment 401. Flutter 93 tests passed; Laravel 49/409 passed; analyzer 70 warnings/info and zero errors. Both original simulator scripts rebuilt and launched current source on iPhone 17 and iPhone 17 Pro; driver Marketplace/profile surfaces loaded. No real payment, withdrawal, or SOS was triggered. Exact next: complete bounded two-user/core journey checks and admin UI; fix only observed P0/P1 issues, then closure report.
+
 ### Backup and classification checkpoint — 2026-11-30
 
 - Created private logical backup `/private/tmp/khidma-manual-backup.sh8Ejw/`; schema/data hashes are recorded in `DEPLOYMENT_PACKAGE.md`.

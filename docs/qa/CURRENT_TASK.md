@@ -135,6 +135,14 @@ Preparation is complete and committed as `e30060e`. Full local regression, analy
 
 ## Deployment blocked by mandatory preflight — 2026-11-30
 
+### Deployment gate resolved — 2026-11-30
+
+### Current Phase 3 task — 2026-11-30
+
+Deployment and safe runtime rejection probes passed. Final Flutter 93, Laravel 49/409, and fresh isolated Marketplace/withdrawal SQL plus concurrency passed. Both current-source simulators launched; driver and buyer read-only service surfaces verified. Remaining bounded gaps: authenticated payment mismatch, signed success callback with isolated QA record, complete two-user write journeys, controlled SOS/admin synchronization, and final hosted admin browser access (`admin.test` timed out). Do not mark these passed without direct evidence.
+
+Owner classified all existing active/pending records as QA fixtures and required preservation. The approved eight migrations deployed successfully in order, as did only `create-payment` v19 and `toyyibpay-callback` v32. Final counts unchanged, withdrawal privileges protected, callback/payment rejection probes passed. Flutter 93 and Laravel 49/409 pass; both original simulator scripts launched latest source. Continue bounded Phase 3 UI and integration checks, then close or document exact external gaps.
+
 ### Current blocker — record classification — 2026-11-30
 
 The logical backup/recovery blocker is resolved for this run: private schema/data dump checksummed and restored successfully in disposable TCP-disabled PostgreSQL 17. All other read-only preflight checks were repeated. Deployment is still paused because existing accepted/unpaid transport, carpool, delivery, and pending Marketplace records (newest 2026-11-26) have ordinary real-looking route/payment data and cannot be safely labeled QA without owner confirmation. No hosted records were changed.

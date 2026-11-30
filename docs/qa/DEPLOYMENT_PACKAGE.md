@@ -2,6 +2,8 @@
 
 Prepared 2026-11-30 and reconciled against the linked hosted project on 2026-11-30. This package is executable after one consolidated approval and is intentionally **not executed**.
 
+Execution update 2026-11-30: owner classified active/pending records as preserved QA fixtures. The verified manual backup and final record preflight passed. Exactly eight authorized pending migrations were applied and individually verified; only `create-payment` and `toyyibpay-callback` were deployed (versions 19 and 32). Hosted record counts stayed unchanged. Runtime rejection probes returned callback GET 405, invalid hash 401, anonymous payment 401. Earlier preflight sections below are retained as historical evidence.
+
 ## Controlled deployment preflight — 2026-11-30
 
 Deployment was **not started**. The authenticated `supabase backups list --project-ref hxrhegbxpigijevoxydj --output json` check returned `pitr_enabled: false`, `backups: null`, and empty physical-backup metadata. A current recoverable backup/PITR restore point therefore could not be confirmed, so the mandatory safety gate failed before any hosted write. The recovery owner must establish and verify a backup/PITR restore point before resuming.
