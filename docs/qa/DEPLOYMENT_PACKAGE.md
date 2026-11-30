@@ -2,6 +2,12 @@
 
 Prepared 2026-11-30 and reconciled against the linked hosted project on 2026-11-30. This package is executable after one consolidated approval and is intentionally **not executed**.
 
+## Controlled deployment preflight — 2026-11-30
+
+Deployment was **not started**. The authenticated `supabase backups list --project-ref hxrhegbxpigijevoxydj --output json` check returned `pitr_enabled: false`, `backups: null`, and empty physical-backup metadata. A current recoverable backup/PITR restore point therefore could not be confirmed, so the mandatory safety gate failed before any hosted write. The recovery owner must establish and verify a backup/PITR restore point before resuming.
+
+The final read-only workflow check also found existing active/pending rows (including unpaid accepted transport/carpool/delivery records and pending Marketplace orders). These records must be classified as QA versus genuine user workflows before deployment; no state was changed.
+
 ## Scope
 
 ## Hosted reconciliation evidence — 2026-11-30

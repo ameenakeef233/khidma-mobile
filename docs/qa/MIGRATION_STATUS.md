@@ -9,3 +9,5 @@ Phase 2 read-only reconciliation completed 2026-11-30 against hosted project `hx
 - 20261130000000 is a new pending atomic withdrawal migration. It adds `request_withdrawal`/`cancel_withdrawal`, locks the approved driver's profile row, derives authoritative earnings, serializes concurrent requests, and revokes direct client withdrawal writes. Local sequential and concurrency fixtures pass.
 
 2026-11-30: hosted `create-payment` v18 and `toyyibpay-callback` v31 were downloaded into a disposable directory and compared read-only; both lack current source protections and require deployment. Hosted `delete-account` v7 matches local source. No hosted schema, function, or financial state was changed.
+
+2026-11-30 controlled deployment attempt: stopped before execution because `supabase backups list` reported `pitr_enabled=false`, no backup list, and empty physical-backup metadata. Existing hosted active/pending transaction rows also require QA/real-workflow classification. No migration, function deployment, or hosted write was issued.

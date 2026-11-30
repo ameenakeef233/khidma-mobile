@@ -132,3 +132,7 @@ Hosted state is reconciled read-only. Carpool lifecycle is already present; Mark
 ## Phase 2 stopping checkpoint — 2026-11-30
 
 Preparation is complete and committed as `e30060e`. Full local regression, analyzer, simulator build/hot restart, admin suite, Marketplace SQL/concurrency, and withdrawal SQL/concurrency checks pass. Do not execute deployment commands until one consolidated approval is received.
+
+## Deployment blocked by mandatory preflight — 2026-11-30
+
+The approved deployment was intentionally not executed. `supabase backups list` returned `pitr_enabled=false`, `backups=null`, and empty physical-backup metadata. Hosted active/pending workflow rows also require classification. Resume only after a verified backup/PITR restore point and workflow classification are available.

@@ -177,3 +177,7 @@ Exact next action: run the full local regression suite and reconcile the final p
 Commit `e30060e` contains the protected withdrawal implementation, SQL/Python concurrency fixtures, safe Marketplace quote migration drop, and reconciled deployment package. Final local evidence is recorded in `TEST_RESULTS.md`. No live migration or Edge deployment has occurred.
 
 Approval boundary: one consolidated approval is now required for migrations `20261126000000` through `20261130000000` (with migrations 1–2 skipped as already compatible), plus Edge Functions `create-payment` and `toyyibpay-callback`. Approval must confirm a current backup/PITR restore point and the 6-order/2-linked-delivery FK preflight before execution.
+
+## Controlled deployment gate — 2026-11-30
+
+The user approved deployment, but mandatory preflight failed: Supabase backup metadata reports PITR disabled, no listed backup, and no physical-backup timestamps. Existing active/pending transaction rows are also present and not yet classified as QA versus genuine workflows. Per the approval boundary, deployment stopped before any hosted write. Exact next action: establish/verify a recoverable backup or PITR point and classify active/pending rows, then rerun the full preflight before executing the approved package.
