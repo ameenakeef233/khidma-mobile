@@ -2,6 +2,8 @@
 
 Updated 2026-11-30. This is the finite remaining list for the functional-completion phase.
 
+Deployment update 2026-11-30: the owner classified hosted active/pending rows as preserved QA fixtures. Eight approved pending migrations and two payment Edge Functions deployed successfully; the earlier P0 deployment blockers below are resolved by hosted object checks and safe rejection probes. Full signed success callback and two-user write journeys remain unverified P1 evidence gaps, not passed tests. The current checkpoint is `HANDOVER.md`.
+
 ## P0 — external blockers requiring one controlled deployment/review
 
 1. **Hosted backend rollout and verification.** The Marketplace quote RPC, lifecycle RPCs, callback integrity changes, and caller-authenticated payment validation are committed locally but not deployed. Deployment is explicitly outside current authorization.
