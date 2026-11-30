@@ -128,3 +128,7 @@ Direct Supabase realtime listeners now handle transient channel errors without u
 ## Phase 2 backend implementation checkpoint — 2026-11-30
 
 Hosted state is reconciled read-only. Carpool lifecycle is already present; Marketplace RPCs, active booking guard, driver cancellation, protected history FK, and withdrawal RPC are not. The new atomic withdrawal migration and protected Flutter RPC client are implemented and pass isolated sequential/concurrency tests. Edge comparison shows only `create-payment` and `toyyibpay-callback` need deployment; `delete-account` is unchanged. Next: final local regression and one consolidated approval package.
+
+## Phase 2 stopping checkpoint — 2026-11-30
+
+Preparation is complete and committed as `e30060e`. Full local regression, analyzer, simulator build/hot restart, admin suite, Marketplace SQL/concurrency, and withdrawal SQL/concurrency checks pass. Do not execute deployment commands until one consolidated approval is received.

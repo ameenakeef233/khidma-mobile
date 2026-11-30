@@ -130,3 +130,5 @@ Closure fix committed locally as `2ba8989`. No uncommitted mobile changes remain
 ### Phase 2 backend checkpoint — 2026-11-30
 
 Read-only hosted reconciliation is complete. Migration history is unavailable in the hosted schema, but actual objects show carpool migrations 1–2 applied manually and compatible; migrations 3–10 remain pending or require reconciliation. Hosted payment/callback functions are stale versus local source. Atomic withdrawal enforcement is now represented by migration 20261130000000 and the Flutter service uses its RPCs. Local withdrawal sequential and concurrency tests pass; no hosted writes were issued.
+
+Phase 2 preparation commit: `e30060e`. The executable package is ready for one consolidated approval; live deployment remains intentionally unperformed.

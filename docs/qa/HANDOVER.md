@@ -171,3 +171,9 @@ Verified commit: `2ba8989` (`Guard realtime listener errors during simulator ses
 - Added staged migration `20261130000000_atomic_withdrawal.sql`; Flutter now calls protected `request_withdrawal` and `cancel_withdrawal` RPCs instead of direct withdrawal writes. Disposable sequential and concurrent PostgreSQL fixtures pass.
 
 Exact next action: run the full local regression suite and reconcile the final package diff; then present one consolidated approval request for migrations 3–10 and the two stale Edge Functions. Do not deploy before explicit approval.
+
+## Phase 2 preparation complete — 2026-11-30
+
+Commit `e30060e` contains the protected withdrawal implementation, SQL/Python concurrency fixtures, safe Marketplace quote migration drop, and reconciled deployment package. Final local evidence is recorded in `TEST_RESULTS.md`. No live migration or Edge deployment has occurred.
+
+Approval boundary: one consolidated approval is now required for migrations `20261126000000` through `20261130000000` (with migrations 1–2 skipped as already compatible), plus Edge Functions `create-payment` and `toyyibpay-callback`. Approval must confirm a current backup/PITR restore point and the 6-order/2-linked-delivery FK preflight before execution.
