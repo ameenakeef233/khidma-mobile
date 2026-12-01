@@ -2,9 +2,11 @@
 
 ## Manual acceptance task — 2026-12-01
 
+Mobile acceptance batch committed locally at `0af16ec`; admin remains `999e746`. Worktrees were clean immediately after the mobile commit. The only remaining gates are Simulator tap-based acceptance (`cgWindowNotFound` until windows become accessible) and separate approval for the one-function meetup backend guard. No hosted change was made in this acceptance task.
+
 Implementing only the four post-Phase-3 user reports. Source fixes and focused regressions are in progress; full Flutter suite passed 100, analyzer has 0 errors, iOS build passed, both original simulator scripts launched current source. The exact evidence and unverified UI interactions are in `MANUAL_ACCEPTANCE_2026-12-01.md`. Native Simulator UI control is blocked by `cgWindowNotFound`; user has been asked to bring windows to foreground. Hosted read-only QA counts/order state were checked; no hosted mutation. `create-payment` meetup server guard is staged locally and requires separate deployment approval.
 
-Exact next action: retest Simulator UI access, complete available tap-based checks, review diff, rerun final regression if code changes, commit the mobile batch, and request one approval for the single Edge Function deployment. Do not claim hosted meetup rejection until deployment and safe probe pass.
+Exact next action: retest Simulator UI access and complete available tap-based checks. If the separate Edge approval is granted, deploy only `create-payment` and verify a safe QA 409/no-bill response; then update documentation and commit evidence. Do not claim hosted meetup rejection until deployment and safe probe pass.
 
 ## Phase 3 final stopping point — 2026-11-30
 
