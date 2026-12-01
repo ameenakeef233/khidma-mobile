@@ -1,5 +1,15 @@
 # Manual acceptance fixes — 2026-12-01
 
+Local implementation commit: `0af16ec`; handover checkpoint: `9cdd39e`. Admin repository remains at `999e746`. Both worktrees were clean after the checkpoint. No push or merge was performed.
+
+## Exact modified files
+
+- Carpool: `lib/models/carpool_ride.dart`, `lib/pages/transportpage.dart`, `lib/services/available_carpool_rides.dart`, `lib/services/carpool_service.dart`, `test/carpool_discovery_test.dart`.
+- Home summaries: `lib/pages/homepage.dart`, `lib/widgets/active_service_cards.dart`, `test/acceptance_summary_layout_test.dart`.
+- Meetup: `lib/pages/listing_detail_page.dart`, `lib/pages/marketplace_chat_page.dart`, `lib/pages/my_activity_page.dart`, `lib/services/payment_service.dart`, `lib/widgets/chat_thread.dart`, `lib/widgets/meetup_payment_notice.dart`, `supabase/functions/create-payment/index.ts`, `test/create_payment_contract_test.dart`, `test/delivery_payment_reference_test.dart`.
+- Amount layout: `lib/pages/delivery_request_page.dart`, `lib/widgets/adaptive_amount_row.dart`, `lib/widgets/delivery_flow_panel.dart`, `lib/widgets/distance_fare_summary.dart`, `lib/widgets/trip_ui.dart`, and `test/acceptance_summary_layout_test.dart`.
+- QA record: `docs/qa/BUG_REGISTER.md`, `docs/qa/CURRENT_TASK.md`, `docs/qa/FINAL_REPORT.md`, `docs/qa/FUNCTIONAL_TEST_MATRIX.md`, `docs/qa/HANDOVER.md`, `docs/qa/MASTER_PROGRESS.md`, `docs/qa/TEST_RESULTS.md`, this file, and the two PNGs under `docs/qa/screenshots/`.
+
 Scope: the four issues reported after Phase 3. Previous Phase 3 evidence in `FINAL_REPORT.md` remains historical; this record does not reopen the general audit.
 
 | Issue | Root cause and change | Evidence | Remaining limit |
