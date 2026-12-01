@@ -60,4 +60,74 @@ void main() {
     expect(results.last, hasLength(1));
     unawaited(sub.cancel()); await tester.pump(); expect(source.hasListener, isFalse); unawaited(source.close()); await tester.pump();
   });
+  testWidgets(
+    'driver sees other eligible rides only; terminal updates disappear',
+    (tester) async {
+      final source = StreamController<List<CarpoolRide>>();
+      final results = <List<CarpoolRide>>[];
+      final sub = availableCarpoolRides(
+        source.stream,
+        clock: () => DateTime.utc(2026, 11, 24, 10),
+        excludeDriverId: 'driver',
+      ).listen(results.add);
+      source.add([ride('owned', '2026-11-25T10:00:00Z')]);
+      await tester.pump();
+      expect(results.last, isEmpty);
+      final other = CarpoolRide.fromMap({
+        'id': 'other',
+        'driver_id': 'other-driver',
+        'departure_at': '2026-11-25T10:00:00Z',
+        'created_at': '2026-11-24T00:00:00Z',
+        'status': 'open',
+        'seats_remaining': 1,
+      });
+      source.add([other]);
+      await tester.pump();
+      expect(results.last.map((r) => r.id), ['other']);
+      source.add([
+        CarpoolRide.fromMap({
+          'id': 'other',
+          'driver_id': 'other-driver',
+          'departure_at': '2026-11-25T10:00:00Z',
+          'created_at': '2026-11-24T00:00:00Z',
+          'status': 'completed',
+          'seats_remaining': 1,
+        }),
+      ]);
+      await tester.pump();
+      expect(results.last, isEmpty);
+      unawaited(sub.cancel());
+      await tester.pump();
+      unawaited(source.close());
+      await tester.pump();
+    },
+  );
+
+  test('full or ongoing owned rides remain manageable; terminal rides move to history', () {
+    final now = DateTime.utc(2026, 11, 24, 10);
+    expect(
+      ride(
+        'full',
+        '2026-11-25T10:00:00Z',
+        status: 'full',
+        seats: 0,
+      ).isManageable(now),
+      isTrue,
+    );
+    expect(
+      ride(
+        'ongoing',
+        '2026-11-24T09:00:00Z',
+        status: 'in_progress',
+      ).isManageable(now),
+      isTrue,
+    );
+    for (final status in ['completed', 'cancelled', 'expired']) {
+      expect(
+        ride(status, '2026-11-25T10:00:00Z', status: status).isManageable(now),
+        isFalse,
+      );
+    }
+    expect(ride('past', '2026-11-24T09:00:00Z').isManageable(now), isFalse);
+  });
 }

@@ -1,5 +1,16 @@
 # Bug register — 2026-11-29
 
+## Manual acceptance findings — 2026-12-01
+
+| ID | Priority | Root cause | Local disposition | Verification gap |
+|---|---|---|---|---|
+| ACCEPT-CARPOOL-01 | P1 | Driver discovery rendered own unfiltered stream | Shared eligibility filter plus dedicated owned Active/History management | Simulator tap check pending window access |
+| ACCEPT-HOME-01 | P1 | Home only subscribed to active solo transport | Delivery and accepted carpool backend streams render shared cards | Delivery screenshot/hosted state observed; carpool UI transition pending |
+| ACCEPT-MEETUP-01 | P1 | Generic purchase copy and no server deal-method exclusion | Direct payment copy/client guard; Edge guard staged | Separate `create-payment` deployment and hosted negative probe required |
+| ACCEPT-LAYOUT-01 | P1 | Non-flexible monetary Row children overflow narrow constraints | Adaptive amount and related header layouts | Narrow widget regression passed; exact original screenshot unavailable |
+
+Detailed evidence: `MANUAL_ACCEPTANCE_2026-12-01.md`.
+
 ## Final Phase 3 disposition — 2026-11-30
 
 Previously recorded Marketplace, callback, withdrawal, realtime, and admin P0/P1 code fixes are committed and their applicable automated/isolated/hosted rejection tests passed. Admin blank-order and blank-SOS P1 display defects were browser-reproduced, fixed, regression-tested, browser-retested, and committed as `999e746`. No new reproducible P0/P1 defect was found in the bounded two-user simulator journeys. The valid signed success/replay callback is an external verification gap, not a passed test. Generic over-balance form copy is P2. See `FINAL_REPORT.md` for the final matrix and explicit limits; older statuses below are historical.

@@ -31,6 +31,7 @@ void main() {
                     'amount': 25,
                     'status': 'pending',
                     'payment_status': 'unpaid',
+                    'deal_method': 'delivery',
                   }
                 : [];
           } else {
@@ -77,6 +78,21 @@ void main() {
     addTearDown(client.dispose);
     await expectLater(
       PaymentService(client: client).createDeliveryPaymentUrl('delivery-id'),
+      throwsA(isA<PaymentException>()),
+    );
+    expect(billCalls, 0);
+  });
+
+  test('meetup order cannot create an online payment bill', () async {
+    var billCalls = 0;
+    final client = await clientFor((request) async {
+      if (request.url.path.contains('/functions/')) billCalls++;
+      return _json(request, {'deal_method': 'meetup'});
+    });
+    addTearDown(client.dispose);
+    await expectLater(
+      PaymentService(client: client)
+          .createPaymentUrl(bookingId: 'market:qa-order', fare: 10),
       throwsA(isA<PaymentException>()),
     );
     expect(billCalls, 0);

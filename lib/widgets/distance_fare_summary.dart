@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/fare_service.dart';
+import 'adaptive_amount_row.dart';
 import 'khidma_design.dart';
 
 class DistanceFareSummary extends StatelessWidget {
@@ -21,27 +22,17 @@ class DistanceFareSummary extends StatelessWidget {
         color: KhidmaColors.softGreen,
         borderRadius: KhidmaLayout.cardRadius,
       ),
-      child: Row(
-        children: [
-          const Icon(Icons.route_rounded, color: KhidmaColors.primary),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              'Distance: ${distanceKm.toStringAsFixed(1)} km${duration == null ? '' : ' · $duration'}',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: KhidmaColors.ink,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          Text(
-            'RM ${fare.toStringAsFixed(2)}',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: KhidmaColors.primary,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-        ],
+      child: AdaptiveAmountRow(
+        leading: const Icon(Icons.route_rounded, color: KhidmaColors.primary),
+        label:
+            'Distance: ${distanceKm.toStringAsFixed(1)} km${duration == null ? '' : ' · $duration'}',
+        amount: 'RM ${fare.toStringAsFixed(2)}',
+        labelStyle: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(color: KhidmaColors.ink, fontWeight: FontWeight.w700),
+        amountStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
+          color: KhidmaColors.primary,
+          fontWeight: FontWeight.w900,
+        ),
       ),
     );
   }

@@ -6,6 +6,7 @@ import '../models/marketplace_listing.dart';
 import '../models/marketplace_order.dart';
 import '../services/marketplace_service.dart';
 import '../services/payment_service.dart';
+import '../widgets/meetup_payment_notice.dart';
 import '../services/profile_service.dart';
 import '../widgets/khidma_design.dart';
 import '../widgets/marketplace_like_control.dart';
@@ -84,6 +85,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
 
   Future<void> _buyInPerson(MarketplaceListing listing) async {
     if (_isBusy || listing.status != 'available') return;
+    final meetup = listing.dealMethod == 'meetup';
     setState(() => _isBusy = true);
     try {
       final total =
@@ -92,9 +94,11 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Confirm purchase'),
+          title: Text(meetup ? 'Confirm Meetup Order' : 'Confirm purchase'),
           content: Text(
-            'Total: RM ${total.toStringAsFixed(2)}. Arrange payment and collection with the seller.',
+            meetup
+                ? 'Total: RM ${total.toStringAsFixed(2)}. Pay directly to the seller. Online payment is not available for meetup orders. Arrange payment directly with the seller.'
+                : 'Total: RM ${total.toStringAsFixed(2)}. Arrange payment and collection with the seller.',
           ),
           actions: [
             TextButton(
@@ -103,19 +107,24 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Confirm'),
+              child: Text(meetup ? 'Confirm Meetup Order' : 'Confirm'),
             ),
           ],
         ),
       );
       if (confirmed != true || !mounted) return;
-      final orderId = await AppOverlay.run('Preparing purchase...', () async {
-        return _marketplaceService.confirmPurchase(listing.id, total);
-      });
+      final orderId = await AppOverlay.run(
+        meetup ? 'Confirming meetup order...' : 'Preparing purchase...',
+        () async {
+          return _marketplaceService.confirmPurchase(listing.id, total);
+        },
+      );
       if (!mounted) return;
       await AppOverlay.success(
-        'Purchase request ready',
-        'Arrange collection and payment with the seller.',
+        meetup ? 'Meetup order confirmed' : 'Purchase request ready',
+        meetup
+            ? 'Arrange payment directly with the seller. This order remains unpaid until payment is confirmed.'
+            : 'Arrange collection and payment with the seller.',
       );
       if (!mounted) return;
       Navigator.push(
@@ -485,7 +494,17 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                           profileService: _profileService,
                         ),
                       ] else ...[
-                        _DealMethodInfo(listing: listing),
+                        if (listing.dealMethod == 'meetup') ...[
+                          const MeetupPaymentNotice(),
+                          if (listing.meetupInfo?.isNotEmpty ?? false) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              listing.meetupInfo!,
+                              style: TextStyle(color: KhidmaColors.mutedInk),
+                            ),
+                          ],
+                        ] else
+                          _DealMethodInfo(listing: listing),
                         const SizedBox(height: 12),
                         SizedBox(
                           width: double.infinity,
@@ -505,10 +524,16 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                           SizedBox(
                             width: double.infinity,
                             child: FilledButton.icon(
-                              icon: const Icon(Icons.payment),
+                              icon: Icon(
+                                listing.dealMethod == 'meetup'
+                                    ? Icons.handshake_outlined
+                                    : Icons.payment,
+                              ),
                               label: Text(
                                 listing.dealMethod == 'delivery'
                                     ? 'Buy with Delivery'
+                                    : listing.dealMethod == 'meetup'
+                                    ? 'Confirm Meetup Order'
                                     : 'Buy Now',
                               ),
                               onPressed: _isBusy

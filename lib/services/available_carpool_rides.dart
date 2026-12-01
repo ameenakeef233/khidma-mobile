@@ -7,6 +7,7 @@ import '../models/carpool_ride.dart';
 Stream<List<CarpoolRide>> availableCarpoolRides(
   Stream<List<CarpoolRide>> source, {
   DateTime Function()? clock,
+  String? excludeDriverId,
 }) {
   final now = clock ?? DateTime.now;
   late StreamController<List<CarpoolRide>> controller;
@@ -19,7 +20,7 @@ Stream<List<CarpoolRide>> availableCarpoolRides(
     if (latest == null || controller.isClosed || controller.isPaused) return;
     final time = now();
     final available = latest!
-        .where((ride) => ride.status == 'open' && ride.seatsRemaining > 0 && ride.departureAt.isAfter(time))
+        .where((ride) => ride.driverId != excludeDriverId && ride.canJoin(time))
         .toList();
     controller.add(available);
     if (available.isNotEmpty) {

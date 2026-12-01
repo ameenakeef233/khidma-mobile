@@ -21,12 +21,14 @@ class ChatThread extends StatefulWidget {
     required this.stream,
     required this.onSendText,
     required this.onSendImage,
+    this.notice,
   });
 
   final String title;
   final Stream<List<ChatItem>> stream;
   final Future<void> Function(String text) onSendText;
   final Future<void> Function(File file) onSendImage;
+  final Widget? notice;
 
   @override
   State<ChatThread> createState() => _ChatThreadState();
@@ -116,12 +118,22 @@ class _ChatThreadState extends State<ChatThread> {
       appBar: AppBar(title: Text(widget.title)),
       body: Column(
         children: [
+          if (widget.notice != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: widget.notice!,
+            ),
           Expanded(
             child: StreamBuilder<List<ChatItem>>(
               stream: widget.stream,
               builder: (context, snap) {
-                if (snap.hasError || snap.connectionState == ConnectionState.done) {
-                  return const Center(child: Text('Unable to load messages. Reopen this chat to reconnect.'));
+                if (snap.hasError ||
+                    snap.connectionState == ConnectionState.done) {
+                  return const Center(
+                    child: Text(
+                      'Unable to load messages. Reopen this chat to reconnect.',
+                    ),
+                  );
                 }
                 if (!snap.hasData) {
                   return const Center(child: CircularProgressIndicator());
@@ -228,8 +240,9 @@ class _Bubble extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
-        mainAxisAlignment:
-            mine ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: mine
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (!mine) ...[
@@ -271,10 +284,12 @@ class _Bubble extends StatelessWidget {
                         item.imageUrl!,
                         height: 180,
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => const SizedBox(
-                          height: 100, width: 180,
-                          child: Center(child: Text('Image unavailable')),
-                        ),
+                        errorBuilder: (context, error, stackTrace) =>
+                            const SizedBox(
+                              height: 100,
+                              width: 180,
+                              child: Center(child: Text('Image unavailable')),
+                            ),
                         loadingBuilder: (c, child, p) => p == null
                             ? child
                             : const SizedBox(

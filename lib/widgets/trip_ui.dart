@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/carpool_ride.dart';
+import 'adaptive_amount_row.dart';
 import 'khidma_design.dart';
 
 const kBlue = Color(0xFF2F6BFF);
@@ -256,27 +257,34 @@ class CarpoolRideCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: PersonChip(userId: ride.driverId, subtitle: 'Driver'),
+                    flex: 3,
+                    child: PersonChip(
+                      userId: ride.driverId,
+                      subtitle: 'Driver',
+                    ),
                   ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        'RM ${ride.pricePerSeat.toStringAsFixed(2)}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 17,
-                          color: KhidmaColors.ink,
+                  Flexible(
+                    flex: 2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          'RM ${ride.pricePerSeat.toStringAsFixed(2)}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 17,
+                            color: KhidmaColors.ink,
+                          ),
                         ),
-                      ),
-                      Text(
-                        'per seat',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: KhidmaColors.mutedInk,
+                        Text(
+                          'per seat',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: KhidmaColors.mutedInk,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -443,30 +451,23 @@ class TripCardShell extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration:
-                        BoxDecoration(color: color, shape: BoxShape.circle),
+              AdaptiveAmountRow(
+                leading: Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 16,
-                        color: KhidmaColors.ink,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    'RM ${fare.toStringAsFixed(2)}',
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ],
+                ),
+                label: title,
+                amount: 'RM ${fare.toStringAsFixed(2)}',
+                labelStyle: const TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 16,
+                  color: KhidmaColors.ink,
+                ),
+                amountStyle: const TextStyle(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 12),
               TripStepper(status: status),
@@ -476,14 +477,8 @@ class TripCardShell extends StatelessWidget {
               ],
               const SizedBox(height: 14),
               RouteBlock(pickup: pickup, destination: destination),
-              if (extra != null) ...[
-                const SizedBox(height: 12),
-                extra!,
-              ],
-              if (actions != null) ...[
-                const SizedBox(height: 14),
-                actions!,
-              ],
+              if (extra != null) ...[const SizedBox(height: 12), extra!],
+              if (actions != null) ...[const SizedBox(height: 14), actions!],
             ],
           ),
         ),

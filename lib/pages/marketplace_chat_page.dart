@@ -1,9 +1,10 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 
 import '../services/marketplace_chat_service.dart';
+import '../services/marketplace_service.dart';
+import '../models/marketplace_order.dart';
 import '../widgets/chat_thread.dart';
+import '../widgets/meetup_payment_notice.dart';
 
 class MarketplaceChatPage extends StatefulWidget {
   const MarketplaceChatPage({
@@ -21,6 +22,9 @@ class MarketplaceChatPage extends StatefulWidget {
 
 class _MarketplaceChatPageState extends State<MarketplaceChatPage> {
   final _chatService = MarketplaceChatService();
+  late final Future<MarketplaceOrder> _order = MarketplaceService().getOrder(
+    widget.orderId,
+  );
 
   late final Stream<List<ChatItem>> _stream = _chatService
       .watchMessages(widget.orderId)
@@ -38,11 +42,17 @@ class _MarketplaceChatPageState extends State<MarketplaceChatPage> {
 
   @override
   Widget build(BuildContext context) {
-    return ChatThread(
-      title: 'Chat with ${widget.otherPartyName}',
-      stream: _stream,
-      onSendText: (text) => _chatService.sendText(widget.orderId, text),
-      onSendImage: (file) => _chatService.sendImage(widget.orderId, file),
+    return FutureBuilder<MarketplaceOrder>(
+      future: _order,
+      builder: (context, snapshot) => ChatThread(
+        title: 'Chat with ${widget.otherPartyName}',
+        stream: _stream,
+        notice: snapshot.data?.dealMethod == 'meetup'
+            ? const MeetupPaymentNotice()
+            : null,
+        onSendText: (text) => _chatService.sendText(widget.orderId, text),
+        onSendImage: (file) => _chatService.sendImage(widget.orderId, file),
+      ),
     );
   }
 }

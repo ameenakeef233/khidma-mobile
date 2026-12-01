@@ -1,5 +1,11 @@
 # Current continuation checkpoint — 2026-11-29
 
+## Manual acceptance task — 2026-12-01
+
+Implementing only the four post-Phase-3 user reports. Source fixes and focused regressions are in progress; full Flutter suite passed 100, analyzer has 0 errors, iOS build passed, both original simulator scripts launched current source. The exact evidence and unverified UI interactions are in `MANUAL_ACCEPTANCE_2026-12-01.md`. Native Simulator UI control is blocked by `cgWindowNotFound`; user has been asked to bring windows to foreground. Hosted read-only QA counts/order state were checked; no hosted mutation. `create-payment` meetup server guard is staged locally and requires separate deployment approval.
+
+Exact next action: retest Simulator UI access, complete available tap-based checks, review diff, rerun final regression if code changes, commit the mobile batch, and request one approval for the single Edge Function deployment. Do not claim hosted meetup rejection until deployment and safe probe pass.
+
 ## Phase 3 final stopping point — 2026-11-30
 
 The bounded independently executable matrix and final regression are complete. The authoritative evidence and FYP checklist are in `FINAL_REPORT.md`. Mobile QA documentation is being committed; admin code fix `999e746` is already committed. No functional development or general audit should resume. The only external evidence dependency is a safely isolated valid signed ToyyibPay success/replay test using `TOYYIBPAY_SECRET_KEY` without disclosure or real transactions. Until then, do not claim successful online payment runtime verification. No new backend deployment is authorized.

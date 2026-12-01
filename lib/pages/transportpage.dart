@@ -1809,12 +1809,20 @@ class _CarpoolMode extends StatefulWidget {
 class _CarpoolModeState extends State<_CarpoolMode> {
   final _carpoolService = CarpoolService();
   final _authService = AuthService();
+  late Stream<List<CarpoolRide>> _availableRides;
+  late Stream<List<CarpoolRide>> _ownedRides;
+  late final Stream<List<CarpoolBooking>> _myBookings;
+  final Map<String, Stream<CarpoolRide?>> _bookedRides = {};
+  Timer? _historyTick;
   bool _isDriver = false;
   bool _roleLoaded = false;
 
   @override
   void initState() {
     super.initState();
+    _availableRides = _carpoolService.watchAvailableRides();
+    _ownedRides = _carpoolService.watchMyRidesAsDriver();
+    _myBookings = _carpoolService.watchMyBookingsAsRider();
     _loadRole();
   }
 
@@ -1825,29 +1833,28 @@ class _CarpoolModeState extends State<_CarpoolMode> {
         _isDriver = role == 2;
         _roleLoaded = true;
       });
+      if (role == 2) {
+        _historyTick = Timer.periodic(const Duration(minutes: 1), (_) {
+          if (mounted) setState(() {});
+        });
+      }
     }
   }
 
-  String _formatDateTime(DateTime dt) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mac',
-      'Apr',
-      'Mei',
-      'Jun',
-      'Jul',
-      'Ogo',
-      'Sep',
-      'Okt',
-      'Nov',
-      'Dis',
-    ];
-    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-    final period = dt.hour >= 12 ? 'PM' : 'AM';
-    final minute = dt.minute.toString().padLeft(2, '0');
-    return '${dt.day} ${months[dt.month - 1]} · $hour12:$minute $period';
+  @override
+  void dispose() {
+    _historyTick?.cancel();
+    super.dispose();
   }
+
+  Widget _rideCard(CarpoolRide ride) => CarpoolRideCard(
+    key: ValueKey(ride.id),
+    ride: ride,
+    onTap: () => Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => CarpoolRideDetailPage(rideId: ride.id)),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -1859,7 +1866,7 @@ class _CarpoolModeState extends State<_CarpoolMode> {
       children: [
         Row(
           children: [
-            Expanded(child: SectionHeader(title: _isDriver ? 'My rides' : 'Available rides')),
+            const Expanded(child: SectionHeader(title: 'Available rides')),
             if (_isDriver)
               TextButton.icon(
                 onPressed: () async {
@@ -1876,28 +1883,40 @@ class _CarpoolModeState extends State<_CarpoolMode> {
           ],
         ),
         const SizedBox(height: 6),
-        Text(_isDriver ? 'Manage your posted rides and view their history.' : 'Find a seat with students heading your way.'),
+        const Text('Find a seat with students heading your way.'),
         const SizedBox(height: 16),
         if (!_isDriver)
           StreamBuilder<List<CarpoolBooking>>(
-            stream: _carpoolService.watchMyBookingsAsRider(),
+            stream: _myBookings,
             builder: (context, snapshot) => Column(
               children: [
                 for (final booking in snapshot.data ?? <CarpoolBooking>[])
                   if (booking.status == 'accepted')
                     StreamBuilder<CarpoolRide?>(
-                      stream: _carpoolService.watchRide(booking.rideId),
+                      stream: _bookedRides.putIfAbsent(
+                        booking.rideId,
+                        () => _carpoolService.watchRide(booking.rideId),
+                      ),
                       builder: (context, rideSnapshot) {
                         final ride = rideSnapshot.data;
-                        if (ride == null || ride.isFinished) return const SizedBox.shrink();
+                        if (ride == null || ride.isFinished)
+                          return const SizedBox.shrink();
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Your journey', style: TextStyle(fontWeight: FontWeight.w700)),
+                            const Text(
+                              'Your journey',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
                             CarpoolRideCard(
                               ride: ride,
-                              onTap: () => Navigator.push(context, MaterialPageRoute(
-                                builder: (_) => CarpoolRideDetailPage(rideId: ride.id))),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      CarpoolRideDetailPage(rideId: ride.id),
+                                ),
+                              ),
                             ),
                           ],
                         );
@@ -1907,39 +1926,84 @@ class _CarpoolModeState extends State<_CarpoolMode> {
             ),
           ),
         StreamBuilder<List<CarpoolRide>>(
-          stream: _isDriver
-              ? _carpoolService.watchMyRidesAsDriver()
-              : _carpoolService.watchAvailableRides(),
+          stream: _availableRides,
           builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return TextButton(
+                onPressed: () => setState(
+                  () => _availableRides = _carpoolService.watchAvailableRides(),
+                ),
+                child: const Text('Unable to load rides. Retry'),
+              );
+            }
             if (!snapshot.hasData) {
               return const Center(child: CircularProgressIndicator());
             }
             final rides = snapshot.data!;
             if (rides.isEmpty) {
               return Text(
-                _isDriver
-                    ? 'You have not posted any rides yet.'
-                    : 'No rides are available right now.',
+                'No rides are available right now.',
                 style: TextStyle(color: KhidmaColors.mutedInk),
               );
             }
-            return Column(
-              children: rides
-                  .map(
-                    (ride) => CarpoolRideCard(
-                      ride: ride,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => CarpoolRideDetailPage(rideId: ride.id),
-                        ),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            );
+            return Column(children: rides.map(_rideCard).toList());
           },
         ),
+        if (_isDriver) ...[
+          const SizedBox(height: 24),
+          const SectionHeader(title: 'My Carpool Rides'),
+          const SizedBox(height: 6),
+          const Text('Manage your rides and view their history.'),
+          const SizedBox(height: 16),
+          StreamBuilder<List<CarpoolRide>>(
+            stream: _ownedRides,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return TextButton(
+                  onPressed: () => setState(
+                    () => _ownedRides = _carpoolService.watchMyRidesAsDriver(),
+                  ),
+                  child: const Text('Unable to load your rides. Retry'),
+                );
+              }
+              if (!snapshot.hasData)
+                return const Center(child: CircularProgressIndicator());
+              final now = DateTime.now();
+              final active = snapshot.data!
+                  .where((r) => r.isManageable(now))
+                  .toList();
+              final history = snapshot.data!
+                  .where((r) => !r.isManageable(now))
+                  .toList();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Active',
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 8),
+                  if (active.isEmpty)
+                    const Text('No active carpool rides.')
+                  else
+                    ...active.map(_rideCard),
+                  const SizedBox(height: 16),
+                  Text(
+                    'History',
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 8),
+                  if (history.isEmpty)
+                    const Text('No past carpool rides.')
+                  else
+                    ...history.map(_rideCard),
+                ],
+              );
+            },
+          ),
+        ],
       ],
     );
   }

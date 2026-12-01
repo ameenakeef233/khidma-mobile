@@ -12,6 +12,7 @@ import '../pages/notifications_page.dart';
 import '../services/marketplace_service.dart';
 import '../services/notification_service.dart';
 import '../widgets/active_trip_card.dart';
+import '../widgets/active_service_cards.dart';
 import '../widgets/driver_active_job_card.dart';
 import '../widgets/high_traffic_destinations_section.dart';
 import '../widgets/khidma_design.dart';
@@ -72,6 +73,8 @@ class _HomePageState extends State<HomePage> {
             const SizedBox(height: 18),
             const DriverActiveJobSection(),
             const ActiveTripSection(),
+            const ActiveDeliverySection(),
+            const ActiveCarpoolSection(),
             _Hero(onTap: () => _tab(1)),
             const SizedBox(height: 20),
             GridView.count(

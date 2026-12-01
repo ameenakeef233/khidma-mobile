@@ -5,6 +5,7 @@ import '../models/route_result.dart';
 import '../models/selected_location.dart';
 import '../services/delivery_service.dart';
 import '../services/delivery_fare_service.dart';
+import '../widgets/adaptive_amount_row.dart';
 import '../services/routes_service.dart';
 import '../widgets/khidma_design.dart';
 import '../widgets/location_autocomplete_field.dart';
@@ -519,25 +520,18 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
   Widget _receiptRow(String label, String value, {bool bold = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: bold ? KhidmaColors.ink : KhidmaColors.mutedInk,
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
-            ),
-          ),
-          const Spacer(),
-          Text(
-            value,
-            style: TextStyle(
-              fontWeight: bold ? FontWeight.w900 : FontWeight.w700,
-              fontSize: bold ? 20 : 14.5,
-              color: KhidmaColors.ink,
-            ),
-          ),
-        ],
+      child: AdaptiveAmountRow(
+        label: label,
+        amount: value,
+        labelStyle: TextStyle(
+          color: bold ? KhidmaColors.ink : KhidmaColors.mutedInk,
+          fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+        ),
+        amountStyle: TextStyle(
+          fontWeight: bold ? FontWeight.w900 : FontWeight.w700,
+          fontSize: bold ? 20 : 14.5,
+          color: KhidmaColors.ink,
+        ),
       ),
     );
   }

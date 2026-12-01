@@ -1,5 +1,9 @@
 # Functional test matrix
 
+## Scoped acceptance addendum — 2026-12-01
+
+The four post-closure acceptance cases, test levels, direct screenshots, hosted read-only results, and outstanding simulator/Edge verification are recorded in `MANUAL_ACCEPTANCE_2026-12-01.md`. This addendum supersedes no Phase 3 historical result. Do not mark the new carpool/meetup UI journeys as direct passes until simulator interaction succeeds; do not mark hosted meetup payment rejection as a pass until the single-function deployment is separately approved and probed safely.
+
 ## Final bounded matrix — 2026-11-30
 
 The authoritative Phase 3 journey table, hosted record identifiers, evidence level, and limitations are in `FINAL_REPORT.md`. Direct simulator/hosted passes: solo, carpool, parcel delivery, Marketplace listing/meetup order, two-way seller/buyer chat and inbox, moving driver marker/ETA, controlled SOS/admin, and over-balance form rejection. Automated/isolated passes: Flutter 93, Laravel 51/426, Marketplace quote/four races, withdrawal sequential/concurrent, current-source iOS build. Hosted negative payment probes passed (401/405/409). Valid signed callback success/replay and fresh registration/driver approval are not marked as runtime passes. Historical rows below are retained for traceability and superseded where they say deployment was pending.

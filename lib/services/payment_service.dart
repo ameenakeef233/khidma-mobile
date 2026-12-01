@@ -142,6 +142,23 @@ class PaymentService {
       throw const PaymentException('Invalid payment details.');
     }
     try {
+      if (bookingId.startsWith('market:')) {
+        final buyerId = _client.auth.currentUser?.id;
+        if (buyerId == null) {
+          throw const PaymentException('Please log in again.');
+        }
+        final order = await _client
+            .from('marketplace_orders')
+            .select('deal_method')
+            .eq('id', bookingId.substring('market:'.length))
+            .eq('buyer_id', buyerId)
+            .maybeSingle();
+        if (order == null || order['deal_method'] == 'meetup') {
+          throw const PaymentException(
+            'Online payment is not available for meetup orders.',
+          );
+        }
+      }
       final response = await _client.functions.invoke(
         'create-payment',
         body: {'bookingId': bookingId, 'fare': fare},
@@ -154,6 +171,8 @@ class PaymentService {
       return url;
     } on FunctionException catch (error) {
       throw PaymentException(error.reasonPhrase ?? 'Payment error.');
+    } on PostgrestException catch (error) {
+      throw PaymentException(error.message);
     }
   }
 }

@@ -10,6 +10,7 @@ import '../services/carpool_service.dart';
 import '../services/delivery_service.dart';
 import '../services/marketplace_service.dart';
 import '../widgets/khidma_design.dart';
+import '../widgets/meetup_payment_notice.dart';
 import '../widgets/trip_ui.dart' show fmtDateTime;
 import 'booking_detail_page.dart';
 import 'carpool_ride_detail_page.dart';
@@ -384,6 +385,7 @@ class _OrderCardState extends State<_OrderCard> {
           statusColor: _statusColor(payment),
           price: 'RM ${amount.toStringAsFixed(2)}',
           meta: metaParts.join(' · '),
+          notice: deal == 'meetup' ? const MeetupPaymentNotice() : null,
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(
@@ -502,6 +504,7 @@ class _ActivityCard extends StatelessWidget {
     this.meta,
     this.statusLabel,
     this.statusColor,
+    this.notice,
     this.onTap,
   });
 
@@ -517,6 +520,7 @@ class _ActivityCard extends StatelessWidget {
   final String? meta;
   final String? statusLabel;
   final Color? statusColor;
+  final Widget? notice;
   final VoidCallback? onTap;
 
   Widget _dot(Color c) => Container(
@@ -557,7 +561,10 @@ class _ActivityCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Atas: status + harga
-              Row(
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 12,
+                runSpacing: 8,
                 children: [
                   if (statusLabel != null)
                     Container(
@@ -578,7 +585,6 @@ class _ActivityCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                  const Spacer(),
                   if (price != null)
                     Text(
                       price!,
@@ -670,6 +676,7 @@ class _ActivityCard extends StatelessWidget {
                   style: TextStyle(color: KhidmaColors.mutedInk, fontSize: 12),
                 ),
               ],
+              if (notice != null) ...[const SizedBox(height: 10), notice!],
             ],
           ),
         ),

@@ -1,5 +1,9 @@
 # Current execution checkpoint — 2026-11-29
 
+## Scoped manual acceptance follow-up — 2026-12-01
+
+The four new reports are being addressed without reopening the Phase 3 audit. Carpool filtering/driver management, Home delivery/carpool summaries, meetup direct-payment guidance and guards, and adaptive monetary rows are implemented locally. Flutter 100 tests, current-source dual simulator launches, and iOS build pass. Hosted read-only state and Home delivery screenshots are recorded in `MANUAL_ACCEPTANCE_2026-12-01.md`. Simulator tap-based checks remain blocked by `cgWindowNotFound`; the staged meetup Edge guard is not deployed pending separate approval.
+
 ## Final Phase 3 outcome — 2026-11-30
 
 The frozen core demonstration matrix is completed to the extent safely executable. Two-user solo, carpool, delivery, Marketplace/chat, live GPS, controlled SOS/admin, hosted DB checks, final Flutter/Laravel/SQL/concurrency/build regressions and local commits are recorded in `FINAL_REPORT.md`. Payment negative/runtime guards passed; valid signed success/replay remains an external test limitation. Stop functional expansion. Historical checkpoints below are superseded by this section.

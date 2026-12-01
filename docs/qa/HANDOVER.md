@@ -1,5 +1,13 @@
 # Current continuation checkpoint — 2026-11-29
 
+## Manual acceptance fixes checkpoint — 2026-12-01
+
+Scope is limited to the four newly reported acceptance issues. In-progress mobile changes: carpool discovery now filters all roles through status, seats, departure and owner ID; driver-owned rides appear under My Carpool Rides Active/History; Home watches delivery and joined carpool bookings with shared trip cards; meetup checkout/order surfaces show direct seller payment and the client blocks bill creation; a server guard is staged in `create-payment` source but is **not deployed**; monetary summary rows adapt to narrow width. Existing records and hosted code have not been modified in this task.
+
+Targeted tests pass; full Flutter suite passes 100/100 (`/private/tmp/khidma_acceptance_flutter_test_final.log`). Analyzer has 0 errors and 71 warning/info diagnostics (`/private/tmp/khidma_acceptance_analyze_final.log`); no new warnings in the added components. Original `./run_driver.sh` and `./run_user.sh` rebuilt/launched current source in separate persistent sessions (98243/67354). Current-source screenshots are in `docs/qa/screenshots/`; Home delivery summaries visibly matched hosted QA states. Native UI control returns `cgWindowNotFound`, so tap-based acceptance cases are not yet verified. Read-only hosted query confirmed 4 open but expired carpool rides, 2 completed, 5 cancelled; 5 accepted and 1 finding delivery; 1 meetup Marketplace order. Existing unrelated rows were untouched.
+
+Exact next action: finish responsive widget regression and source review, attempt simulator UI control again, run final build/tests, document direct vs unverified runtime cases, and commit the verified local batch. A separate approval is required to deploy the staged `create-payment` meetup rejection; do not claim hosted backend rejection until deployed.
+
 ## Final Phase 3 handover — 2026-11-30
 
 The independently executable frozen core journey matrix is complete. `FINAL_REPORT.md` is the authoritative closure report, including actual simulator/hosted evidence, final regression, FYP checklist, and explicit unverified cases. Admin code fixes are committed at `999e746`; mobile Phase 3 documentation is committed in the final local QA commit (inspect `git log -1`). Both remote tracking branches were fetched and had no new changes. No new backend deployment, real payment/payout, emergency call, destructive operation, push, or merge was done in Phase 3.

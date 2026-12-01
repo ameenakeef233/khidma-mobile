@@ -73,7 +73,8 @@ async function expectedFare(ctx: any, bookingId: string): Promise<number | null>
       .single();
     const delivery = data?.delivery_requests;
     const total = Number(data?.amount) + (delivery ? Number(delivery.fare) : 0);
-    if (error || !data || data.status !== "pending" || data.payment_status !== "unpaid" ||
+    if (error || !data || data.deal_method === "meetup" ||
+        data.status !== "pending" || data.payment_status !== "unpaid" ||
         (delivery && (delivery.payment_status !== "unpaid" ||
           ["cancelled", "rejected"].includes(delivery.status))) ||
         !finitePositive(total)) return null;

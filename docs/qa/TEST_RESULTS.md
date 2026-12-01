@@ -1,5 +1,9 @@
 # Test results — current session
 
+## Manual acceptance run — 2026-12-01
+
+The scoped acceptance results and evidence levels are in `MANUAL_ACCEPTANCE_2026-12-01.md`. Full Flutter suite: 100 passed. Analyzer: 0 errors, 71 warning/info diagnostics. iOS simulator build passed; original driver/user scripts rebuilt and launched the modified source. Current-source Home delivery summaries visibly matched read-only hosted QA rows. Carpool discovery/driver management, checkout, and lifecycle taps were not directly exercised because Simulator UI automation returned `cgWindowNotFound`; related local regressions passed. Hosted meetup order remained pending/unpaid. The meetup server guard is local source only and requires a separate Edge deployment approval.
+
 ## Authoritative Phase 3 final regression — 2026-11-30
 
 - Flutter: 93 tests passed (`/private/tmp/khidma-phase3-flutter-test.log`). Analyzer: 0 errors, 70 warning/info diagnostics (`/private/tmp/khidma-phase3-analyze.log`). Current-source iOS simulator build passed (`/private/tmp/khidma-phase3-ios-build.log`).

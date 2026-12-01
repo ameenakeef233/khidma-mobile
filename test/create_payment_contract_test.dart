@@ -16,6 +16,7 @@ void main() {
       expect(source, contains('sameCents(fare, expected)'));
       expect(source, contains('{ status: 409 }'));
       expect(source, contains('Math.round(left * 100)'));
+      expect(source, contains('data.deal_method === "meetup"'));
     },
   );
 }

@@ -1,5 +1,9 @@
 # KHIDMA Phase 3 final verification report
 
+## Post-closure manual acceptance addendum — 2026-12-01
+
+The user reported four new acceptance issues after this Phase 3 report. Their scoped implementation, direct evidence, and outstanding verification are in `MANUAL_ACCEPTANCE_2026-12-01.md`. The prior Phase 3 closure statements below are historical and do not certify the newly changed screens or the staged meetup payment Edge guard. The acceptance batch is not a hosted deployment; `create-payment` needs separate approval before its new meetup rule is live.
+
 Date: 2026-11-30. Scope: the frozen FYP core journey matrix. Phase 1 and Phase 2 were completed at their documented stopping points; this report records the bounded Phase 3 evidence. Existing unrelated hosted records were preserved. No real payment, payout, emergency call, or new hosted deployment was performed in Phase 3.
 
 ## Result and readiness

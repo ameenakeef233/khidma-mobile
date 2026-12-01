@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../models/delivery_request.dart';
 import '../services/delivery_service.dart';
 import '../services/delivery_fare_service.dart';
+import 'adaptive_amount_row.dart';
 import 'khidma_design.dart';
 import 'app_overlay.dart';
 
@@ -151,15 +152,14 @@ class _DeliveryFlowPanelState extends State<DeliveryFlowPanel> {
 
   Widget _row(String l, String v, {bool bold = false}) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 3),
-    child: Row(
-      children: [
-        Text(l, style: TextStyle(color: KhidmaColors.mutedInk)),
-        const Spacer(),
-        Text(v,
-            style: TextStyle(
-                fontWeight: bold ? FontWeight.w900 : FontWeight.w700,
-                fontSize: bold ? 17 : 14)),
-      ],
+    child: AdaptiveAmountRow(
+      label: l,
+      amount: v,
+      labelStyle: TextStyle(color: KhidmaColors.mutedInk),
+      amountStyle: TextStyle(
+        fontWeight: bold ? FontWeight.w900 : FontWeight.w700,
+        fontSize: bold ? 17 : 14,
+      ),
     ),
   );
 

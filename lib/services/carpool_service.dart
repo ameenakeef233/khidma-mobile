@@ -51,9 +51,9 @@ class CarpoolService {
       _client
           .from('carpool_rides')
           .stream(primaryKey: ['id'])
-          .eq('status', 'open')
           .order('departure_at')
           .map((rows) => rows.map(CarpoolRide.fromMap).toList()),
+      excludeDriverId: _client.auth.currentUser?.id,
     );
   }
 
