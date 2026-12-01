@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -11,9 +13,7 @@ import '../pages/my_activity_page.dart';
 import '../pages/notifications_page.dart';
 import '../services/marketplace_service.dart';
 import '../services/notification_service.dart';
-import '../widgets/active_trip_card.dart';
-import '../widgets/active_service_cards.dart';
-import '../widgets/driver_active_job_card.dart';
+import '../widgets/home_active_dashboard.dart';
 import '../widgets/high_traffic_destinations_section.dart';
 import '../widgets/khidma_design.dart';
 
@@ -29,11 +29,32 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _role = 1;
   String? _avatarUrl;
+  String? _sessionUserId;
+  StreamSubscription<AuthState>? _authSubscription;
 
   @override
   void initState() {
     super.initState();
+    _sessionUserId = Supabase.instance.client.auth.currentUser?.id;
+    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((
+      _,
+    ) {
+      final id = Supabase.instance.client.auth.currentUser?.id;
+      if (id == _sessionUserId || !mounted) return;
+      setState(() {
+        _sessionUserId = id;
+        _role = 1;
+        _avatarUrl = null;
+      });
+      _load();
+    });
     _load();
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -45,7 +66,8 @@ class _HomePageState extends State<HomePage> {
           .select('role, avatar_url')
           .eq('id', id)
           .single();
-      if (!mounted) return;
+      if (!mounted || Supabase.instance.client.auth.currentUser?.id != id)
+        return;
       setState(() {
         _role = r['role'] as int? ?? 1;
         _avatarUrl = r['avatar_url'] as String?;
@@ -71,10 +93,12 @@ class _HomePageState extends State<HomePage> {
             const SizedBox(height: 18),
             _SearchPill(onTap: () => _tab(2)),
             const SizedBox(height: 18),
-            const DriverActiveJobSection(),
-            const ActiveTripSection(),
-            const ActiveDeliverySection(),
-            const ActiveCarpoolSection(),
+            if (_sessionUserId != null)
+              HomeActiveDashboard(
+                key: ValueKey(_sessionUserId),
+                userId: _sessionUserId!,
+                isDriver: _role == 2,
+              ),
             _Hero(onTap: () => _tab(1)),
             const SizedBox(height: 20),
             GridView.count(

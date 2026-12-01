@@ -15,6 +15,7 @@ import '../widgets/sos_button.dart';
 import 'edit_carpool_ride_page.dart';
 import '../widgets/trip_ui.dart';
 import '../widgets/driver_location_broadcaster.dart';
+import '../widgets/carpool_journey_confirmation.dart';
 
 class CarpoolRideDetailPage extends StatefulWidget {
   const CarpoolRideDetailPage({
@@ -45,30 +46,10 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
     if (_isBusy) return;
     setState(() => _isBusy = true);
     final starting = ride.canStart;
-    final action = starting ? 'Start' : 'Complete';
     try {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text('$action trip?'),
-          content: Text(
-            starting
-                ? 'Passengers can no longer join or leave once the trip starts.'
-                : 'Mark this journey and its confirmed passenger bookings as completed? Payment status will not change.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text('$action Trip'),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true || !mounted) return;
+      final confirmed = await confirmCarpoolJourneyChange(context,
+          starting: starting);
+      if (!confirmed || !mounted) return;
       await AppOverlay.run(
         starting ? 'Starting trip...' : 'Completing trip...',
         () => starting

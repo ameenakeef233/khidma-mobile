@@ -20,10 +20,32 @@ const activeDeliveryStatuses = {
   'pending_payment',
 };
 
-bool isActiveCarpoolBooking(CarpoolBooking booking, CarpoolRide? ride) =>
+bool isActiveCarpoolBooking(
+  CarpoolBooking booking,
+  CarpoolRide? ride, {
+  DateTime? now,
+}) =>
     booking.status == 'accepted' &&
     ride != null &&
-    !{'completed', 'cancelled', 'expired'}.contains(ride.status);
+    (ride.status == 'in_progress' ||
+        (ride.isPreStart && ride.departureAt.isAfter(now ?? DateTime.now())));
+
+String deliveryCategoryLabel(String value) => switch (value) {
+  'parcel' => 'Parcel',
+  'food' => 'Food',
+  'essentials' => 'Essentials',
+  _ => 'Other',
+};
+
+String deliveryProgressTitle(String status) => switch (status) {
+  'finding_driver' => 'Finding a runner...',
+  'accepted' => 'Runner assigned',
+  'purchased' => 'Items purchased',
+  'awaiting_approval' => 'Awaiting your approval',
+  'pending_payment' => 'Awaiting payment',
+  'in_progress' => 'Delivery in progress',
+  _ => 'Delivery',
+};
 
 class ActiveDeliverySection extends StatefulWidget {
   const ActiveDeliverySection({super.key, this.requests});
@@ -77,51 +99,57 @@ class _ActiveDeliverySectionState extends State<ActiveDeliverySection> {
             ),
             const SizedBox(height: 10),
             for (final request in active)
-              TripCardShell(
-                key: ValueKey(request.id),
-                title: request.status == 'finding_driver'
-                    ? 'Finding a runner...'
-                    : 'Runner assigned',
-                color: statusColorOf(request.status),
-                fare: request.fare,
-                status: request.status,
-                pickup: request.pickupName,
-                destination: request.destinationName,
-                personId: request.driverId,
-                personSubtitle: 'Your runner',
-                extra: Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    StatusChip(request.status),
-                    StatusChip(request.paymentStatus),
-                    Text(
-                      'Category: ${_category(request.category)}',
-                      style: TextStyle(color: KhidmaColors.mutedInk),
-                    ),
-                  ],
-                ),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => request.status == 'finding_driver'
-                        ? DeliveryFindingRunnerPage(requestId: request.id)
-                        : DeliveryDetailPage(requestId: request.id),
-                  ),
-                ),
-              ),
+              ActiveDeliveryCard(key: ValueKey(request.id), request: request),
           ],
         ),
       );
     },
   );
+}
 
-  String _category(String value) => switch (value) {
-    'parcel' => 'Parcel',
-    'food' => 'Food',
-    'essentials' => 'Essentials',
-    _ => 'Other',
-  };
+class ActiveDeliveryCard extends StatelessWidget {
+  const ActiveDeliveryCard({super.key, required this.request});
+  final DeliveryRequest request;
+
+  @override
+  Widget build(BuildContext context) {
+    void open() => Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => request.status == 'finding_driver'
+            ? DeliveryFindingRunnerPage(requestId: request.id)
+            : DeliveryDetailPage(requestId: request.id),
+      ),
+    );
+    return TripCardShell(
+      title: deliveryProgressTitle(request.status),
+      color: statusColorOf(request.status),
+      fare: request.fare,
+      status: request.status,
+      pickup: request.pickupName,
+      destination: request.destinationName,
+      personId: request.driverId,
+      personSubtitle: 'Your runner',
+      serviceIcon: Icons.delivery_dining_outlined,
+      serviceLabel: '${deliveryCategoryLabel(request.category)} delivery',
+      progressLabels: const ['Requested', 'Runner found', 'Delivering', 'Done'],
+      extra: Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        children: [
+          StatusChip(request.status),
+          StatusChip(request.paymentStatus),
+        ],
+      ),
+      onTap: open,
+      actions: OutlinedButton.icon(
+        onPressed: open,
+        icon: const Icon(Icons.route_outlined),
+        label: const Text('View / Track'),
+        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+      ),
+    );
+  }
 }
 
 class ActiveCarpoolSection extends StatefulWidget {
@@ -190,62 +218,67 @@ class _ActiveCarpoolSectionState extends State<ActiveCarpoolSection> {
                 final ride = rideSnapshot.data;
                 if (!isActiveCarpoolBooking(booking, ride))
                   return const SizedBox.shrink();
-                final status = ride!.status == 'in_progress'
-                    ? 'in_progress'
-                    : booking.status;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Active carpool',
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: KhidmaColors.ink,
-                            ),
-                      ),
-                      const SizedBox(height: 10),
-                      TripCardShell(
-                        title: ride.status == 'in_progress'
-                            ? 'Carpool in progress'
-                            : 'Carpool booked',
-                        color: statusColorOf(status),
-                        fare: ride.pricePerSeat * booking.seatsRequested,
-                        status: status,
-                        pickup: ride.pickupName,
-                        destination: ride.destinationName,
-                        personId: ride.driverId,
-                        personSubtitle: 'Your driver',
-                        extra: Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
-                          children: [
-                            StatusChip(booking.status),
-                            StatusChip(ride.status),
-                            StatusChip(booking.paymentStatus),
-                            Text(
-                              'Departure: ${fmtDateTime(ride.departureAt)}',
-                              style: TextStyle(color: KhidmaColors.mutedInk),
-                            ),
-                          ],
-                        ),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                CarpoolRideDetailPage(rideId: ride.id),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
+                return ActiveCarpoolBookingCard(booking: booking, ride: ride!);
               },
             ),
         ],
       );
     },
   );
+}
+
+class ActiveCarpoolBookingCard extends StatelessWidget {
+  const ActiveCarpoolBookingCard({
+    super.key,
+    required this.booking,
+    required this.ride,
+  });
+  final CarpoolBooking booking;
+  final CarpoolRide ride;
+
+  @override
+  Widget build(BuildContext context) {
+    void open() => Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => CarpoolRideDetailPage(rideId: ride.id)),
+    );
+    final status = ride.status == 'in_progress'
+        ? 'in_progress'
+        : booking.status;
+    return TripCardShell(
+      title: ride.status == 'in_progress'
+          ? 'Carpool in progress'
+          : 'Carpool booked',
+      color: statusColorOf(status),
+      fare: ride.pricePerSeat * booking.seatsRequested,
+      status: status,
+      pickup: ride.pickupName,
+      destination: ride.destinationName,
+      personId: ride.driverId,
+      personSubtitle: 'Your driver',
+      serviceIcon: Icons.groups_outlined,
+      serviceLabel: 'Carpool transportation',
+      progressLabels: const ['Booked', 'Seat confirmed', 'On trip', 'Done'],
+      extra: Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        children: [
+          StatusChip(booking.status),
+          StatusChip(ride.status),
+          StatusChip(booking.paymentStatus),
+          Text(
+            'Departure: ${fmtDateTime(ride.departureAt)}',
+            style: TextStyle(color: KhidmaColors.mutedInk),
+          ),
+        ],
+      ),
+      onTap: open,
+      actions: OutlinedButton.icon(
+        onPressed: open,
+        icon: const Icon(Icons.route_outlined),
+        label: const Text('View Booking'),
+        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+      ),
+    );
+  }
 }

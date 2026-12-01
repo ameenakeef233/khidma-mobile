@@ -1,5 +1,13 @@
 # Current continuation checkpoint — 2026-11-29
 
+## Unified Home dashboard work in progress — 2026-12-01
+
+The scoped outcome and evidence are in `UNIFIED_HOME_2026-12-01.md`. Both original simulator scripts built current source and remained live at final regression; the user simulator was relaunched once after shutdown. Final Flutter suite **108 passed**, analyzer **zero errors** (22 warnings, 56 info), and current-source iOS simulator build **passed**. Driver Home carpool Start/Complete/automatic removal/history and hosted `completed` state were verified on dedicated ride `5ba7e59b-af18-4781-9775-c00a49dd5e99`. User1 joined earlier ride `b0ad7f1d-0a84-468d-9bd8-ba7a4e72b6ea` with booking `bc2a228f-26b5-45fa-ba44-6da489872257`, but that ride expired between sessions and was preserved. Simulator form focus/capture and invalid user2/driver2 fixtures limited fresh two-user solo/delivery and carpool completion cases; those are **not** claimed as passed. Existing accepted delivery cards and mandatory shopping steps were verified directly. No hosted change was made; the staged prior `create-payment` source must not be deployed under this task. After the scoped local commit, stop work under this request.
+
+New user scope: centralize active customer bookings and assigned driver jobs across solo transport, carpool, and all delivery categories. Starting from clean mobile `86f3c51` and admin `999e746`. No hosted changes or deployments. `HomeActiveDashboard` now owns cached streams for customer solo/delivery/carpool and driver solo/delivery/carpool, filters by authenticated ownership, and renders `TripCardShell` consistently. Existing solo card/actions were exported; driver discovery was removed from Home (remains in driver hub); new delivery and carpool driver cards call existing protected services and keep shopping approval/receipt steps in detail. Role/account switching resets the dashboard key. Targeted dashboard, delivery lifecycle, and prior acceptance widget tests passed 18/18. Full suite/analyzer/build/simulator runtime and hosted verification remain pending for this new scope.
+
+This earlier implementation checkpoint is superseded by the scoped outcome above. The separate earlier `create-payment` deployment request has not been approved by this task; do not deploy it.
+
 ## Manual acceptance fixes checkpoint — 2026-12-01
 
 Local acceptance implementation and evidence are committed at mobile `0af16ec`; admin remains `999e746`. Both worktrees were clean immediately after that commit. Separate approval for deploying only `create-payment` was requested asynchronously. Simulator UI window access remains pending; no hosted change has been made in the acceptance task.

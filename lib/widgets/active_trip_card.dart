@@ -19,8 +19,8 @@ class ActiveTripSection extends StatefulWidget {
 }
 
 class _ActiveTripSectionState extends State<ActiveTripSection> {
-  late final Stream<List<TransportBooking>> _stream =
-      BookingService().watchMyBookingsAsRider();
+  late final Stream<List<TransportBooking>> _stream = BookingService()
+      .watchMyBookingsAsRider();
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +29,6 @@ class _ActiveTripSectionState extends State<ActiveTripSection> {
       builder: (context, snapshot) {
         final active = (snapshot.data ?? [])
             .where((b) => activeTransportStatuses.contains(b.status))
-            .take(1)
             .toList();
         if (active.isEmpty) return const SizedBox.shrink();
         return Padding(
@@ -45,7 +44,7 @@ class _ActiveTripSectionState extends State<ActiveTripSection> {
                 ),
               ),
               const SizedBox(height: 10),
-              ...active.map((b) => _PassengerTripCard(booking: b)),
+              ...active.map((b) => PassengerTripCard(booking: b)),
             ],
           ),
         );
@@ -78,7 +77,7 @@ class ActiveTripLockView extends StatelessWidget {
             style: TextStyle(color: KhidmaColors.mutedInk, height: 1.45),
           ),
           const SizedBox(height: 18),
-          _PassengerTripCard(booking: booking),
+          PassengerTripCard(booking: booking),
         ],
       ),
     );
@@ -117,8 +116,8 @@ class _TripOngoingNotice extends StatelessWidget {
   }
 }
 
-class _PassengerTripCard extends StatelessWidget {
-  const _PassengerTripCard({required this.booking});
+class PassengerTripCard extends StatelessWidget {
+  const PassengerTripCard({super.key, required this.booking});
   final TransportBooking booking;
 
   Future<void> _cancel(BuildContext context) async {
@@ -140,7 +139,7 @@ class _PassengerTripCard extends StatelessWidget {
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Ya, cancel'),
+            child: const Text('Yes, cancel'),
           ),
         ],
       ),
@@ -149,10 +148,14 @@ class _PassengerTripCard extends StatelessWidget {
     try {
       await BookingService().cancelBooking(booking.id);
       if (context.mounted) {
-        await AppOverlay.success('Booking cancelled', 'Your transport booking has been cancelled.');
+        await AppOverlay.success(
+          'Booking cancelled',
+          'Your transport booking has been cancelled.',
+        );
       }
     } on BookingException catch (e) {
-      if (context.mounted) AppOverlay.error('Could not cancel booking', e.message);
+      if (context.mounted)
+        AppOverlay.error('Could not cancel booking', e.message);
     }
   }
 
@@ -187,23 +190,54 @@ class _PassengerTripCard extends StatelessWidget {
       destination: booking.destinationName,
       personId: booking.driverId,
       personSubtitle: 'Your driver',
+      serviceIcon: Icons.directions_car_outlined,
+      serviceLabel: 'Solo transportation',
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
           builder: (_) => FindingDriverPage(bookingId: booking.id),
         ),
       ),
-      extra: status == 'accepted' && booking.driverId != null
-          ? LiveDriverDistanceCard(
+      extra: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [StatusChip(status), StatusChip(booking.paymentStatus)],
+          ),
+          if (status == 'accepted' && booking.driverId != null) ...[
+            const SizedBox(height: 10),
+            LiveDriverDistanceCard(
               driverId: booking.driverId!,
               targetLat: booking.pickupLat,
               targetLng: booking.pickupLng,
-            )
-          : status == 'in_progress'
-              ? const _TripOngoingNotice()
-              : null,
-      actions: (canSos || canCancel)
-          ? Row(
+            ),
+          ],
+          if (status == 'in_progress') ...[
+            const SizedBox(height: 10),
+            const _TripOngoingNotice(),
+          ],
+        ],
+      ),
+      actions: Column(
+        children: [
+          OutlinedButton.icon(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => FindingDriverPage(bookingId: booking.id),
+              ),
+            ),
+            icon: const Icon(Icons.route_outlined),
+            label: const Text('View / Track'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(46),
+            ),
+          ),
+          if (canSos || canCancel) ...[
+            const SizedBox(height: 10),
+            Row(
               children: [
                 if (canSos)
                   Expanded(
@@ -227,8 +261,10 @@ class _PassengerTripCard extends StatelessWidget {
                     ),
                   ),
               ],
-            )
-          : null,
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

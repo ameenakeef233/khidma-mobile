@@ -45,7 +45,7 @@ void main() {
       expect(find.text('Runner assigned'), findsOneWidget);
       source.add([delivery('in_progress')]);
       await tester.pumpAndSettle();
-      expect(find.text('Runner assigned'), findsOneWidget);
+      expect(find.text('Delivery in progress'), findsOneWidget);
       source.add([delivery('completed')]);
       await tester.pumpAndSettle();
       expect(find.text('Active delivery'), findsNothing);
@@ -78,10 +78,12 @@ void main() {
       createdAt: DateTime.utc(2026, 12, 1),
     );
     for (final status in ['full', 'in_progress']) {
-      expect(isActiveCarpoolBooking(booking, ride(status)), isTrue);
+      expect(isActiveCarpoolBooking(booking, ride(status),
+        now: DateTime.utc(2026, 12, 1)), isTrue);
     }
     for (final status in ['completed', 'cancelled', 'expired']) {
-      expect(isActiveCarpoolBooking(booking, ride(status)), isFalse);
+      expect(isActiveCarpoolBooking(booking, ride(status),
+        now: DateTime.utc(2026, 12, 1)), isFalse);
     }
   });
 

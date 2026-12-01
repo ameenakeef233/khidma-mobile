@@ -1,5 +1,9 @@
 # Current execution checkpoint — 2026-11-29
 
+## Scoped unified Home completion — 2026-12-01
+
+Customer active bookings and driver active jobs were consolidated across solo, carpool, and delivery with shared styling, ownership filtering, realtime streams, and existing lifecycle services. Final Flutter 108/108 tests and current-source iOS simulator build pass; analyzer has zero errors. Direct driver Home carpool start/completion, hosted state, existing customer/driver delivery summaries, and shopping restrictions were verified. Fresh two-user solo/delivery lifecycle and passenger carpool completion remain explicitly unverified because simulator form control and second QA login failed. See `UNIFIED_HOME_2026-12-01.md`; this scoped task ends after local commit. No hosted deployment.
+
 ## Scoped manual acceptance follow-up — 2026-12-01
 
 The four new reports are being addressed without reopening the Phase 3 audit. Carpool filtering/driver management, Home delivery/carpool summaries, meetup direct-payment guidance and guards, and adaptive monetary rows are implemented locally. Flutter 100 tests, current-source dual simulator launches, and iOS build pass. Hosted read-only state and Home delivery screenshots are recorded in `MANUAL_ACCEPTANCE_2026-12-01.md`. Simulator tap-based checks remain blocked by `cgWindowNotFound`; the staged meetup Edge guard is not deployed pending separate approval.

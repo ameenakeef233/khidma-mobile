@@ -1,5 +1,9 @@
 # Current continuation checkpoint — 2026-11-29
 
+## Unified Home scope closure — 2026-12-01
+
+Implementation, final automated checks, current-source simulator build, driver Home carpool lifecycle, customer/driver delivery cards, hosted read-only record checks, screenshots, and precise runtime limits are recorded in `UNIFIED_HOME_2026-12-01.md`. Flutter: 108 passing; analyzer: zero errors; iOS simulator build: passed. The local scoped commit is the final action. Do not resume the old audit, deploy the staged `create-payment` function, or modify the preserved QA rides. Fresh solo/delivery two-user mutations and synchronized passenger carpool completion remain unverified due simulator form controls and invalid second QA credentials; see the scoped record. Stop after the commit.
+
 ## Manual acceptance task — 2026-12-01
 
 Mobile acceptance batch committed locally at `0af16ec`; admin remains `999e746`. Worktrees were clean immediately after the mobile commit. The only remaining gates are Simulator tap-based acceptance (`cgWindowNotFound` until windows become accessible) and separate approval for the one-function meetup backend guard. No hosted change was made in this acceptance task.

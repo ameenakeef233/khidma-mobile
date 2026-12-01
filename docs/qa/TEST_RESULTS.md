@@ -1,5 +1,9 @@
 # Test results — current session
 
+## Unified Home final regression — 2026-12-01
+
+Flutter **108/108 passed** (`/private/tmp/khidma-unified-final-test.log`). Analyzer **zero errors**, 22 warnings and 56 info diagnostics (`/private/tmp/khidma-unified-final-analyze.log`); it exits 1 for non-error diagnostics. Current-source iOS simulator build **passed** (`/private/tmp/khidma-unified-final-build.log`). Both original script sessions remained live. Direct simulator evidence, hosted QA record states, screenshots, and bounded unverified cases are in `UNIFIED_HOME_2026-12-01.md`.
+
 ## Manual acceptance run — 2026-12-01
 
 The scoped acceptance results and evidence levels are in `MANUAL_ACCEPTANCE_2026-12-01.md`. Full Flutter suite: 100 passed. Analyzer: 0 errors, 71 warning/info diagnostics. iOS simulator build passed; original driver/user scripts rebuilt and launched the modified source. Current-source Home delivery summaries visibly matched read-only hosted QA rows. Carpool discovery/driver management, checkout, and lifecycle taps were not directly exercised because Simulator UI automation returned `cgWindowNotFound`; related local regressions passed. Hosted meetup order remained pending/unpaid. The meetup server guard is local source only and requires a separate Edge deployment approval.

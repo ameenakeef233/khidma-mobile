@@ -10,8 +10,18 @@ const kGreen = Color(0xFF2FB36D);
 
 String fmtDateTime(DateTime dt) {
   const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
   final l = dt.toLocal();
   final h = l.hour % 12 == 0 ? 12 : l.hour % 12;
@@ -114,8 +124,12 @@ class PersonChip extends StatelessWidget {
             CircleAvatar(
               radius: radius,
               backgroundColor: KhidmaColors.softGreen,
-              backgroundImage: url != null && url.isNotEmpty ? NetworkImage(url) : null,
-              onBackgroundImageError: url != null && url.isNotEmpty ? (_, _) {} : null,
+              backgroundImage: url != null && url.isNotEmpty
+                  ? NetworkImage(url)
+                  : null,
+              onBackgroundImageError: url != null && url.isNotEmpty
+                  ? (_, _) {}
+                  : null,
               child: url == null || url.isEmpty
                   ? Icon(
                       Icons.person,
@@ -162,7 +176,11 @@ class PersonChip extends StatelessWidget {
 
 // ---------- Route pickup -> destination ----------
 class RouteBlock extends StatelessWidget {
-  const RouteBlock({super.key, required this.pickup, required this.destination});
+  const RouteBlock({
+    super.key,
+    required this.pickup,
+    required this.destination,
+  });
   final String pickup;
   final String destination;
 
@@ -200,9 +218,19 @@ class RouteBlock extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(pickup, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+              Text(
+                pickup,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: style,
+              ),
               const SizedBox(height: 14),
-              Text(destination, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+              Text(
+                destination,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: style,
+              ),
             ],
           ),
         ),
@@ -334,6 +362,9 @@ class CarpoolRideCard extends StatelessWidget {
 int tripStepIndex(String status) {
   switch (status) {
     case 'accepted':
+    case 'full':
+    case 'purchased':
+    case 'awaiting_approval':
       return 1;
     case 'in_progress':
       return 2;
@@ -345,12 +376,16 @@ int tripStepIndex(String status) {
 }
 
 class TripStepper extends StatelessWidget {
-  const TripStepper({super.key, required this.status});
+  const TripStepper({
+    super.key,
+    required this.status,
+    this.labels = const ['Booked', 'Driver found', 'On trip', 'Done'],
+  });
   final String status;
+  final List<String> labels;
 
   @override
   Widget build(BuildContext context) {
-    const labels = ['Booked', 'Driver found', 'On trip', 'Done'];
     final idx = tripStepIndex(status);
     Widget dot(int i) => Container(
       width: 14,
@@ -387,15 +422,21 @@ class TripStepper extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             for (int i = 0; i < labels.length; i++)
-              Text(
-                labels[i],
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: i == idx ? FontWeight.w800 : FontWeight.w500,
-                  color: i <= idx ? KhidmaColors.ink : KhidmaColors.mutedInk,
+              Expanded(
+                child: Text(
+                  labels[i],
+                  textAlign: i == 0
+                      ? TextAlign.left
+                      : i == labels.length - 1
+                      ? TextAlign.right
+                      : TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: i == idx ? FontWeight.w800 : FontWeight.w500,
+                    color: i <= idx ? KhidmaColors.ink : KhidmaColors.mutedInk,
+                  ),
                 ),
               ),
           ],
@@ -417,6 +458,9 @@ class TripCardShell extends StatelessWidget {
     required this.destination,
     this.personId,
     this.personSubtitle,
+    this.serviceIcon,
+    this.serviceLabel,
+    this.progressLabels,
     this.extra,
     this.actions,
     this.onTap,
@@ -430,6 +474,9 @@ class TripCardShell extends StatelessWidget {
   final String destination;
   final String? personId;
   final String? personSubtitle;
+  final IconData? serviceIcon;
+  final String? serviceLabel;
+  final List<String>? progressLabels;
   final Widget? extra;
   final Widget? actions;
   final VoidCallback? onTap;
@@ -451,6 +498,29 @@ class TripCardShell extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (serviceLabel != null) ...[
+                Row(
+                  children: [
+                    Icon(
+                      serviceIcon ?? Icons.route_outlined,
+                      size: 17,
+                      color: KhidmaColors.primary,
+                    ),
+                    const SizedBox(width: 7),
+                    Flexible(
+                      child: Text(
+                        serviceLabel!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: KhidmaColors.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+              ],
               AdaptiveAmountRow(
                 leading: Container(
                   width: 10,
@@ -470,7 +540,12 @@ class TripCardShell extends StatelessWidget {
                 amountStyle: const TextStyle(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 12),
-              TripStepper(status: status),
+              TripStepper(
+                status: status,
+                labels:
+                    progressLabels ??
+                    const ['Booked', 'Driver found', 'On trip', 'Done'],
+              ),
               if (personId != null) ...[
                 const SizedBox(height: 14),
                 PersonChip(userId: personId!, subtitle: personSubtitle),
