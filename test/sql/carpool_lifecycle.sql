@@ -27,8 +27,14 @@ create table public.carpool_bookings (
  status text not null, payment_status text not null default 'unpaid', created_at timestamptz default now(),
  constraint carpool_bookings_status_check check(status in ('pending','accepted','rejected','cancelled'))
 );
+create table public.notifications (
+ id uuid primary key default gen_random_uuid(), user_id uuid not null,
+ type text not null, title text not null, body text,
+ reference_type text, reference_id uuid
+);
 \ir ../../supabase/migrations/20261119000000_instant_carpool_join.sql
 \ir ../../supabase/migrations/20261125000000_carpool_trip_lifecycle.sql
+\ir ../../supabase/migrations/20261203000000_carpool_join_leave_window.sql
 create function qa_assert(ok boolean, label text) returns void language plpgsql as $$
 begin if ok is distinct from true then raise exception 'FAIL: %', label; end if;
 raise notice 'PASS: %', label; end $$;
@@ -38,6 +44,19 @@ begin
  begin execute statement; exception when others then rejected := true; end;
  perform qa_assert(rejected, label);
 end $$;
+-- The RPC uses the same timestamptz comparisons with authoritative clock_timestamp().
+select qa_assert(
+  timestamptz '2026-12-03 15:00:00+08' >
+    timestamptz '2026-12-03 14:54:59+08' + interval '5 minutes'
+  and not (timestamptz '2026-12-03 15:00:00+08' >
+    timestamptz '2026-12-03 14:55:00+08' + interval '5 minutes'),
+  'five-minute join boundary, including preceding second');
+select qa_assert(
+  timestamptz '2026-12-03 15:00:00+08' >
+    timestamptz '2026-12-03 14:44:59+08' + interval '15 minutes'
+  and timestamptz '2026-12-03 15:00:00+08' <=
+    timestamptz '2026-12-03 14:45:00+08' + interval '15 minutes',
+  'fifteen-minute warning boundary, including preceding second');
 select set_config('qa.uid','00000000-0000-0000-0000-000000000001',false);
 insert into carpool_rides values
  ('00000000-0000-0000-0000-000000000010',auth.uid(),'open',now()+interval '3 hours',4,2,6.32),

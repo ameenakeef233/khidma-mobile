@@ -38,15 +38,16 @@ class CarpoolRide {
   bool get canComplete => status == 'in_progress';
   bool get isFinished => status == 'completed' || status == 'cancelled';
   bool canJoin(DateTime now) =>
-      status == 'open' && seatsRemaining > 0 && departureAt.isAfter(now);
+      status == 'open' &&
+      seatsRemaining > 0 &&
+      departureAt.isAfter(now.add(const Duration(minutes: 5)));
   bool isManageable(DateTime now) =>
       status == 'in_progress' ||
       ((status == 'open' || status == 'full') && departureAt.isAfter(now));
   bool canLeave(String bookingStatus, String paymentStatus, DateTime now) =>
-      isPreStart &&
-      bookingStatus == 'accepted' &&
-      paymentStatus != 'paid' &&
-      departureAt.isAfter(now.add(const Duration(hours: 1)));
+      isPreStart && bookingStatus == 'accepted' && paymentStatus != 'paid';
+  bool isLateCancellation(DateTime now) =>
+      !departureAt.isAfter(now.add(const Duration(minutes: 15)));
   String journeyStatus(String bookingStatus) =>
       bookingStatus == 'accepted' && (status == 'in_progress' || isFinished)
       ? status

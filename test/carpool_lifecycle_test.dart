@@ -12,6 +12,7 @@ import 'package:fyptest/models/carpool_booking.dart';
 import 'package:fyptest/pages/carpool_ride_detail_page.dart';
 import 'package:fyptest/services/carpool_service.dart';
 import 'package:fyptest/pages/my_activity_page.dart';
+import 'package:fyptest/widgets/carpool_leave_confirmation.dart';
 
 final now = DateTime.utc(2026, 11, 25);
 CarpoolRide ride(String status) => CarpoolRide(
@@ -142,12 +143,87 @@ void main() {
           'unpaid',
           r.departureAt.subtract(const Duration(hours: 1)),
         ),
-        false,
+        ['open', 'full'].contains(status),
       );
     }
     expect(ride('in_progress').journeyStatus('accepted'), 'in_progress');
     expect(ride('completed').journeyStatus('completed'), 'completed');
     expect(ride('completed').journeyStatus('rejected'), 'rejected');
+  });
+  test('3 PM departure uses exact five- and fifteen-minute boundaries', () {
+    final departure = DateTime.utc(2026, 12, 3, 15);
+    final r = CarpoolRide(
+      id: 'boundary',
+      driverId: 'driver',
+      pickupName: 'Campus',
+      pickupLat: 0,
+      pickupLng: 0,
+      destinationName: 'Station',
+      departureAt: departure,
+      totalSeats: 1,
+      seatsRemaining: 1,
+      pricePerSeat: 6.32,
+      status: 'open',
+      createdAt: now,
+    );
+    for (final minute in [0, 44, 45, 50, 54]) {
+      expect(r.canJoin(DateTime.utc(2026, 12, 3, 14, minute)), true);
+    }
+    expect(r.canJoin(DateTime.utc(2026, 12, 3, 14, 54, 59)), true);
+    expect(r.canJoin(DateTime.utc(2026, 12, 3, 14, 55)), false);
+    expect(r.canJoin(DateTime.utc(2026, 12, 3, 14, 59)), false);
+    expect(r.isLateCancellation(DateTime.utc(2026, 12, 3, 14, 44, 59)), false);
+    expect(r.isLateCancellation(DateTime.utc(2026, 12, 3, 14, 45)), true);
+    expect(r.isLateCancellation(DateTime.utc(2026, 12, 3, 14, 50)), true);
+    expect(r.isLateCancellation(DateTime.utc(2026, 12, 3, 14, 54)), true);
+    expect(r.isLateCancellation(DateTime.utc(2026, 12, 3, 14, 55)), true);
+    expect(r.isLateCancellation(DateTime.utc(2026, 12, 3, 14, 59)), true);
+    expect(
+      r.canLeave(
+        'accepted',
+        'unpaid',
+        departure.add(const Duration(minutes: 1)),
+      ),
+      true,
+    );
+    expect(r.canLeave('accepted', 'paid', departure), false);
+    expect(
+      ride('in_progress').canLeave('accepted', 'unpaid', departure),
+      false,
+    );
+  });
+  testWidgets('late leave dialog requires explicit confirmation', (
+    tester,
+  ) async {
+    final results = <bool>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) {
+            return Scaffold(
+              body: TextButton(
+                onPressed: () async =>
+                    results.add(await confirmCarpoolLeave(context, late: true)),
+                child: const Text('Leave'),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.tap(find.text('Leave'));
+    await tester.pumpAndSettle();
+    expect(find.text('Late Cancellation'), findsOneWidget);
+    expect(find.text('Keep Booking'), findsOneWidget);
+    expect(find.text('Leave Carpool'), findsOneWidget);
+    await tester.tap(find.text('Keep Booking'));
+    await tester.pumpAndSettle();
+    expect(results, [false]);
+    await tester.tap(find.text('Leave'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Leave Carpool'));
+    await tester.pumpAndSettle();
+    expect(results, [false, true]);
   });
   testWidgets(
     'driver starts full ride then completes without restart controls',

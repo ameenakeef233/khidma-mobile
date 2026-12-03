@@ -1,5 +1,7 @@
 # Migration status
 
+2026-12-03: new `20261203000000_carpool_join_leave_window.sql` is **local only / pending separate approval**. It replaces join/leave RPCs for the five-minute join and warning-based late leave policy, adds an in-app driver leave notice, and preserves existing data. Isolated PostgreSQL lifecycle, cutoff and concurrency tests passed. Do not replay previously deployed instant-join or lifecycle migrations. See `CARPOOL_POLICY_2026-12-03.md` for compatibility, order and recovery.
+
 Phase 2 read-only reconciliation completed 2026-11-30 against hosted project `hxrhegbxpigijevoxydj` (PostgreSQL 17.11). The `supabase_migrations` schema/history table is absent, so actual hosted objects are authoritative. No live deployment was performed or authorized. Do not run blanket db push.
 
 - Migrations 20261119000000 and 20261125000000 are already present and compatible: hosted instant-join and lifecycle RPCs plus `in_progress` status checks match the local intent. Do not replay them.

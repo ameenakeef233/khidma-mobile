@@ -1,5 +1,9 @@
 # Test results — current session
 
+## Carpool join/leave policy — 2026-12-03
+
+Complete Flutter suite **114 passed**. Analyzer **zero errors**, 79 warnings/info. Current-source iOS simulator build passed. Isolated TCP-disabled PostgreSQL migration, lifecycle, exact cutoff and concurrency tests passed in disposable database `khidma_07b_disposable_carpool_policy4`. Both original simulator scripts built and launched current source; passenger detail and non-late leave confirmation were observed without changing the hosted booking. New-policy hosted two-user behavior remains unverified until the single pending migration is separately approved and deployed. Details: `CARPOOL_POLICY_2026-12-03.md`.
+
 ## Unified Home final regression — 2026-12-01
 
 Flutter **108/108 passed** (`/private/tmp/khidma-unified-final-test.log`). Analyzer **zero errors**, 22 warnings and 56 info diagnostics (`/private/tmp/khidma-unified-final-analyze.log`); it exits 1 for non-error diagnostics. Current-source iOS simulator build **passed** (`/private/tmp/khidma-unified-final-build.log`). Both original script sessions remained live. Direct simulator evidence, hosted QA record states, screenshots, and bounded unverified cases are in `UNIFIED_HOME_2026-12-01.md`.

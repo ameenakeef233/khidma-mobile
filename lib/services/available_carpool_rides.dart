@@ -24,24 +24,28 @@ Stream<List<CarpoolRide>> availableCarpoolRides(
         .toList();
     controller.add(available);
     if (available.isNotEmpty) {
-      final next = available.map((ride) => ride.departureAt).reduce(
-        (a, b) => a.isBefore(b) ? a : b,
-      );
+      final next = available
+          .map((ride) => ride.departureAt.subtract(const Duration(minutes: 5)))
+          .reduce((a, b) => a.isBefore(b) ? a : b);
       expiry = Timer(next.difference(time), publish);
     }
   }
 
   controller = StreamController<List<CarpoolRide>>(
     onListen: () {
-      subscription = source.listen((rides) {
-        latest = rides;
-        publish();
-      }, onError: (Object error, StackTrace stack) {
-        controller.addError(error, stack);
-      }, onDone: () {
-        expiry?.cancel();
-        controller.close();
-      });
+      subscription = source.listen(
+        (rides) {
+          latest = rides;
+          publish();
+        },
+        onError: (Object error, StackTrace stack) {
+          controller.addError(error, stack);
+        },
+        onDone: () {
+          expiry?.cancel();
+          controller.close();
+        },
+      );
     },
     onPause: () {
       expiry?.cancel();

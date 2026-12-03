@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -16,6 +18,7 @@ import 'edit_carpool_ride_page.dart';
 import '../widgets/trip_ui.dart';
 import '../widgets/driver_location_broadcaster.dart';
 import '../widgets/carpool_journey_confirmation.dart';
+import '../widgets/carpool_leave_confirmation.dart';
 
 class CarpoolRideDetailPage extends StatefulWidget {
   const CarpoolRideDetailPage({
@@ -36,19 +39,46 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
   final _profileService = ProfileService();
   final _paymentService = PaymentService();
   bool _isBusy = false;
+  Timer? _joinCutoffTimer;
+  DateTime? _scheduledJoinCutoff;
   late Stream<CarpoolRide?> _rideStream = _carpoolService.watchRide(
     widget.rideId,
   );
 
   String? get _myId => Supabase.instance.client.auth.currentUser?.id;
 
+  void _scheduleJoinCutoff(CarpoolRide ride) {
+    if (ride.status != 'open' || ride.seatsRemaining < 1) {
+      _joinCutoffTimer?.cancel();
+      _scheduledJoinCutoff = null;
+      return;
+    }
+    final cutoff = ride.departureAt.subtract(const Duration(minutes: 5));
+    if (_scheduledJoinCutoff == cutoff) return;
+    _joinCutoffTimer?.cancel();
+    _scheduledJoinCutoff = cutoff;
+    final delay = cutoff.difference(DateTime.now());
+    if (delay.isNegative || delay == Duration.zero) return;
+    _joinCutoffTimer = Timer(delay, () {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _joinCutoffTimer?.cancel();
+    super.dispose();
+  }
+
   Future<void> _changeJourney(CarpoolRide ride) async {
     if (_isBusy) return;
     setState(() => _isBusy = true);
     final starting = ride.canStart;
     try {
-      final confirmed = await confirmCarpoolJourneyChange(context,
-          starting: starting);
+      final confirmed = await confirmCarpoolJourneyChange(
+        context,
+        starting: starting,
+      );
       if (!confirmed || !mounted) return;
       await AppOverlay.run(
         starting ? 'Starting trip...' : 'Completing trip...',
@@ -96,31 +126,13 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
     }
   }
 
-  Future<void> _leaveRide(CarpoolBooking booking) async {
+  Future<void> _leaveRide(CarpoolBooking booking, CarpoolRide ride) async {
     if (_isBusy) return;
     setState(() => _isBusy = true);
     try {
-      final confirm = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Leave this carpool?'),
-          content: const Text(
-            'Your seat will be released and made available to another student.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Keep seat'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              style: FilledButton.styleFrom(backgroundColor: Colors.red),
-              child: const Text('Leave ride'),
-            ),
-          ],
-        ),
-      );
-      if (confirm != true || !mounted) return;
+      final late = ride.isLateCancellation(DateTime.now());
+      final confirm = await confirmCarpoolLeave(context, late: late);
+      if (!confirm || !mounted) return;
       await AppOverlay.run(
         'Leaving carpool...',
         () => _carpoolService.cancelBooking(booking.id),
@@ -128,7 +140,9 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
       if (mounted) {
         await AppOverlay.success(
           'You left the ride',
-          'Your seat is now available for another student.',
+          ride.canJoin(DateTime.now())
+              ? 'Your seat is now available for another student.'
+              : 'Your booking has been cancelled.',
         );
       }
     } on CarpoolException catch (error) {
@@ -217,6 +231,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                 ? const Center(child: CircularProgressIndicator())
                 : const Center(child: Text('Ride not found.'));
           }
+          _scheduleJoinCutoff(ride);
           final isDriverOfRide = ride.driverId == _myId;
           final joined = ride.totalSeats - ride.seatsRemaining;
 
@@ -468,7 +483,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                   profileService: _profileService,
                   isBusy: _isBusy,
                   onRequestSeats: () => _requestSeats(ride),
-                  onLeaveRide: (booking) => _leaveRide(booking),
+                  onLeaveRide: (booking) => _leaveRide(booking, ride),
                   onPayNow: (booking) => _payNow(booking, ride),
                 ),
             ],
@@ -714,28 +729,44 @@ class _RiderRequestSection extends StatelessWidget {
         }
         final my = snapshot.data;
         final full = ride.seatsRemaining == 0;
+        final joiningClosed =
+            ride.isPreStart &&
+            !ride.departureAt.isAfter(
+              DateTime.now().add(const Duration(minutes: 5)),
+            );
 
         if (my == null || my.status == 'cancelled' || my.status == 'rejected') {
-          return FilledButton.icon(
-            icon: const Icon(Icons.event_seat_outlined),
-            label: Text(
-              !ride.isPreStart
-                  ? 'Joining unavailable'
-                  : full
-                  ? 'Ride full'
-                  : 'Join 1 seat',
-            ),
-            onPressed: (isBusy || !ride.canJoin(DateTime.now()))
-                ? null
-                : onRequestSeats,
-            style: FilledButton.styleFrom(
-              backgroundColor: KhidmaColors.primary,
-              minimumSize: const Size.fromHeight(54),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FilledButton.icon(
+                icon: const Icon(Icons.event_seat_outlined),
+                label: Text(
+                  !ride.isPreStart
+                      ? 'Joining unavailable'
+                      : joiningClosed
+                      ? 'Joining closed'
+                      : full
+                      ? 'Ride full'
+                      : 'Join 1 seat',
+                ),
+                onPressed: (isBusy || !ride.canJoin(DateTime.now()))
+                    ? null
+                    : onRequestSeats,
+                style: FilledButton.styleFrom(
+                  backgroundColor: KhidmaColors.primary,
+                  minimumSize: const Size.fromHeight(54),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  textStyle: const TextStyle(fontWeight: FontWeight.w800),
+                ),
               ),
-              textStyle: const TextStyle(fontWeight: FontWeight.w800),
-            ),
+              if (joiningClosed) ...[
+                const SizedBox(height: 8),
+                const Text('Joining closes 5 minutes before departure.'),
+              ],
+            ],
           );
         }
 
@@ -849,14 +880,12 @@ class _RiderRequestSection extends StatelessWidget {
                   ),
                   onPressed: isBusy ? null : () => onLeaveRide(my),
                 )
-              else if (!ride.isFinished)
+              else if (!ride.isFinished && !ride.isPreStart)
                 _banner(
                   Icons.lock_clock_outlined,
                   Colors.orange,
                   'Cancellation closed',
-                  ride.isPreStart
-                      ? 'Seats are locked one hour before departure.'
-                      : 'Leaving is unavailable after the trip starts or ends.',
+                  'Leaving is unavailable after the trip starts or ends.',
                 ),
             ],
           ],

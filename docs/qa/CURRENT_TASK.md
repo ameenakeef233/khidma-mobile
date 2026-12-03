@@ -1,5 +1,9 @@
 # Current continuation checkpoint — 2026-11-29
 
+## Carpool policy task — 2026-12-03
+
+Local implementation, tests and commit are complete. See `CARPOOL_POLICY_2026-12-03.md` for exact code, isolated database evidence, deployment order, recovery and runtime limits. The incremental migration is **pending separate hosted approval**. Do not deploy it or the staged payment function under current authorization. Stop this scoped task; hosted policy verification remains the exact future action after approval.
+
 ## Targeted UI task — 2026-12-03
 
 Implementation, simulator checks, authenticated Laravel UUID/copy check, and read-only hosted QA ride verification are complete as recorded in `TARGETED_UI_2026-12-03.md`. Final tests: Flutter 112 pass; Laravel 53 pass/434 assertions; current-source iOS simulator build pass; analyzer zero errors. Review and locally commit the two scoped worktrees, then stop. No hosted deployment or unrelated audit.

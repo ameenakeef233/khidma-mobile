@@ -1,5 +1,9 @@
 # Current continuation checkpoint — 2026-11-29
 
+## Carpool policy scope — 2026-12-03
+
+The scoped five-minute join and warned late-leave implementation is locally complete and committed; exact evidence and the single pending migration package are in `CARPOOL_POLICY_2026-12-03.md`. Flutter 114 tests, local PostgreSQL lifecycle/concurrency tests and iOS simulator build pass; analyzer has zero errors. Both original simulator scripts launched current source; passenger UI confirmation was observed without changing the existing hosted booking. **New-policy hosted two-user runtime verification requires separately approved deployment of `20261203000000_carpool_join_leave_window.sql` and was not claimed.** No hosted change or payment-function deployment occurred. Next action after explicit approval: preflight and deploy only that migration, then run the pending hosted two-user cases. Stop this local scope now.
+
 ## Targeted UI refinement — 2026-12-03
 
 The four scoped UI changes, actual simulator and authenticated admin browser evidence, final automated results, and exact limits are in `TARGETED_UI_2026-12-03.md`. Admin changes are committed locally at `15aaccc`; mobile changes are pending the final local commit. Flutter 112 tests, iOS simulator build, and Laravel 53 tests/434 assertions pass; analyzer has zero errors. Driver Home carpool post/start/complete/removal/history, passenger Past classification, and admin full UUID copy were directly verified. Read-only hosted SQL confirmed tagged QA ride `ab444c8d-e8d4-4c48-b367-183b0471b7f7` completed. Do not deploy the staged payment function, run migrations, push, merge, or modify unrelated records. Commit mobile, then stop.
