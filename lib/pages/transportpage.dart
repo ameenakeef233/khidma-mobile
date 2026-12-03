@@ -1810,10 +1810,6 @@ class _CarpoolModeState extends State<_CarpoolMode> {
   final _carpoolService = CarpoolService();
   final _authService = AuthService();
   late Stream<List<CarpoolRide>> _availableRides;
-  late Stream<List<CarpoolRide>> _ownedRides;
-  late final Stream<List<CarpoolBooking>> _myBookings;
-  final Map<String, Stream<CarpoolRide?>> _bookedRides = {};
-  Timer? _historyTick;
   bool _isDriver = false;
   bool _roleLoaded = false;
 
@@ -1821,8 +1817,6 @@ class _CarpoolModeState extends State<_CarpoolMode> {
   void initState() {
     super.initState();
     _availableRides = _carpoolService.watchAvailableRides();
-    _ownedRides = _carpoolService.watchMyRidesAsDriver();
-    _myBookings = _carpoolService.watchMyBookingsAsRider();
     _loadRole();
   }
 
@@ -1833,18 +1827,7 @@ class _CarpoolModeState extends State<_CarpoolMode> {
         _isDriver = role == 2;
         _roleLoaded = true;
       });
-      if (role == 2) {
-        _historyTick = Timer.periodic(const Duration(minutes: 1), (_) {
-          if (mounted) setState(() {});
-        });
-      }
     }
-  }
-
-  @override
-  void dispose() {
-    _historyTick?.cancel();
-    super.dispose();
   }
 
   Widget _rideCard(CarpoolRide ride) => CarpoolRideCard(
@@ -1885,46 +1868,6 @@ class _CarpoolModeState extends State<_CarpoolMode> {
         const SizedBox(height: 6),
         const Text('Find a seat with students heading your way.'),
         const SizedBox(height: 16),
-        if (!_isDriver)
-          StreamBuilder<List<CarpoolBooking>>(
-            stream: _myBookings,
-            builder: (context, snapshot) => Column(
-              children: [
-                for (final booking in snapshot.data ?? <CarpoolBooking>[])
-                  if (booking.status == 'accepted')
-                    StreamBuilder<CarpoolRide?>(
-                      stream: _bookedRides.putIfAbsent(
-                        booking.rideId,
-                        () => _carpoolService.watchRide(booking.rideId),
-                      ),
-                      builder: (context, rideSnapshot) {
-                        final ride = rideSnapshot.data;
-                        if (ride == null || ride.isFinished)
-                          return const SizedBox.shrink();
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Your journey',
-                              style: TextStyle(fontWeight: FontWeight.w700),
-                            ),
-                            CarpoolRideCard(
-                              ride: ride,
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      CarpoolRideDetailPage(rideId: ride.id),
-                                ),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-              ],
-            ),
-          ),
         StreamBuilder<List<CarpoolRide>>(
           stream: _availableRides,
           builder: (context, snapshot) {
@@ -1949,61 +1892,6 @@ class _CarpoolModeState extends State<_CarpoolMode> {
             return Column(children: rides.map(_rideCard).toList());
           },
         ),
-        if (_isDriver) ...[
-          const SizedBox(height: 24),
-          const SectionHeader(title: 'My Carpool Rides'),
-          const SizedBox(height: 6),
-          const Text('Manage your rides and view their history.'),
-          const SizedBox(height: 16),
-          StreamBuilder<List<CarpoolRide>>(
-            stream: _ownedRides,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return TextButton(
-                  onPressed: () => setState(
-                    () => _ownedRides = _carpoolService.watchMyRidesAsDriver(),
-                  ),
-                  child: const Text('Unable to load your rides. Retry'),
-                );
-              }
-              if (!snapshot.hasData)
-                return const Center(child: CircularProgressIndicator());
-              final now = DateTime.now();
-              final active = snapshot.data!
-                  .where((r) => r.isManageable(now))
-                  .toList();
-              final history = snapshot.data!
-                  .where((r) => !r.isManageable(now))
-                  .toList();
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Active',
-                    style: Theme.of(context).textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 8),
-                  if (active.isEmpty)
-                    const Text('No active carpool rides.')
-                  else
-                    ...active.map(_rideCard),
-                  const SizedBox(height: 16),
-                  Text(
-                    'History',
-                    style: Theme.of(context).textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 8),
-                  if (history.isEmpty)
-                    const Text('No past carpool rides.')
-                  else
-                    ...history.map(_rideCard),
-                ],
-              );
-            },
-          ),
-        ],
       ],
     );
   }

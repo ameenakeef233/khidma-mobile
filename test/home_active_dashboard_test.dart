@@ -257,37 +257,36 @@ void main() {
     }
   });
 
-  testWidgets(
-    'driver Home keeps separate customer and job sections with empty states',
-    (tester) async {
-      final sources = HomeDashboardStreams(
-        customerSolo: Stream.value([]),
-        customerDelivery: Stream.value([]),
-        customerCarpool: Stream.value([]),
-        driverSolo: Stream.value([]),
-        driverDelivery: Stream.value([]),
-        driverCarpool: Stream.value([]),
-        ride: (_) => Stream.value(null),
-      );
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: HomeActiveDashboard(
-              userId: 'driver',
-              isDriver: true,
-              streams: sources,
-            ),
+  testWidgets('driver Home hides both sections when both streams are empty', (
+    tester,
+  ) async {
+    final sources = HomeDashboardStreams(
+      customerSolo: Stream.value([]),
+      customerDelivery: Stream.value([]),
+      customerCarpool: Stream.value([]),
+      driverSolo: Stream.value([]),
+      driverDelivery: Stream.value([]),
+      driverCarpool: Stream.value([]),
+      ride: (_) => Stream.value(null),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: HomeActiveDashboard(
+            userId: 'driver',
+            isDriver: true,
+            streams: sources,
           ),
         ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Your Active Bookings'), findsOneWidget);
-      expect(find.text('Your Active Jobs'), findsOneWidget);
-      expect(find.text('No active bookings.'), findsOneWidget);
-      expect(find.text('No active jobs.'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Your Active Bookings'), findsNothing);
+    expect(find.text('Your Active Jobs'), findsNothing);
+    expect(find.text('No active bookings.'), findsNothing);
+    expect(find.text('No active jobs.'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'customer Home shows multiple live bookings and removes terminal records',
@@ -341,7 +340,52 @@ void main() {
       ]);
       await tester.pumpAndSettle();
       expect(find.byType(TripCardShell), findsNothing);
-      expect(find.text('No active bookings.'), findsOneWidget);
+      expect(find.text('Your Active Bookings'), findsNothing);
+      expect(find.text('No active bookings.'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'carpool parent loading is visible, terminal ride leaves no section',
+    (tester) async {
+      final rideSource = StreamController<CarpoolRide?>.broadcast();
+      addTearDown(rideSource.close);
+      final booking = CarpoolBooking(
+        id: 'booking',
+        rideId: 'ride',
+        riderId: 'u',
+        seatsRequested: 1,
+        status: 'accepted',
+        paymentStatus: 'unpaid',
+        createdAt: now,
+      );
+      final sources = HomeDashboardStreams(
+        customerSolo: Stream.value([]),
+        customerDelivery: Stream.value([]),
+        customerCarpool: Stream.value([booking]),
+        driverSolo: Stream.value([]),
+        driverDelivery: Stream.value([]),
+        driverCarpool: Stream.value([]),
+        ride: (_) => rideSource.stream,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: HomeActiveDashboard(
+              userId: 'u',
+              isDriver: false,
+              streams: sources,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      rideSource.add(ride('ride', 'd', 'cancelled'));
+      await tester.pumpAndSettle();
+      expect(find.text('Your Active Bookings'), findsNothing);
+      expect(find.byType(TripCardShell), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

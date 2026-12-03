@@ -119,6 +119,26 @@ void main() {
     },
   );
 
+  testWidgets('pricing labels and amounts share two aligned columns', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: SizedBox(
+        width: 320,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          AdaptiveAmountRow(label: 'Delivery fee', amount: 'RM 8.50'),
+          AdaptiveAmountRow(
+            label: 'Estimated total including shopping assistance',
+            amount: 'RM 123,456.78',
+          ),
+        ]),
+      )),
+    ));
+    expect(tester.getTopLeft(find.text('Delivery fee')).dx,
+        tester.getTopLeft(find.text('Estimated total including shopping assistance')).dx);
+    expect(tester.getTopRight(find.text('RM 8.50')).dx,
+        tester.getTopRight(find.text('RM 123,456.78')).dx);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('meetup notice states the direct payment rule', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(home: Scaffold(body: MeetupPaymentNotice())),

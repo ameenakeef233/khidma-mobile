@@ -125,6 +125,7 @@ class HomeActiveDashboard extends StatefulWidget {
 class _HomeActiveDashboardState extends State<HomeActiveDashboard> {
   late HomeDashboardStreams _streams;
   final Map<String, Stream<CarpoolRide?>> _rides = {};
+  final Map<String, CarpoolRide?> _rideValues = {};
   Timer? _timeTick;
   Timer? _retryTimer;
 
@@ -149,6 +150,7 @@ class _HomeActiveDashboardState extends State<HomeActiveDashboard> {
     _retryTimer = null;
     setState(() {
       _rides.clear();
+      _rideValues.clear();
       _streams = widget.streams ?? HomeDashboardStreams.live();
     });
   }
@@ -202,6 +204,7 @@ class _HomeActiveDashboardState extends State<HomeActiveDashboard> {
           );
           final wanted = carpool.map((b) => b.rideId).toSet();
           _rides.removeWhere((id, _) => !wanted.contains(id));
+          _rideValues.removeWhere((id, _) => !wanted.contains(id));
           final hasError =
               soloSnap.hasError ||
               deliverySnap.hasError ||
@@ -211,64 +214,90 @@ class _HomeActiveDashboardState extends State<HomeActiveDashboard> {
               !soloSnap.hasData ||
               !deliverySnap.hasData ||
               !carpoolSnap.hasData;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _heading('Your Active Bookings'),
-                if (hasError)
-                  _feedback('Unable to load all bookings.', error: true),
-                for (final booking in solo)
-                  PassengerTripCard(
-                    key: ValueKey('solo-${booking.id}'),
-                    booking: booking,
-                  ),
-                for (final request in deliveries)
-                  ActiveDeliveryCard(
-                    key: ValueKey('delivery-${request.id}'),
-                    request: request,
-                  ),
-                for (final booking in carpool)
-                  StreamBuilder<CarpoolRide?>(
-                    key: ValueKey('carpool-${booking.id}'),
-                    stream: _rides.putIfAbsent(
-                      booking.rideId,
-                      () => _streams.ride(booking.rideId),
+          final hasActiveCarpool = carpool.any(
+            (booking) =>
+                isActiveCarpoolBooking(booking, _rideValues[booking.rideId]),
+          );
+          final waitingForRide = carpool.any(
+            (booking) => !_rideValues.containsKey(booking.rideId),
+          );
+          final visible =
+              hasError ||
+              loading ||
+              waitingForRide ||
+              solo.isNotEmpty ||
+              deliveries.isNotEmpty ||
+              hasActiveCarpool;
+          return Offstage(
+            offstage: !visible,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (solo.isNotEmpty ||
+                      deliveries.isNotEmpty ||
+                      hasActiveCarpool)
+                    _heading('Your Active Bookings'),
+                  if (hasError)
+                    _feedback('Unable to load all bookings.', error: true),
+                  for (final booking in solo)
+                    PassengerTripCard(
+                      key: ValueKey('solo-${booking.id}'),
+                      booking: booking,
                     ),
-                    builder: (context, rideSnap) {
-                      if (rideSnap.hasError) {
-                        _retryAfterError();
-                        return _feedback(
-                          'Unable to load a carpool booking.',
-                          error: true,
+                  for (final request in deliveries)
+                    ActiveDeliveryCard(
+                      key: ValueKey('delivery-${request.id}'),
+                      request: request,
+                    ),
+                  for (final booking in carpool)
+                    StreamBuilder<CarpoolRide?>(
+                      key: ValueKey('carpool-${booking.id}'),
+                      stream: _rides.putIfAbsent(
+                        booking.rideId,
+                        () => _streams.ride(booking.rideId),
+                      ),
+                      builder: (context, rideSnap) {
+                        if (rideSnap.hasError) {
+                          _retryAfterError();
+                          return _feedback(
+                            'Unable to load a carpool booking.',
+                            error: true,
+                          );
+                        }
+                        final ride = rideSnap.data;
+                        if ((rideSnap.hasData ||
+                                rideSnap.connectionState ==
+                                    ConnectionState.done) &&
+                            (!_rideValues.containsKey(booking.rideId) ||
+                                _rideValues[booking.rideId] != ride)) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted)
+                              setState(
+                                () => _rideValues[booking.rideId] = ride,
+                              );
+                          });
+                        }
+                        if (!isActiveCarpoolBooking(booking, ride)) {
+                          return const SizedBox.shrink();
+                        }
+                        return ActiveCarpoolBookingCard(
+                          booking: booking,
+                          ride: ride!,
                         );
-                      }
-                      final ride = rideSnap.data;
-                      if (!isActiveCarpoolBooking(booking, ride)) {
-                        return const SizedBox.shrink();
-                      }
-                      return ActiveCarpoolBookingCard(
-                        booking: booking,
-                        ride: ride!,
-                      );
-                    },
-                  ),
-                if (loading &&
-                    solo.isEmpty &&
-                    deliveries.isEmpty &&
-                    carpool.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 16),
-                    child: LinearProgressIndicator(),
-                  ),
-                if (!loading &&
-                    !hasError &&
-                    solo.isEmpty &&
-                    deliveries.isEmpty &&
-                    carpool.isEmpty)
-                  _feedback('No active bookings.'),
-              ],
+                      },
+                    ),
+                  if ((loading || waitingForRide) &&
+                      solo.isEmpty &&
+                      deliveries.isEmpty &&
+                      !hasActiveCarpool)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 16),
+                      child: LinearProgressIndicator(),
+                    ),
+                ],
+              ),
             ),
           );
         },
@@ -305,51 +334,50 @@ class _HomeActiveDashboardState extends State<HomeActiveDashboard> {
               !soloSnap.hasData ||
               !deliverySnap.hasData ||
               !carpoolSnap.hasData;
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _heading('Your Active Jobs'),
-                if (hasError)
-                  _feedback('Unable to load all jobs.', error: true),
-                if (solo.isNotEmpty)
-                  DriverLocationBroadcaster(
-                    child: Column(
-                      children: [
-                        for (final booking in solo)
-                          DriverTripJobCard(
-                            key: ValueKey('job-solo-${booking.id}'),
-                            booking: booking,
-                          ),
-                      ],
+          final hasJobs =
+              solo.isNotEmpty || deliveries.isNotEmpty || carpool.isNotEmpty;
+          return Offstage(
+            offstage: !hasJobs && !loading && !hasError,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (hasJobs) _heading('Your Active Jobs'),
+                  if (hasError)
+                    _feedback('Unable to load all jobs.', error: true),
+                  if (solo.isNotEmpty)
+                    DriverLocationBroadcaster(
+                      child: Column(
+                        children: [
+                          for (final booking in solo)
+                            DriverTripJobCard(
+                              key: ValueKey('job-solo-${booking.id}'),
+                              booking: booking,
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                for (final request in deliveries)
-                  DriverDeliveryJobCard(
-                    key: ValueKey('job-delivery-${request.id}'),
-                    request: request,
-                  ),
-                for (final ride in carpool)
-                  DriverCarpoolJobCard(
-                    key: ValueKey('job-carpool-${ride.id}'),
-                    ride: ride,
-                  ),
-                if (loading &&
-                    solo.isEmpty &&
-                    deliveries.isEmpty &&
-                    carpool.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 16),
-                    child: LinearProgressIndicator(),
-                  ),
-                if (!loading &&
-                    !hasError &&
-                    solo.isEmpty &&
-                    deliveries.isEmpty &&
-                    carpool.isEmpty)
-                  _feedback('No active jobs.'),
-              ],
+                  for (final request in deliveries)
+                    DriverDeliveryJobCard(
+                      key: ValueKey('job-delivery-${request.id}'),
+                      request: request,
+                    ),
+                  for (final ride in carpool)
+                    DriverCarpoolJobCard(
+                      key: ValueKey('job-carpool-${ride.id}'),
+                      ride: ride,
+                    ),
+                  if (loading &&
+                      solo.isEmpty &&
+                      deliveries.isEmpty &&
+                      carpool.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 16),
+                      child: LinearProgressIndicator(),
+                    ),
+                ],
+              ),
             ),
           );
         },

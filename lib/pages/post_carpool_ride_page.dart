@@ -9,6 +9,7 @@ import '../widgets/carpool_fare_card.dart';
 import '../widgets/khidma_design.dart';
 import '../widgets/app_overlay.dart';
 import '../widgets/location_autocomplete_field.dart';
+import 'carpool_ride_detail_page.dart';
 
 class PostCarpoolRidePage extends StatefulWidget {
   const PostCarpoolRidePage({super.key});
@@ -86,8 +87,18 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
 
   String get _formattedDateTime {
     const months = [
-      'Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis',
+      'Jan',
+      'Feb',
+      'Mac',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Ogo',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Dis',
     ];
     final hour12 = _departureAt.hour % 12 == 0 ? 12 : _departureAt.hour % 12;
     final period = _departureAt.hour >= 12 ? 'PM' : 'AM';
@@ -101,7 +112,9 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
         _destination == null ||
         seats <= 0 ||
         _distanceKm == null) {
-      setState(() => _error = 'Please complete all fields and wait for the fare.');
+      setState(
+        () => _error = 'Please complete all fields and wait for the fare.',
+      );
       return;
     }
 
@@ -111,7 +124,7 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
     });
 
     try {
-      await _carpoolService.createRide(
+      final rideId = await _carpoolService.createRide(
         pickupName: _pickup!.name,
         pickupLat: _pickup!.latitude,
         pickupLng: _pickup!.longitude,
@@ -126,8 +139,18 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
             : _notesController.text.trim(),
       );
       if (mounted) {
-        await AppOverlay.success('Ride published', 'Your carpool ride is now available.');
-        if (mounted) Navigator.pop(context);
+        await AppOverlay.success(
+          'Ride published',
+          'Your carpool ride is now available.',
+        );
+        if (mounted) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => CarpoolRideDetailPage(rideId: rideId),
+            ),
+          );
+        }
       }
     } on CarpoolException catch (error) {
       if (mounted) setState(() => _error = error.message);
@@ -146,8 +169,9 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
   @override
   Widget build(BuildContext context) {
     final seats = _seats;
-    final total =
-        _distanceKm == null ? null : FareService.carpoolTotal(_distanceKm!);
+    final total = _distanceKm == null
+        ? null
+        : FareService.carpoolTotal(_distanceKm!);
     final perSeat = (_distanceKm == null || seats <= 0)
         ? null
         : FareService.carpoolPerSeat(_distanceKm!, seats);
@@ -191,8 +215,10 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.calendar_today_outlined,
-                        color: KhidmaColors.primary),
+                    Icon(
+                      Icons.calendar_today_outlined,
+                      color: KhidmaColors.primary,
+                    ),
                     const SizedBox(width: 10),
                     Text('Departure: $_formattedDateTime'),
                   ],

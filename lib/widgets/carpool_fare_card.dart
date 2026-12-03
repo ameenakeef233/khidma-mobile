@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'khidma_design.dart';
+import 'adaptive_amount_row.dart';
 
 class CarpoolFareCard extends StatelessWidget {
   const CarpoolFareCard({
@@ -19,38 +20,6 @@ class CarpoolFareCard extends StatelessWidget {
   final bool loading;
   final String? error;
   final String? hint;
-
-  Widget _tile(String label, String value, {bool highlight = false}) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: highlight ? KhidmaColors.softGreen : const Color(0xFFF1F3F6),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label,
-                style: TextStyle(fontSize: 12, color: KhidmaColors.mutedInk)),
-            const SizedBox(height: 4),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                value,
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 20,
-                  color:
-                      highlight ? KhidmaColors.primary : KhidmaColors.ink,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -92,16 +61,21 @@ class CarpoolFareCard extends StatelessWidget {
               style: TextStyle(color: KhidmaColors.mutedInk),
             )
           else ...[
-            Row(
-              children: [
-                _tile('Trip total (full)', 'RM ${total!.toStringAsFixed(2)}'),
-                const SizedBox(width: 10),
-                _tile(
-                  'Per passenger',
-                  'RM ${perSeat!.toStringAsFixed(2)}',
-                  highlight: true,
-                ),
-              ],
+            AdaptiveAmountRow(
+              label: 'Per passenger',
+              amount: 'RM ${perSeat!.toStringAsFixed(2)}',
+              amountStyle: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w900,
+                color: KhidmaColors.primary,
+              ),
+            ),
+            const Divider(height: 20),
+            AdaptiveAmountRow(
+              label: 'Trip total (full)',
+              amount: 'RM ${total!.toStringAsFixed(2)}',
+              labelStyle: const TextStyle(fontWeight: FontWeight.w800),
+              amountStyle: const TextStyle(fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 12),
             Container(

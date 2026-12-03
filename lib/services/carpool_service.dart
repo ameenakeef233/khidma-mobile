@@ -10,7 +10,7 @@ class CarpoolService {
 
   final SupabaseClient _client;
 
-  Future<void> createRide({
+  Future<String> createRide({
     required String pickupName,
     required double pickupLat,
     required double pickupLng,
@@ -27,20 +27,25 @@ class CarpoolService {
       throw const CarpoolException('Please log in again.');
     }
     try {
-      await _client.from('carpool_rides').insert({
-        'driver_id': userId,
-        'pickup_name': pickupName,
-        'pickup_lat': pickupLat,
-        'pickup_lng': pickupLng,
-        'destination_name': destinationName,
-        'destination_lat': destinationLat,
-        'destination_lng': destinationLng,
-        'departure_at': departureAt.toUtc().toIso8601String(),
-        'total_seats': totalSeats,
-        'seats_remaining': totalSeats,
-        'price_per_seat': pricePerSeat,
-        'notes': notes,
-      });
+      final created = await _client
+          .from('carpool_rides')
+          .insert({
+            'driver_id': userId,
+            'pickup_name': pickupName,
+            'pickup_lat': pickupLat,
+            'pickup_lng': pickupLng,
+            'destination_name': destinationName,
+            'destination_lat': destinationLat,
+            'destination_lng': destinationLng,
+            'departure_at': departureAt.toUtc().toIso8601String(),
+            'total_seats': totalSeats,
+            'seats_remaining': totalSeats,
+            'price_per_seat': pricePerSeat,
+            'notes': notes,
+          })
+          .select('id')
+          .single();
+      return created['id'] as String;
     } on PostgrestException catch (error) {
       throw CarpoolException(error.message);
     }

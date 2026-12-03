@@ -102,10 +102,15 @@ void main() {
     late http.Request sent;
     final client = await clientFor((r) async {
       sent = r;
-      return http.Response('', 201, request: r);
+      return http.Response(
+        '{"id":"qa-posted-ride"}',
+        201,
+        request: r,
+        headers: {'content-type': 'application/json'},
+      );
     });
     addTearDown(client.dispose);
-    await CarpoolService(client: client).createRide(
+    final rideId = await CarpoolService(client: client).createRide(
       pickupName: 'Campus',
       pickupLat: 2,
       pickupLng: 102,
@@ -121,6 +126,8 @@ void main() {
     expect(body['departure_at'], '2026-12-01T10:00:00.000Z');
     expect(body['seats_remaining'], 3);
     expect(body['price_per_seat'], 6.32);
+    expect(rideId, 'qa-posted-ride');
+    expect(sent.url.queryParameters['select'], 'id');
   });
 
   for (final starting in [true, false]) {

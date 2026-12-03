@@ -39,9 +39,13 @@ CarpoolBooking booking(String status) => CarpoolBooking(
 );
 
 class FixtureService extends CarpoolService {
-  FixtureService(this.current, {this.passenger});
+  FixtureService(this.current, {this.passenger, this.owned = false});
   CarpoolRide current;
   CarpoolBooking? passenger;
+  final bool owned;
+  @override
+  Stream<List<CarpoolRide>> watchMyRidesAsDriver() =>
+      Stream.value(owned ? [current] : []);
   final bookingChanges = StreamController<List<CarpoolBooking>>.broadcast();
   @override
   Stream<List<CarpoolBooking>> watchMyBookingsAsRider() async* {
@@ -62,12 +66,16 @@ class FixtureService extends CarpoolService {
     yield [];
     yield* bookingChanges.stream;
   }
+
   @override
   Stream<CarpoolBooking?> watchMyBookingForRide(String id) async* {
     yield passenger;
-    yield* bookingChanges.stream.map((bookings) =>
-        bookings.where((booking) => booking.rideId == id).firstOrNull);
+    yield* bookingChanges.stream.map(
+      (bookings) =>
+          bookings.where((booking) => booking.rideId == id).firstOrNull,
+    );
   }
+
   @override
   Future<void> startRide(String id) async {
     starts++;
@@ -238,7 +246,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('in progress'), findsOneWidget);
+      expect(find.text('Passenger · in progress'), findsOneWidget);
       expect(find.text('Past'), findsNothing);
       service.current = ride('completed');
       service.passenger = booking('completed');
@@ -246,7 +254,7 @@ void main() {
       service.bookingChanges.add([service.passenger!]);
       await tester.pumpAndSettle();
       expect(find.text('Past'), findsOneWidget);
-      expect(find.text('completed'), findsOneWidget);
+      expect(find.text('Passenger · completed'), findsOneWidget);
       expect(find.textContaining('Unpaid'), findsOneWidget);
       expect(find.text('RM 6.32'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -254,4 +262,41 @@ void main() {
       await service.bookingChanges.close();
     },
   );
+  testWidgets(
+    'driver-owned completed ride remains in Profile carpool history',
+    (tester) async {
+      final service = FixtureService(ride('completed'), owned: true);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: CarpoolActivityTab(service: service)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Past'), findsOneWidget);
+      expect(find.text('Driver ride · completed'), findsOneWidget);
+      expect(find.textContaining('seats'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await service.changes.close();
+      await service.bookingChanges.close();
+    },
+  );
+  testWidgets('accepted passenger booking follows cancelled parent into Past', (
+    tester,
+  ) async {
+    final service = FixtureService(
+      ride('cancelled'),
+      passenger: booking('accepted'),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: CarpoolActivityTab(service: service)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Past'), findsOneWidget);
+    expect(find.text('Passenger · cancelled'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await service.changes.close();
+    await service.bookingChanges.close();
+  });
 }

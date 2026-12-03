@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../models/carpool_booking.dart';
@@ -140,36 +142,144 @@ class _RidesTab extends StatelessWidget {
 }
 
 // ---------------- CARPOOL ----------------
-class CarpoolActivityTab extends StatelessWidget {
+String carpoolActivityStatus(
+  CarpoolBooking booking,
+  CarpoolRide? ride,
+  DateTime now,
+) {
+  if (booking.status != 'accepted' || ride == null) return booking.status;
+  if (ride.status == 'completed' ||
+      ride.status == 'cancelled' ||
+      ride.status == 'expired') {
+    return ride.status;
+  }
+  if (ride.isPreStart && !ride.departureAt.isAfter(now)) return 'expired';
+  return ride.status == 'in_progress' ? 'in_progress' : booking.status;
+}
+
+class CarpoolActivityTab extends StatefulWidget {
   CarpoolActivityTab({super.key, CarpoolService? service})
     : _service = service ?? CarpoolService();
   final CarpoolService _service;
 
   @override
+  State<CarpoolActivityTab> createState() => _CarpoolActivityTabState();
+}
+
+class _CarpoolActivityTabState extends State<CarpoolActivityTab> {
+  late final Stream<List<CarpoolBooking>> _bookings = widget._service
+      .watchMyBookingsAsRider();
+  late final Stream<List<CarpoolRide>> _owned = widget._service
+      .watchMyRidesAsDriver();
+  final Map<String, CarpoolRide?> _rideValues = {};
+  final Map<String, StreamSubscription<CarpoolRide?>> _rideSubscriptions = {};
+  Timer? _expiryTick;
+
+  @override
+  void initState() {
+    super.initState();
+    _expiryTick = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _watchPassengerRides(List<CarpoolBooking> bookings) {
+    final ids = bookings.map((b) => b.rideId).toSet();
+    for (final id in _rideSubscriptions.keys.toList()) {
+      if (!ids.contains(id)) {
+        _rideSubscriptions.remove(id)?.cancel();
+        _rideValues.remove(id);
+      }
+    }
+    for (final id in ids) {
+      _rideSubscriptions.putIfAbsent(
+        id,
+        () => widget._service
+            .watchRide(id)
+            .listen(
+              (ride) {
+                if (mounted) setState(() => _rideValues[id] = ride);
+              },
+              onError: (Object _, StackTrace __) {
+                if (mounted) setState(() => _rideValues[id] = null);
+              },
+            ),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _expiryTick?.cancel();
+    for (final subscription in _rideSubscriptions.values) {
+      subscription.cancel();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<CarpoolBooking>>(
-      stream: _service.watchMyBookingsAsRider(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) return const _Loading();
-        return _SplitList<CarpoolBooking>(
-          items: snapshot.data!,
-          isPast: (b) => _isPast(b.status),
-          emptyText: 'No carpool journeys yet.',
-          ongoingEmptyText: 'No ongoing journeys.',
-          emptyIcon: Icons.groups_outlined,
-          builder: (booking) => StreamBuilder<CarpoolRide?>(
-            stream: _service.watchRide(booking.rideId),
-            builder: (context, rideSnap) {
-              final ride = rideSnap.data;
+      stream: _bookings,
+      builder: (context, bookingsSnapshot) => StreamBuilder<List<CarpoolRide>>(
+        stream: _owned,
+        builder: (context, ridesSnapshot) {
+          if (!bookingsSnapshot.hasData || !ridesSnapshot.hasData)
+            return const _Loading();
+          _watchPassengerRides(bookingsSnapshot.data!);
+          final entries = <Object>[
+            ...ridesSnapshot.data!,
+            ...bookingsSnapshot.data!,
+          ];
+          return _SplitList<Object>(
+            items: entries,
+            isPast: (entry) => entry is CarpoolRide
+                ? !entry.isManageable(DateTime.now())
+                : _isPast(
+                    carpoolActivityStatus(
+                      entry as CarpoolBooking,
+                      _rideValues[entry.rideId],
+                      DateTime.now(),
+                    ),
+                  ),
+            emptyText: 'No carpool journeys yet.',
+            ongoingEmptyText: 'No ongoing journeys.',
+            emptyIcon: Icons.groups_outlined,
+            builder: (entry) {
+              if (entry is CarpoolRide) {
+                final status =
+                    !entry.isManageable(DateTime.now()) &&
+                        (entry.status == 'open' || entry.status == 'full')
+                    ? 'expired'
+                    : entry.status;
+                return _ActivityCard(
+                  pickup: entry.pickupName,
+                  destination: entry.destinationName,
+                  statusLabel: 'Driver ride · ${status.replaceAll('_', ' ')}',
+                  statusColor: _statusColor(status),
+                  price: 'RM ${entry.pricePerSeat.toStringAsFixed(2)}',
+                  meta:
+                      '${fmtDateTime(entry.departureAt)} · ${entry.totalSeats - entry.seatsRemaining}/${entry.totalSeats} seats',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => CarpoolRideDetailPage(rideId: entry.id),
+                    ),
+                  ),
+                );
+              }
+              final booking = entry as CarpoolBooking;
+              final ride = _rideValues[booking.rideId];
+              final status = carpoolActivityStatus(
+                booking,
+                ride,
+                DateTime.now(),
+              );
               return _ActivityCard(
                 pickup: ride?.pickupName ?? '...',
                 destination: ride?.destinationName ?? '...',
-                statusLabel:
-                    (ride?.journeyStatus(booking.status) ?? booking.status)
-                        .replaceAll('_', ' '),
-                statusColor: _statusColor(
-                  ride?.journeyStatus(booking.status) ?? booking.status,
-                ),
+                statusLabel: 'Passenger · ${status.replaceAll('_', ' ')}',
+                statusColor: _statusColor(status),
                 price: ride == null
                     ? null
                     : 'RM ${ride.pricePerSeat.toStringAsFixed(2)}',
@@ -185,9 +295,9 @@ class CarpoolActivityTab extends StatelessWidget {
                 ),
               );
             },
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
