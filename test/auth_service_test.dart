@@ -11,6 +11,46 @@ import 'carpool_service_test.dart' show clientFor;
 
 void main() {
   test(
+    'unverified signup defers profile until authenticated sign-in',
+    () async {
+      final requests = <http.Request>[];
+      final client = SupabaseClient(
+        'https://qa.invalid',
+        'test-key',
+        authOptions: const AuthClientOptions(
+          autoRefreshToken: false,
+          authFlowType: AuthFlowType.implicit,
+        ),
+        httpClient: MockClient((request) async {
+          requests.add(request);
+          return http.Response(
+            jsonEncode({
+              'id': '00000000-0000-0000-0000-000000000123',
+              'email': 'student@example.invalid',
+              'aud': 'authenticated',
+              'app_metadata': {},
+              'user_metadata': {'name': 'Student'},
+              'created_at': '2026-12-04T00:00:00Z',
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      );
+      addTearDown(client.dispose);
+      final signedIn = await AuthService(client: client).register(
+        name: 'Student',
+        email: 'student@example.invalid',
+        password: 'synthetic-password',
+      );
+      expect(signedIn, false);
+      expect(requests, hasLength(1));
+      expect(requests.single.url.path, '/auth/v1/signup');
+      expect(jsonDecode(requests.single.body)['data']['name'], 'Student');
+    },
+  );
+
+  test(
     'invalid credentials surface auth failure without profile writes',
     () async {
       final requests = <http.Request>[];

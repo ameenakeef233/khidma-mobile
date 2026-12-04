@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../navigation/main_navigation.dart';
 import '../services/auth_service.dart';
+import '../widgets/app_overlay.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -15,21 +16,34 @@ class _RegisterPageState extends State<RegisterPage> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   bool _isLoading = false;
+  bool _showPassword = false;
   String? _error;
-  int _selectedRole = 1; // 1 = user, 2 = driver
 
   Future<void> _register() async {
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
+    final confirmation = _confirmPasswordController.text;
 
-    if (name.isEmpty || email.isEmpty || password.isEmpty) {
+    if (name.isEmpty ||
+        email.isEmpty ||
+        password.isEmpty ||
+        confirmation.isEmpty) {
       setState(() => _error = 'Please fill in all fields.');
+      return;
+    }
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      setState(() => _error = 'Enter a valid email address.');
       return;
     }
     if (password.length < 6) {
       setState(() => _error = 'Password must be at least 6 characters.');
+      return;
+    }
+    if (password != confirmation) {
+      setState(() => _error = 'Passwords do not match.');
       return;
     }
 
@@ -39,23 +53,40 @@ class _RegisterPageState extends State<RegisterPage> {
     });
 
     try {
-      await _authService.register(
+      final signedIn = await _authService.register(
         name: name,
         email: email,
         password: password,
-        role: _selectedRole,
       );
       if (!mounted) return;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const MainNavigation()),
-      );
+      if (signedIn) {
+        await AppOverlay.success('Account created', 'Welcome to KHIDMA.');
+        if (!mounted) return;
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const MainNavigation()),
+          (_) => false,
+        );
+      } else {
+        await AppOverlay.success(
+          'Check your email',
+          'Verify your email address, then sign in to finish setting up your account.',
+        );
+        if (mounted) Navigator.pop(context);
+      }
     } on AuthServiceException catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted) {
+        setState(() => _error = error.message);
+        await AppOverlay.error('Unable to create account', error.message);
+      }
     } catch (_) {
       if (mounted) {
         setState(
           () => _error = 'An unexpected error occurred. Please try again.',
+        );
+        await AppOverlay.error(
+          'Unable to create account',
+          'An unexpected error occurred. Please try again.',
         );
       }
     } finally {
@@ -68,6 +99,7 @@ class _RegisterPageState extends State<RegisterPage> {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
   }
 
@@ -109,22 +141,30 @@ class _RegisterPageState extends State<RegisterPage> {
                 const SizedBox(height: 15),
                 TextField(
                   controller: _passwordController,
-                  obscureText: true,
-                  decoration: const InputDecoration(
+                  obscureText: !_showPassword,
+                  decoration: InputDecoration(
                     labelText: 'Password',
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
+                    suffixIcon: IconButton(
+                      tooltip: _showPassword
+                          ? 'Hide password'
+                          : 'Show password',
+                      icon: Icon(
+                        _showPassword ? Icons.visibility_off : Icons.visibility,
+                      ),
+                      onPressed: () =>
+                          setState(() => _showPassword = !_showPassword),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 15),
-                SegmentedButton<int>(
-                  segments: const [
-                    ButtonSegment(value: 1, label: Text('User')),
-                    ButtonSegment(value: 2, label: Text('Driver')),
-                  ],
-                  selected: {_selectedRole},
-                  onSelectionChanged: (selection) {
-                    setState(() => _selectedRole = selection.first);
-                  },
+                TextField(
+                  controller: _confirmPasswordController,
+                  obscureText: !_showPassword,
+                  decoration: const InputDecoration(
+                    labelText: 'Confirm Password',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
@@ -141,7 +181,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             width: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Register'),
+                        : const Text('Create Account'),
                   ),
                 ),
               ],

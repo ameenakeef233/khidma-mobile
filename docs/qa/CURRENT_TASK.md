@@ -1,5 +1,9 @@
 # Current continuation checkpoint — 2026-11-29
 
+## Authentication task — 2026-12-04
+
+Scoped mode switch, normal registration/login, four configured Quick Login choices, two new QA accounts, three-device runtime checks and local commit are complete. Evidence: `AUTH_MODES_2026-12-04.md`. Ignored test credentials were not staged. No broader audit or hosted backend deployment is part of this task. Stop this scope.
+
 ## Carpool policy task — 2026-12-03
 
 Local implementation, tests and commit are complete. See `CARPOOL_POLICY_2026-12-03.md` for exact code, isolated database evidence, deployment order, recovery and runtime limits. The incremental migration is **pending separate hosted approval**. Do not deploy it or the staged payment function under current authorization. Stop this scoped task; hosted policy verification remains the exact future action after approval.

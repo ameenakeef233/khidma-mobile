@@ -6,15 +6,18 @@ class AuthService {
 
   final SupabaseClient _client;
 
-  Future<void> register({
+  Future<bool> register({
     required String name,
     required String email,
     required String password,
-    required int role,
   }) async {
     final AuthResponse response;
     try {
-      response = await _client.auth.signUp(email: email, password: password);
+      response = await _client.auth.signUp(
+        email: email,
+        password: password,
+        data: {'name': name},
+      );
     } on AuthException catch (error) {
       throw AuthServiceException(error.message);
     }
@@ -26,25 +29,53 @@ class AuthService {
       );
     }
 
-    try {
-      await _client.from('profiles').insert({
-        'id': user.id,
-        'name': name,
-        'email': email,
-        'role': role,
-      });
-    } on PostgrestException catch (error) {
-      throw AuthServiceException(
-        'Account created, but profile could not be saved: ${error.message}',
-      );
-    }
+    // With email confirmation enabled, signUp returns no session. The profile
+    // can only be written under the user's RLS identity after verification.
+    if (response.session == null) return false;
+    await _ensureProfile(name: name, email: email);
+    return true;
   }
 
   Future<void> login({required String email, required String password}) async {
     try {
       await _client.auth.signInWithPassword(email: email, password: password);
+      try {
+        await _ensureProfile();
+      } catch (_) {
+        // A partial login must not leave a session that can skip LoginPage.
+        await _client.auth.signOut();
+        rethrow;
+      }
     } on AuthException catch (error) {
       throw AuthServiceException(error.message);
+    }
+  }
+
+  Future<void> _ensureProfile({String? name, String? email}) async {
+    final user = _client.auth.currentUser;
+    if (user == null) throw const AuthServiceException('Please sign in again.');
+    try {
+      final existing = await _client
+          .from('profiles')
+          .select('id')
+          .eq('id', user.id)
+          .maybeSingle();
+      if (existing != null) return;
+      final displayName =
+          name ??
+          user.userMetadata?['name'] as String? ??
+          user.email?.split('@').first ??
+          'User';
+      await _client.from('profiles').insert({
+        'id': user.id,
+        'name': displayName,
+        'email': email ?? user.email,
+        'role': 1,
+      });
+    } on PostgrestException catch (error) {
+      throw AuthServiceException(
+        'Unable to load your profile: ${error.message}',
+      );
     }
   }
 

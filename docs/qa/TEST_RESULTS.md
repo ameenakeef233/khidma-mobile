@@ -1,5 +1,9 @@
 # Test results — current session
 
+## Authentication modes — 2026-12-04
+
+Flutter full suite: **117 passed**. Analyzer: **zero errors**, 79 warning/info diagnostics. Current-source iOS simulator build: passed. Both default-off and demo-enabled mode switch widget runs passed. Three original simulator scripts launched simultaneously; direct UI checks passed for User 3 registration, User 2 normal and Quick Login, User 3 Quick Login, logout/account switching, invalid password overlay, roles, and hot-restart persistence. Read-only Auth/profile join confirmed User 2 and User 3 have distinct confirmed accounts and role 1 profiles. Details and limits: `AUTH_MODES_2026-12-04.md`.
+
 ## Carpool join/leave policy — 2026-12-03
 
 Complete Flutter suite **114 passed**. Analyzer **zero errors**, 79 warnings/info. Current-source iOS simulator build passed. Isolated TCP-disabled PostgreSQL migration, lifecycle, exact cutoff and concurrency tests passed in disposable database `khidma_07b_disposable_carpool_policy4`. Both original simulator scripts built and launched current source; passenger detail and non-late leave confirmation were observed without changing the hosted booking. New-policy hosted two-user behavior remains unverified until the single pending migration is separately approved and deployed. Details: `CARPOOL_POLICY_2026-12-03.md`.

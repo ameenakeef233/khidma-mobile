@@ -1,5 +1,9 @@
 # Current continuation checkpoint — 2026-11-29
 
+## Authentication modes and QA accounts — 2026-12-04
+
+The scoped authentication implementation, two new hosted synthetic accounts, three-simulator evidence and limitations are recorded in `AUTH_MODES_2026-12-04.md`. Both new accounts have confirmed, distinct Auth IDs and role 1 profiles. Quick credentials are only in ignored local `dart_defines.json`; production default is off. Flutter 117 tests pass, analyzer has zero errors, and iOS simulator build passes. The scoped source/tests/docs and tested preexisting `run_user3.sh` are committed locally; `dart_defines.json` is excluded. No hosted migration, Edge deployment, push or merge. This scope is closed.
+
 ## Carpool policy scope — 2026-12-03
 
 The scoped five-minute join and warned late-leave implementation is locally complete and committed; exact evidence and the single pending migration package are in `CARPOOL_POLICY_2026-12-03.md`. Flutter 114 tests, local PostgreSQL lifecycle/concurrency tests and iOS simulator build pass; analyzer has zero errors. Both original simulator scripts launched current source; passenger UI confirmation was observed without changing the existing hosted booking. **New-policy hosted two-user runtime verification requires separately approved deployment of `20261203000000_carpool_join_leave_window.sql` and was not claimed.** No hosted change or payment-function deployment occurred. Next action after explicit approval: preflight and deploy only that migration, then run the pending hosted two-user cases. Stop this local scope now.
