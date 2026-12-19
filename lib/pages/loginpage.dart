@@ -18,14 +18,6 @@ class _LoginPageState extends State<LoginPage> {
   bool _isLoading = false;
   String? _error;
 
-
-
-  Future<void> _quickLogin(String email) async {
-    _emailController.text = email;
-    _passwordController.text = 'test123';
-    await _login();
-  }
-
   Future<void> _login() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
@@ -51,7 +43,9 @@ class _LoginPageState extends State<LoginPage> {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'An unexpected error occurred. Please try again.');
+        setState(
+          () => _error = 'An unexpected error occurred. Please try again.',
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -125,46 +119,9 @@ class _LoginPageState extends State<LoginPage> {
                     },
               child: const Text('Create an account'),
             ),
-            const SizedBox(height: 24),
-            const Divider(),
-            const SizedBox(height: 8),
-            const Text('Quick Login (Testing)', style: TextStyle(color: Colors.grey)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _QuickLoginChip(
-                  label: 'User 1',
-                  onTap: () => _quickLogin('user1@khidma.com'),
-                ),
-                _QuickLoginChip(
-                  label: 'User 2',
-                  onTap: () => _quickLogin('user2@khidma.com'),
-                ),
-                _QuickLoginChip(
-                  label: 'Driver 1',
-                  onTap: () => _quickLogin('driver1@khidma.com'),
-                ),
-                _QuickLoginChip(
-                  label: 'Driver 2',
-                  onTap: () => _quickLogin('driver2@khidma.com'),
-                ),
-              ],
-            ),
           ],
         ),
       ),
     );
-  }
-}
-class _QuickLoginChip extends StatelessWidget {
-  const _QuickLoginChip({required this.label, required this.onTap});
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ActionChip(label: Text(label), onPressed: onTap);
   }
 }
