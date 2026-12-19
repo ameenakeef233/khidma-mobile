@@ -66,3 +66,12 @@ android/key.properties
 # Local machine files
 .DS_Store
 .widget_preview/
+
+# Local account/tool credentials and database exports
+/.mcp.json
+*.dump
+*.p8
+*service-account*.json
+*credentials*.json
+__pycache__/
+*.py[cod]
