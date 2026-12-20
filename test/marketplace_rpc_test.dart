@@ -71,27 +71,28 @@ void main() {
     );
   });
 
-  test(
-    'seller cash confirmation is scoped to an unpaid COD or meetup order',
-    () async {
-      late http.Request sent;
-      final client = await clientFor((r) async {
-        sent = r;
-        return http.Response(
-          '[{"id":"order-id"}]',
-          200,
-          request: r,
-          headers: {'content-type': 'application/json'},
-        );
-      });
-      addTearDown(client.dispose);
-      await MarketplaceService(client: client).markOrderAsPaid('order-id');
-      expect(sent.url.queryParameters['seller_id'], 'eq.qa-rider');
-      expect(sent.url.queryParameters['status'], 'eq.pending');
-      expect(sent.url.queryParameters['payment_status'], 'eq.unpaid');
-      expect(sent.url.queryParameters['deal_method'], 'in.("cod","meetup")');
-    },
-  );
+  test('seller payment confirmation excludes runner orders', () async {
+    late http.Request sent;
+    final client = await clientFor((r) async {
+      sent = r;
+      return http.Response(
+        '[{"id":"order-id"}]',
+        200,
+        request: r,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+    addTearDown(client.dispose);
+    await MarketplaceService(client: client).markOrderAsPaid('order-id');
+    expect(sent.url.queryParameters['seller_id'], 'eq.qa-rider');
+    expect(sent.url.queryParameters['status'], 'eq.pending');
+    expect(sent.url.queryParameters['payment_status'], 'eq.unpaid');
+    expect(sent.url.queryParameters['delivery_request_id'], 'is.null');
+    expect(
+      sent.url.queryParameters['or'],
+      '(deal_method.in.(cod,meetup),fulfillment_method.eq.seller)',
+    );
+  });
 
   test('delivery orders cannot be marked paid by the seller', () async {
     final client = await clientFor(

@@ -1,6 +1,8 @@
 class CarpoolRide {
   const CarpoolRide({
+    this.driverReputation,
     required this.id,
+    this.driverChangedAt,
     required this.driverId,
     required this.pickupName,
     required this.pickupLat,
@@ -13,11 +15,14 @@ class CarpoolRide {
     required this.seatsRemaining,
     required this.pricePerSeat,
     this.notes,
+    this.radarPickupPlaceId,
     required this.status,
     required this.createdAt,
   });
 
   final String id;
+  final Map<String, dynamic>? driverReputation;
+  final DateTime? driverChangedAt;
   final String driverId;
   final String pickupName;
   final double pickupLat;
@@ -30,6 +35,7 @@ class CarpoolRide {
   final int seatsRemaining;
   final double pricePerSeat;
   final String? notes;
+  final String? radarPickupPlaceId;
   final String status;
   final DateTime createdAt;
 
@@ -45,7 +51,10 @@ class CarpoolRide {
       status == 'in_progress' ||
       ((status == 'open' || status == 'full') && departureAt.isAfter(now));
   bool canLeave(String bookingStatus, String paymentStatus, DateTime now) =>
-      isPreStart && bookingStatus == 'accepted' && paymentStatus != 'paid';
+      isPreStart &&
+      bookingStatus == 'accepted' &&
+      paymentStatus != 'paid' &&
+      departureAt.isAfter(now.add(const Duration(hours: 1)));
   bool isLateCancellation(DateTime now) =>
       !departureAt.isAfter(now.add(const Duration(minutes: 15)));
   String journeyStatus(String bookingStatus) =>
@@ -55,7 +64,13 @@ class CarpoolRide {
 
   factory CarpoolRide.fromMap(Map<String, dynamic> map) {
     return CarpoolRide(
+      driverReputation: map['driver_reputation'] == null
+          ? null
+          : Map<String, dynamic>.from(map['driver_reputation']),
       id: map['id'] as String,
+      driverChangedAt: DateTime.tryParse(
+        map['driver_changed_at'] as String? ?? '',
+      ),
       driverId: map['driver_id'] as String,
       pickupName: map['pickup_name'] as String? ?? '',
       pickupLat: (map['pickup_lat'] as num?)?.toDouble() ?? 0,
@@ -68,6 +83,7 @@ class CarpoolRide {
       seatsRemaining: map['seats_remaining'] as int? ?? 0,
       pricePerSeat: (map['price_per_seat'] as num?)?.toDouble() ?? 0,
       notes: map['notes'] as String?,
+      radarPickupPlaceId: map['radar_pickup_place_id'] as String?,
       status: map['status'] as String? ?? 'open',
       createdAt: DateTime.parse(map['created_at'] as String),
     );

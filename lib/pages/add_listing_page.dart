@@ -1,12 +1,20 @@
+import '../services/app_mode_service.dart';
+import '../widgets/app_mode_host.dart';
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+import '../widgets/listing_photos.dart';
 import 'package:flutter/services.dart';
+
 import '../services/marketplace_service.dart';
+import '../services/campus_service.dart';
 import '../widgets/khidma_design.dart';
 import '../widgets/app_overlay.dart';
+import '../widgets/marketplace_ui.dart';
+
 import 'package:geolocator/geolocator.dart';
+
 import '../models/selected_location.dart';
 import '../widgets/location_autocomplete_field.dart';
 
@@ -22,14 +30,14 @@ class _AddListingPageState extends State<AddListingPage> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _priceController = TextEditingController();
-  final _locationController = TextEditingController();
-  final _picker = ImagePicker();
-  File? _imageFile;
+  List<File> _imageFiles = [];
   bool _isSubmitting = false;
   String? _error;
   String? _category;
+  bool _showOnRadar = CampusService.enabled;
+  String? _condition;
+  String _fulfillmentMethod = 'khidma';
   String _dealMethod = 'meetup';
-  final _codFeeController = TextEditingController(text: '0');
   final _meetupInfoController = TextEditingController();
   SelectedLocation? _pickupLocation;
   double? _currentLat;
@@ -76,16 +84,6 @@ class _AddListingPageState extends State<AddListingPage> {
     {'value': 'others', 'label': 'Others'},
   ];
 
-  Future<void> _pickImage() async {
-    final picked = await _picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 70,
-    );
-    if (picked != null) {
-      setState(() => _imageFile = File(picked.path));
-    }
-  }
-
   Future<void> _submit() async {
     if (_isSubmitting) return;
     final name = _nameController.text.trim();
@@ -103,41 +101,48 @@ class _AddListingPageState extends State<AddListingPage> {
     });
 
     try {
-      final codFee = double.tryParse(_codFeeController.text.trim());
-      if (_dealMethod == 'cod' && (codFee == null || !codFee.isFinite || codFee < 0 || codFee > 5)) {
-        setState(() => _error = 'COD fee must be between RM0 and RM5.');
-        return;
-      }
-      if (_dealMethod == 'delivery' && _pickupLocation == null) {
-        setState(() => _error = 'Please select an item pickup location.');
+      if (_condition == null || _pickupLocation == null) {
+        setState(() => _error = 'Select the item condition and item location.');
         return;
       }
       await _marketplaceService.createListing(
+        radarLocationPublic: _showOnRadar,
+        condition: _condition!,
+        fulfillmentMethod: _dealMethod == 'delivery'
+            ? _fulfillmentMethod
+            : null,
         name: name,
         description: _descriptionController.text.trim().isEmpty
             ? null
             : _descriptionController.text.trim(),
         price: price,
-        location: _locationController.text.trim().isEmpty
-            ? null
-            : _locationController.text.trim(),
+        location: _pickupLocation!.name,
         category: _category,
         dealMethod: _dealMethod,
-        codFee: _dealMethod == 'cod' ? codFee : null,
         meetupInfo: _dealMethod == 'meetup'
             ? _meetupInfoController.text.trim()
             : null,
-        pickupName: _dealMethod == 'delivery' ? _pickupLocation!.name : null,
-        pickupLat: _dealMethod == 'delivery' ? _pickupLocation!.latitude : null,
-        pickupLng: _dealMethod == 'delivery' ? _pickupLocation!.longitude : null,
-        imageFile: _imageFile,
+        pickupName: _pickupLocation!.name,
+        pickupLat: _pickupLocation!.latitude,
+        pickupLng: _pickupLocation!.longitude,
+        imageFiles: _imageFiles,
       );
       if (mounted) {
-        await AppOverlay.success('Listing published', 'Your item is now available in Marketplace.');
+        await AppOverlay.success(
+          'Listing published',
+          _showOnRadar
+              ? 'Your item is available in Marketplace and Live Radar at its item location.'
+              : 'Your item is available without a public map location.',
+        );
         if (mounted) Navigator.pop(context);
       }
     } on MarketplaceException catch (error) {
       if (mounted) setState(() => _error = error.message);
+    } catch (_) {
+      if (mounted)
+        setState(
+          () => _error = 'Unable to publish your listing. Please try again.',
+        );
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -148,214 +153,173 @@ class _AddListingPageState extends State<AddListingPage> {
     _nameController.dispose();
     _descriptionController.dispose();
     _priceController.dispose();
-    _locationController.dispose();
-    _codFeeController.dispose();
     _meetupInfoController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (AppModeService.currentMode == AppMode.driver)
+      return const ModeRestrictedPage(requiredMode: AppMode.normal);
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Listing')),
+      appBar: AppBar(centerTitle: true, title: const Text('Add Listing')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            GestureDetector(
-              onTap: _pickImage,
-              child: Container(
-                height: 180,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: KhidmaColors.card,
-                  borderRadius: KhidmaLayout.cardRadius,
-                  border: Border.all(color: const Color(0xFFE6EAE7)),
+            const SizedBox(height: 18),
+            ListingPhotoPicker(
+              files: _imageFiles,
+              enabled: !_isSubmitting,
+              onChanged: (urls, files) => setState(() => _imageFiles = files),
+            ),
+            const SizedBox(height: 18),
+            MarketSection(
+              title: 'Item details',
+              children: [
+                TextField(
+                  controller: _nameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Item name',
+                    prefixIcon: Icon(Icons.shopping_bag_outlined),
+                  ),
                 ),
-                child: _imageFile == null
-                    ? Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.add_a_photo_outlined,
-                            color: KhidmaColors.primary,
-                            size: 32,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Add photos',
-                            style: TextStyle(color: KhidmaColors.mutedInk),
-                          ),
-                        ],
-                      )
-                    : ClipRRect(
-                        borderRadius: KhidmaLayout.cardRadius,
-                        child: Image.file(_imageFile!, fit: BoxFit.cover),
+                const SizedBox(height: 16),
+                ListingConditionField(
+                  value: _condition,
+                  onChanged: (v) => setState(() => _condition = v),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _descriptionController,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: 'Description (optional)',
+                    hintText:
+                        'Condition, size and anything a buyer should know.',
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _priceController,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(
+                      RegExp(r'^\d*\.?\d{0,2}'),
+                    ),
+                  ],
+                  decoration: const InputDecoration(
+                    labelText: 'Price (RM)',
+                    prefixIcon: Icon(Icons.payments_outlined),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'Category',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final cat in _categories)
+                      ChoiceChip(
+                        label: Text(cat['label']!),
+                        selected: _category == cat['value'],
+                        onSelected: (_) =>
+                            setState(() => _category = cat['value']),
                       ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            TextField(
-              controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Item name',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 15),
-            TextField(
-              controller: _descriptionController,
-              maxLines: 3,
-              decoration: const InputDecoration(
-                labelText: 'Penerangan (optional)',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 15),
-            TextField(
-              controller: _priceController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                  ],
+                ),
               ],
-              decoration: const InputDecoration(
-                labelText: 'Price (RM)',
-                border: OutlineInputBorder(),
-              ),
             ),
-            const SizedBox(height: 20),
-            Text(
-              'Deal method',
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 8),
-            RadioListTile<String>(
-              contentPadding: EdgeInsets.zero,
-              value: 'delivery',
-              groupValue: _dealMethod,
-              onChanged: (value) => setState(() => _dealMethod = value!),
-              title: const Text('Delivery (Khidma)'),
-              subtitle: const Text('Buyers can pay online when you enable the Buy button.'),
-            ),
-            if (_dealMethod == 'delivery') ...[
-              const SizedBox(height: 8),
-              LocationAutocompleteField(
-                label: 'Item pickup location',
-                icon: Icons.storefront_outlined,
-                selectedLocation: _pickupLocation,
-                onSelected: (location) =>
-                    setState(() => _pickupLocation = location),
-                currentLatitude: _currentLat,
-                currentLongitude: _currentLng,
-              ),
-            ],
-            RadioListTile<String>(
-              contentPadding: EdgeInsets.zero,
-              value: 'cod',
-              groupValue: _dealMethod,
-              onChanged: (value) => setState(() => _dealMethod = value!),
-              title: const Text('Cash on Delivery'),
-              subtitle: const Text('Cash on delivery; you can set a fee.'),
-            ),
-            if (_dealMethod == 'cod') ...[
-              const SizedBox(height: 8),
-              TextField(
-                controller: _codFeeController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+            const SizedBox(height: 18),
+            MarketSection(
+              title: 'Arrange the handover',
+              children: [
+                ListingDealSelector(
+                  value: _dealMethod,
+                  onChanged: (v) => setState(() => _dealMethod = v),
+                  deliveryDetails: ListingFulfillmentField(
+                    value: _fulfillmentMethod,
+                    onChanged: (v) => setState(() => _fulfillmentMethod = v),
+                  ),
+                  meetupDetails: TextField(
+                    controller: _meetupInfoController,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      labelText: 'Meetup details',
+                      hintText: 'A convenient place and time to meet.',
+                    ),
+                  ),
                 ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                const SizedBox(height: 8),
+                LocationAutocompleteField(
+                  label: 'Item location *',
+                  icon: Icons.location_on_outlined,
+                  currentLatitude: _currentLat,
+                  currentLongitude: _currentLng,
+                  selectedLocation: _pickupLocation,
+                  enabled: !_isSubmitting,
+                  onSelected: (v) => setState(() => _pickupLocation = v),
+                  onChanged: () => setState(() => _pickupLocation = null),
+                ),
+              ],
+            ),
+            if (CampusService.enabled) ...[
+              const SizedBox(height: 18),
+              MarketSection(
+                title: 'Campus visibility',
+                children: [
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Show item location on Live Radar'),
+                    subtitle: const Text(
+                      'The item location selected above will be visible on the campus map. Choose a public place where you can hand over this item.',
+                    ),
+                    value: _showOnRadar,
+                    onChanged: _isSubmitting
+                        ? null
+                        : (v) => setState(() => _showOnRadar = v),
+                  ),
                 ],
-                decoration: const InputDecoration(
-                  labelText: 'Fee COD (RM 0 - RM 5)',
-                  border: OutlineInputBorder(),
-                ),
               ),
             ],
-            RadioListTile<String>(
-              contentPadding: EdgeInsets.zero,
-              value: 'meetup',
-              groupValue: _dealMethod,
-              onChanged: (value) => setState(() => _dealMethod = value!),
-              title: const Text('Meetup'),
-              subtitle: const Text('Meet the buyer in person.'),
-            ),
-            if (_dealMethod == 'meetup') ...[
-              const SizedBox(height: 8),
-              TextField(
-                controller: _meetupInfoController,
-                maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'Meetup details (e.g. near the UiTM prayer hall)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ],
-            const SizedBox(height: 15),
-            Text(
-              'Kategori',
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children:
-                  [
-                    {'value': 'electronics', 'label': 'Electronics'},
-                    {'value': 'books', 'label': 'Books & Notes'},
-                    {'value': 'fashion', 'label': 'Fashion'},
-                    {'value': 'furniture', 'label': 'Furniture & Home'},
-                    {'value': 'sports', 'label': 'Sports & Outdoor'},
-                    {'value': 'others', 'label': 'Others'},
-                  ].map((cat) {
-                    return ChoiceChip(
-                      label: Text(cat['label']!),
-                      selected: _category == cat['value'],
-                      onSelected: (_) =>
-                          setState(() => _category = cat['value']),
-                    );
-                  }).toList(),
-            ),
-            const SizedBox(height: 15),
-            TextField(
-              controller: _locationController,
-              decoration: const InputDecoration(
-                labelText: 'Location (optional)',
-                border: OutlineInputBorder(),
-              ),
-            ),
             if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(_error!, style: const TextStyle(color: Colors.red)),
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFCECE8),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Text(
+                  _error!,
+                  style: const TextStyle(color: Color(0xFF9A3326)),
+                ),
+              ),
             ],
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
-              child: FilledButton(
+              child: FilledButton.icon(
                 onPressed: _isSubmitting ? null : _submit,
-                style: FilledButton.styleFrom(
-                  backgroundColor: KhidmaColors.primary,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-                child: _isSubmitting
-                    ? const SizedBox(
-                        height: 18,
-                        width: 18,
+                icon: _isSubmitting
+                    ? SizedBox.square(
+                        dimension: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: context.khidma.card,
                         ),
                       )
-                    : const Text('Post listing'),
+                    : const Icon(Icons.check_rounded),
+                label: Text(_isSubmitting ? 'Saving…' : 'Post listing'),
               ),
             ),
           ],

@@ -24,7 +24,7 @@ Future<void> showNavigationChooser(
   required String label,
 }) {
   Widget tile(IconData icon, String name, String url) => ListTile(
-    leading: Icon(icon, color: KhidmaColors.primary),
+    leading: Icon(icon, color: context.khidma.primary),
     title: Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
     trailing: const Icon(Icons.chevron_right),
     onTap: () {
@@ -87,7 +87,8 @@ class NavigateButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final toPickup = booking.status == 'accepted';
+    final toPickup =
+        booking.status == 'accepted' && booking.pickupPhase != 'picked_up';
     final lat = toPickup ? booking.pickupLat : booking.destinationLat;
     final lng = toPickup ? booking.pickupLng : booking.destinationLng;
     final name = toPickup ? booking.pickupName : booking.destinationName;
@@ -96,7 +97,7 @@ class NavigateButton extends StatelessWidget {
     }
     return FilledButton.tonalIcon(
       icon: const Icon(Icons.navigation_rounded),
-      label: Text(toPickup ? 'Navigate ke pickup' : 'Navigate ke destination'),
+      label: Text(toPickup ? 'Navigate to pickup' : 'Navigate to destination'),
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(48),
         textStyle: const TextStyle(fontWeight: FontWeight.w800),
@@ -126,6 +127,7 @@ class TripMiniMap extends StatelessWidget {
       child: SizedBox(
         height: 160,
         child: GoogleMap(
+          style: context.khidma.mapStyle,
           initialCameraPosition: CameraPosition(target: p, zoom: 14),
           markers: {
             Marker(

@@ -1,4 +1,3 @@
-
 import 'dart:math';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -21,7 +20,7 @@ class PlaceSuggestion {
 
 class PlacesService {
   PlacesService({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
 
@@ -33,9 +32,7 @@ class PlacesService {
     ).join();
   }
 
-  Future<Map<String, dynamic>> _invoke(
-    Map<String, dynamic> body,
-  ) async {
+  Future<Map<String, dynamic>> _invoke(Map<String, dynamic> body) async {
     try {
       final result = await _client.functions.invoke(
         'google-location',
@@ -43,14 +40,14 @@ class PlacesService {
       );
 
       if (result.data is! Map) {
-        throw const PlacesException('Respons lokasi tidak sah.');
+        throw const PlacesException('Invalid location response.');
       }
 
       return Map<String, dynamic>.from(result.data as Map);
     } on PlacesException {
       rethrow;
     } catch (error) {
-      throw PlacesException('Permintaan lokasi gagal: $error');
+      throw PlacesException('Location request failed: $error');
     }
   }
 
@@ -68,8 +65,7 @@ class PlacesService {
       'longitude': longitude,
     });
 
-    final suggestions =
-        (data['suggestions'] as List<dynamic>? ?? []);
+    final suggestions = (data['suggestions'] as List<dynamic>? ?? []);
 
     final results = suggestions
         .map((item) => item['placePrediction'] as Map<String, dynamic>?)
@@ -104,18 +100,13 @@ class PlacesService {
   }
 
   Future<SelectedLocation> getPlaceDetails(String placeId) async {
-    final data = await _invoke({
-      'action': 'place-details',
-      'placeId': placeId,
-    });
+    final data = await _invoke({'action': 'place-details', 'placeId': placeId});
 
     final latitude = data['latitude'];
     final longitude = data['longitude'];
 
     if (latitude is! num || longitude is! num) {
-      throw const PlacesException(
-        'Lokasi ini tidak mempunyai koordinat.',
-      );
+      throw const PlacesException('This location does not have coordinates.');
     }
 
     return SelectedLocation(

@@ -1,5 +1,12 @@
+import 'payment_review_page.dart';
+import '../widgets/transaction_review.dart';
+import '../widgets/job_handoff_widgets.dart';
+import '../services/app_mode_service.dart';
+import '../widgets/app_mode_host.dart';
+import 'campus_private_share_page.dart';
+import '../services/campus_service.dart';
+
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../services/payment_service.dart';
 import '../models/transport_booking.dart';
@@ -8,6 +15,8 @@ import '../services/profile_service.dart';
 import 'chat_page.dart';
 import '../widgets/driver_location_broadcaster.dart';
 import '../widgets/live_driver_distance_card.dart';
+import '../widgets/route_map.dart';
+import '../models/selected_location.dart';
 import '../widgets/sos_button.dart';
 import '../widgets/khidma_design.dart';
 import '../widgets/trip_ui.dart';
@@ -43,13 +52,17 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
     if (_isPaying || _isMarkingPaid) return;
     setState(() => _isPaying = true);
     try {
-      await AppOverlay.run('Preparing payment...', () async {
-        final url = await _paymentService.createTransportPaymentUrl(booking.id);
-        final uri = Uri.parse(url);
-        if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-          throw const PaymentException('Unable to open the payment link.');
-        }
-      });
+      final opened = await reviewPayment(
+        context,
+        loadQuote: () => _paymentService.getTransportQuote(booking.id),
+        onConfirm: (quote) async => openPaymentUrl(
+          await _paymentService.createTransportPaymentUrl(
+            booking.id,
+            reviewedTotal: quote.total,
+          ),
+        ),
+      );
+      if (!opened) return;
     } on PaymentException catch (error) {
       if (mounted) {
         await AppOverlay.error('Payment failed', error.message);
@@ -147,18 +160,23 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
 
   bool _advancing = false;
 
-  Future<void> _startTrip(String id) async {
+  Future<void> _advanceTrip(TransportBooking booking) async {
+    if (booking.status == 'in_progress') return _completeTrip(booking.id);
     if (_advancing || _cancelling) return;
     setState(() => _advancing = true);
     try {
-      await AppOverlay.run('Starting trip...', () async {
-        await _bookingService.startTrip(id);
+      await AppOverlay.run('Updating trip...', () async {
+        switch (booking.pickupPhase) {
+          case 'heading_to_pickup':
+            await _bookingService.confirmPickup(booking.id);
+          case 'picked_up':
+            await _bookingService.startTrip(booking.id);
+          default:
+            await _bookingService.headToPickup(booking.id);
+        }
       });
-      if (mounted) {
-        await AppOverlay.success('Trip started', 'Your trip has started.');
-      }
     } on BookingException catch (e) {
-      if (mounted) await AppOverlay.error('Unable to start trip', e.message);
+      if (mounted) await AppOverlay.error('Unable to update trip', e.message);
     } finally {
       if (mounted) setState(() => _advancing = false);
     }
@@ -171,7 +189,7 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Complete trip?'),
+          title: const Text('Confirm drop off?'),
           content: const Text(
             'Make sure the passenger has reached the destination.',
           ),
@@ -182,7 +200,7 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Yes, complete'),
+              child: const Text('Drop off & complete'),
             ),
           ],
         ),
@@ -242,26 +260,24 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
           );
         }
 
+        final ownsJob =
+            _bookingService.currentUserId != null &&
+            booking.driverId == _bookingService.currentUserId;
         final status = booking.status;
-        final otherPartyId = widget.isDriver
-            ? booking.riderId
-            : booking.driverId;
-        // final canSos = status == 'accepted' || status == 'in_progress';
+        final otherPartyId = ownsJob ? booking.riderId : booking.driverId;
         final canSos = status == 'in_progress';
-        final canCancel =
-            !widget.isDriver &&
-            (status == 'finding_driver' || status == 'accepted');
+        final canCancel = !ownsJob && booking.canCancel;
         final needsPay =
-            !widget.isDriver &&
+            !ownsJob &&
             otherPartyId != null &&
             booking.paymentStatus != 'paid' &&
             status != 'cancelled';
         final driverMarkPay =
-            widget.isDriver &&
+            ownsJob &&
             booking.paymentStatus != 'paid' &&
             ['accepted', 'in_progress', 'completed'].contains(status);
-        final canStart = widget.isDriver && status == 'accepted';
-        final canComplete = widget.isDriver && status == 'in_progress';
+        final canStart = ownsJob && status == 'accepted';
+        final canComplete = ownsJob && status == 'in_progress';
 
         String title;
         String sub;
@@ -269,15 +285,18 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
         Color color;
         switch (status) {
           case 'accepted':
-            title = widget.isDriver
-                ? 'Heading to pick up passenger'
-                : 'Driver is heading to pickup';
-            sub = 'Please be ready at the pickup location.';
+            title = booking.progressTitle;
+            sub = switch (booking.pickupPhase) {
+              'heading_to_pickup' => 'Please be ready at the pickup location.',
+              'picked_up' =>
+                'Pickup confirmed. Ready to head to the destination.',
+              _ => 'Your driver will head to pickup shortly.',
+            };
             icon = Icons.directions_car_filled_rounded;
             color = Colors.green;
             break;
           case 'in_progress':
-            title = 'On the way';
+            title = booking.progressTitle;
             sub = 'Your trip is in progress.';
             icon = Icons.route_rounded;
             color = kBlue;
@@ -301,191 +320,241 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
             color = Colors.orange;
         }
 
-        final body = ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          children: [
-            // Status + stepper
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: KhidmaColors.card,
-                borderRadius: KhidmaLayout.cardRadius,
-                boxShadow: KhidmaLayout.cardShadow,
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(icon, color: color),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 17,
-                                color: KhidmaColors.ink,
-                              ),
-                            ),
-                            Text(
-                              sub,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: KhidmaColors.mutedInk,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (status != 'cancelled') ...[
-                    const SizedBox(height: 18),
-                    TripStepper(status: status),
-                  ],
-                ],
-              ),
+        final driverMode = AppModeService.currentMode == AppMode.driver;
+        if (ownsJob != driverMode) {
+          return ModeRestrictedPage(
+            requiredMode: ownsJob ? AppMode.driver : AppMode.normal,
+          );
+        }
+        final body = DraggableScrollableSheet(
+          initialChildSize: 0.52,
+          minChildSize: 0.22,
+          maxChildSize: 0.94,
+          builder: (context, controller) => Container(
+            decoration: BoxDecoration(
+              color: context.khidma.background,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
-            const SizedBox(height: 12),
-
-            if (widget.isDriver &&
-                (status == 'accepted' || status == 'in_progress')) ...[
-              const SizedBox(height: 12),
-              TripMiniMap(booking: booking),
-            ],
-            // Driver / passenger
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: KhidmaColors.card,
-                borderRadius: KhidmaLayout.cardRadius,
-                boxShadow: KhidmaLayout.cardShadow,
-              ),
-              child: otherPartyId == null
-                  ? Row(
-                      children: [
-                        const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                        const SizedBox(width: 12),
-                        Text(
-                          'Sedang mencari driver...',
-                          style: TextStyle(color: KhidmaColors.mutedInk),
+            child: ListView(
+              controller: controller,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              children: [
+                const Center(
+                  child: SizedBox(width: 36, child: Divider(thickness: 4)),
+                ),
+                if (status == 'completed' && CampusService.enabled)
+                  TransactionReviewCard(
+                    kind: 'transport',
+                    sourceId: booking.id,
+                  ),
+                if (booking.driverChangedAt != null && !ownsJob)
+                  const DriverChangedNotice(),
+                if (ownsJob &&
+                    booking.status == 'accepted' &&
+                    booking.pickupPhase != 'picked_up' &&
+                    (booking.paymentStatus == 'unpaid' ||
+                        booking.paymentMethod == 'toyyibpay')) ...[
+                  JobHandoffButton(kind: 'transport', jobId: booking.id),
+                  const SizedBox(height: 12),
+                ],
+                // Status + stepper
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: context.khidma.card,
+                    borderRadius: KhidmaLayout.cardRadius,
+                    boxShadow: KhidmaLayout.cardShadow,
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: color.withValues(alpha: 0.15),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(icon, color: color),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  title,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 17,
+                                    color: context.khidma.ink,
+                                  ),
+                                ),
+                                Text(
+                                  sub,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: context.khidma.mutedInk,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (status != 'cancelled') ...[
+                        const SizedBox(height: 18),
+                        TripStepper(
+                          status: status,
+                          labels: const [
+                            'Booked',
+                            'To pickup',
+                            'Picked up',
+                            'To destination',
+                            'Done',
+                          ],
+                          currentStep: status == 'completed'
+                              ? 4
+                              : status == 'in_progress'
+                              ? 3
+                              : booking.pickupPhase == 'picked_up'
+                              ? 2
+                              : booking.pickupPhase == 'heading_to_pickup'
+                              ? 1
+                              : 0,
                         ),
                       ],
-                    )
-                  : PersonChip(
-                      userId: otherPartyId,
-                      radius: 26,
-                      subtitle: widget.isDriver
-                          ? 'Passenger'
-                          : 'Perodua Myvi · ABC 1234',
-                      trailing: IconButton.filledTonal(
-                        icon: const Icon(Icons.chat_bubble_outline),
-                        onPressed: () async {
-                          final profile = await _profileService.getProfile(
-                            otherPartyId,
-                          );
-                          if (context.mounted) {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => ChatPage(
-                                  bookingId: booking.id,
-                                  otherPartyName: profile?.name ?? 'User',
-                                ),
-                              ),
-                            );
-                          }
-                        },
-                      ),
-                    ),
-            ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
 
-            // Live jarak driver
-            if (!widget.isDriver &&
-                status == 'accepted' &&
-                otherPartyId != null) ...[
-              const SizedBox(height: 12),
-              LiveDriverDistanceCard(
-                driverId: otherPartyId,
-                targetLat: booking.pickupLat,
-                targetLng: booking.pickupLng,
-              ),
-            ],
-            const SizedBox(height: 12),
-
-            // Route + butiran
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: KhidmaColors.card,
-                borderRadius: KhidmaLayout.cardRadius,
-                boxShadow: KhidmaLayout.cardShadow,
-              ),
-              child: Column(
-                children: [
-                  RouteBlock(
-                    pickup: booking.pickupName,
-                    destination: booking.destinationName,
+                // Driver / passenger
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: context.khidma.card,
+                    borderRadius: KhidmaLayout.cardRadius,
+                    boxShadow: KhidmaLayout.cardShadow,
                   ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 14),
-                    child: Divider(height: 1),
-                  ),
-                  _row(
-                    Icons.schedule,
-                    'Pickup time',
-                    _formatDateTime(booking.scheduledAt.toLocal()),
-                  ),
-                  _row(
-                    Icons.straighten,
-                    'Distance',
-                    '${booking.distanceKm.toStringAsFixed(1)} km',
-                  ),
-                  _row(
-                    Icons.account_balance_wallet_outlined,
-                    'Payment',
-                    booking.paymentStatus == 'paid' ? 'Paid ✓' : 'Unpaid',
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 10),
-                    child: Divider(height: 1),
-                  ),
-                  Row(
-                    children: [
-                      const Text(
-                        'Fare',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      const Spacer(),
-                      Text(
-                        'RM ${booking.fare.toStringAsFixed(2)}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 20,
-                          color: KhidmaColors.ink,
+                  child: otherPartyId == null
+                      ? Row(
+                          children: [
+                            const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              'Finding a driver...',
+                              style: TextStyle(color: context.khidma.mutedInk),
+                            ),
+                          ],
+                        )
+                      : PersonChip(
+                          userId: otherPartyId,
+                          reputationRole: ownsJob ? 'passenger' : 'driver',
+                          radius: 26,
+                          subtitle: ownsJob ? 'Passenger' : 'Your driver',
+                          trailing: IconButton.filledTonal(
+                            icon: const Icon(Icons.chat_bubble_outline),
+                            onPressed: () async {
+                              final profile = await _profileService.getProfile(
+                                otherPartyId,
+                              );
+                              if (context.mounted) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ChatPage(
+                                      bookingId: booking.id,
+                                      otherPartyName: profile?.name ?? 'User',
+                                      otherPartyId: otherPartyId,
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                          ),
                         ),
+                ),
+
+                // Live jarak driver
+                if (!ownsJob &&
+                    status == 'accepted' &&
+                    booking.pickupPhase != 'picked_up' &&
+                    otherPartyId != null) ...[
+                  const SizedBox(height: 12),
+                  LiveDriverDistanceCard(
+                    driverId: otherPartyId,
+                    targetLat: booking.pickupLat,
+                    targetLng: booking.pickupLng,
+                  ),
+                ],
+                const SizedBox(height: 12),
+
+                // Route + butiran
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: context.khidma.card,
+                    borderRadius: KhidmaLayout.cardRadius,
+                    boxShadow: KhidmaLayout.cardShadow,
+                  ),
+                  child: Column(
+                    children: [
+                      RouteBlock(
+                        pickup: booking.pickupName,
+                        destination: booking.destinationName,
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 14),
+                        child: Divider(height: 1),
+                      ),
+                      _row(
+                        Icons.schedule,
+                        'Pickup time',
+                        _formatDateTime(booking.scheduledAt.toLocal()),
+                      ),
+                      _row(
+                        Icons.straighten,
+                        'Distance',
+                        '${booking.distanceKm.toStringAsFixed(1)} km',
+                      ),
+                      _row(
+                        Icons.account_balance_wallet_outlined,
+                        'Payment',
+                        booking.paymentStatus == 'paid' ? 'Paid ✓' : 'Unpaid',
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 10),
+                        child: Divider(height: 1),
+                      ),
+                      Row(
+                        children: [
+                          const Text(
+                            'Fare',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          const Spacer(),
+                          Text(
+                            'RM ${booking.fare.toStringAsFixed(2)}',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 20,
+                              color: context.khidma.ink,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         );
 
         final hasBar =
@@ -496,26 +565,62 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
             canStart ||
             canComplete;
         return Scaffold(
-          backgroundColor: KhidmaColors.background,
-          appBar: AppBar(title: const Text('Booking details')),
-          body:
-              widget.isDriver &&
-                  (status == 'accepted' || status == 'in_progress')
-              ? DriverLocationBroadcaster(child: body)
-              : body,
+          backgroundColor: context.khidma.background,
+          appBar: AppBar(
+            title: const Text('Booking details'),
+            actions: [
+              if (CampusService.enabled)
+                CampusPrivateShareButton(kind: 'solo', id: widget.bookingId),
+            ],
+          ),
+          body: DriverLocationBroadcaster(
+            enabled: ownsJob && {'accepted', 'in_progress'}.contains(status),
+            child: LayoutBuilder(
+              builder: (context, constraints) => Stack(
+                children: [
+                  Positioned.fill(
+                    child: RouteMap(
+                      padding: EdgeInsets.only(
+                        bottom: constraints.maxHeight * 0.52,
+                      ),
+                      pickup: SelectedLocation(
+                        placeId: '',
+                        address: booking.pickupName,
+                        name: booking.pickupName,
+                        latitude: booking.pickupLat,
+                        longitude: booking.pickupLng,
+                      ),
+                      destination:
+                          booking.destinationLat == null ||
+                              booking.destinationLng == null
+                          ? null
+                          : SelectedLocation(
+                              placeId: '',
+                              address: booking.destinationName,
+                              name: booking.destinationName,
+                              latitude: booking.destinationLat!,
+                              longitude: booking.destinationLng!,
+                            ),
+                    ),
+                  ),
+                  body,
+                ],
+              ),
+            ),
+          ),
           bottomNavigationBar: !hasBar
               ? null
               : SafeArea(
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
+                    decoration: BoxDecoration(
+                      color: context.khidma.card,
                       border: Border(top: BorderSide(color: Color(0xFFF0F2F1))),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (widget.isDriver &&
+                        if (ownsJob &&
                             (status == 'accepted' ||
                                 status == 'in_progress')) ...[
                           NavigateButton(booking: booking),
@@ -524,12 +629,12 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
                         if (canStart || canComplete) ...[
                           FilledButton.icon(
                             icon: _advancing
-                                ? const SizedBox(
+                                ? SizedBox(
                                     height: 18,
                                     width: 18,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: Colors.white,
+                                      color: context.khidma.card,
                                     ),
                                   )
                                 : Icon(
@@ -537,16 +642,10 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
                                         ? Icons.play_arrow_rounded
                                         : Icons.flag_rounded,
                                   ),
-                            label: Text(
-                              canStart
-                                  ? 'MULA TRIP (PASSENGER DAH NAIK)'
-                                  : 'SELESAI TRIP',
-                            ),
-                            onPressed: _advancing
+                            label: Text(booking.nextActionLabel),
+                            onPressed: _advancing || _cancelling
                                 ? null
-                                : () => canStart
-                                      ? _startTrip(booking.id)
-                                      : _completeTrip(booking.id),
+                                : () => _advanceTrip(booking),
                             style: FilledButton.styleFrom(
                               backgroundColor: canStart ? kBlue : kGreen,
                               minimumSize: const Size.fromHeight(54),
@@ -561,12 +660,12 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
                         if (needsPay)
                           FilledButton.icon(
                             icon: _isPaying
-                                ? const SizedBox(
+                                ? SizedBox(
                                     height: 16,
                                     width: 16,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: Colors.white,
+                                      color: context.khidma.card,
                                     ),
                                   )
                                 : const Icon(Icons.payment),
@@ -637,9 +736,9 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: KhidmaColors.mutedInk),
+          Icon(icon, size: 18, color: context.khidma.mutedInk),
           const SizedBox(width: 10),
-          Text(label, style: TextStyle(color: KhidmaColors.mutedInk)),
+          Text(label, style: TextStyle(color: context.khidma.mutedInk)),
           const Spacer(),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
         ],

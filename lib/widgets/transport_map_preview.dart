@@ -22,12 +22,12 @@ class TransportMapPreview extends StatelessWidget {
               child: CustomPaint(painter: _MapLinesPainter()),
             ),
           ),
-          const Positioned(
+          Positioned(
             left: 42,
             top: 50,
             child: Icon(
               Icons.location_on_rounded,
-              color: KhidmaColors.primary,
+              color: context.khidma.primary,
               size: 34,
             ),
           ),
@@ -37,8 +37,8 @@ class TransportMapPreview extends StatelessWidget {
             child: Container(
               width: 30,
               height: 30,
-              decoration: const BoxDecoration(
-                color: KhidmaColors.deepGreen,
+              decoration: BoxDecoration(
+                color: context.khidma.actionSurface,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -60,7 +60,7 @@ class TransportMapPreview extends StatelessWidget {
               child: Text(
                 'Map preview',
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: KhidmaColors.deepGreen,
+                  color: context.khidma.deepGreen,
                   fontWeight: FontWeight.w700,
                 ),
               ),

@@ -29,7 +29,7 @@ class RoutesService {
       );
       final data = response.data as Map<String, dynamic>?;
       if (data == null) {
-        throw const RoutesException('Route response tidak sah.');
+        throw const RoutesException('Invalid route response.');
       }
       return RouteResult(
         distanceKm: (data['distanceKm'] as num).toDouble(),
@@ -38,12 +38,12 @@ class RoutesService {
       );
     } on FunctionException catch (error) {
       throw RoutesException(
-        error.reasonPhrase ?? 'Tidak dapat mencari laluan sekarang.',
+        error.reasonPhrase ?? 'Unable to find a route right now.',
       );
     } on RoutesException {
       rethrow;
     } catch (_) {
-      throw const RoutesException('Tidak dapat mencari laluan sekarang.');
+      throw const RoutesException('Unable to find a route right now.');
     }
   }
 }

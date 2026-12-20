@@ -8,8 +8,9 @@ import 'package:fyptest/services/carpool_service.dart';
 import 'package:fyptest/services/booking_service.dart';
 
 Future<SupabaseClient> clientFor(
-  Future<http.Response> Function(http.Request) handler,
-) async {
+  Future<http.Response> Function(http.Request) handler, {
+  bool driverMode = false,
+}) async {
   final client = SupabaseClient(
     'https://qa.invalid',
     'test-key',
@@ -28,7 +29,7 @@ Future<SupabaseClient> clientFor(
       'user': {
         'id': 'qa-rider',
         'app_metadata': {},
-        'user_metadata': {},
+        'user_metadata': {'khidma_mode': driverMode ? 'driver' : 'normal'},
         'aud': 'authenticated',
         'created_at': '2026-01-01T00:00:00Z',
       },
@@ -36,6 +37,10 @@ Future<SupabaseClient> clientFor(
   );
   return client;
 }
+
+Future<SupabaseClient> driverClientFor(
+  Future<http.Response> Function(http.Request) handler,
+) => clientFor(handler, driverMode: true);
 
 void main() {
   test(
@@ -100,7 +105,7 @@ void main() {
   });
   test('posting stores UTC departure and preserves per-seat price', () async {
     late http.Request sent;
-    final client = await clientFor((r) async {
+    final client = await driverClientFor((r) async {
       sent = r;
       return http.Response(
         '{"id":"qa-posted-ride"}',
@@ -135,7 +140,7 @@ void main() {
       '${starting ? "start" : "complete"} uses only its lifecycle RPC',
       () async {
         final calls = <http.Request>[];
-        final client = await clientFor((r) async {
+        final client = await driverClientFor((r) async {
           calls.add(r);
           return http.Response('', 204, request: r);
         });
@@ -157,7 +162,7 @@ void main() {
   }
   test('lifecycle error is surfaced without fallback table writes', () async {
     var calls = 0;
-    final client = await clientFor((r) async {
+    final client = await driverClientFor((r) async {
       calls++;
       return http.Response(
         '{"message":"Start the trip before completing it.","code":"P0001"}',
@@ -221,7 +226,7 @@ void main() {
   );
 
   test(
-    'carpool cash payment is scoped to the rider and an unpaid booking',
+    'carpool cash payment delegates driver ownership to the protected RPC',
     () async {
       late http.Request sent;
       final client = await clientFor((r) async {
@@ -235,9 +240,8 @@ void main() {
       });
       addTearDown(client.dispose);
       await CarpoolService(client: client).markBookingAsPaid('qa-booking');
-      expect(sent.url.queryParameters['rider_id'], 'eq.qa-rider');
-      expect(sent.url.queryParameters['payment_status'], 'eq.unpaid');
-      expect(sent.url.queryParameters['status'], 'in.("accepted","completed")');
+      expect(sent.url.path, '/rest/v1/rpc/confirm_carpool_cash_payment');
+      expect(jsonDecode(sent.body), {'p_booking_id': 'qa-booking'});
     },
   );
 }

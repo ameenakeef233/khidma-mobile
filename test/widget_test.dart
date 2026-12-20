@@ -73,17 +73,38 @@ void main() {
   ) async {
     await tester.pumpWidget(const MaterialApp(home: LoginPage()));
     expect(find.text('Sign In'), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(2));
+    await tester.enterText(find.byType(TextField).first, 'qa@example.invalid');
     if (QuickLoginConfig.enabled) {
+      expect(QuickLoginConfig.accounts, hasLength(6));
+      expect(
+        QuickLoginConfig.accounts.map((account) => account.label),
+        ['Amin', 'Akif', 'Arep', 'Nini', 'Ain', 'Arin'],
+      );
       expect(find.text('Normal Login'), findsOneWidget);
       await tester.tap(find.text('Quick Login'));
       await tester.pump();
-      for (final label in ['Driver 1', 'User 1', 'User 2', 'User 3']) {
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Sign In'), findsNothing);
+      for (final label in ['Amin', 'Akif', 'Arep', 'Nini', 'Ain', 'Arin']) {
         expect(find.text(label), findsOneWidget);
+      }
+      for (final account in QuickLoginConfig.accounts) {
+        final chip = tester.widget<ActionChip>(
+          find.widgetWithText(ActionChip, account.label),
+        );
+        expect(chip.onPressed != null, account.configured);
       }
       await tester.tap(find.text('Normal Login'));
       await tester.pump();
       expect(find.text('Sign In'), findsOneWidget);
+      expect(find.byType(TextField), findsNWidgets(2));
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).controller!.text,
+        'qa@example.invalid',
+      );
     } else {
+      expect(QuickLoginConfig.accounts, isEmpty);
       expect(find.text('Quick Login'), findsNothing);
     }
   });

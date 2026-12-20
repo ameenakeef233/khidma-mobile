@@ -1,19 +1,23 @@
+
 import 'package:flutter/material.dart';
 
 import '../models/marketplace_listing.dart';
 import '../services/marketplace_service.dart';
-import '../widgets/khidma_design.dart';
+import '../widgets/marketplace_ui.dart';
+import '../widgets/campus_ui.dart';
+import '../widgets/service_state.dart';
 import 'listing_detail_page.dart';
 
 class WishlistPage extends StatefulWidget {
-  const WishlistPage({super.key});
+  const WishlistPage({super.key, this.service});
+  final MarketplaceService? service;
 
   @override
   State<WishlistPage> createState() => _WishlistPageState();
 }
 
 class _WishlistPageState extends State<WishlistPage> {
-  final _marketplaceService = MarketplaceService();
+  late final _marketplaceService = widget.service ?? MarketplaceService();
   late Future<List<MarketplaceListing>> _future;
 
   @override
@@ -35,89 +39,63 @@ class _WishlistPageState extends State<WishlistPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Wishlist')),
-      body: RefreshIndicator(
-        onRefresh: _refresh,
-        child: FutureBuilder<List<MarketplaceListing>>(
-          future: _future,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.hasError) {
-              return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Text('Unable to load wishlist.'),
-                TextButton(onPressed: _refresh, child: const Text('Retry')),
-              ]));
-            }
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final listings = snapshot.data!;
-            if (listings.isEmpty) {
-              return ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                children: const [
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      centerTitle: true,
+      title: const Text('Wishlist'),
+    ),
+    body: RefreshIndicator(
+      onRefresh: _refresh,
+      child: FutureBuilder<List<MarketplaceListing>>(
+        future: _future,
+        builder: (context, snapshot) {
+          return ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+            children: [
+              const SizedBox(height: 20),
+              if (snapshot.connectionState == ConnectionState.waiting)
+                const Padding(
+                  padding: EdgeInsets.all(40),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (snapshot.hasError)
+                ServiceState(
+                  icon: Icons.wifi_off_outlined,
+                  title: 'Couldn’t load your wishlist',
+                  message: 'Your saved items will be here when you reconnect.',
+                  actionLabel: 'Retry',
+                  onAction: _refresh,
+                )
+              else if ((snapshot.data ?? []).isEmpty)
+                const CampusPanel(
+                  child: CampusEmpty(
+                    Icons.favorite_border_rounded,
+                    'A little inspiration, saved',
+                    'Tap the heart on a listing to keep it here.',
+                  ),
+                )
+              else
+                for (final listing in snapshot.data!)
                   Padding(
-                    padding: EdgeInsets.all(40),
-                    child: Center(
-                      child: Text('Your wishlist is empty.'),
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: ListingRowCard(
+                      listing: listing,
+                      onTap: () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => ListingDetailPage(listing: listing),
+                          ),
+                        );
+                        if (mounted) await _refresh();
+                      },
                     ),
                   ),
-                ],
-              );
-            }
-            return ListView.separated(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16),
-              itemCount: listings.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final listing = listings[index];
-                return Container(
-                  decoration: BoxDecoration(
-                    color: KhidmaColors.card,
-                    borderRadius: KhidmaLayout.smallRadius,
-                    boxShadow: KhidmaLayout.cardShadow,
-                  ),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: KhidmaColors.softGreen,
-                      backgroundImage: listing.imageUrl != null
-                          ? NetworkImage(listing.imageUrl!)
-                          : null,
-                      child: listing.imageUrl == null
-                          ? Icon(
-                              Icons.shopping_bag_outlined,
-                              color: KhidmaColors.primary,
-                            )
-                          : null,
-                    ),
-                    title: Text(
-                      listing.name,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: Text(
-                      'RM ${listing.price.toStringAsFixed(2)} · ${listing.status}',
-                    ),
-                    onTap: () async {
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ListingDetailPage(listing: listing),
-                        ),
-                      );
-                      if (mounted) await _refresh();
-                    },
-                  ),
-                );
-              },
-            );
-          },
-        ),
+            ],
+          );
+        },
       ),
-    );
-  }
+    ),
+  );
 }

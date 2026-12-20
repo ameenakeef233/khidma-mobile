@@ -22,7 +22,7 @@ class SectionHeader extends StatelessWidget {
           child: Text(
             title,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: KhidmaColors.ink,
+              color: context.khidma.ink,
               fontWeight: FontWeight.w800,
             ),
           ),

@@ -17,7 +17,7 @@ class TransportInputCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: KhidmaColors.card,
+      color: context.khidma.card,
       borderRadius: KhidmaLayout.smallRadius,
       child: InkWell(
         onTap: () {},
@@ -33,11 +33,11 @@ class TransportInputCard extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: const BoxDecoration(
-                  color: KhidmaColors.softGreen,
+                decoration: BoxDecoration(
+                  color: context.khidma.softGreen,
                   borderRadius: KhidmaLayout.smallRadius,
                 ),
-                child: Icon(icon, color: KhidmaColors.primary, size: 21),
+                child: Icon(icon, color: context.khidma.primary, size: 21),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -47,7 +47,7 @@ class TransportInputCard extends StatelessWidget {
                     Text(
                       label,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: KhidmaColors.mutedInk,
+                        color: context.khidma.mutedInk,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -55,17 +55,14 @@ class TransportInputCard extends StatelessWidget {
                     Text(
                       value,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: KhidmaColors.ink,
+                        color: context.khidma.ink,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: KhidmaColors.mutedInk,
-              ),
+              Icon(Icons.chevron_right_rounded, color: context.khidma.mutedInk),
             ],
           ),
         ),

@@ -30,19 +30,19 @@ class CarpoolFareCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.khidma.card,
         borderRadius: BorderRadius.circular(20),
         boxShadow: KhidmaLayout.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Fare (set automatically)',
             style: TextStyle(
               fontWeight: FontWeight.w900,
               fontSize: 16,
-              color: KhidmaColors.ink,
+              color: context.khidma.ink,
             ),
           ),
           const SizedBox(height: 12),
@@ -58,16 +58,16 @@ class CarpoolFareCard extends StatelessWidget {
           else if (!ready)
             Text(
               hint ?? 'Select pickup and destination to calculate the fare.',
-              style: TextStyle(color: KhidmaColors.mutedInk),
+              style: TextStyle(color: context.khidma.mutedInk),
             )
           else ...[
             AdaptiveAmountRow(
               label: 'Per passenger',
               amount: 'RM ${perSeat!.toStringAsFixed(2)}',
-              amountStyle: const TextStyle(
+              amountStyle: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w900,
-                color: KhidmaColors.primary,
+                color: context.khidma.primary,
               ),
             ),
             const Divider(height: 20),
@@ -87,8 +87,11 @@ class CarpoolFareCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.info_outline_rounded,
-                      size: 20, color: Colors.orange),
+                  const Icon(
+                    Icons.info_outline_rounded,
+                    size: 20,
+                    color: Colors.orange,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(

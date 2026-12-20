@@ -1,0 +1,74 @@
+\set ON_ERROR_STOP on
+do $$begin
+ if current_database()<>'khidma_follow_qa' or current_setting('listen_addresses')<>'' then raise exception 'Isolated follow QA database required';end if;
+end $$;
+begin;
+create function public.qa_follow_assert(ok boolean,label text) returns void language plpgsql as $$begin if ok is distinct from true then raise exception 'FAIL: %',label;end if;raise notice 'PASS: %',label;end $$;
+create function public.qa_follow_reject(statement text,expected text,label text) returns void language plpgsql as $$declare denied boolean:=false;begin begin execute statement;exception when others then denied:=position(expected in sqlerrm)>0;end;perform qa_follow_assert(denied,label);end $$;
+grant execute on function qa_follow_assert(boolean,text),qa_follow_reject(text,text,text) to authenticated,anon;
+insert into auth.users(id,email,raw_user_meta_data) select ('fa180000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid,'follow-only-qa-'||i||'@example.invalid','{}' from generate_series(1,4)i;
+insert into profiles(id,name,email,role,is_active) select id,'Follow QA '||right(id::text,1),email,2,false from auth.users where id::text like 'fa180000-%';
+insert into transport_bookings(id,rider_id,driver_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,distance_km,fare,scheduled_at,status,payment_status)
+values('fb180000-0000-0000-0000-000000000001','fa180000-0000-0000-0000-000000000001','fa180000-0000-0000-0000-000000000003','QA Campus',2,102,'QA Town',2.1,102.1,3,10,now(),'completed','paid');
+select qa_follow_assert(not exists(select from campus_connections c where c.status='accepted' and not exists(select from campus_blocks b where (b.blocker=c.requester and b.blocked=c.recipient) or (b.blocked=c.requester and b.blocker=c.recipient)) and (not exists(select from community_follows f where f.follower_id=c.requester and f.followed_id=c.recipient) or not exists(select from community_follows f where f.follower_id=c.recipient and f.followed_id=c.requester))),'accepted legacy contacts preserved as mutual follows');
+set role authenticated;
+set qa.uid='fa180000-0000-0000-0000-000000000001';
+select campus_action('create_circle','{"name":"Follow-only QA group"}')->>'id' as circle_id \gset
+select qa_follow_reject($q$select campus_action('connect','{"user_id":"fa180000-0000-0000-0000-000000000002"}')$q$,'replaced by Follow','legacy Connect action is disabled');
+select qa_follow_reject($q$select campus_action('message','{"user_id":"fa180000-0000-0000-0000-000000000002","body":"No follow","client_id":"fc180000-0000-0000-0000-000000000001"}')$q$,'Follow this person','starting a chat requires following');
+select qa_follow_reject($q$select campus_thread(null,'fa180000-0000-0000-0000-000000000002')$q$,'Follow this person','unrelated thread cannot be opened');
+select qa_follow_reject(format($q$select campus_action('invite',jsonb_build_object('circle_id',%L,'user_id','fa180000-0000-0000-0000-000000000002'))$q$,:'circle_id'),'Follow this person','group invite requires following');
+select qa_follow_reject($q$select campus_action('share_private','{"user_id":"fa180000-0000-0000-0000-000000000002","booking_kind":"solo","booking_id":"fb180000-0000-0000-0000-000000000001","scope":"status"}')$q$,'Follow this person','private sharing requires following');
+select social_follow('fa180000-0000-0000-0000-000000000002',true);
+select social_follow('fa180000-0000-0000-0000-000000000002',true);
+select qa_follow_assert((select count(*)=1 from community_follows where follower_id=auth.uid() and followed_id='fa180000-0000-0000-0000-000000000002'),'repeat follows are idempotent');
+select qa_follow_assert((campus_dashboard()->'following'->0->>'id')='fa180000-0000-0000-0000-000000000002' and not (campus_dashboard()?'connections'),'dashboard exposes following without legacy Connect');
+select qa_follow_assert((select count(*)=0 from campus_connections where requester=auth.uid() or recipient=auth.uid()),'following does not create a connection request');
+select campus_action('message','{"user_id":"fa180000-0000-0000-0000-000000000002","body":"Hello after follow","client_id":"fc180000-0000-0000-0000-000000000001"}');
+select campus_action('message','{"user_id":"fa180000-0000-0000-0000-000000000002","body":"Hello after follow","client_id":"fc180000-0000-0000-0000-000000000001"}');
+select qa_follow_assert((select count(*)=1 from campus_messages where sender_id=auth.uid() and recipient_id='fa180000-0000-0000-0000-000000000002'),'message retry remains idempotent');
+select campus_action('message','{"user_id":"fa180000-0000-0000-0000-000000000002","kind":"profile","resource_id":"fa180000-0000-0000-0000-000000000003","client_id":"fc180000-0000-0000-0000-000000000002"}');
+select campus_action('share_private','{"user_id":"fa180000-0000-0000-0000-000000000002","booking_kind":"solo","booking_id":"fb180000-0000-0000-0000-000000000001","scope":"status"}')->>'id' as private_id \gset
+select campus_action('invite',jsonb_build_object('circle_id',:'circle_id','user_id','fa180000-0000-0000-0000-000000000002'))->>'id' as invite_id \gset
+select qa_follow_assert((select count(*)=1 from campus_members where circle_id=:'circle_id'),'following and inviting do not auto-join a group');
+set qa.uid='fa180000-0000-0000-0000-000000000002';
+select qa_follow_assert((social_profile('fa180000-0000-0000-0000-000000000001')->>'is_following')='false','recipient does not need to follow back');
+select qa_follow_assert(jsonb_array_length(campus_thread(null,'fa180000-0000-0000-0000-000000000001'))=3,'recipient can read only their incoming thread');
+select qa_follow_assert(exists(select from campus_inbox() where peer_id='fa180000-0000-0000-0000-000000000001'),'incoming personal chat appears in Community');
+select campus_action('message','{"user_id":"fa180000-0000-0000-0000-000000000001","body":"Reply without follow-back","client_id":"fc180000-0000-0000-0000-000000000003"}');
+select qa_follow_assert(campus_preview('private',:'private_id') is not null and position('pickup_lat' in campus_preview('private',:'private_id')::text)=0,'explicit recipient can view safe private status without following back');
+select qa_follow_reject($q$select campus_action('message','{"user_id":"fa180000-0000-0000-0000-000000000001","kind":"profile","resource_id":"fa180000-0000-0000-0000-000000000003","client_id":"fc180000-0000-0000-0000-000000000004"}')$q$,'Follow this person','reply permission does not authorize new sharing');
+select qa_follow_assert(social_attention_count()=1,'Community attention only counts pending group invitation');
+select campus_action('accept_invite',jsonb_build_object('id',:'invite_id'));
+select qa_follow_assert(social_attention_count()=0,'explicitly accepting group invitation clears attention');
+set qa.uid='fa180000-0000-0000-0000-000000000003';
+select social_follow('fa180000-0000-0000-0000-000000000001',true);
+select qa_follow_assert(jsonb_array_length(campus_thread(null,'fa180000-0000-0000-0000-000000000001'))=0,'a follower cannot read someone else’s chat history');
+select qa_follow_assert(campus_preview('private',:'private_id') is null,'a follower cannot view another recipient’s private share');
+select qa_follow_assert((select count(*)=0 from campus_messages),'message RLS excludes unrelated conversations');
+select qa_follow_reject(format($q$select campus_action('message',jsonb_build_object('circle_id',%L,'body','Outsider','client_id','fc180000-0000-0000-0000-000000000005'))$q$,:'circle_id'),'membership required','following an owner does not grant group access');
+select qa_follow_reject($q$insert into community_follows(follower_id,followed_id) values(auth.uid(),'fa180000-0000-0000-0000-000000000002')$q$,'permission denied','direct follow-table writes remain prohibited');
+select qa_follow_reject($q$select campus_following('fa180000-0000-0000-0000-000000000002')$q$,'permission denied','private authorization helper cannot be called directly');
+set qa.uid='fa180000-0000-0000-0000-000000000001';
+select social_follow('fa180000-0000-0000-0000-000000000002',false);
+select qa_follow_assert(jsonb_array_length(campus_thread(null,'fa180000-0000-0000-0000-000000000002'))=4,'unfollowing preserves existing personal history');
+select qa_follow_assert(exists(select from campus_inbox() where peer_id='fa180000-0000-0000-0000-000000000002'),'existing chat remains listed after unfollow');
+select qa_follow_reject(format($q$select campus_action('invite',jsonb_build_object('circle_id',%L,'user_id','fa180000-0000-0000-0000-000000000003'))$q$,:'circle_id'),'Follow this person','being followed is not enough to invite someone');
+select qa_follow_reject($q$select campus_action('share_private','{"user_id":"fa180000-0000-0000-0000-000000000002","booking_kind":"solo","booking_id":"fb180000-0000-0000-0000-000000000001","scope":"status"}')$q$,'Follow this person','unfollow revokes permission to create a private share');
+set qa.uid='fa180000-0000-0000-0000-000000000002';
+select campus_action('block','{"user_id":"fa180000-0000-0000-0000-000000000001"}');
+select qa_follow_reject($q$select campus_thread(null,'fa180000-0000-0000-0000-000000000001')$q$,'Follow this person','blocking denies thread access even with history');
+select qa_follow_reject($q$select campus_action('message','{"user_id":"fa180000-0000-0000-0000-000000000001","body":"Blocked","client_id":"fc180000-0000-0000-0000-000000000006"}')$q$,'Follow this person','blocking denies replies as well as new messages');
+select qa_follow_assert(campus_preview('private',:'private_id') is null,'blocking hides private shares');
+select qa_follow_assert(not exists(select from campus_inbox() where peer_id='fa180000-0000-0000-0000-000000000001'),'blocking removes the direct chat entry');
+select qa_follow_assert((select count(*)=2 from campus_members where circle_id=:'circle_id'),'blocking preserves existing group membership');
+reset role;
+insert into campus_connections(requester,recipient,status) values('fa180000-0000-0000-0000-000000000003','fa180000-0000-0000-0000-000000000002','pending');
+set role authenticated;
+select qa_follow_assert(social_attention_count()=0,'legacy pending connections no longer generate attention');
+reset role;
+set qa.uid='';
+set role anon;
+select qa_follow_reject($q$select campus_action('message','{}')$q$,'permission denied','anonymous campus mutations remain prohibited');
+reset role;
+rollback;

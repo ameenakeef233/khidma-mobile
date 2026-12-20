@@ -1,3 +1,7 @@
+import 'app_mode_service.dart';
+import 'campus_service.dart';
+import 'social_service.dart';
+
 import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -62,6 +66,37 @@ class MarketplaceService {
   }
 
   Stream<List<MarketplaceListing>> watchListings() {
+    if (CampusService.enabled) {
+      final social = SocialService(client: _client);
+      return CampusService(client: _client).watch(() async {
+        final rows = await _client
+            .from('marketplace_listings')
+            .select()
+            .order('created_at', ascending: false);
+        final ranks = await social.ranks(
+          rows.map((r) => r['seller_id'] as String),
+          role: 'seller',
+        );
+        final listings = rows
+            .map(
+              (r) => MarketplaceListing.fromMap({
+                ...r,
+                'seller_reputation': ranks[r['seller_id']],
+              }),
+            )
+            .toList();
+        listings.sort((a, b) {
+          final reputation = compareReputation(
+            a.sellerReputation,
+            b.sellerReputation,
+          );
+          return reputation != 0
+              ? reputation
+              : b.createdAt.compareTo(a.createdAt);
+        });
+        return listings;
+      });
+    }
     return _client
         .from('marketplace_listings')
         .stream(primaryKey: ['id'])
@@ -86,50 +121,110 @@ class MarketplaceService {
     String? location,
     String? category,
     required String dealMethod,
+    required String condition,
+    String? fulfillmentMethod,
+    bool radarLocationPublic = false,
     double? codFee,
     String? meetupInfo,
     String? pickupName,
     double? pickupLat,
     double? pickupLng,
     File? imageFile,
+    List<File> imageFiles = const [],
+    String? radarMeetupPlaceId,
   }) async {
+    if (AppModeService.modeFor(_client) == AppMode.driver) {
+      throw const MarketplaceException(
+        'Switch to Normal mode to sell or edit listings.',
+      );
+    }
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
       throw const MarketplaceException('Please log in again.');
     }
-    _validateListing(name, price, dealMethod == 'cod' ? codFee : null);
+    _validateListing(name, price, null);
+    if (!MarketplaceListing.conditions.containsKey(condition) ||
+        !['meetup', 'delivery'].contains(dealMethod) ||
+        (dealMethod == 'delivery' &&
+            !['khidma', 'seller'].contains(fulfillmentMethod)) ||
+        pickupName?.trim().isNotEmpty != true ||
+        pickupLat == null ||
+        pickupLng == null ||
+        !pickupLat.isFinite ||
+        !pickupLng.isFinite ||
+        pickupLat.abs() > 90 ||
+        pickupLng.abs() > 180) {
+      throw const MarketplaceException(
+        'Select a condition, item location and delivery method.',
+      );
+    }
     try {
-      String? imageUrl;
-      if (imageFile != null) {
-        final ext = imageFile.path.split('.').last;
-        final path = '$userId/${DateTime.now().millisecondsSinceEpoch}.$ext';
-        await _client.storage
-            .from('marketplace-images')
-            .upload(path, imageFile);
-        imageUrl = _client.storage
-            .from('marketplace-images')
-            .getPublicUrl(path);
+      final files = [if (imageFile != null) imageFile, ...imageFiles];
+      if (files.length > MarketplaceListing.maxImages) {
+        throw const MarketplaceException('You can add up to 5 photos.');
       }
-
-      await _client.from('marketplace_listings').insert({
-        'seller_id': userId,
-        'name': name,
-        'description': description,
-        'price': price,
-        'location': location,
-        'category': category,
-        'deal_method': dealMethod,
-        'cod_fee': dealMethod == 'cod' ? codFee : null,
-        'meetup_info': dealMethod == 'meetup' ? meetupInfo : null,
-        'pickup_name': dealMethod == 'delivery' ? pickupName : null,
-        'pickup_lat': dealMethod == 'delivery' ? pickupLat : null,
-        'pickup_lng': dealMethod == 'delivery' ? pickupLng : null,
-        'image_url': imageUrl,
-      });
+      final photos = await _uploadPhotos(userId, files);
+      try {
+        await _client.from('marketplace_listings').insert({
+          'seller_id': userId,
+          'name': name,
+          'description': description,
+          'price': price,
+          'location': location,
+          'category': category,
+          'deal_method': dealMethod,
+          'condition': condition,
+          'fulfillment_method': dealMethod == 'delivery'
+              ? fulfillmentMethod
+              : null,
+          'radar_location_public': radarLocationPublic,
+          'cod_fee': dealMethod == 'cod' ? codFee : null,
+          'meetup_info': dealMethod == 'meetup' ? meetupInfo : null,
+          'pickup_name': pickupName,
+          'pickup_lat': pickupLat,
+          'pickup_lng': pickupLng,
+          if (photos.urls.isNotEmpty) 'image_url': photos.urls.first,
+          if (photos.urls.isNotEmpty) 'image_urls': photos.urls,
+          'radar_meetup_place_id': ?radarMeetupPlaceId,
+        });
+      } catch (_) {
+        await _discardUploads(photos.paths);
+        rethrow;
+      }
     } on PostgrestException catch (error) {
       throw MarketplaceException(error.message);
     } on StorageException catch (error) {
       throw MarketplaceException(error.message);
+    }
+  }
+
+  Future<({List<String> urls, List<String> paths})> _uploadPhotos(
+    String userId,
+    List<File> files,
+  ) async {
+    final paths = <String>[], urls = <String>[];
+    try {
+      for (final file in files) {
+        final ext = file.path.split('.').last.toLowerCase();
+        final path = '$userId/${campusRequestId()}.$ext';
+        await _client.storage.from('marketplace-images').upload(path, file);
+        paths.add(path);
+        urls.add(_client.storage.from('marketplace-images').getPublicUrl(path));
+      }
+      return (urls: urls, paths: paths);
+    } catch (error) {
+      await _discardUploads(paths);
+      if (error is StorageException) throw MarketplaceException(error.message);
+      rethrow;
+    }
+  }
+
+  Future<void> _discardUploads(List<String> paths) async {
+    if (paths.isEmpty) return;
+    try {
+      await _client.storage.from('marketplace-images').remove(paths);
+    } catch (_) {
+      /* Preserve the original save error. */
     }
   }
 
@@ -147,9 +242,10 @@ class MarketplaceService {
     }
     try {
       return await _client.rpc(
-        'get_or_create_marketplace_order',
-        params: {'p_listing_id': listingId},
-      ) as String;
+            'get_or_create_marketplace_order',
+            params: {'p_listing_id': listingId},
+          )
+          as String;
     } on PostgrestException catch (error) {
       throw MarketplaceException(error.message);
     }
@@ -165,20 +261,26 @@ class MarketplaceService {
   }
 
   Future<void> markOrderAsPaid(String orderId) async {
+    if (AppModeService.modeFor(_client) == AppMode.driver) {
+      throw const MarketplaceException(
+        'Switch to Normal mode to manage listings and sales.',
+      );
+    }
     final userId = _requireUser();
     try {
       final changed = await _client
           .from('marketplace_orders')
-          .update({'payment_status': 'paid'})
+          .update({'payment_status': 'paid', 'payment_method': 'cash'})
           .eq('id', orderId)
           .eq('seller_id', userId)
           .eq('status', 'pending')
           .eq('payment_status', 'unpaid')
-          .inFilter('deal_method', ['cod', 'meetup'])
+          .isFilter('delivery_request_id', null)
+          .or('deal_method.in.(cod,meetup),fulfillment_method.eq.seller')
           .select('id');
       if (changed.isEmpty) {
         throw const MarketplaceException(
-          'Only an unpaid COD or meetup order can be marked paid by the seller.',
+          'Only an unpaid order with payment arranged directly can be marked paid by the seller.',
         );
       }
     } on PostgrestException catch (error) {
@@ -202,12 +304,13 @@ class MarketplaceService {
     }
     try {
       return await _client.rpc(
-        'confirm_marketplace_purchase',
-        params: {
-          'p_listing_id': listingId,
-          'p_expected_total': double.parse(total.toStringAsFixed(2)),
-        },
-      ) as String;
+            'confirm_marketplace_purchase',
+            params: {
+              'p_listing_id': listingId,
+              'p_expected_total': double.parse(total.toStringAsFixed(2)),
+            },
+          )
+          as String;
     } on PostgrestException catch (error) {
       throw MarketplaceException(error.message);
     }
@@ -237,35 +340,98 @@ class MarketplaceService {
 
   Future<void> updateListing({
     required String listingId,
+    List<String>? imageUrls,
+    List<File> imageFiles = const [],
     required String name,
     String? description,
     required double price,
     String? location,
     String? category,
     required String dealMethod,
+    required String condition,
+    String? fulfillmentMethod,
+    bool radarLocationPublic = false,
     double? codFee,
     String? meetupInfo,
     String? pickupName,
     double? pickupLat,
     double? pickupLng,
   }) async {
+    if (AppModeService.modeFor(_client) == AppMode.driver) {
+      throw const MarketplaceException(
+        'Switch to Normal mode to sell or edit listings.',
+      );
+    }
     final userId = _requireUser();
-    _validateListing(name, price, dealMethod == 'cod' ? codFee : null);
+    _validateListing(name, price, null);
+    if (!MarketplaceListing.conditions.containsKey(condition) ||
+        !['meetup', 'delivery'].contains(dealMethod) ||
+        (dealMethod == 'delivery' &&
+            !['khidma', 'seller'].contains(fulfillmentMethod)) ||
+        pickupName?.trim().isNotEmpty != true ||
+        pickupLat == null ||
+        pickupLng == null ||
+        !pickupLat.isFinite ||
+        !pickupLng.isFinite ||
+        pickupLat.abs() > 90 ||
+        pickupLng.abs() > 180) {
+      throw const MarketplaceException(
+        'Select a condition, item location and delivery method.',
+      );
+    }
+    if ((imageUrls?.length ?? 0) + imageFiles.length >
+        MarketplaceListing.maxImages) {
+      throw const MarketplaceException('You can add up to 5 photos.');
+    }
+    final existing = await _client
+        .from('marketplace_listings')
+        .select('seller_id,image_url,image_urls')
+        .eq('id', listingId)
+        .single();
+    if (existing['seller_id'] != userId) {
+      throw const MarketplaceException(
+        'Listing unavailable or not owned by you.',
+      );
+    }
+    final previous = <String>{
+      if (existing['image_url'] is String) existing['image_url'] as String,
+      ...List<String>.from(existing['image_urls'] as List? ?? []),
+    };
+    if (imageUrls != null && imageUrls.any((url) => !previous.contains(url))) {
+      throw const MarketplaceException(
+        'Only existing listing photos can be retained.',
+      );
+    }
+    final retained = imageUrls ?? previous.toList();
+    if (retained.length + imageFiles.length > MarketplaceListing.maxImages) {
+      throw const MarketplaceException('You can add up to 5 photos.');
+    }
+    final photos = await _uploadPhotos(userId, imageFiles);
+    final urls = [...retained, ...photos.urls];
     try {
       final rows = await _client
           .from('marketplace_listings')
           .update({
+            if (imageUrls != null || imageFiles.isNotEmpty)
+              'image_url': urls.isEmpty ? null : urls.first,
+            if (imageUrls != null || imageFiles.isNotEmpty) 'image_urls': urls,
             'name': name,
             'description': description,
             'price': price,
             'location': location,
             'category': category,
             'deal_method': dealMethod,
+            'condition': condition,
+            'fulfillment_method': dealMethod == 'delivery'
+                ? fulfillmentMethod
+                : null,
+            'radar_location_public': radarLocationPublic,
+            'radar_meetup_place_id': null,
             'cod_fee': dealMethod == 'cod' ? codFee : null,
             'meetup_info': dealMethod == 'meetup' ? meetupInfo : null,
-            'pickup_name': dealMethod == 'delivery' ? pickupName : null,
-            'pickup_lat': dealMethod == 'delivery' ? pickupLat : null,
-            'pickup_lng': dealMethod == 'delivery' ? pickupLng : null,
+            'pickup_name': pickupName,
+            'pickup_lat': pickupLat,
+            'pickup_lng': pickupLng,
           })
           .eq('id', listingId)
           .eq('seller_id', userId)
@@ -275,8 +441,11 @@ class MarketplaceService {
           'Listing unavailable or not owned by you.',
         );
       }
-    } on PostgrestException catch (error) {
-      throw MarketplaceException(error.message);
+    } catch (error) {
+      await _discardUploads(photos.paths);
+      if (error is PostgrestException)
+        throw MarketplaceException(error.message);
+      rethrow;
     }
   }
 
@@ -363,18 +532,20 @@ class MarketplaceService {
       throw const MarketplaceException('Invalid delivery order or location.');
     }
     try {
-      final result = await _client.rpc(
-        'create_marketplace_delivery_order',
-        params: {
-          'p_listing_id': listing.id,
-          'p_destination_name': destinationName,
-          'p_destination_lat': destinationLat,
-          'p_destination_lng': destinationLng,
-          'p_distance_km': distanceKm,
-          'p_fare': deliveryFare,
-          'p_expected_price': listing.price,
-        },
-      ) as Map<String, dynamic>;
+      final result =
+          await _client.rpc(
+                'create_marketplace_delivery_order',
+                params: {
+                  'p_listing_id': listing.id,
+                  'p_destination_name': destinationName,
+                  'p_destination_lat': destinationLat,
+                  'p_destination_lng': destinationLng,
+                  'p_distance_km': distanceKm,
+                  'p_fare': deliveryFare,
+                  'p_expected_price': listing.price,
+                },
+              )
+              as Map<String, dynamic>;
       return {
         'orderId': result['orderId'] as String,
         'deliveryRequestId': result['deliveryRequestId'] as String,
@@ -385,6 +556,11 @@ class MarketplaceService {
   }
 
   Future<void> deleteListing(String listingId) async {
+    if (AppModeService.modeFor(_client) == AppMode.driver) {
+      throw const MarketplaceException(
+        'Switch to Normal mode to manage listings and sales.',
+      );
+    }
     final userId = _requireUser();
     try {
       final rows = await _client
@@ -479,6 +655,11 @@ class MarketplaceService {
   }
 
   Future<void> markAsSold(String listingId) async {
+    if (AppModeService.modeFor(_client) == AppMode.driver) {
+      throw const MarketplaceException(
+        'Switch to Normal mode to manage listings and sales.',
+      );
+    }
     final userId = _requireUser();
     try {
       final rows = await _client

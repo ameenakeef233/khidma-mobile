@@ -1,47 +1,17 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 
-import '../services/delivery_chat_service.dart';
-import '../widgets/chat_thread.dart';
+import 'service_conversation_page.dart';
 
-class DeliveryChatPage extends StatefulWidget {
+class DeliveryChatPage extends StatelessWidget {
   const DeliveryChatPage({
     super.key,
     required this.requestId,
     required this.otherPartyName,
+    this.otherPartyId,
   });
-
-  final String requestId;
-  final String otherPartyName;
-
+  final String requestId, otherPartyName;
+  final String? otherPartyId;
   @override
-  State<DeliveryChatPage> createState() => _DeliveryChatPageState();
-}
-
-class _DeliveryChatPageState extends State<DeliveryChatPage> {
-  final _service = DeliveryChatService();
-  late final Stream<List<ChatItem>> _stream = _service
-      .watchMessages(widget.requestId)
-      .map(
-        (list) => list
-            .map(
-              (m) => ChatItem(
-                senderId: m.senderId,
-                text: m.message,
-                imageUrl: m.imageUrl,
-              ),
-            )
-            .toList(),
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    return ChatThread(
-      title: 'Chat with ${widget.otherPartyName}',
-      stream: _stream,
-      onSendText: (t) => _service.sendText(widget.requestId, t),
-      onSendImage: (File f) => _service.sendImage(widget.requestId, f),
-    );
-  }
+  Widget build(BuildContext context) =>
+      ServiceConversationPage(kind: 'delivery', id: requestId);
 }

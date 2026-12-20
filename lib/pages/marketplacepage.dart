@@ -1,3 +1,10 @@
+import '../widgets/page_refresh.dart';
+import 'my_activity_page.dart' show MarketplacePurchasesPage;
+import '../widgets/app_mode_host.dart';
+import '../services/app_mode_service.dart';
+import '../services/social_service.dart';
+import '../widgets/service_state.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -6,36 +13,53 @@ import '../models/marketplace_listing.dart';
 import '../services/marketplace_service.dart';
 import '../widgets/khidma_design.dart';
 import '../widgets/marketplace_listing_card.dart';
+import '../widgets/marketplace_ui.dart';
 import 'add_listing_page.dart';
 import 'listing_detail_page.dart';
 import 'wishlist_page.dart';
 
-enum _Sort { newest, priceLow, priceHigh }
+enum _Sort { recommended, newest, priceLow, priceHigh }
 
 class MarketplacePage extends StatefulWidget {
-  const MarketplacePage({super.key});
+  const MarketplacePage({super.key, this.service});
+  final MarketplaceService? service;
 
   @override
   State<MarketplacePage> createState() => _MarketplacePageState();
 }
 
 class _MarketplacePageState extends State<MarketplacePage> {
-  final _service = MarketplaceService();
-  late Stream<List<MarketplaceListing>> _stream = _service.watchListings();
+  late final _service = widget.service ?? MarketplaceService();
   int _streamGeneration = 0;
   final _searchController = TextEditingController();
   Timer? _debounce;
 
   String _query = '';
   String? _selectedCategory;
-  _Sort _sort = _Sort.newest;
+  _Sort _sort = _Sort.recommended;
 
   static const _categories = [
-    {'value': 'electronics', 'label': 'Electronics', 'icon': Icons.devices_outlined},
-    {'value': 'books', 'label': 'Books & Notes', 'icon': Icons.menu_book_outlined},
+    {
+      'value': 'electronics',
+      'label': 'Electronics',
+      'icon': Icons.devices_outlined,
+    },
+    {
+      'value': 'books',
+      'label': 'Books & Notes',
+      'icon': Icons.menu_book_outlined,
+    },
     {'value': 'fashion', 'label': 'Fashion', 'icon': Icons.checkroom_outlined},
-    {'value': 'furniture', 'label': 'Furniture & Home', 'icon': Icons.chair_outlined},
-    {'value': 'sports', 'label': 'Sports & Outdoor', 'icon': Icons.sports_basketball_outlined},
+    {
+      'value': 'furniture',
+      'label': 'Furniture & Home',
+      'icon': Icons.chair_outlined,
+    },
+    {
+      'value': 'sports',
+      'label': 'Sports & Outdoor',
+      'icon': Icons.sports_basketball_outlined,
+    },
     {'value': 'others', 'label': 'Others', 'icon': Icons.more_horiz},
   ];
 
@@ -73,7 +97,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
     setState(() {
       _query = '';
       _selectedCategory = null;
-      _sort = _Sort.newest;
+      _sort = _Sort.recommended;
     });
   }
 
@@ -82,6 +106,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
   List<MarketplaceListing> _apply(List<MarketplaceListing> all) {
     final words = _query.split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
     final result = all.where((l) {
+      if (l.status != 'available') return false;
       if (_selectedCategory != null && l.category != _selectedCategory) {
         return false;
       }
@@ -96,11 +121,15 @@ class _MarketplacePageState extends State<MarketplacePage> {
     }).toList();
 
     result.sort((a, b) {
-      // barang sold sentiasa di bawah
-      final aSold = a.status == 'sold' ? 1 : 0;
-      final bSold = b.status == 'sold' ? 1 : 0;
-      if (aSold != bSold) return aSold - bSold;
       switch (_sort) {
+        case _Sort.recommended:
+          final reputation = compareReputation(
+            a.sellerReputation,
+            b.sellerReputation,
+          );
+          return reputation != 0
+              ? reputation
+              : b.createdAt.compareTo(a.createdAt);
         case _Sort.priceLow:
           return a.price.compareTo(b.price);
         case _Sort.priceHigh:
@@ -114,6 +143,8 @@ class _MarketplacePageState extends State<MarketplacePage> {
 
   String get _sortLabel {
     switch (_sort) {
+      case _Sort.recommended:
+        return 'Recommended';
       case _Sort.priceLow:
         return 'Low price';
       case _Sort.priceHigh:
@@ -123,300 +154,275 @@ class _MarketplacePageState extends State<MarketplacePage> {
     }
   }
 
+  void _retry() {
+    setState(() {
+      _streamGeneration++;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final columns = width >= 900
-        ? 4
-        : width >= 600
-        ? 3
-        : 2;
-
+    if (AppModeService.currentMode == AppMode.driver)
+      return const ModeRestrictedPage(
+        requiredMode: AppMode.normal,
+        message: 'Switch to Normal mode to use Marketplace.',
+      );
     return Scaffold(
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-      backgroundColor: KhidmaColors.background,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 84),
-        child: FloatingActionButton.extended(
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const AddListingPage()),
-        ),
-        icon: const Icon(Icons.add),
-        label: const Text('Sell'),
-        backgroundColor: KhidmaColors.primary,
-        foregroundColor: Colors.white,
+      backgroundColor: context.khidma.background,
+      appBar: AppBar(
+        centerTitle: true,
+        title: const Text('Marketplace'),
+        actions: [
+          IconButton(
+            tooltip: 'My purchases',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => const MarketplacePurchasesPage(),
+              ),
+            ),
+            icon: const Icon(Icons.receipt_long_outlined),
+          ),
+          IconButton(
+            tooltip: 'Wishlist',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const WishlistPage()),
+            ),
+            icon: const Icon(Icons.favorite_border_rounded),
+          ),
+        ],
       ),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            // ===== HEADER TETAP =====
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'PRE-LOVED',
-                              style: Theme.of(context).textTheme.labelLarge
-                                  ?.copyWith(
-                                    color: KhidmaColors.primary,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 1.4,
-                                  ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Marketplace',
-                              style: Theme.of(context).textTheme.headlineMedium
-                                  ?.copyWith(
-                                    color: KhidmaColors.ink,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: -0.6,
-                                  ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              'Pre-loved finds from your campus community',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: KhidmaColors.mutedInk,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const WishlistPage(),
-                          ),
-                        ),
-                        child: Container(
-                          width: 48,
-                          height: 48,
-                          decoration: const BoxDecoration(
-                            color: KhidmaColors.softGreen,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.favorite_outline_rounded,
-                            color: KhidmaColors.primary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // Search
-                  TextField(
-                    controller: _searchController,
-                    onChanged: _onSearchChanged,
-                    textInputAction: TextInputAction.search,
-                    decoration: InputDecoration(
-                      hintText: 'Search items, categories, locations...',
-                      prefixIcon: const Icon(Icons.search_rounded),
-                      suffixIcon: _searchController.text.isEmpty
-                          ? null
-                          : IconButton(
-                              icon: const Icon(Icons.close_rounded),
-                              onPressed: _clearSearch,
-                            ),
-                      filled: true,
-                      fillColor: KhidmaColors.card,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide.none,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(color: Color(0xFFE6EAE7)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide(
-                          color: KhidmaColors.primary,
-                          width: 1.5,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Kategori
-                  SizedBox(
-                    height: 40,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
+      floatingActionButton: MediaQuery.textScalerOf(context).scale(14) > 20
+          ? FloatingActionButton(
+              elevation: 0,
+              highlightElevation: 0,
+              tooltip: 'Sell an item',
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const AddListingPage()),
+              ),
+              backgroundColor: context.khidma.actionSurface,
+              foregroundColor: Colors.white,
+              child: const Icon(Icons.add_rounded),
+            )
+          : FloatingActionButton.extended(
+              elevation: 0,
+              highlightElevation: 0,
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const AddListingPage()),
+              ),
+              backgroundColor: context.khidma.actionSurface,
+              foregroundColor: Colors.white,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Sell an item'),
+            ),
+      body: PageRefresh(
+        child: RefreshStreamBuilder<List<MarketplaceListing>>(
+          key: ValueKey(_streamGeneration),
+          createStream: _service.watchListings,
+          builder: (context, snapshot) {
+            final listings = _apply(snapshot.data ?? []);
+            return CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _CategoryChip(
-                          label: 'All',
-                          icon: Icons.grid_view_rounded,
-                          selected: _selectedCategory == null,
-                          onTap: () =>
-                              setState(() => _selectedCategory = null),
-                        ),
-                        ..._categories.map(
-                          (cat) => _CategoryChip(
-                            label: cat['label'] as String,
-                            icon: cat['icon'] as IconData,
-                            selected: _selectedCategory == cat['value'],
-                            onTap: () => setState(
-                              () => _selectedCategory = cat['value'] as String,
-                            ),
+                        TextField(
+                          controller: _searchController,
+                          onChanged: _onSearchChanged,
+                          textInputAction: TextInputAction.search,
+                          decoration: InputDecoration(
+                            hintText: 'Search campus finds',
+                            prefixIcon: const Icon(Icons.search_rounded),
+                            suffixIcon: _searchController.text.isEmpty
+                                ? null
+                                : IconButton(
+                                    tooltip: 'Clear search',
+                                    onPressed: _clearSearch,
+                                    icon: const Icon(Icons.close_rounded),
+                                  ),
                           ),
                         ),
+                        const SizedBox(height: KhidmaLayout.itemGap),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              _CategoryChip(
+                                label: 'All',
+                                icon: Icons.grid_view_rounded,
+                                selected: _selectedCategory == null,
+                                onTap: () =>
+                                    setState(() => _selectedCategory = null),
+                              ),
+                              for (final cat in _categories)
+                                _CategoryChip(
+                                  label: cat['label'] as String,
+                                  icon: cat['icon'] as IconData,
+                                  selected: _selectedCategory == cat['value'],
+                                  onTap: () => setState(
+                                    () => _selectedCategory =
+                                        cat['value'] as String,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: KhidmaLayout.sectionGap),
+                        LayoutBuilder(
+                          builder: (context, c) {
+                            final stacked =
+                                MediaQuery.textScalerOf(context).scale(14) > 20;
+                            final heading = Text(
+                              _hasFilter
+                                  ? '${listings.length} items found'
+                                  : 'Campus finds',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            );
+                            final sort = ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: stacked
+                                    ? c.maxWidth
+                                    : c.maxWidth * .5,
+                              ),
+                              child: PopupMenuButton<_Sort>(
+                                tooltip: 'Sort items',
+                                initialValue: _sort,
+                                onSelected: (v) => setState(() => _sort = v),
+                                itemBuilder: (_) => const [
+                                  PopupMenuItem(
+                                    value: _Sort.recommended,
+                                    child: Text('Recommended sellers'),
+                                  ),
+                                  PopupMenuItem(
+                                    value: _Sort.newest,
+                                    child: Text('Newest'),
+                                  ),
+                                  PopupMenuItem(
+                                    value: _Sort.priceLow,
+                                    child: Text('Price: low to high'),
+                                  ),
+                                  PopupMenuItem(
+                                    value: _Sort.priceHigh,
+                                    child: Text('Price: high to low'),
+                                  ),
+                                ],
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                    horizontal: 8,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.sort_rounded, size: 18),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          _sortLabel,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                            return stacked
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      heading,
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: sort,
+                                      ),
+                                    ],
+                                  )
+                                : Row(
+                                    children: [
+                                      Expanded(child: heading),
+                                      sort,
+                                    ],
+                                  );
+                          },
+                        ),
+                        const SizedBox(height: KhidmaLayout.itemGap),
                       ],
                     ),
                   ),
-                ],
-              ),
-            ),
-
-            // ===== HASIL =====
-            Expanded(
-              child: StreamBuilder<List<MarketplaceListing>>(
-                key: ValueKey(_streamGeneration),
-                stream: _stream,
-                builder: (context, snapshot) {
-                  if (snapshot.hasError ||
-                      snapshot.connectionState == ConnectionState.done) {
-                    return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      const Text('Unable to load marketplace.'),
-                      TextButton(onPressed: () => setState(() {
-                        _streamGeneration++;
-                        _stream = _service.watchListings();
-                      }), child: const Text('Retry')),
-                    ]));
-                  }
-                  if (!snapshot.hasData) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  final all = snapshot.data!;
-                  final listings = _apply(all);
-
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 14, 12, 6),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                _hasFilter
-                                    ? '${listings.length} items found'
-                                    : 'Fresh on campus',
-                                style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                      color: KhidmaColors.ink,
-                                    ),
-                              ),
-                            ),
-                            PopupMenuButton<_Sort>(
-                              initialValue: _sort,
-                              onSelected: (s) => setState(() => _sort = s),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              itemBuilder: (_) => const [
-                                PopupMenuItem(
-                                  value: _Sort.newest,
-                                  child: Text('Newest'),
-                                ),
-                                PopupMenuItem(
-                                  value: _Sort.priceLow,
-                                  child: Text('Price: low to high'),
-                                ),
-                                PopupMenuItem(
-                                  value: _Sort.priceHigh,
-                                  child: Text('Price: high to low'),
-                                ),
-                              ],
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 6,
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.swap_vert_rounded,
-                                      size: 18,
-                                      color: KhidmaColors.primary,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      _sortLabel,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 13,
-                                        color: KhidmaColors.primary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
+                ),
+                if (snapshot.hasError ||
+                    (snapshot.connectionState == ConnectionState.done &&
+                        !snapshot.hasData))
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: ServiceState(
+                      icon: Icons.wifi_off_outlined,
+                      title: 'Couldn’t load Marketplace',
+                      message: 'Check your connection and try again.',
+                      actionLabel: 'Retry',
+                      onAction: _retry,
+                    ),
+                  )
+                else if (!snapshot.hasData)
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (listings.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _EmptyState(
+                      hasFilter: _hasFilter,
+                      onReset: _resetAll,
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+                    sliver: SliverLayoutBuilder(
+                      builder: (context, c) => SliverGrid(
+                        gridDelegate: marketGridDelegate(
+                          context,
+                          c.crossAxisExtent,
                         ),
-                      ),
-                      Expanded(
-                        child: listings.isEmpty
-                            ? _EmptyState(
-                                hasFilter: _hasFilter,
-                                onReset: _resetAll,
-                              )
-                            : GridView.builder(
-                                keyboardDismissBehavior:
-                                    ScrollViewKeyboardDismissBehavior.onDrag,
-                                padding:
-                                    const EdgeInsets.fromLTRB(20, 6, 20, 100),
-                                gridDelegate:
-                                    SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: columns,
-                                      mainAxisSpacing: 14,
-                                      crossAxisSpacing: 14,
-                                      childAspectRatio: columns == 2 ? 0.66 : 0.74,
-                                    ),
-                                itemCount: listings.length,
-                                itemBuilder: (context, index) {
-                                  final listing = listings[index];
-                                  return MarketplaceListingCard(
-                                    key: ValueKey(listing.id),
-                                    listing: listing,
-                                    onTap: () => Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => ListingDetailPage(
-                                          listing: listing,
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                },
+                        delegate: SliverChildBuilderDelegate((context, index) {
+                          final listing = listings[index];
+                          return MarketplaceListingCard(
+                            key: ValueKey(listing.id),
+                            listing: listing,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    ListingDetailPage(listing: listing),
                               ),
+                            ),
+                          );
+                        }, childCount: listings.length),
                       ),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ],
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -440,37 +446,12 @@ class _CategoryChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
-            color: selected ? KhidmaColors.primary : KhidmaColors.card,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: selected ? KhidmaColors.primary : const Color(0xFFE6EAE7),
-            ),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                icon,
-                size: 16,
-                color: selected ? Colors.white : KhidmaColors.mutedInk,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                  color: selected ? Colors.white : KhidmaColors.ink,
-                ),
-              ),
-            ],
-          ),
-        ),
+      child: ChoiceChip(
+        avatar: Icon(icon, size: 16),
+        label: Text(label),
+        selected: selected,
+        onSelected: (_) => onTap(),
+        showCheckmark: false,
       ),
     );
   }
@@ -493,8 +474,8 @@ class _EmptyState extends StatelessWidget {
             Container(
               width: 72,
               height: 72,
-              decoration: const BoxDecoration(
-                color: KhidmaColors.softGreen,
+              decoration: BoxDecoration(
+                color: context.khidma.softGreen,
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -502,15 +483,15 @@ class _EmptyState extends StatelessWidget {
                     ? Icons.search_off_rounded
                     : Icons.storefront_outlined,
                 size: 34,
-                color: KhidmaColors.primary,
+                color: context.khidma.primary,
               ),
             ),
             const SizedBox(height: 16),
             Text(
               hasFilter ? 'No items found' : 'No listings yet',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 6),
             Text(
@@ -518,7 +499,7 @@ class _EmptyState extends StatelessWidget {
                   ? 'Try another keyword or category.'
                   : 'Be the first to list an item.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: KhidmaColors.mutedInk),
+              style: TextStyle(color: context.khidma.mutedInk),
             ),
             if (hasFilter) ...[
               const SizedBox(height: 16),

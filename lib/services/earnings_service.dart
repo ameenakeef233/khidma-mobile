@@ -1,98 +1,59 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/withdrawal_request.dart';
+import '../models/earning_entry.dart';
+import '../models/earnings_breakdown.dart';
+import 'campus_service.dart';
+export '../models/earnings_breakdown.dart';
 
 class EarningsService {
-  EarningsService({SupabaseClient? client})
-    : _client = client ?? Supabase.instance.client;
+  EarningsService({SupabaseClient? client, CampusService? updates})
+    : _client = client ?? Supabase.instance.client,
+      _updates =
+          updates ?? CampusService(client: client ?? Supabase.instance.client);
 
   final SupabaseClient _client;
+  final CampusService _updates;
+
+  Future<EarningsDashboard> getDashboard({
+    int offset = 0,
+    String? source,
+  }) async {
+    try {
+      final result = await _client.rpc(
+        'earnings_dashboard',
+        params: {'p_limit': 50, 'p_offset': offset, 'p_source': source},
+      );
+      return EarningsDashboard.fromMap(
+        Map<String, dynamic>.from(result as Map),
+      );
+    } on PostgrestException catch (e) {
+      throw EarningsException(e.message);
+    }
+  }
+
+  Stream<EarningsDashboard> watchDashboard({String? source}) =>
+      _updates.watch(() => getDashboard(source: source));
 
   Future<EarningsBreakdown> getEarningsBreakdown() async {
-    final userId = _client.auth.currentUser?.id;
-    if (userId == null) {
-      return const EarningsBreakdown(
-        transport: 0,
-        carpool: 0,
-        delivery: 0,
-        marketplace: 0,
-      );
-    }
-
-    double transport = 0;
-    final transportRows = await _client
-        .from('transport_bookings')
-        .select('fare')
-        .eq('driver_id', userId)
-        .eq('payment_status', 'paid')
-        .eq('status', 'completed');
-    for (final row in transportRows as List) {
-      transport += (row['fare'] as num).toDouble();
-    }
-
-    double delivery = 0;
-    final deliveryRows = await _client
-        .from('delivery_requests')
-        .select('fare')
-        .eq('driver_id', userId)
-        .eq('payment_status', 'paid')
-        .eq('status', 'completed');
-    for (final row in deliveryRows as List) {
-      delivery += (row['fare'] as num).toDouble();
-    }
-
-    double carpool = 0;
-    final carpoolRows = await _client
-        .from('carpool_bookings')
-        .select(
-          'seats_requested, carpool_rides!inner(price_per_seat, driver_id)',
-        )
-        .eq('payment_status', 'paid')
-        .eq('status', 'completed')
-        .eq('carpool_rides.driver_id', userId);
-    for (final row in carpoolRows as List) {
-      final seats = row['seats_requested'] as int;
-      final pricePerSeat = (row['carpool_rides']['price_per_seat'] as num)
-          .toDouble();
-      carpool += seats * pricePerSeat;
-    }
-
-    double marketplace = 0;
-    final marketplaceRows = await _client
-        .from('marketplace_orders')
-        .select('amount')
-        .eq('seller_id', userId)
-        .eq('payment_status', 'paid');
-    for (final row in marketplaceRows as List) {
-      marketplace += (row['amount'] as num).toDouble();
-    }
-
+    final dashboard = await getDashboard();
+    double value(String key) =>
+        (dashboard.sources[key] as num?)?.toDouble() ?? 0;
     return EarningsBreakdown(
-      transport: transport,
-      carpool: carpool,
-      delivery: delivery,
-      marketplace: marketplace,
+      transport: value('transport'),
+      carpool: value('carpool'),
+      delivery: value('delivery'),
+      marketplace: value('marketplace'),
     );
   }
 
-  Future<double> getTotalEarned() async {
-    final breakdown = await getEarningsBreakdown();
-    return breakdown.total;
-  }
-
+  Future<double> getTotalEarned() async =>
+      (await getDashboard()).amount('total_earned');
   Future<double> getTotalClaimed() async {
-    final userId = _client.auth.currentUser?.id;
-    if (userId == null) return 0;
-    final rows = await _client
-        .from('withdrawal_requests')
-        .select('amount')
-        .eq('driver_id', userId)
-        .inFilter('status', ['pending', 'processed']);
-    double total = 0;
-    for (final row in rows as List) {
-      total += (row['amount'] as num).toDouble();
-    }
-    return total;
+    final d = await getDashboard();
+    return d.amount('pending_withdrawals') +
+        d.amount('approved_withdrawals') +
+        d.amount('total_withdrawn');
   }
 
   Future<void> requestWithdrawal({
@@ -100,19 +61,18 @@ class EarningsService {
     required String bankName,
     required String accountNumber,
     required String accountHolderName,
+    String? requestKey,
   }) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
-      throw const EarningsException('Sila log masuk semula.');
+      throw const EarningsException('Please sign in again.');
     }
     if (!amount.isFinite ||
         amount <= 0 ||
         bankName.trim().isEmpty ||
-        !RegExp(r'^\d+$').hasMatch(accountNumber.trim()) ||
+        !RegExp(r'^\d{4,34}$').hasMatch(accountNumber.trim()) ||
         accountHolderName.trim().isEmpty) {
-      throw const EarningsException(
-        'Sila masukkan maklumat pengeluaran yang sah.',
-      );
+      throw const EarningsException('Enter valid withdrawal details.');
     }
     try {
       // Balance calculation and insertion are performed by one protected
@@ -125,17 +85,22 @@ class EarningsService {
           'p_bank_name': bankName,
           'p_account_number': accountNumber,
           'p_account_holder_name': accountHolderName,
+          'p_request_key': requestKey ?? campusRequestId(),
         },
       );
     } on PostgrestException catch (error) {
       throw EarningsException(error.message);
+    } catch (_) {
+      throw const EarningsException(
+        'Unable to confirm the request. Check your connection and retry; the same request will not be submitted twice.',
+      );
     }
   }
 
   Future<void> cancelWithdrawal(String requestId) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
-      throw const EarningsException('Sila log masuk semula.');
+      throw const EarningsException('Please sign in again.');
     }
     try {
       await _client.rpc(
@@ -161,20 +126,4 @@ class EarningsService {
 class EarningsException implements Exception {
   const EarningsException(this.message);
   final String message;
-}
-
-class EarningsBreakdown {
-  const EarningsBreakdown({
-    required this.transport,
-    required this.carpool,
-    required this.delivery,
-    required this.marketplace,
-  });
-
-  final double transport;
-  final double carpool;
-  final double delivery;
-  final double marketplace;
-
-  double get total => transport + carpool + delivery + marketplace;
 }

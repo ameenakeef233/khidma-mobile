@@ -1,3 +1,7 @@
+import 'app_mode_service.dart';
+import 'campus_service.dart';
+import 'social_service.dart';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/carpool_booking.dart';
@@ -9,6 +13,7 @@ class CarpoolService {
     : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
+  String? get currentUserId => _client.auth.currentUser?.id;
 
   Future<String> createRide({
     required String pickupName,
@@ -21,10 +26,21 @@ class CarpoolService {
     required int totalSeats,
     required double pricePerSeat,
     String? notes,
+    String? radarPickupPlaceId,
+    bool? radarDestinationPublic,
   }) async {
+    if (AppModeService.modeFor(_client) == AppMode.normal) {
+      throw const CarpoolException(AppModeService.driverMessage);
+    }
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
       throw const CarpoolException('Please log in again.');
+    }
+    if ((radarPickupPlaceId != null || radarDestinationPublic == true) &&
+        !departureAt.isAfter(DateTime.now().add(const Duration(minutes: 5)))) {
+      throw const CarpoolException(
+        'Set departure at least five minutes ahead for Live Radar.',
+      );
     }
     try {
       final created = await _client
@@ -42,6 +58,8 @@ class CarpoolService {
             'seats_remaining': totalSeats,
             'price_per_seat': pricePerSeat,
             'notes': notes,
+            'radar_pickup_place_id': ?radarPickupPlaceId,
+            'radar_destination_public': ?radarDestinationPublic,
           })
           .select('id')
           .single();
@@ -52,6 +70,42 @@ class CarpoolService {
   }
 
   Stream<List<CarpoolRide>> watchAvailableRides() {
+    if (CampusService.enabled) {
+      final social = SocialService(client: _client);
+      return availableCarpoolRides(
+        CampusService(client: _client).watch(() async {
+          final rows = await _client
+              .from('carpool_rides')
+              .select()
+              .eq('status', 'open')
+              .gt('seats_remaining', 0)
+              .order('departure_at');
+          final ranks = await social.ranks(
+            rows.map((r) => r['driver_id'] as String),
+            role: 'driver',
+          );
+          final rides = rows
+              .map(
+                (r) => CarpoolRide.fromMap({
+                  ...r,
+                  'driver_reputation': ranks[r['driver_id']],
+                }),
+              )
+              .toList();
+          rides.sort((a, b) {
+            final reputation = compareReputation(
+              a.driverReputation,
+              b.driverReputation,
+            );
+            return reputation != 0
+                ? reputation
+                : a.departureAt.compareTo(b.departureAt);
+          });
+          return rides;
+        }),
+        excludeDriverId: _client.auth.currentUser?.id,
+      );
+    }
     return availableCarpoolRides(
       _client
           .from('carpool_rides')
@@ -64,20 +118,27 @@ class CarpoolService {
 
   Stream<List<CarpoolRide>> watchMyRidesAsDriver() {
     final userId = _client.auth.currentUser?.id;
-    return _client
-        .from('carpool_rides')
-        .stream(primaryKey: ['id'])
-        .eq('driver_id', userId ?? '')
-        .order('created_at', ascending: false)
-        .map((rows) => rows.map(CarpoolRide.fromMap).toList());
+    return CampusService(client: _client).watch(() async {
+      final rows = await _client
+          .from('carpool_rides')
+          .select()
+          .eq('driver_id', userId ?? '')
+          .order('created_at', ascending: false);
+      return rows.map(CarpoolRide.fromMap).toList();
+    });
   }
 
   Stream<CarpoolRide?> watchRide(String rideId) {
-    return _client
-        .from('carpool_rides')
-        .stream(primaryKey: ['id'])
-        .eq('id', rideId)
-        .map((rows) => rows.isEmpty ? null : CarpoolRide.fromMap(rows.first));
+    // Reuse authenticated, serialized reads with realtime invalidation and the
+    // existing polling fallback when a realtime transport is unavailable.
+    return CampusService(client: _client).watch(() async {
+      final row = await _client
+          .from('carpool_rides')
+          .select()
+          .eq('id', rideId)
+          .maybeSingle();
+      return row == null ? null : CarpoolRide.fromMap(row);
+    });
   }
 
   Stream<List<CarpoolBooking>> watchBookingsForRide(String rideId) {
@@ -108,6 +169,9 @@ class CarpoolService {
       _transition('complete_carpool_ride', rideId);
 
   Future<void> _transition(String rpc, String rideId) async {
+    if (AppModeService.modeFor(_client) == AppMode.normal) {
+      throw const CarpoolException(AppModeService.driverMessage);
+    }
     if (_client.auth.currentUser == null) {
       throw const CarpoolException('Please log in again.');
     }
@@ -150,7 +214,12 @@ class CarpoolService {
     required int totalSeats,
     required double pricePerSeat,
     String? notes,
+    String? radarPickupPlaceId,
+    bool? radarDestinationPublic,
   }) async {
+    if (AppModeService.modeFor(_client) == AppMode.normal) {
+      throw const CarpoolException(AppModeService.driverMessage);
+    }
     try {
       final changed = await _client
           .from('carpool_rides')
@@ -166,6 +235,11 @@ class CarpoolService {
             'seats_remaining': totalSeats,
             'price_per_seat': pricePerSeat,
             'notes': notes,
+            'radar_destination_public': ?radarDestinationPublic,
+            if (radarPickupPlaceId != null) ...{
+              'radar_pickup_place_id': radarPickupPlaceId,
+              'radar_destination_place_id': null,
+            },
           })
           .eq('id', rideId)
           .eq('driver_id', _client.auth.currentUser?.id ?? '')
@@ -184,6 +258,9 @@ class CarpoolService {
   }
 
   Future<void> updateRideNotes(String rideId, String? notes) async {
+    if (AppModeService.modeFor(_client) == AppMode.normal) {
+      throw const CarpoolException(AppModeService.driverMessage);
+    }
     try {
       final changed = await _client
           .from('carpool_rides')
@@ -204,6 +281,9 @@ class CarpoolService {
     required String rideId,
     required int seats,
   }) async {
+    if (AppModeService.modeFor(_client) == AppMode.driver) {
+      throw const CarpoolException(AppModeService.normalMessage);
+    }
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
       throw const CarpoolException('Please sign in again.');
@@ -214,7 +294,19 @@ class CarpoolService {
         params: {'p_ride_id': rideId, 'p_seats': seats},
       );
     } on PostgrestException catch (error) {
-      throw CarpoolException(error.message);
+      const legacyMessages = {
+        'Sila log masuk semula.': 'Please sign in again.',
+        'Bilangan seat tidak sah.': 'Choose a valid number of seats.',
+        'Ride ini tidak lagi tersedia.': 'This ride is no longer available.',
+        'Kau tak boleh join ride sendiri.': 'You cannot join your own ride.',
+        'Seat untuk ride ini sudah penuh.':
+            'No seats are available on this ride.',
+        'Ride ini sudah melepasi waktu departure.':
+            'This ride has already departed.',
+        'Kau sudah mempunyai seat untuk ride ini.':
+            'You already have a seat on this ride.',
+      };
+      throw CarpoolException(legacyMessages[error.message] ?? error.message);
     }
   }
 
@@ -258,19 +350,10 @@ class CarpoolService {
       throw const CarpoolException('Please log in again.');
     }
     try {
-      final changed = await _client
-          .from('carpool_bookings')
-          .update({'payment_status': 'paid'})
-          .eq('id', bookingId)
-          .eq('rider_id', uid)
-          .eq('payment_status', 'unpaid')
-          .inFilter('status', ['accepted', 'completed'])
-          .select('id');
-      if (changed.isEmpty) {
-        throw const CarpoolException(
-          'This booking is not eligible for payment confirmation.',
-        );
-      }
+      await _client.rpc(
+        'confirm_carpool_cash_payment',
+        params: {'p_booking_id': bookingId},
+      );
     } on PostgrestException catch (error) {
       throw CarpoolException(error.message);
     }

@@ -39,7 +39,7 @@ class MarketplaceChatService {
   Future<void> sendImage(String orderId, File imageFile) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
-      throw const MarketplaceChatException('Sila log masuk semula.');
+      throw const MarketplaceChatException('Please sign in again.');
     }
     try {
       final ext = imageFile.path.split('.').last;

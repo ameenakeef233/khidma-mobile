@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -20,6 +21,7 @@ class _RegisterDriverPageState extends State<RegisterDriverPage> {
   String? _error;
 
   Future<void> _submit() async {
+    if (_isSubmitting) return;
     final vehicle = _vehicleController.text.trim();
     final plate = _plateController.text.trim();
     final phone = _phoneController.text.trim();
@@ -41,11 +43,19 @@ class _RegisterDriverPageState extends State<RegisterDriverPage> {
         phoneNumber: phone,
       );
       if (mounted) {
-        await AppOverlay.success('Application submitted', 'Your driver registration has been sent for review.');
+        await AppOverlay.success(
+          'Application submitted',
+          'Your driver registration has been sent for review.',
+        );
         if (mounted) Navigator.pop(context, true);
       }
     } on DriverStatusException catch (error) {
       if (mounted) setState(() => _error = error.message);
+    } catch (_) {
+      if (mounted)
+        setState(
+          () => _error = 'Unable to submit your application. Please try again.',
+        );
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -62,8 +72,11 @@ class _RegisterDriverPageState extends State<RegisterDriverPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Register as Driver')),
+      appBar: AppBar(
+        title: const Text('Register as Driver'),
+      ),
       body: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,7 +93,7 @@ class _RegisterDriverPageState extends State<RegisterDriverPage> {
             TextField(
               controller: _vehicleController,
               decoration: const InputDecoration(
-                labelText: 'Model Kenderaan (cth: Perodua Myvi)',
+                labelText: 'Vehicle model (e.g. Perodua Myvi)',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -88,7 +101,7 @@ class _RegisterDriverPageState extends State<RegisterDriverPage> {
             TextField(
               controller: _plateController,
               decoration: const InputDecoration(
-                labelText: 'Nombor Plat (cth: ABC 1234)',
+                labelText: 'Plate number (e.g. ABC 1234)',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -98,7 +111,7 @@ class _RegisterDriverPageState extends State<RegisterDriverPage> {
               keyboardType: TextInputType.phone,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: const InputDecoration(
-                labelText: 'Nombor Telefon',
+                labelText: 'Phone number',
                 border: OutlineInputBorder(),
               ),
             ),

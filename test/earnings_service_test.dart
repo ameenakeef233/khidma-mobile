@@ -7,44 +7,35 @@ import 'package:fyptest/services/earnings_service.dart';
 import 'carpool_service_test.dart' show clientFor;
 
 void main() {
-  test('earnings only count paid completed journeys', () async {
-    final client = await clientFor((request) async {
-      final path = request.url.path;
-      if (path.endsWith('/transport_bookings')) {
-        expect(request.url.queryParameters['status'], 'eq.completed');
-        return _json(request, [
-          {'fare': 10, 'status': 'completed', 'payment_status': 'paid'},
-        ]);
-      }
-      if (path.endsWith('/delivery_requests')) {
-        expect(request.url.queryParameters['status'], 'eq.completed');
-        return _json(request, [
-          {'fare': 8, 'status': 'completed', 'payment_status': 'paid'},
-        ]);
-      }
-      if (path.endsWith('/carpool_bookings')) {
-        expect(request.url.queryParameters['status'], 'eq.completed');
-        return _json(request, [
-          {
-            'seats_requested': 2,
-            'status': 'completed',
-            'payment_status': 'paid',
-            'carpool_rides': {'price_per_seat': 4, 'driver_id': 'qa-rider'},
+  test(
+    'earnings and source totals come from the protected wallet snapshot',
+    () async {
+      final client = await clientFor((request) async {
+        expect(request.url.path, '/rest/v1/rpc/earnings_dashboard');
+        expect(jsonDecode(request.body), {
+          'p_limit': 50,
+          'p_offset': 0,
+          'p_source': null,
+        });
+        return _json(request, {
+          'summary': {'total_earned': 31, 'available': 12},
+          'sources': {
+            'transport': 10,
+            'delivery': 8,
+            'carpool': 8,
+            'marketplace': 5,
           },
-        ]);
-      }
-      if (path.endsWith('/marketplace_orders')) {
-        return _json(request, [
-          {'amount': 5, 'status': 'pending', 'payment_status': 'paid'},
-        ]);
-      }
-      throw StateError('Unexpected request: $path');
-    });
-    addTearDown(client.dispose);
-
-    final total = await EarningsService(client: client).getTotalEarned();
-    expect(total, 31); // 10 + 8 + (2 * 4) + 5
-  });
+          'entries': [],
+          'withdrawals': [],
+          'has_more': false,
+        });
+      });
+      addTearDown(client.dispose);
+      final service = EarningsService(client: client);
+      expect(await service.getTotalEarned(), 31);
+      expect((await service.getEarningsBreakdown()).total, 31);
+    },
+  );
 
   test('invalid withdrawals are rejected before a database write', () async {
     final client = await clientFor(
@@ -148,12 +139,15 @@ void main() {
         accountNumber: '1234',
         accountHolderName: 'QA',
       );
+      final sentBodyKey = jsonDecode(sent.body)['p_request_key'];
+      expect(sentBodyKey, isA<String>());
       expect(sent.url.path, '/rest/v1/rpc/request_withdrawal');
       expect(jsonDecode(sent.body), {
         'p_amount': 8,
         'p_bank_name': 'Bank',
         'p_account_number': '1234',
         'p_account_holder_name': 'QA',
+        'p_request_key': sentBodyKey,
       });
     },
   );

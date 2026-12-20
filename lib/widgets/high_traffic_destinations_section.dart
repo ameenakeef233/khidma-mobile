@@ -193,9 +193,10 @@ class _HighTrafficDestinationsSectionState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Sahkan Perjalanan',
-                      style: Theme.of(context).textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w800),
+                      'Confirm journey',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     _DetailRow(
@@ -220,7 +221,7 @@ class _HighTrafficDestinationsSectionState
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: KhidmaColors.softGreen,
+                          color: context.khidma.softGreen,
                           borderRadius: KhidmaLayout.smallRadius,
                         ),
                         child: Row(
@@ -228,9 +229,10 @@ class _HighTrafficDestinationsSectionState
                             const Text('🤖 ', style: TextStyle(fontSize: 18)),
                             Expanded(
                               child: Text(
-                                explanation ?? 'AI jumpa carpool sepadan!',
+                                explanation ??
+                                    'A matching carpool is available.',
                                 style: TextStyle(
-                                  color: KhidmaColors.primary,
+                                  color: context.khidma.primary,
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13,
                                 ),
@@ -250,7 +252,9 @@ class _HighTrafficDestinationsSectionState
                           'Carpool — RM ${match.pricePerSeat.toStringAsFixed(2)}',
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
-                        subtitle: const Text('Kongsi tumpangan, lebih jimat'),
+                        subtitle: const Text(
+                          'Share the ride and save on travel',
+                        ),
                       ),
                       RadioListTile<String>(
                         contentPadding: EdgeInsets.zero,
@@ -262,7 +266,9 @@ class _HighTrafficDestinationsSectionState
                           'Solo — RM ${soloFare.toStringAsFixed(2)}',
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
-                        subtitle: const Text('Private, terus jalan sekarang'),
+                        subtitle: const Text(
+                          'Your own ride, ready when you are',
+                        ),
                       ),
                     ] else ...[
                       _DetailRow(
@@ -284,7 +290,7 @@ class _HighTrafficDestinationsSectionState
                         Expanded(
                           child: FilledButton(
                             style: FilledButton.styleFrom(
-                              backgroundColor: KhidmaColors.primary,
+                              backgroundColor: context.khidma.actionSurface,
                             ),
                             onPressed: () =>
                                 Navigator.pop(context, selectedMode),
@@ -316,10 +322,10 @@ class _HighTrafficDestinationsSectionState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Tempat Popular',
+              'Popular destinations',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
-                color: KhidmaColors.ink,
+                color: context.khidma.ink,
               ),
             ),
             const SizedBox(height: 10),
@@ -335,7 +341,7 @@ class _HighTrafficDestinationsSectionState
                     width: 160,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: KhidmaColors.card,
+                      color: context.khidma.card,
                       borderRadius: KhidmaLayout.cardRadius,
                       boxShadow: KhidmaLayout.cardShadow,
                     ),
@@ -344,7 +350,7 @@ class _HighTrafficDestinationsSectionState
                       children: [
                         Icon(
                           Icons.location_on_outlined,
-                          color: KhidmaColors.primary,
+                          color: context.khidma.primary,
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -359,18 +365,18 @@ class _HighTrafficDestinationsSectionState
                           child: FilledButton(
                             style: FilledButton.styleFrom(
                               padding: EdgeInsets.zero,
-                              backgroundColor: KhidmaColors.primary,
+                              backgroundColor: context.khidma.actionSurface,
                             ),
                             onPressed: _isProcessing
                                 ? null
                                 : () => _getMeThere(destination),
                             child: _isProcessing
-                                ? const SizedBox(
+                                ? SizedBox(
                                     height: 14,
                                     width: 14,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: Colors.white,
+                                      color: context.khidma.card,
                                     ),
                                   )
                                 : const Text(
@@ -410,7 +416,7 @@ class _DetailRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: KhidmaColors.primary),
+          Icon(icon, size: 18, color: context.khidma.primary),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -418,7 +424,10 @@ class _DetailRow extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: TextStyle(fontSize: 11, color: KhidmaColors.mutedInk),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: context.khidma.mutedInk,
+                  ),
                 ),
                 Text(
                   value,

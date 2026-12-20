@@ -33,7 +33,11 @@ class _ChatBotPageState extends State<ChatBotPage> {
   void initState() {
     super.initState();
     _messages = [
-      _Msg(FaqBot.greeting, true, _withAdmin(FaqBot.topics(isDriver: widget.isDriver))),
+      _Msg(
+        FaqBot.greeting,
+        true,
+        _withAdmin(FaqBot.topics(isDriver: widget.isDriver)),
+      ),
     ];
   }
 
@@ -87,10 +91,8 @@ class _ChatBotPageState extends State<ChatBotPage> {
     final lastBot = _messages.lastIndexWhere((m) => m.fromBot);
 
     return Scaffold(
-      backgroundColor: KhidmaColors.background,
-      appBar: AppBar(
-        title: const Text('Help & Support'),
-      ),
+      backgroundColor: context.khidma.background,
+      appBar: AppBar(actions: const [], title: const Text('Help & Support')),
       body: Column(
         children: [
           Expanded(
@@ -105,7 +107,10 @@ class _ChatBotPageState extends State<ChatBotPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _Bubble(msg: m),
-                    if (m.fromBot && i == lastBot && !_typing && m.chips.isNotEmpty)
+                    if (m.fromBot &&
+                        i == lastBot &&
+                        !_typing &&
+                        m.chips.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(40, 0, 0, 12),
                         child: Wrap(
@@ -122,10 +127,12 @@ class _ChatBotPageState extends State<ChatBotPage> {
                                     ),
                                   ),
                                   backgroundColor: c == _adminChip
-                                      ? Colors.white
-                                      : KhidmaColors.softGreen,
+                                      ? context.khidma.card
+                                      : context.khidma.softGreen,
                                   side: c == _adminChip
-                                      ? const BorderSide(color: Color(0xFFE6DCE2))
+                                      ? const BorderSide(
+                                          color: Color(0xFFE6DCE2),
+                                        )
                                       : BorderSide.none,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(20),
@@ -145,8 +152,8 @@ class _ChatBotPageState extends State<ChatBotPage> {
             top: false,
             child: Container(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: context.khidma.card,
                 border: Border(top: BorderSide(color: Color(0xFFF0E8EC))),
               ),
               child: Row(
@@ -179,9 +186,12 @@ class _ChatBotPageState extends State<ChatBotPage> {
                   IconButton.filled(
                     onPressed: () => _send(_controller.text),
                     style: IconButton.styleFrom(
-                      backgroundColor: KhidmaColors.primary,
+                      backgroundColor: context.khidma.actionSurface,
                     ),
-                    icon: const Icon(Icons.arrow_upward_rounded, color: Colors.white),
+                    icon: const Icon(
+                      Icons.arrow_upward_rounded,
+                      color: Colors.white,
+                    ),
                   ),
                 ],
               ),
@@ -203,19 +213,24 @@ class _Bubble extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
-        mainAxisAlignment: bot ? MainAxisAlignment.start : MainAxisAlignment.end,
+        mainAxisAlignment: bot
+            ? MainAxisAlignment.start
+            : MainAxisAlignment.end,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (bot) ...[
             Container(
               width: 30,
               height: 30,
-              decoration: const BoxDecoration(
-                color: KhidmaColors.softGreen,
+              decoration: BoxDecoration(
+                color: context.khidma.softGreen,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.smart_toy_rounded,
-                  size: 18, color: KhidmaColors.primary),
+              child: Icon(
+                Icons.smart_toy_rounded,
+                size: 18,
+                color: context.khidma.primary,
+              ),
             ),
             const SizedBox(width: 8),
           ],
@@ -223,7 +238,7 @@ class _Bubble extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: bot ? Colors.white : KhidmaColors.primary,
+                color: bot ? context.khidma.card : context.khidma.actionSurface,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(18),
                   topRight: const Radius.circular(18),
@@ -237,7 +252,7 @@ class _Bubble extends StatelessWidget {
                 style: TextStyle(
                   height: 1.4,
                   fontSize: 14.5,
-                  color: bot ? KhidmaColors.ink : Colors.white,
+                  color: bot ? context.khidma.ink : Colors.white,
                 ),
               ),
             ),
@@ -260,7 +275,7 @@ class _TypingBubble extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.khidma.card,
             borderRadius: BorderRadius.circular(18),
           ),
           child: const SizedBox(

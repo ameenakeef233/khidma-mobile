@@ -21,7 +21,7 @@ function sameCents(left: number, right: number): boolean {
   return Math.round(left * 100) === Math.round(right * 100);
 }
 
-async function expectedFare(ctx: any, bookingId: string): Promise<number | null> {
+export async function expectedFare(ctx: any, bookingId: string): Promise<number | null> {
   const [kind, id] = bookingId.includes(":")
     ? bookingId.split(":", 2)
     : ["transport", bookingId];
@@ -68,12 +68,12 @@ async function expectedFare(ctx: any, bookingId: string): Promise<number | null>
   if (kind === "market") {
     const { data, error } = await ctx.supabase
       .from("marketplace_orders")
-      .select("status, payment_status, amount, deal_method, delivery_requests(fare, item_cost, status, payment_status)")
+      .select("status, payment_status, amount, deal_method, fulfillment_method, delivery_requests(fare, item_cost, status, payment_status)")
       .eq("id", id)
       .single();
     const delivery = data?.delivery_requests;
     const total = Number(data?.amount) + (delivery ? Number(delivery.fare) : 0);
-    if (error || !data || data.deal_method === "meetup" ||
+    if (error || !data || data.deal_method === "meetup" || data.fulfillment_method === "seller" ||
         data.status !== "pending" || data.payment_status !== "unpaid" ||
         (delivery && (delivery.payment_status !== "unpaid" ||
           ["cancelled", "rejected"].includes(delivery.status))) ||

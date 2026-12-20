@@ -25,7 +25,7 @@ class MarketplaceProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: KhidmaColors.card,
+      color: context.khidma.card,
       borderRadius: KhidmaLayout.cardRadius,
       child: InkWell(
         onTap: onTap,
@@ -48,7 +48,11 @@ class MarketplaceProductCard extends StatelessWidget {
                     ),
                   ),
                   child: Center(
-                    child: Icon(icon, size: 46, color: KhidmaColors.deepGreen),
+                    child: Icon(
+                      icon,
+                      size: 46,
+                      color: context.khidma.deepGreen,
+                    ),
                   ),
                 ),
               ),
@@ -62,7 +66,7 @@ class MarketplaceProductCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: KhidmaColors.ink,
+                        color: context.khidma.ink,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -71,8 +75,9 @@ class MarketplaceProductCard extends StatelessWidget {
                       detail,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: KhidmaColors.mutedInk),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: context.khidma.mutedInk,
+                      ),
                     ),
                     const SizedBox(height: 10),
                     Row(
@@ -82,7 +87,7 @@ class MarketplaceProductCard extends StatelessWidget {
                             price,
                             style: Theme.of(context).textTheme.titleSmall
                                 ?.copyWith(
-                                  color: KhidmaColors.primary,
+                                  color: context.khidma.primary,
                                   fontWeight: FontWeight.w800,
                                 ),
                           ),
@@ -91,7 +96,7 @@ class MarketplaceProductCard extends StatelessWidget {
                           Text(
                             metadata!,
                             style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(color: KhidmaColors.mutedInk),
+                                ?.copyWith(color: context.khidma.mutedInk),
                           ),
                       ],
                     ),

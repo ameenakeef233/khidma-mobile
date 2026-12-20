@@ -1,8 +1,12 @@
+import '../services/app_mode_service.dart';
+import '../widgets/app_mode_host.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models/selected_location.dart';
 import '../services/carpool_service.dart';
+import '../services/campus_service.dart';
 import '../services/fare_service.dart';
 import '../services/routes_service.dart';
 import '../widgets/carpool_fare_card.dart';
@@ -32,6 +36,8 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
   String? _routeError;
   bool _isSubmitting = false;
   String? _error;
+  bool _showOnRadar = CampusService.enabled;
+  int _routeGeneration = 0;
 
   @override
   void initState() {
@@ -42,7 +48,14 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
   int get _seats => int.tryParse(_seatsController.text.trim()) ?? 0;
 
   Future<void> _updateRoute() async {
-    if (_pickup == null || _destination == null) return;
+    final version = ++_routeGeneration;
+    if (_pickup == null || _destination == null) {
+      setState(() {
+        _distanceKm = null;
+        _routeLoading = false;
+      });
+      return;
+    }
     setState(() {
       _routeLoading = true;
       _routeError = null;
@@ -53,11 +66,17 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
         pickup: _pickup!,
         destination: _destination!,
       );
-      if (mounted) setState(() => _distanceKm = r.distanceKm);
+      if (mounted && version == _routeGeneration) {
+        setState(() => _distanceKm = r.distanceKm);
+      }
     } on RoutesException catch (e) {
-      if (mounted) setState(() => _routeError = e.message);
+      if (mounted && version == _routeGeneration) {
+        setState(() => _routeError = e.message);
+      }
     } finally {
-      if (mounted) setState(() => _routeLoading = false);
+      if (mounted && version == _routeGeneration) {
+        setState(() => _routeLoading = false);
+      }
     }
   }
 
@@ -89,16 +108,16 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
     const months = [
       'Jan',
       'Feb',
-      'Mac',
+      'Mar',
       'Apr',
-      'Mei',
+      'May',
       'Jun',
       'Jul',
-      'Ogo',
+      'Aug',
       'Sep',
-      'Okt',
+      'Oct',
       'Nov',
-      'Dis',
+      'Dec',
     ];
     final hour12 = _departureAt.hour % 12 == 0 ? 12 : _departureAt.hour % 12;
     final period = _departureAt.hour >= 12 ? 'PM' : 'AM';
@@ -107,6 +126,7 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
   }
 
   Future<void> _submit() async {
+    if (_isSubmitting || _routeLoading) return;
     final seats = _seats;
     if (_pickup == null ||
         _destination == null ||
@@ -125,6 +145,7 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
 
     try {
       final rideId = await _carpoolService.createRide(
+        radarDestinationPublic: _showOnRadar,
         pickupName: _pickup!.name,
         pickupLat: _pickup!.latitude,
         pickupLng: _pickup!.longitude,
@@ -141,7 +162,9 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
       if (mounted) {
         await AppOverlay.success(
           'Ride published',
-          'Your carpool ride is now available.',
+          _showOnRadar
+              ? 'Your ride is available and will appear in Live Radar at its destination.'
+              : 'Your ride is available without a public map location.',
         );
         if (mounted) {
           Navigator.pushReplacement(
@@ -154,6 +177,9 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
       }
     } on CarpoolException catch (error) {
       if (mounted) setState(() => _error = error.message);
+    } catch (_) {
+      if (mounted)
+        setState(() => _error = 'Unable to post your ride. Please try again.');
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -168,6 +194,9 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
 
   @override
   Widget build(BuildContext context) {
+    if (AppModeService.currentMode != AppMode.driver) {
+      return const ModeRestrictedPage(requiredMode: AppMode.driver);
+    }
     final seats = _seats;
     final total = _distanceKm == null
         ? null
@@ -177,15 +206,33 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
         : FareService.carpoolPerSeat(_distanceKm!, seats);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Post a Ride')),
+      appBar: AppBar(actions: const [], title: const Text('Post a Ride')),
       body: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (CampusService.enabled) ...[
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Show on Live Radar'),
+                subtitle: const Text(
+                  'Your selected destination will appear on the campus map.',
+                ),
+                value: _showOnRadar,
+                onChanged: _isSubmitting
+                    ? null
+                    : (value) => setState(() => _showOnRadar = value),
+              ),
+              const SizedBox(height: 12),
+            ],
             LocationAutocompleteField(
               label: 'Pickup location',
+              onChanged: () {
+                setState(() => _pickup = null);
+                _updateRoute();
+              },
               icon: Icons.my_location_rounded,
               selectedLocation: _pickup,
               onSelected: (l) {
@@ -196,6 +243,10 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
             const SizedBox(height: 12),
             LocationAutocompleteField(
               label: 'Destination',
+              onChanged: () {
+                setState(() => _destination = null);
+                _updateRoute();
+              },
               icon: Icons.location_on_outlined,
               selectedLocation: _destination,
               onSelected: (l) {
@@ -209,7 +260,7 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: KhidmaColors.card,
+                  color: context.khidma.card,
                   borderRadius: KhidmaLayout.smallRadius,
                   border: Border.all(color: const Color(0xFFE6EAE7)),
                 ),
@@ -217,7 +268,7 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
                   children: [
                     Icon(
                       Icons.calendar_today_outlined,
-                      color: KhidmaColors.primary,
+                      color: context.khidma.primary,
                     ),
                     const SizedBox(width: 10),
                     Text('Departure: $_formattedDateTime'),
@@ -260,20 +311,24 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
             SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: (_isSubmitting || _distanceKm == null || seats <= 0)
+                onPressed:
+                    (_isSubmitting ||
+                        _routeLoading ||
+                        _distanceKm == null ||
+                        seats <= 0)
                     ? null
                     : _submit,
                 style: FilledButton.styleFrom(
-                  backgroundColor: KhidmaColors.primary,
+                  backgroundColor: context.khidma.actionSurface,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
                 child: _isSubmitting
-                    ? const SizedBox(
+                    ? SizedBox(
                         height: 18,
                         width: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: context.khidma.card,
                         ),
                       )
                     : const Text('Post Ride'),

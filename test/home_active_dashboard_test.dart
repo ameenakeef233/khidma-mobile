@@ -298,6 +298,7 @@ void main() {
       addTearDown(soloSource.close);
       addTearDown(deliverySource.close);
       addTearDown(carpoolSource.close);
+      final activeChanges = <bool>[];
       final sources = HomeDashboardStreams(
         customerSolo: soloSource.stream,
         customerDelivery: deliverySource.stream,
@@ -315,6 +316,7 @@ void main() {
                 userId: 'u',
                 isDriver: false,
                 streams: sources,
+                onActiveTransportChanged: activeChanges.add,
               ),
             ),
           ),
@@ -330,6 +332,7 @@ void main() {
       carpoolSource.add([]);
       await tester.pumpAndSettle();
       expect(find.byType(TripCardShell), findsNWidgets(3));
+      expect(activeChanges.last, isTrue);
       expect(find.text('Your Active Jobs'), findsNothing);
       soloSource.add([
         solo('one', 'u', null, 'completed'),
@@ -340,6 +343,7 @@ void main() {
       ]);
       await tester.pumpAndSettle();
       expect(find.byType(TripCardShell), findsNothing);
+      expect(activeChanges.last, isFalse);
       expect(find.text('Your Active Bookings'), findsNothing);
       expect(find.text('No active bookings.'), findsNothing);
       expect(tester.takeException(), isNull);

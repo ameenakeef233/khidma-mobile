@@ -21,6 +21,11 @@ class LocationAutocompleteField extends StatefulWidget {
     this.enabled = true,
     this.onPinTap,
     this.placesService,
+    this.locationFilter,
+    this.onChanged,
+    this.searchLatitude,
+    this.searchLongitude,
+    this.showCurrentLocation = true,
   });
 
   final String label;
@@ -32,6 +37,10 @@ class LocationAutocompleteField extends StatefulWidget {
   final bool enabled;
   final VoidCallback? onPinTap;
   final PlacesService? placesService;
+  final bool Function(SelectedLocation)? locationFilter;
+  final VoidCallback? onChanged;
+  final double? searchLatitude, searchLongitude;
+  final bool showCurrentLocation;
 
   @override
   State<LocationAutocompleteField> createState() =>
@@ -64,10 +73,11 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
 
     if (_suggestions.isEmpty) return;
 
+    final fieldWidth = (context.findRenderObject() as RenderBox).size.width;
     _overlayEntry = OverlayEntry(
       builder: (context) {
         return Positioned(
-          width: MediaQuery.of(context).size.width - 32,
+          width: fieldWidth,
           child: CompositedTransformFollower(
             link: _layerLink,
             showWhenUnlinked: false,
@@ -76,8 +86,8 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
               color: Colors.transparent,
               child: Container(
                 constraints: const BoxConstraints(maxHeight: 240),
-                decoration: const BoxDecoration(
-                  color: KhidmaColors.card,
+                decoration: BoxDecoration(
+                  color: context.khidma.card,
                   borderRadius: KhidmaLayout.smallRadius,
                   boxShadow: KhidmaLayout.cardShadow,
                 ),
@@ -92,9 +102,9 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
                     return Material(
                       type: MaterialType.transparency,
                       child: ListTile(
-                        leading: const Icon(
+                        leading: Icon(
                           Icons.location_on_outlined,
-                          color: KhidmaColors.primary,
+                          color: context.khidma.primary,
                         ),
                         title: Text(
                           suggestion.name,
@@ -132,13 +142,21 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
   void didUpdateWidget(covariant LocationAutocompleteField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.selectedLocation != oldWidget.selectedLocation && !_isLoading) {
-      _controller.text = widget.selectedLocation?.name ?? '';
+      if (widget.selectedLocation != null) {
+        _controller.text = widget.selectedLocation!.name;
+      }
     }
   }
 
   void _onChanged(String input) {
     _debounce?.cancel();
     _searchSeq++;
+    widget.onChanged?.call();
+    _removeSuggestionsOverlay();
+    setState(() {
+      _suggestions = [];
+      _isLoading = false;
+    });
     if (input.trim().length < 2) {
       setState(() {
         _suggestions = [];
@@ -159,8 +177,8 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
     });
 
     try {
-      double? latitude = widget.currentLatitude;
-      double? longitude = widget.currentLongitude;
+      double? latitude = widget.searchLatitude ?? widget.currentLatitude;
+      double? longitude = widget.searchLongitude ?? widget.currentLongitude;
 
       // Jika parent belum membekalkan koordinat, dapatkan GPS sendiri.
       if (latitude == null || longitude == null) {
@@ -178,7 +196,7 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
         );
       }
 
-      final suggestions = await _places.autocomplete(
+      var suggestions = await _places.autocomplete(
         input: input,
         sessionToken: _sessionToken,
         latitude: latitude,
@@ -187,7 +205,22 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
 
       if (!mounted || seq != _searchSeq) return;
 
-      setState(() => _suggestions = suggestions);
+      if (widget.locationFilter != null) {
+        final checked = await Future.wait(
+          suggestions.take(5).map((suggestion) async {
+            final location = await _places.getPlaceDetails(suggestion.placeId);
+            return widget.locationFilter!(location) ? suggestion : null;
+          }),
+        );
+        if (!mounted || seq != _searchSeq) return;
+        suggestions = checked.whereType<PlaceSuggestion>().toList();
+      }
+      setState(() {
+        _suggestions = suggestions;
+        _error = suggestions.isEmpty
+            ? 'No matching locations. Try another search.'
+            : null;
+      });
       _showSuggestionsOverlay();
     } on PlacesException catch (error) {
       if (!mounted || seq != _searchSeq) return;
@@ -201,7 +234,7 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
 
       setState(() {
         _suggestions = [];
-        _error = 'Ralat: $error';
+        _error = 'Unable to search locations. Try again.';
       });
     } finally {
       if (mounted && seq == _searchSeq) {
@@ -280,7 +313,8 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
 
   Future<void> _useCurrentLocation() async {
     _debounce?.cancel();
-    _searchSeq++;
+    final seq = ++_searchSeq;
+    widget.onChanged?.call();
     setState(() => _isLoading = true);
     try {
       double? lat = widget.currentLatitude;
@@ -288,14 +322,14 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
       if (lat == null || lng == null) {
         final pos = await _getPosition();
         if (pos == null) {
-          _toast('Lokasi belum tersedia. Cuba lagi sekejap.');
+          _toast('Location is not available yet. Please try again.');
           return;
         }
         lat = pos.latitude;
         lng = pos.longitude;
       }
       final address = await _places.reverseGeocode(lat, lng);
-      if (!mounted) return;
+      if (!mounted || seq != _searchSeq) return;
       final location = SelectedLocation(
         placeId: 'current_location',
         name: address,
@@ -303,6 +337,12 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
         latitude: lat,
         longitude: lng,
       );
+      if (widget.locationFilter?.call(location) == false) {
+        setState(
+          () => _error = 'Choose a location in the selected pickup area.',
+        );
+        return;
+      }
       _controller.text = location.name;
       setState(() {
         _suggestions = [];
@@ -311,14 +351,14 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
       _removeSuggestionsOverlay();
       widget.onSelected(location);
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted && seq == _searchSeq) setState(() => _isLoading = false);
     }
   }
 
   Future<void> _select(PlaceSuggestion suggestion) async {
     // hentikan apa-apa carian yang tengah menunggu / berjalan
     _debounce?.cancel();
-    _searchSeq++;
+    final seq = ++_searchSeq;
     _removeSuggestionsOverlay();
     FocusScope.of(context).unfocus();
 
@@ -328,8 +368,13 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
     });
     try {
       final location = await _places.getPlaceDetails(suggestion.placeId);
-      if (!mounted) return;
-      _searchSeq++;
+      if (!mounted || seq != _searchSeq) return;
+      if (widget.locationFilter?.call(location) == false) {
+        setState(
+          () => _error = 'Choose a location in the selected pickup area.',
+        );
+        return;
+      }
       _controller.text = location.name;
       setState(() {
         _suggestions = [];
@@ -339,9 +384,9 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
       _removeSuggestionsOverlay();
       widget.onSelected(location);
     } on PlacesException catch (error) {
-      if (mounted) setState(() => _error = error.message);
+      if (mounted && seq == _searchSeq) setState(() => _error = error.message);
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted && seq == _searchSeq) setState(() => _isLoading = false);
     }
   }
 
@@ -366,7 +411,7 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
             enabled: widget.enabled,
             decoration: InputDecoration(
               labelText: widget.label,
-              prefixIcon: Icon(widget.icon, color: KhidmaColors.primary),
+              prefixIcon: Icon(widget.icon, color: context.khidma.primary),
               suffixIcon: _isLoading
                   ? const Padding(
                       padding: EdgeInsets.all(14),
@@ -381,13 +426,13 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
                             tooltip: 'Pin on map',
                             icon: Icon(
                               Icons.push_pin_outlined,
-                              color: KhidmaColors.primary,
+                              color: context.khidma.primary,
                             ),
                             onPressed: widget.onPinTap,
                           )
                         : null),
               filled: true,
-              fillColor: KhidmaColors.card,
+              fillColor: context.khidma.card,
               border: OutlineInputBorder(
                 borderRadius: KhidmaLayout.smallRadius,
                 borderSide: BorderSide.none,
@@ -398,12 +443,15 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: KhidmaLayout.smallRadius,
-                borderSide: BorderSide(color: KhidmaColors.primary, width: 1.5),
+                borderSide: BorderSide(
+                  color: context.khidma.primary,
+                  width: 1.5,
+                ),
               ),
             ),
           ),
 
-          if (widget.enabled)
+          if (widget.enabled && widget.showCurrentLocation)
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: InkWell(
@@ -413,15 +461,17 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
                     Icon(
                       Icons.my_location,
                       size: 16,
-                      color: KhidmaColors.primary,
+                      color: context.khidma.primary,
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      'Use current location',
-                      style: TextStyle(
-                        color: KhidmaColors.primary,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                    Expanded(
+                      child: Text(
+                        'Use current location',
+                        style: TextStyle(
+                          color: context.khidma.primary,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   ],

@@ -27,7 +27,7 @@ class CarpoolCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: KhidmaColors.card,
+      color: context.khidma.card,
       borderRadius: KhidmaLayout.cardRadius,
       child: InkWell(
         onTap: () {},
@@ -44,11 +44,11 @@ class CarpoolCard extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 23,
-                    backgroundColor: KhidmaColors.softGreen,
+                    backgroundColor: context.khidma.softGreen,
                     child: Text(
                       driver.substring(0, 1),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: KhidmaColors.primary,
+                        color: context.khidma.primary,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
@@ -62,7 +62,7 @@ class CarpoolCard extends StatelessWidget {
                           driver,
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(
-                                color: KhidmaColors.ink,
+                                color: context.khidma.ink,
                                 fontWeight: FontWeight.w800,
                               ),
                         ),
@@ -70,7 +70,7 @@ class CarpoolCard extends StatelessWidget {
                         Text(
                           time,
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: KhidmaColors.mutedInk),
+                              ?.copyWith(color: context.khidma.mutedInk),
                         ),
                       ],
                     ),
@@ -78,7 +78,7 @@ class CarpoolCard extends StatelessWidget {
                   Text(
                     fare,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: KhidmaColors.primary,
+                      color: context.khidma.primary,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -87,29 +87,31 @@ class CarpoolCard extends StatelessWidget {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.directions_car_filled_rounded,
                     size: 19,
-                    color: KhidmaColors.primary,
+                    color: context.khidma.primary,
                   ),
                   const SizedBox(width: 7),
                   Expanded(
                     child: Text(
                       '$car · $plate',
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: KhidmaColors.ink),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: context.khidma.ink,
+                      ),
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.event_seat_rounded,
                     size: 19,
-                    color: KhidmaColors.primary,
+                    color: context.khidma.primary,
                   ),
                   const SizedBox(width: 5),
                   Text(
                     seats,
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: KhidmaColors.mutedInk),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: context.khidma.mutedInk,
+                    ),
                   ),
                 ],
               ),
@@ -120,13 +122,13 @@ class CarpoolCard extends StatelessWidget {
               _RouteLine(
                 icon: Icons.trip_origin_rounded,
                 label: pickup,
-                color: KhidmaColors.primary,
+                color: context.khidma.primary,
               ),
               const SizedBox(height: 10),
               _RouteLine(
                 icon: Icons.location_on_rounded,
                 label: destination,
-                color: KhidmaColors.deepGreen,
+                color: context.khidma.deepGreen,
               ),
             ],
           ),
@@ -156,8 +158,9 @@ class _RouteLine extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: KhidmaColors.ink),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: context.khidma.ink),
           ),
         ),
       ],

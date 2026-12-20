@@ -1,3 +1,8 @@
+import '../widgets/attention_viewed.dart';
+import '../widgets/page_refresh.dart';
+import '../services/app_mode_service.dart';
+import '../widgets/service_state.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -12,7 +17,12 @@ import '../services/carpool_service.dart';
 import '../services/delivery_service.dart';
 import '../services/marketplace_service.dart';
 import '../widgets/khidma_design.dart';
-import '../widgets/meetup_payment_notice.dart';
+import '../widgets/marketplace_ui.dart';
+import '../services/campus_service.dart';
+import '../widgets/campus_ui.dart';
+import '../widgets/rated_profile_name.dart';
+import '../widgets/attention_badge.dart';
+import '../services/pending_payment_service.dart';
 import '../widgets/trip_ui.dart' show fmtDateTime;
 import 'booking_detail_page.dart';
 import 'carpool_ride_detail_page.dart';
@@ -27,16 +37,16 @@ String _fmt(DateTime dt) {
   const months = [
     'Jan',
     'Feb',
-    'Mac',
+    'Mar',
     'Apr',
-    'Mei',
+    'May',
     'Jun',
     'Jul',
-    'Ogo',
+    'Aug',
     'Sep',
-    'Okt',
+    'Oct',
     'Nov',
-    'Dis',
+    'Dec',
   ];
   final l = dt.toLocal();
   final h = l.hour % 12 == 0 ? 12 : l.hour % 12;
@@ -69,38 +79,82 @@ class MyActivityPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 4,
-      child: Scaffold(
-        backgroundColor: KhidmaColors.background,
-        appBar: AppBar(
-          title: const Text('My Activity'),
-          bottom: const TabBar(
-            labelPadding: EdgeInsets.zero,
-            labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
-            unselectedLabelStyle: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+    if (AppModeService.currentMode == AppMode.driver) {
+      return const MarketplacePurchasesPage();
+    }
+    return PendingPaymentsBuilder(
+      builder: (context, pending) => DefaultTabController(
+        length: 4,
+        child: Scaffold(
+          backgroundColor: context.khidma.background,
+          appBar: AppBar(
+            title: const Text('My Activity'),
+            bottom: TabBar(
+              labelPadding: EdgeInsets.zero,
+              labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+              unselectedLabelStyle: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+              tabs: [
+                Tab(
+                  child: AttentionBadge(
+                    count: pending.rides,
+                    child: const Text('Rides'),
+                  ),
+                ),
+                Tab(
+                  child: AttentionBadge(
+                    count: pending.carpool,
+                    child: const Text('Carpool'),
+                  ),
+                ),
+                Tab(
+                  child: AttentionBadge(
+                    count: pending.delivery,
+                    child: const Text('Delivery'),
+                  ),
+                ),
+                Tab(
+                  child: AttentionBadge(
+                    count: pending.market,
+                    child: const Text('Market'),
+                  ),
+                ),
+              ],
             ),
-            tabs: [
-              Tab(text: 'Rides'),
-              Tab(text: 'Carpool'),
-              Tab(text: 'Delivery'),
-              Tab(text: 'Market'),
-            ],
           ),
-        ),
-        body: TabBarView(
-          children: [
-            _RidesTab(),
-            CarpoolActivityTab(),
-            _DeliveryTab(),
-            const _MarketTab(),
-          ],
+          body: PageRefresh(
+            child: TabBarView(
+              children: [
+                _RidesTab(),
+                CarpoolActivityTab(),
+                _DeliveryTab(),
+                const _MarketTab(),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
+}
+
+/// Purchase history is shared by Normal and Driver personalities.
+class MarketplacePurchasesPage extends StatelessWidget {
+  const MarketplacePurchasesPage({super.key, this.service});
+  final MarketplaceService? service;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(centerTitle: true, title: const Text('My Purchases')),
+    body: PageRefresh(
+      child: MarketplaceOrdersList(
+        selling: false,
+        service: service,
+        showIntro: true,
+      ),
+    ),
+  );
 }
 
 // ---------------- RIDES ----------------
@@ -109,16 +163,17 @@ class _RidesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<List<TransportBooking>>(
-      stream: _service.watchMyBookingsAsRider(),
+    return RecoverableStreamBuilder<List<TransportBooking>>(
+      createStream: () => _service.watchMyBookingsAsRider(),
       builder: (context, snapshot) {
         if (!snapshot.hasData) return const _Loading();
         return _SplitList<TransportBooking>(
           items: snapshot.data!,
           isPast: (b) => _isPast(b.status),
-          emptyText: 'Tiada booking lagi.',
+          emptyText: 'No rides yet.',
           emptyIcon: Icons.local_taxi_outlined,
           builder: (b) => _ActivityCard(
+            paymentPending: hasPendingPayment(b.status, b.paymentStatus),
             pickup: b.pickupName,
             destination: b.destinationName,
             statusLabel: b.status.replaceAll('_', ' '),
@@ -219,85 +274,92 @@ class _CarpoolActivityTabState extends State<CarpoolActivityTab> {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<List<CarpoolBooking>>(
-      stream: _bookings,
-      builder: (context, bookingsSnapshot) => StreamBuilder<List<CarpoolRide>>(
-        stream: _owned,
-        builder: (context, ridesSnapshot) {
-          if (!bookingsSnapshot.hasData || !ridesSnapshot.hasData)
-            return const _Loading();
-          _watchPassengerRides(bookingsSnapshot.data!);
-          final entries = <Object>[
-            ...ridesSnapshot.data!,
-            ...bookingsSnapshot.data!,
-          ];
-          return _SplitList<Object>(
-            items: entries,
-            isPast: (entry) => entry is CarpoolRide
-                ? !entry.isManageable(DateTime.now())
-                : _isPast(
-                    carpoolActivityStatus(
-                      entry as CarpoolBooking,
-                      _rideValues[entry.rideId],
-                      DateTime.now(),
+    return RecoverableStreamBuilder<List<CarpoolBooking>>(
+      createStream: () => _bookings,
+      builder: (context, bookingsSnapshot) =>
+          RecoverableStreamBuilder<List<CarpoolRide>>(
+            createStream: () => _owned,
+            builder: (context, ridesSnapshot) {
+              if (!bookingsSnapshot.hasData || !ridesSnapshot.hasData)
+                return const _Loading();
+              _watchPassengerRides(bookingsSnapshot.data!);
+              final entries = <Object>[
+                ...ridesSnapshot.data!,
+                ...bookingsSnapshot.data!,
+              ];
+              return _SplitList<Object>(
+                items: entries,
+                isPast: (entry) => entry is CarpoolRide
+                    ? !entry.isManageable(DateTime.now())
+                    : _isPast(
+                        carpoolActivityStatus(
+                          entry as CarpoolBooking,
+                          _rideValues[entry.rideId],
+                          DateTime.now(),
+                        ),
+                      ),
+                emptyText: 'No carpool journeys yet.',
+                ongoingEmptyText: 'No ongoing journeys.',
+                emptyIcon: Icons.groups_outlined,
+                builder: (entry) {
+                  if (entry is CarpoolRide) {
+                    final status =
+                        !entry.isManageable(DateTime.now()) &&
+                            (entry.status == 'open' || entry.status == 'full')
+                        ? 'expired'
+                        : entry.status;
+                    return _ActivityCard(
+                      pickup: entry.pickupName,
+                      destination: entry.destinationName,
+                      statusLabel:
+                          'Driver ride · ${status.replaceAll('_', ' ')}',
+                      statusColor: _statusColor(status),
+                      price: 'RM ${entry.pricePerSeat.toStringAsFixed(2)}',
+                      meta:
+                          '${fmtDateTime(entry.departureAt)} · ${entry.totalSeats - entry.seatsRemaining}/${entry.totalSeats} seats',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              CarpoolRideDetailPage(rideId: entry.id),
+                        ),
+                      ),
+                    );
+                  }
+                  final booking = entry as CarpoolBooking;
+                  final ride = _rideValues[booking.rideId];
+                  final status = carpoolActivityStatus(
+                    booking,
+                    ride,
+                    DateTime.now(),
+                  );
+                  return _ActivityCard(
+                    paymentPending: hasPendingPayment(
+                      status,
+                      booking.paymentStatus,
                     ),
-                  ),
-            emptyText: 'No carpool journeys yet.',
-            ongoingEmptyText: 'No ongoing journeys.',
-            emptyIcon: Icons.groups_outlined,
-            builder: (entry) {
-              if (entry is CarpoolRide) {
-                final status =
-                    !entry.isManageable(DateTime.now()) &&
-                        (entry.status == 'open' || entry.status == 'full')
-                    ? 'expired'
-                    : entry.status;
-                return _ActivityCard(
-                  pickup: entry.pickupName,
-                  destination: entry.destinationName,
-                  statusLabel: 'Driver ride · ${status.replaceAll('_', ' ')}',
-                  statusColor: _statusColor(status),
-                  price: 'RM ${entry.pricePerSeat.toStringAsFixed(2)}',
-                  meta:
-                      '${fmtDateTime(entry.departureAt)} · ${entry.totalSeats - entry.seatsRemaining}/${entry.totalSeats} seats',
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => CarpoolRideDetailPage(rideId: entry.id),
+                    pickup: ride?.pickupName ?? '...',
+                    destination: ride?.destinationName ?? '...',
+                    statusLabel: 'Passenger · ${status.replaceAll('_', ' ')}',
+                    statusColor: _statusColor(status),
+                    price: ride == null
+                        ? null
+                        : 'RM ${ride.pricePerSeat.toStringAsFixed(2)}',
+                    meta: ride == null
+                        ? null
+                        : '${fmtDateTime(ride.departureAt)} · ${booking.seatsRequested} seat · ${booking.paymentStatus == 'paid' ? 'Paid' : 'Unpaid'}',
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            CarpoolRideDetailPage(rideId: booking.rideId),
+                      ),
                     ),
-                  ),
-                );
-              }
-              final booking = entry as CarpoolBooking;
-              final ride = _rideValues[booking.rideId];
-              final status = carpoolActivityStatus(
-                booking,
-                ride,
-                DateTime.now(),
-              );
-              return _ActivityCard(
-                pickup: ride?.pickupName ?? '...',
-                destination: ride?.destinationName ?? '...',
-                statusLabel: 'Passenger · ${status.replaceAll('_', ' ')}',
-                statusColor: _statusColor(status),
-                price: ride == null
-                    ? null
-                    : 'RM ${ride.pricePerSeat.toStringAsFixed(2)}',
-                meta: ride == null
-                    ? null
-                    : '${fmtDateTime(ride.departureAt)} · ${booking.seatsRequested} seat · ${booking.paymentStatus == 'paid' ? 'Paid' : 'Unpaid'}',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        CarpoolRideDetailPage(rideId: booking.rideId),
-                  ),
-                ),
+                  );
+                },
               );
             },
-          );
-        },
-      ),
+          ),
     );
   }
 }
@@ -308,23 +370,24 @@ class _DeliveryTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<List<DeliveryRequest>>(
-      stream: _service.watchMyRequestsAsRider(),
+    return RecoverableStreamBuilder<List<DeliveryRequest>>(
+      createStream: () => _service.watchMyRequestsAsRider(),
       builder: (context, snapshot) {
         if (!snapshot.hasData) return const _Loading();
         return _SplitList<DeliveryRequest>(
           items: snapshot.data!,
           isPast: (d) => _isPast(d.status),
-          emptyText: 'Tiada delivery lagi.',
+          emptyText: 'No deliveries yet.',
           emptyIcon: Icons.delivery_dining_outlined,
           builder: (d) => _ActivityCard(
+            paymentPending: hasPendingPayment(d.status, d.paymentStatus),
             pickup: d.pickupName,
             destination: d.destinationName,
             statusLabel: d.status.replaceAll('_', ' '),
             statusColor: _statusColor(d.status),
             price: 'RM ${d.fare.toStringAsFixed(2)}',
             meta:
-                '${d.paymentStatus == 'paid' ? 'Paid' : 'Unpaid'} · ${d.instructions}',
+                '${d.paymentStatus == 'paid' ? 'Paid' : 'Unpaid'} · ${d.runnerSummary}',
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(
@@ -375,18 +438,24 @@ class _MarketTabState extends State<_MarketTab> {
 
 /// Dikongsi dengan Driver Hub (selling = true).
 class MarketplaceOrdersList extends StatefulWidget {
-  const MarketplaceOrdersList({super.key, required this.selling});
+  const MarketplaceOrdersList({
+    super.key,
+    required this.selling,
+    this.service,
+    this.showIntro = false,
+  });
 
   final bool selling;
+  final MarketplaceService? service;
+  final bool showIntro;
 
   @override
   State<MarketplaceOrdersList> createState() => _MarketplaceOrdersListState();
 }
 
 class _MarketplaceOrdersListState extends State<MarketplaceOrdersList> {
-  final service = MarketplaceService();
+  late final service = widget.service ?? MarketplaceService();
   int generation = 0;
-  late Stream<List<Map<String, dynamic>>> orders = _load();
   Stream<List<Map<String, dynamic>>> _load() => widget.selling
       ? service.watchMySalesRaw()
       : service.watchMyPurchasesRaw();
@@ -395,67 +464,79 @@ class _MarketplaceOrdersListState extends State<MarketplaceOrdersList> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.selling != widget.selling) {
       generation++;
-      orders = _load();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final selling = widget.selling;
-    return StreamBuilder<List<Map<String, dynamic>>>(
-      key: ValueKey(generation),
-      stream: orders,
-      builder: (context, snapshot) {
-        if (snapshot.hasError ||
-            snapshot.connectionState == ConnectionState.done) {
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('Unable to load orders.'),
-                TextButton(
-                  onPressed: () => setState(() {
-                    generation++;
-                    orders = _load();
-                  }),
-                  child: const Text('Retry'),
+    return PageRefresh(
+      child: RefreshStreamBuilder<List<Map<String, dynamic>>>(
+        key: ValueKey(generation),
+        createStream: _load,
+        builder: (context, snapshot) {
+          if (snapshot.hasError ||
+              (snapshot.connectionState == ConnectionState.done &&
+                  !snapshot.hasData)) {
+            return RefreshContent(
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Unable to load orders.'),
+                    TextButton(
+                      onPressed: () => setState(() {
+                        generation++;
+                      }),
+                      child: const Text('Retry'),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          );
-        }
-        if (!snapshot.hasData) return const _Loading();
-        final rows = snapshot.data!;
-        if (rows.isEmpty) {
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-            children: [
-              _Empty(
-                selling ? 'No incoming orders yet.' : 'No purchases yet.',
-                icon: Icons.storefront_outlined,
               ),
+            );
+          }
+          if (!snapshot.hasData) return const _Loading();
+          final rows = snapshot.data!;
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+            children: [
+              if (rows.isEmpty)
+                CampusPanel(
+                  child: CampusEmpty(
+                    Icons.shopping_bag_outlined,
+                    selling ? 'No incoming orders yet' : 'No purchases yet',
+                    selling
+                        ? 'New orders and enquiries will appear here.'
+                        : 'Your purchases will be kept here when you find something you love.',
+                  ),
+                ),
+              for (final r in rows)
+                AttentionViewed(
+                  kind: selling ? '' : 'receipt',
+                  id: r['id'] as String,
+                  child: _OrderCard(
+                    key: ValueKey(r['id']),
+                    row: r,
+                    selling: selling,
+                    service: service,
+                  ),
+                ),
             ],
           );
-        }
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          children: rows
-              .map(
-                (r) => _OrderCard(
-                  key: ValueKey(r['id']),
-                  row: r,
-                  selling: selling,
-                ),
-              )
-              .toList(),
-        );
-      },
+        },
+      ),
     );
   }
 }
 
 class _OrderCard extends StatefulWidget {
-  const _OrderCard({super.key, required this.row, required this.selling});
+  const _OrderCard({
+    super.key,
+    required this.row,
+    required this.selling,
+    required this.service,
+  });
+  final MarketplaceService service;
 
   final Map<String, dynamic> row;
   final bool selling;
@@ -465,9 +546,6 @@ class _OrderCard extends StatefulWidget {
 }
 
 class _OrderCardState extends State<_OrderCard> {
-  late final Future<MarketplaceListing?> _future = MarketplaceService()
-      .getListing(widget.row['listing_id'] as String);
-
   @override
   Widget build(BuildContext context) {
     final amount = (widget.row['amount'] as num?)?.toDouble() ?? 0;
@@ -476,38 +554,161 @@ class _OrderCardState extends State<_OrderCard> {
     final created = DateTime.tryParse(
       widget.row['created_at'] as String? ?? '',
     );
-    return FutureBuilder<MarketplaceListing?>(
-      future: _future,
+    return RefreshStreamBuilder<MarketplaceListing?>(
+      createStream: () => widget.service
+          .getListing(widget.row['listing_id'] as String)
+          .asStream(),
       builder: (context, snapshot) {
         final listing = snapshot.data;
         final metaParts = <String>[
-          if (deal != null) deal,
+          if (deal != null)
+            switch (deal) {
+              'delivery' =>
+                widget.row['fulfillment_method'] == 'seller'
+                    ? 'Seller arranges delivery'
+                    : 'KHIDMA Delivery',
+              'cod' => 'Seller arranges delivery',
+              _ => 'Meetup',
+            },
           if (created != null) _fmt(created),
         ];
-        return _ActivityCard(
-          title:
-              listing?.name ??
-              (snapshot.connectionState == ConnectionState.waiting
-                  ? 'Loading...'
-                  : 'Listing unavailable'),
-          titleIcon: Icons.storefront_outlined,
-          statusLabel: payment == 'paid' ? 'paid' : 'unpaid',
-          statusColor: _statusColor(payment),
-          price: 'RM ${amount.toStringAsFixed(2)}',
-          meta: metaParts.join(' · '),
-          notice: deal == 'meetup' ? const MeetupPaymentNotice() : null,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) =>
-                  !widget.selling && widget.row['delivery_request_id'] != null
-                  ? DeliveryDetailPage(
-                      requestId: widget.row['delivery_request_id'] as String,
-                    )
-                  : MarketplaceChatPage(
-                      orderId: widget.row['id'] as String,
-                      otherPartyName: widget.selling ? 'Buyer' : 'Seller',
+        final pending =
+            deal != null &&
+            hasPendingPayment(
+              widget.row['status'] as String? ?? 'pending',
+              payment,
+            );
+        final status = widget.row['status'] as String? ?? 'pending';
+        void open() => Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                !widget.selling && widget.row['delivery_request_id'] != null
+                ? DeliveryDetailPage(
+                    requestId: widget.row['delivery_request_id'] as String,
+                  )
+                : MarketplaceChatPage(
+                    orderId: widget.row['id'] as String,
+                    otherPartyName: widget.selling ? 'Buyer' : 'Seller',
+                  ),
+          ),
+        );
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Material(
+            color: context.khidma.card,
+            borderRadius: BorderRadius.circular(22),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: open,
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        MarketImage(url: listing?.imageUrl, size: 58),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            listing?.name ??
+                                (snapshot.connectionState ==
+                                        ConnectionState.waiting
+                                    ? 'Loading…'
+                                    : 'Listing unavailable'),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              height: 1.3,
+                            ),
+                          ),
+                        ),
+                        if (pending)
+                          const Padding(
+                            padding: EdgeInsets.only(left: 8),
+                            child: PaymentDueIndicator(),
+                          ),
+                      ],
                     ),
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'RM ${amount.toStringAsFixed(2)}',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: context.khidma.accent,
+                          ),
+                        ),
+                        MarketTag(
+                          deal == null
+                              ? 'Enquiry'
+                              : status == 'cancelled'
+                              ? 'Cancelled'
+                              : status == 'completed'
+                              ? 'Completed'
+                              : payment == 'paid'
+                              ? 'Paid'
+                              : 'Payment due',
+                          active: payment == 'paid' && status != 'cancelled',
+                        ),
+                      ],
+                    ),
+                    if (CampusService.enabled &&
+                        (widget.selling
+                                ? widget.row['buyer_id']
+                                : widget.row['seller_id'])
+                            is String)
+                      RatedProfileName(
+                        userId:
+                            (widget.selling
+                                    ? widget.row['buyer_id']
+                                    : widget.row['seller_id'])
+                                as String,
+                        role: widget.selling ? 'buyer' : 'seller',
+                        compact: true,
+                      ),
+                    const SizedBox(height: 10),
+                    Text(
+                      metaParts.join(' · '),
+                      style: campusCaption.copyWith(fontSize: 12),
+                    ),
+                    if (deal == 'meetup')
+                      Padding(
+                        padding: EdgeInsets.only(top: 8),
+                        child: Text(
+                          'Meetup · Pay directly to the seller',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: context.khidma.mutedInk,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 14),
+                    OutlinedButton.icon(
+                      onPressed: open,
+                      icon: Icon(
+                        !widget.selling &&
+                                widget.row['delivery_request_id'] != null
+                            ? Icons.local_shipping_outlined
+                            : Icons.chat_bubble_outline,
+                      ),
+                      label: Text(
+                        !widget.selling &&
+                                widget.row['delivery_request_id'] != null
+                            ? 'View delivery'
+                            : 'Open order chat',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         );
@@ -524,7 +725,7 @@ class _SplitList<T> extends StatelessWidget {
     required this.builder,
     required this.emptyText,
     required this.emptyIcon,
-    this.ongoingEmptyText = 'Tiada yang sedang berjalan.',
+    this.ongoingEmptyText = 'No activity in progress.',
   });
 
   final List<T> items;
@@ -577,7 +778,7 @@ class _SectionLabel extends StatelessWidget {
             text,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w800,
-              color: KhidmaColors.ink,
+              color: context.khidma.ink,
             ),
           ),
           if (count != null) ...[
@@ -585,7 +786,7 @@ class _SectionLabel extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: KhidmaColors.softGreen,
+                color: context.khidma.softGreen,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -593,7 +794,7 @@ class _SectionLabel extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
-                  color: KhidmaColors.primary,
+                  color: context.khidma.primary,
                 ),
               ),
             ),
@@ -614,6 +815,7 @@ class _ActivityCard extends StatelessWidget {
     this.meta,
     this.statusLabel,
     this.statusColor,
+    this.paymentPending = false,
     this.notice,
     this.onTap,
   });
@@ -630,6 +832,7 @@ class _ActivityCard extends StatelessWidget {
   final String? meta;
   final String? statusLabel;
   final Color? statusColor;
+  final bool paymentPending;
   final Widget? notice;
   final VoidCallback? onTap;
 
@@ -647,18 +850,18 @@ class _ActivityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     const blue = Color(0xFF2F6BFF);
     const green = Color(0xFF2FB36D);
-    const textStyle = TextStyle(
+    final textStyle = TextStyle(
       fontSize: 14,
       height: 1.3,
       fontWeight: FontWeight.w600,
-      color: KhidmaColors.ink,
+      color: context.khidma.ink,
     );
     final color = statusColor ?? Colors.orange;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: KhidmaColors.card,
+        color: context.khidma.card,
         borderRadius: KhidmaLayout.cardRadius,
         boxShadow: KhidmaLayout.cardShadow,
       ),
@@ -695,13 +898,14 @@ class _ActivityCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                  if (paymentPending) const PaymentDueIndicator(),
                   if (price != null)
                     Text(
                       price!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 16,
-                        color: KhidmaColors.ink,
+                        color: context.khidma.ink,
                       ),
                     ),
                 ],
@@ -715,14 +919,14 @@ class _ActivityCard extends StatelessWidget {
                       Container(
                         width: 36,
                         height: 36,
-                        decoration: const BoxDecoration(
-                          color: KhidmaColors.softGreen,
+                        decoration: BoxDecoration(
+                          color: context.khidma.softGreen,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           titleIcon,
                           size: 18,
-                          color: KhidmaColors.primary,
+                          color: context.khidma.primary,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -783,7 +987,10 @@ class _ActivityCard extends StatelessWidget {
                   meta!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: KhidmaColors.mutedInk, fontSize: 12),
+                  style: TextStyle(
+                    color: context.khidma.mutedInk,
+                    fontSize: 12,
+                  ),
                 ),
               ],
               if (notice != null) ...[const SizedBox(height: 10), notice!],
@@ -799,7 +1006,7 @@ class _Loading extends StatelessWidget {
   const _Loading();
   @override
   Widget build(BuildContext context) =>
-      const Center(child: CircularProgressIndicator());
+      const RefreshContent(child: Center(child: CircularProgressIndicator()));
 }
 
 class _Empty extends StatelessWidget {
@@ -814,17 +1021,17 @@ class _Empty extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: KhidmaColors.card,
+        color: context.khidma.card,
         borderRadius: KhidmaLayout.smallRadius,
       ),
       child: Row(
         children: [
-          Icon(icon, color: KhidmaColors.mutedInk),
+          Icon(icon, color: context.khidma.mutedInk),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               text,
-              style: TextStyle(color: KhidmaColors.mutedInk, fontSize: 13),
+              style: TextStyle(color: context.khidma.mutedInk, fontSize: 13),
             ),
           ),
         ],

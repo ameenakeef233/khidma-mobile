@@ -50,7 +50,10 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
   void initState() {
     super.initState();
     _subscribe();
-    _timer = Timer.periodic(const Duration(seconds: 20), (_) => _maybeFetchRoute());
+    _timer = Timer.periodic(
+      const Duration(seconds: 20),
+      (_) => _maybeFetchRoute(),
+    );
   }
 
   void _clearLocation() {
@@ -73,17 +76,24 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
   }
 
   void _subscribe() {
-    _sub = DriverStatusService().watchDriverLocation(widget.driverId).listen((
-      loc,
-    ) {
-      if (!mounted) return;
-      if (loc == null) { _clearLocation(); return; }
-      setState(() {
-        _lat = loc['lat'];
-        _lng = loc['lng'];
-      });
-      _maybeFetchRoute();
-    }, onError: (Object error) => _clearLocation(), onDone: _clearLocation);
+    _sub = DriverStatusService()
+        .watchDriverLocation(widget.driverId)
+        .listen(
+          (loc) {
+            if (!mounted) return;
+            if (loc == null) {
+              _clearLocation();
+              return;
+            }
+            setState(() {
+              _lat = loc['lat'];
+              _lng = loc['lng'];
+            });
+            _maybeFetchRoute();
+          },
+          onError: (Object error) => _clearLocation(),
+          onDone: _clearLocation,
+        );
   }
 
   @override
@@ -93,7 +103,8 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
       _sub?.cancel();
       _clearLocation();
       _subscribe();
-    } else if (oldWidget.targetLat != widget.targetLat || oldWidget.targetLng != widget.targetLng) {
+    } else if (oldWidget.targetLat != widget.targetLat ||
+        oldWidget.targetLng != widget.targetLng) {
       _generation++;
       _resetRoute();
       _maybeFetchRoute();
@@ -192,7 +203,7 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: KhidmaColors.card,
+          color: context.khidma.card,
           borderRadius: KhidmaLayout.smallRadius,
         ),
         child: Row(
@@ -205,7 +216,7 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
             const SizedBox(width: 12),
             Text(
               'Waiting for driver location...',
-              style: TextStyle(color: KhidmaColors.mutedInk),
+              style: TextStyle(color: context.khidma.mutedInk),
             ),
           ],
         ),
@@ -233,7 +244,7 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       decoration: BoxDecoration(
-        color: KhidmaColors.softGreen,
+        color: context.khidma.softGreen,
         borderRadius: KhidmaLayout.smallRadius,
       ),
       child: Column(
@@ -252,7 +263,7 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
-                            color: KhidmaColors.primary,
+                            color: context.khidma.primary,
                           ),
                         )
                       : Row(
@@ -265,7 +276,7 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
                                 fontSize: 32,
                                 height: 1,
                                 fontWeight: FontWeight.w900,
-                                color: KhidmaColors.primary,
+                                color: context.khidma.primary,
                               ),
                             ),
                             const SizedBox(width: 4),
@@ -275,7 +286,7 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
                                 'min more',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
-                                  color: KhidmaColors.primary,
+                                  color: context.khidma.primary,
                                 ),
                               ),
                             ),
@@ -290,7 +301,7 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.khidma.card,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -298,7 +309,7 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 13,
-                      color: KhidmaColors.ink,
+                      color: context.khidma.ink,
                     ),
                   ),
                 ),
@@ -319,7 +330,7 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
                       height: 6,
                       margin: const EdgeInsets.symmetric(horizontal: icon / 2),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.khidma.card,
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
@@ -330,7 +341,7 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
                       width: carLeft + icon / 2,
                       margin: const EdgeInsets.only(left: icon / 2),
                       decoration: BoxDecoration(
-                        color: KhidmaColors.primary,
+                        color: context.khidma.actionSurface,
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
@@ -342,9 +353,12 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
                         width: icon,
                         height: icon,
                         decoration: BoxDecoration(
-                          color: KhidmaColors.primary,
+                          color: context.khidma.actionSurface,
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
+                          border: Border.all(
+                            color: context.khidma.card,
+                            width: 2,
+                          ),
                         ),
                         child: const Icon(
                           Icons.directions_car_filled_rounded,
@@ -359,8 +373,8 @@ class _LiveDriverDistanceCardState extends State<LiveDriverDistanceCard> {
                         Icons.person_pin_circle_rounded,
                         size: icon,
                         color: arrived
-                            ? KhidmaColors.primary
-                            : KhidmaColors.mutedInk,
+                            ? context.khidma.primary
+                            : context.khidma.mutedInk,
                       ),
                     ),
                   ],

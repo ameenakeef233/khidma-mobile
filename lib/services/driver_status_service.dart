@@ -1,3 +1,4 @@
+import 'app_mode_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class DriverStatusService {
@@ -35,6 +36,9 @@ class DriverStatusService {
   }
 
   Future<void> setActive(bool isActive) async {
+    if (isActive && AppModeService.modeFor(_client) != AppMode.driver) {
+      throw const DriverStatusException(AppModeService.driverMessage);
+    }
     final userId = _client.auth.currentUser?.id;
     if (userId == null) return;
     await _client

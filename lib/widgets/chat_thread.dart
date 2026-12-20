@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'khidma_design.dart';
 import 'app_overlay.dart';
+import 'community_identity.dart';
 
 class ChatItem {
   const ChatItem({required this.senderId, this.text, this.imageUrl});
@@ -22,9 +23,12 @@ class ChatThread extends StatefulWidget {
     required this.onSendText,
     required this.onSendImage,
     this.notice,
+    this.peerId,
+    this.subtitle,
   });
 
   final String title;
+  final String? peerId, subtitle;
   final Stream<List<ChatItem>> stream;
   final Future<void> Function(String text) onSendText;
   final Future<void> Function(File file) onSendImage;
@@ -114,8 +118,17 @@ class _ChatThreadState extends State<ChatThread> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: KhidmaColors.background,
-      appBar: AppBar(title: Text(widget.title)),
+      backgroundColor: context.khidma.background,
+      appBar: AppBar(
+        centerTitle: true,
+        title: ChatProfileTitle(
+          name: widget.title,
+          userId: widget.peerId,
+          subtitle: widget.peerId == null
+              ? widget.subtitle
+              : 'Tap to view profile',
+        ),
+      ),
       body: Column(
         children: [
           if (widget.notice != null)
@@ -143,7 +156,7 @@ class _ChatThreadState extends State<ChatThread> {
                   return Center(
                     child: Text(
                       'Start the conversation...',
-                      style: TextStyle(color: KhidmaColors.mutedInk),
+                      style: TextStyle(color: context.khidma.mutedInk),
                     ),
                   );
                 }
@@ -166,8 +179,8 @@ class _ChatThreadState extends State<ChatThread> {
             top: false,
             child: Container(
               padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: context.khidma.card,
                 border: Border(top: BorderSide(color: Color(0xFFF0E5DC))),
               ),
               child: Row(
@@ -210,7 +223,7 @@ class _ChatThreadState extends State<ChatThread> {
                   IconButton.filled(
                     onPressed: _sendingText ? null : _sendText,
                     style: IconButton.styleFrom(
-                      backgroundColor: KhidmaColors.primary,
+                      backgroundColor: context.khidma.actionSurface,
                     ),
                     icon: const Icon(
                       Icons.arrow_upward_rounded,
@@ -249,14 +262,14 @@ class _Bubble extends StatelessWidget {
             Container(
               width: 30,
               height: 30,
-              decoration: const BoxDecoration(
-                color: KhidmaColors.softGreen,
+              decoration: BoxDecoration(
+                color: context.khidma.softGreen,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.person_rounded,
                 size: 18,
-                color: KhidmaColors.primary,
+                color: context.khidma.primary,
               ),
             ),
             const SizedBox(width: 8),
@@ -268,7 +281,9 @@ class _Bubble extends StatelessWidget {
                   ? const EdgeInsets.all(4)
                   : const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: mine ? KhidmaColors.primary : Colors.white,
+                color: mine
+                    ? context.khidma.actionSurface
+                    : context.khidma.card,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(18),
                   topRight: const Radius.circular(18),
@@ -306,7 +321,7 @@ class _Bubble extends StatelessWidget {
                       style: TextStyle(
                         height: 1.4,
                         fontSize: 14.5,
-                        color: mine ? Colors.white : KhidmaColors.ink,
+                        color: mine ? Colors.white : context.khidma.ink,
                       ),
                     ),
             ),

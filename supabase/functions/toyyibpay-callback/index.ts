@@ -42,8 +42,6 @@ Deno.serve(async (req) => {
     }
   }
 
-  console.log("Final parsed params:", JSON.stringify(params));
-
   const bookingId = params["order_id"] ?? params["billExternalReferenceNo"];
   const statusId = params["status_id"] ?? params["status"];
 

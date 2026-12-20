@@ -10,29 +10,29 @@ class MeetupPaymentNotice extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: KhidmaColors.softGreen,
+      color: context.khidma.softGreen,
       borderRadius: KhidmaLayout.smallRadius,
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.handshake_outlined, color: KhidmaColors.primary),
+        Icon(Icons.handshake_outlined, color: context.khidma.primary),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Pay directly to the seller',
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
-                  color: KhidmaColors.primary,
+                  color: context.khidma.primary,
                 ),
               ),
               const SizedBox(height: 3),
               Text(
                 'Online payment is not available for meetup orders. Arrange payment directly with the seller.',
-                style: TextStyle(fontSize: 12, color: KhidmaColors.mutedInk),
+                style: TextStyle(fontSize: 12, color: context.khidma.mutedInk),
               ),
             ],
           ),

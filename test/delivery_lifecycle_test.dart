@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:fyptest/services/delivery_service.dart';
 import 'package:fyptest/models/delivery_request.dart';
 
-import 'carpool_service_test.dart' show clientFor;
+import 'carpool_service_test.dart' show clientFor, driverClientFor;
 
 http.Response response(http.Request r, String body) => http.Response(
   body,
@@ -28,7 +28,7 @@ void main() {
   });
 
   test('accept excludes own request and requires finding status', () async {
-    final client = await clientFor((r) async {
+    final client = await driverClientFor((r) async {
       expect(r.method, 'PATCH');
       expect(r.url.queryParameters['rider_id'], 'neq.qa-rider');
       expect(r.url.queryParameters['status'], 'eq.finding_driver');
@@ -59,7 +59,7 @@ void main() {
 
   for (final category in ['food', 'parcel']) {
     test('start delivery enforces prior status for $category', () async {
-      final client = await clientFor((r) async {
+      final client = await driverClientFor((r) async {
         expect(r.url.queryParameters['driver_id'], 'eq.qa-rider');
         expect(
           r.url.queryParameters['status'],
@@ -75,7 +75,7 @@ void main() {
 
   for (final cost in [8.0, 12.0]) {
     test('purchase cost $cost selects correct approval status', () async {
-      final client = await clientFor((r) async {
+      final client = await driverClientFor((r) async {
         if (r.method == 'GET') {
           expect(r.url.queryParameters['driver_id'], 'eq.qa-rider');
           return response(r, '{"item_budget":10}');
@@ -97,7 +97,7 @@ void main() {
   }
 
   test('invalid purchase cost is rejected before network request', () async {
-    final client = await clientFor(
+    final client = await driverClientFor(
       (r) async => throw StateError('Unexpected request'),
     );
     addTearDown(client.dispose);
@@ -122,7 +122,10 @@ void main() {
           r.url.queryParameters['status'],
           'in.("accepted","purchased","in_progress","completed")',
         );
-        expect(jsonDecode(r.body), {'payment_status': 'paid'});
+        expect(jsonDecode(r.body), {
+          'payment_status': 'paid',
+          'payment_method': 'cash',
+        });
         return response(r, '[{"id":"qa"}]');
       });
       addTearDown(client.dispose);

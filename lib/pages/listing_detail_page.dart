@@ -1,6 +1,20 @@
+import '../widgets/listing_photos.dart';
+import '../widgets/page_refresh.dart';
+import 'payment_review_page.dart';
+import '../widgets/rated_profile_name.dart';
+import '../widgets/listing_age.dart';
+import '../widgets/marketplace_ui.dart';
+import '../widgets/campus_ui.dart';
+import 'edit_listing_page.dart';
+import '../models/payment_quote.dart';
+import '../widgets/app_mode_host.dart';
+import '../services/app_mode_service.dart';
+import '../models/shared_resource.dart';
+import '../services/campus_service.dart';
+import '../widgets/campus_sharing.dart';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../models/marketplace_listing.dart';
 import '../models/marketplace_order.dart';
@@ -23,7 +37,8 @@ import '../widgets/location_autocomplete_field.dart';
 import 'delivery_finding_runner_page.dart';
 
 class ListingDetailPage extends StatefulWidget {
-  const ListingDetailPage({super.key, required this.listing});
+  const ListingDetailPage({super.key, required this.listing, this.service});
+  final MarketplaceService? service;
 
   final MarketplaceListing listing;
 
@@ -32,12 +47,10 @@ class ListingDetailPage extends StatefulWidget {
 }
 
 class _ListingDetailPageState extends State<ListingDetailPage> {
-  final _marketplaceService = MarketplaceService();
+  late final _marketplaceService = widget.service ?? MarketplaceService();
   final _profileService = ProfileService();
   final _paymentService = PaymentService();
   bool _isBusy = false;
-  late Stream<MarketplaceListing?> _listingStream = _marketplaceService
-      .watchListing(widget.listing.id);
   int _listingGeneration = 0;
 
   bool get _isSeller =>
@@ -77,61 +90,58 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
         await AppOverlay.error('Unable to open seller chat', error.message);
     } catch (error) {
       if (mounted)
-        await AppOverlay.error('Something went wrong', error.toString());
+        await AppOverlay.error(
+          'Something went wrong',
+          'Check your connection and try again.',
+        );
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
   }
 
-  Future<void> _buyInPerson(MarketplaceListing listing) async {
+  Future<void> _buyFromSeller(MarketplaceListing listing) async {
     if (_isBusy || listing.status != 'available') return;
-    final meetup = listing.dealMethod == 'meetup';
     setState(() => _isBusy = true);
     try {
       final total =
           listing.price +
           (listing.dealMethod == 'cod' ? listing.codFee ?? 0 : 0);
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(meetup ? 'Confirm Meetup Order' : 'Confirm purchase'),
-          content: Text(
-            meetup
-                ? 'Total: RM ${total.toStringAsFixed(2)}. Pay directly to the seller. Online payment is not available for meetup orders. Arrange payment directly with the seller.'
-                : 'Total: RM ${total.toStringAsFixed(2)}. Arrange payment and collection with the seller.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(meetup ? 'Confirm Meetup Order' : 'Confirm'),
-            ),
+      String? orderId;
+      final confirmed = await reviewPayment(
+        context,
+        confirmLabel: 'Confirm order',
+        loadQuote: () async => PaymentQuote(
+          reference: 'listing:${listing.id}',
+          title: listing.name,
+          lines: [
+            PaymentLine('Item price', listing.price),
+            if (listing.dealMethod == 'cod')
+              PaymentLine('Seller delivery fee', listing.codFee ?? 0),
           ],
+          details: {'Shipping': 'Seller arranges delivery'},
+          method: 'Pay directly to the seller',
+          note:
+              'The seller chooses the courier or delivers the item. Agree on any shipping charge and payment in chat. This request stays unpaid until the seller confirms payment.',
         ),
-      );
-      if (confirmed != true || !mounted) return;
-      final orderId = await AppOverlay.run(
-        meetup ? 'Confirming meetup order...' : 'Preparing purchase...',
-        () async {
-          return _marketplaceService.confirmPurchase(listing.id, total);
+        onConfirm: (_) async {
+          orderId = await _marketplaceService.confirmPurchase(
+            listing.id,
+            total,
+          );
         },
       );
+      if (!confirmed || !mounted || orderId == null) return;
       if (!mounted) return;
       await AppOverlay.success(
-        meetup ? 'Meetup order confirmed' : 'Purchase request ready',
-        meetup
-            ? 'Arrange payment directly with the seller. This order remains unpaid until payment is confirmed.'
-            : 'Arrange collection and payment with the seller.',
+        'Purchase request ready',
+        'The seller will arrange shipping. Confirm the address, shipping charge and payment in chat.',
       );
       if (!mounted) return;
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (_) =>
-              MarketplaceChatPage(orderId: orderId, otherPartyName: 'Seller'),
+              MarketplaceChatPage(orderId: orderId!, otherPartyName: 'Seller'),
         ),
       );
     } catch (error) {
@@ -224,18 +234,18 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
       if (!mounted) return;
       if (existing != null) {
         if (existing.awaitingPayment) {
-          await AppOverlay.run('Reopening payment...', () async {
-            final url = await _paymentService.createPaymentUrl(
-              bookingId: 'market:${existing.orderId}',
-              fare: existing.total,
-            );
-            if (!await launchUrl(
-              Uri.parse(url),
-              mode: LaunchMode.externalApplication,
-            )) {
-              throw const PaymentException('Unable to open the payment link.');
-            }
-          });
+          final opened = await reviewPayment(
+            context,
+            loadQuote: () =>
+                _paymentService.getDeliveryQuote(existing.deliveryRequestId),
+            onConfirm: (quote) async => openPaymentUrl(
+              await _paymentService.createDeliveryPaymentUrl(
+                existing.deliveryRequestId,
+                reviewedTotal: quote.total,
+              ),
+            ),
+          );
+          if (!opened) return;
         }
         if (!mounted) return;
         Navigator.push(
@@ -278,10 +288,26 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
       }
 
       if (!mounted) return;
-      final ids = await AppOverlay.run(
-        'Creating delivery order and preparing payment...',
-        () async {
-          final created = await _marketplaceService.createDeliveryOrder(
+      Map<String, String>? ids;
+      final opened = await reviewPayment(
+        context,
+        loadQuote: () async => PaymentQuote(
+          reference: 'listing:${listing.id}',
+          title: listing.name,
+          lines: [
+            PaymentLine('Item price', listing.price),
+            PaymentLine('Delivery fee', deliveryFare),
+          ],
+          details: {
+            'Pickup': listing.pickupName ?? 'Seller location',
+            'Destination': destination.name,
+          },
+          note:
+              'After payment is confirmed, your delivery becomes available to runners. You can reopen an unpaid order from My Activity.',
+        ),
+        onConfirm: (quote) async {
+          // Retain the persisted order if opening the bank fails and the buyer retries.
+          ids ??= await _marketplaceService.createDeliveryOrder(
             listing: listing,
             destinationName: destination.name,
             destinationLat: destination.latitude,
@@ -289,18 +315,15 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
             distanceKm: route.distanceKm,
             deliveryFare: deliveryFare,
           );
-          final totalFare = listing.price + deliveryFare;
-          final url = await _paymentService.createPaymentUrl(
-            bookingId: 'market:${created['orderId']}',
-            fare: totalFare,
+          await openPaymentUrl(
+            await _paymentService.createDeliveryPaymentUrl(
+              ids!['deliveryRequestId']!,
+              reviewedTotal: quote.total,
+            ),
           );
-          final uri = Uri.parse(url);
-          if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-            throw const PaymentException('Unable to open the payment link.');
-          }
-          return created;
         },
       );
+      if (!opened || !mounted || ids == null) return;
       if (mounted) {
         await AppOverlay.info(
           'Payment page opened',
@@ -312,8 +335,9 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) =>
-                DeliveryFindingRunnerPage(requestId: ids['deliveryRequestId']!),
+            builder: (_) => DeliveryFindingRunnerPage(
+              requestId: ids!['deliveryRequestId']!,
+            ),
           ),
         );
       }
@@ -350,7 +374,10 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
         await AppOverlay.error('Unable to update listing', error.message);
     } catch (error) {
       if (mounted)
-        await AppOverlay.error('Something went wrong', error.toString());
+        await AppOverlay.error(
+          'Something went wrong',
+          'Check your connection and try again.',
+        );
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -358,205 +385,272 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (AppModeService.currentMode == AppMode.driver) {
+      return const ModeRestrictedPage(
+        requiredMode: AppMode.normal,
+        message: 'Switch to Normal mode to use Marketplace.',
+      );
+    }
     return Scaffold(
-      appBar: AppBar(title: const Text('Listing Details')),
-      body: StreamBuilder<MarketplaceListing?>(
-        key: ValueKey(_listingGeneration),
-        stream: _listingStream,
-        builder: (context, listingSnapshot) {
-          if (listingSnapshot.hasError ||
-              listingSnapshot.connectionState == ConnectionState.done) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('Unable to load listing.'),
-                  TextButton(
-                    onPressed: () => setState(() {
-                      _listingGeneration++;
-                      _listingStream = _marketplaceService.watchListing(
-                        widget.listing.id,
-                      );
-                    }),
-                    child: const Text('Retry'),
-                  ),
-                ],
+      appBar: AppBar(
+        centerTitle: true,
+        title: const Text('Listing details'),
+        actions: [
+          if (CampusService.enabled)
+            IconButton(
+              tooltip: 'Share in Khidma',
+              icon: const Icon(Icons.send_outlined),
+              onPressed: () => showCampusShare(
+                context,
+                SharedResource('listing', widget.listing.id),
               ),
-            );
-          }
-          final listing = listingSnapshot.data;
-          if (listing == null) {
-            return listingSnapshot.connectionState == ConnectionState.waiting
-                ? const Center(child: CircularProgressIndicator())
-                : const Center(child: Text('Listing no longer available.'));
-          }
-          return SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (listing.imageUrl != null)
-                  Image.network(
-                    listing.imageUrl!,
-                    width: double.infinity,
-                    height: 260,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stack) => Container(
-                      height: 260,
-                      color: KhidmaColors.softGreen,
-                      child: Icon(
-                        Icons.image_not_supported_outlined,
-                        color: KhidmaColors.primary,
-                        size: 48,
-                      ),
-                    ),
-                  )
-                else
-                  Container(
-                    height: 260,
-                    width: double.infinity,
-                    color: KhidmaColors.softGreen,
-                    child: Icon(
-                      Icons.shopping_bag_outlined,
-                      color: KhidmaColors.primary,
-                      size: 48,
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.all(20),
+            ),
+          if (CampusService.enabled)
+            CampusPublishButton(
+              resource: SharedResource('listing', widget.listing.id),
+            ),
+        ],
+      ),
+      body: PageRefresh(
+        child: RefreshStreamBuilder<MarketplaceListing?>(
+          key: ValueKey(_listingGeneration),
+          createStream: () =>
+              _marketplaceService.watchListing(widget.listing.id),
+          builder: (context, listingSnapshot) {
+            if (listingSnapshot.hasError ||
+                (listingSnapshot.connectionState == ConnectionState.done &&
+                    !listingSnapshot.hasData)) {
+              return RefreshContent(
+                child: Center(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
+                      const Text('Unable to load listing.'),
+                      TextButton(
+                        onPressed: () => setState(() {
+                          _listingGeneration++;
+                        }),
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+            final listing = listingSnapshot.data;
+            if (listing == null) {
+              return listingSnapshot.connectionState == ConnectionState.waiting
+                  ? const Center(child: CircularProgressIndicator())
+                  : const Center(child: Text('Listing no longer available.'));
+            }
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+              children: [
+                AspectRatio(
+                  aspectRatio: 1.15,
+                  child: ListingPhotoGallery(
+                    key: ValueKey(listing.photos.join()),
+                    urls: listing.photos,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Padding(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          MarketTag(
+                            listing.status == 'sold' ? 'Sold' : 'Available',
+                            active: listing.status != 'sold',
+                          ),
+                          MarketTag(switch (listing.dealMethod) {
+                            'delivery' => 'Delivery',
+                            'cod' => 'Delivery',
+                            _ => 'Meetup',
+                          }),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        [
+                          if (listing.conditionLabel != null)
+                            listing.conditionLabel!,
+                          'Listed ${listingAge(listing.createdAt)}',
+                        ].join(' · '),
+                        style: campusCaption,
+                      ),
+                      const SizedBox(height: 16),
                       Text(
                         listing.name,
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w800),
+                        style: const TextStyle(
+                          fontSize: 25,
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
+                          letterSpacing: -.5,
+                        ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 12),
                       Text(
                         'RM ${listing.price.toStringAsFixed(2)}',
                         style: TextStyle(
-                          color: KhidmaColors.primary,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                          color: context.khidma.accent,
                         ),
                       ),
-                      if (listing.location != null) ...[
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.location_on_outlined,
-                              size: 16,
-                              color: KhidmaColors.mutedInk,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              listing.location!,
-                              style: TextStyle(color: KhidmaColors.mutedInk),
-                            ),
-                          ],
+                      if (CampusService.enabled) ...[
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          child: Divider(height: 1),
                         ),
-                      ],
-                      if (listing.description != null) ...[
-                        const SizedBox(height: 16),
-                        Text(
-                          listing.description!,
-                          style: const TextStyle(height: 1.4),
+                        RatedProfileName(
+                          userId: listing.sellerId,
+                          role: 'seller',
+                          reputation: listing.sellerReputation,
+                          showRating: false,
                         ),
-                      ],
-                      const SizedBox(height: 8),
-                      MarketplaceLikeControl(listingId: listing.id),
-                      const SizedBox(height: 8),
-                      Text(
-                        listing.status == 'sold' ? 'SOLD' : 'Available',
-                        style: TextStyle(
-                          color: listing.status == 'sold'
-                              ? Colors.red
-                              : Colors.green,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      if (_isSeller) ...[
-                        if (listing.status != 'sold')
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton.icon(
-                              icon: const Icon(Icons.check_circle_outline),
-                              label: const Text('Mark as Sold'),
-                              onPressed: _isBusy ? null : _markAsSold,
-                            ),
-                          ),
-                        const SizedBox(height: 16),
-                        _SellerOrdersSection(
-                          listingId: listing.id,
-                          marketplaceService: _marketplaceService,
-                          profileService: _profileService,
-                        ),
-                      ] else ...[
-                        if (listing.dealMethod == 'meetup') ...[
-                          const MeetupPaymentNotice(),
-                          if (listing.meetupInfo?.isNotEmpty ?? false) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              listing.meetupInfo!,
-                              style: TextStyle(color: KhidmaColors.mutedInk),
-                            ),
-                          ],
-                        ] else
-                          _DealMethodInfo(listing: listing),
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            icon: const Icon(Icons.chat_bubble_outline),
-                            label: const Text('Chat with Seller'),
-                            onPressed: _isBusy ? null : _chatWithSeller,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        if (listing.status == 'available' &&
-                            [
-                              'delivery',
-                              'cod',
-                              'meetup',
-                            ].contains(listing.dealMethod))
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton.icon(
-                              icon: Icon(
-                                listing.dealMethod == 'meetup'
-                                    ? Icons.handshake_outlined
-                                    : Icons.payment,
-                              ),
-                              label: Text(
-                                listing.dealMethod == 'delivery'
-                                    ? 'Buy with Delivery'
-                                    : listing.dealMethod == 'meetup'
-                                    ? 'Confirm Meetup Order'
-                                    : 'Buy Now',
-                              ),
-                              onPressed: _isBusy
-                                  ? null
-                                  : () => listing.dealMethod == 'delivery'
-                                        ? _buyWithDelivery(listing)
-                                        : _buyInPerson(listing),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: KhidmaColors.primary,
-                              ),
-                            ),
-                          ),
                       ],
                     ],
                   ),
                 ),
+                const SizedBox(height: 18),
+                _DetailSection(
+                  title: 'About this item',
+                  children: [
+                    Text(
+                      listing.description?.isNotEmpty == true
+                          ? listing.description!
+                          : 'No description added.',
+                      style: const TextStyle(height: 1.5),
+                    ),
+                    if (listing.location?.isNotEmpty == true) ...[
+                      const SizedBox(height: 16),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            size: 18,
+                            color: context.khidma.mutedInk,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              listing.location!,
+                              style: campusCaption,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    MarketplaceLikeControl(listingId: listing.id),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                _DetailSection(
+                  title: 'Handover',
+                  children: [
+                    if (listing.dealMethod == 'meetup') ...[
+                      const MeetupPaymentNotice(),
+                      if (listing.meetupInfo?.isNotEmpty == true) ...[
+                        const SizedBox(height: 14),
+                        Text(listing.meetupInfo!, style: campusCaption),
+                      ],
+                    ] else
+                      _DealMethodInfo(listing: listing),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                if (_isSeller) ...[
+                  _DetailSection(
+                    title: 'Manage your listing',
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: _isBusy
+                            ? null
+                            : () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      EditListingPage(listing: listing),
+                                ),
+                              ),
+                        icon: const Icon(Icons.edit_outlined),
+                        label: const Text('Edit listing'),
+                      ),
+                      if (listing.status != 'sold') ...[
+                        const SizedBox(height: 10),
+                        FilledButton.icon(
+                          onPressed: _isBusy ? null : _markAsSold,
+                          icon: const Icon(Icons.check_circle_outline),
+                          label: const Text('Mark as Sold'),
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      _SellerOrdersSection(
+                        listingId: listing.id,
+                        marketplaceService: _marketplaceService,
+                        profileService: _profileService,
+                      ),
+                    ],
+                  ),
+                ] else ...[
+                  OutlinedButton.icon(
+                    onPressed: _isBusy ? null : _chatWithSeller,
+                    icon: const Icon(Icons.chat_bubble_outline),
+                    label: const Text('Chat with Seller'),
+                  ),
+                  const SizedBox(height: 12),
+                  if (listing.status == 'available' &&
+                      ['delivery', 'cod'].contains(listing.dealMethod))
+                    FilledButton.icon(
+                      onPressed: _isBusy
+                          ? null
+                          : () =>
+                                listing.dealMethod == 'delivery' &&
+                                    !listing.sellerShips
+                                ? _buyWithDelivery(listing)
+                                : _buyFromSeller(listing),
+                      icon: Icon(
+                        listing.dealMethod == 'meetup'
+                            ? Icons.handshake_outlined
+                            : Icons.shopping_bag_outlined,
+                      ),
+                      label: Text('Buy Now'),
+                    ),
+                ],
               ],
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
+}
+
+// A flat section keeps the item readable without stacking card surfaces.
+class _DetailSection extends StatelessWidget {
+  const _DetailSection({required this.title, required this.children});
+  final String title;
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Divider(height: 24),
+      Text(
+        title,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+      ),
+      const SizedBox(height: 12),
+      ...children,
+    ],
+  );
 }
 
 class _SellerOrdersSection extends StatelessWidget {
@@ -572,24 +666,25 @@ class _SellerOrdersSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<List<MarketplaceOrder>>(
-      stream: marketplaceService.watchOrdersForListing(listingId),
+    return RefreshStreamBuilder<List<MarketplaceOrder>>(
+      createStream: () => marketplaceService.watchOrdersForListing(listingId),
       builder: (context, snapshot) {
         if (!snapshot.hasData) return const SizedBox.shrink();
         final orders = snapshot.data!;
         if (orders.isEmpty) {
           return Text(
             'No interested buyers yet.',
-            style: TextStyle(color: KhidmaColors.mutedInk),
+            style: TextStyle(color: context.khidma.mutedInk),
           );
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Interested Buyers',
-              style: Theme.of(context).textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w700),
+              'Orders & enquiries',
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 10),
             ...orders.map(
@@ -640,7 +735,10 @@ class _BuyerOrderTileState extends State<_BuyerOrderTile> {
         );
     } catch (error) {
       if (mounted)
-        await AppOverlay.error('Something went wrong', error.toString());
+        await AppOverlay.error(
+          'Something went wrong',
+          'Check your connection and try again.',
+        );
     } finally {
       if (mounted) setState(() => _isMarking = false);
     }
@@ -648,17 +746,17 @@ class _BuyerOrderTileState extends State<_BuyerOrderTile> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<ProfileInfo?>(
-      future: widget.profileService.getProfile(widget.order.buyerId),
+    return RefreshStreamBuilder<ProfileInfo?>(
+      createStream: () =>
+          widget.profileService.getProfile(widget.order.buyerId).asStream(),
       builder: (context, snapshot) {
         final buyerName = snapshot.data?.name ?? '...';
         return Container(
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: KhidmaColors.card,
+            color: context.khidma.card,
             borderRadius: KhidmaLayout.smallRadius,
-            boxShadow: KhidmaLayout.cardShadow,
           ),
           child: Row(
             children: [
@@ -697,7 +795,8 @@ class _BuyerOrderTileState extends State<_BuyerOrderTile> {
                 },
               ),
               if (widget.order.paymentStatus != 'paid' &&
-                  ['cod', 'meetup'].contains(widget.order.dealMethod))
+                  (['cod', 'meetup'].contains(widget.order.dealMethod) ||
+                      widget.order.sellerShips))
                 TextButton(
                   onPressed: _isMarking ? null : _markPaid,
                   child: _isMarking
@@ -728,9 +827,12 @@ class _DealMethodInfo extends StatelessWidget {
 
     switch (listing.dealMethod) {
       case 'delivery':
-        title = 'Delivery (Khidma)';
-        subtitle =
-            'Pay online and a Khidma runner will collect and deliver the item.';
+        title = listing.sellerShips
+            ? 'Seller arranges delivery'
+            : 'KHIDMA Delivery';
+        subtitle = listing.sellerShips
+            ? 'The seller chooses the courier or delivers the item. Agree on shipping charges and payment in chat.'
+            : 'Pay online for the item and quoted delivery fee. A KHIDMA runner collects and delivers it.';
         icon = Icons.delivery_dining_outlined;
         break;
       case 'cod':
@@ -752,13 +854,13 @@ class _DealMethodInfo extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: KhidmaColors.softGreen,
+        color: context.khidma.softGreen,
         borderRadius: KhidmaLayout.smallRadius,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: KhidmaColors.primary),
+          Icon(icon, color: context.khidma.primary),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -768,13 +870,16 @@ class _DealMethodInfo extends StatelessWidget {
                   title,
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: KhidmaColors.primary,
+                    color: context.khidma.primary,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: TextStyle(fontSize: 12, color: KhidmaColors.mutedInk),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: context.khidma.mutedInk,
+                  ),
                 ),
               ],
             ),

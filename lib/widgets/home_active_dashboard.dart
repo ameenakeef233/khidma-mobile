@@ -1,3 +1,5 @@
+import 'page_refresh.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -112,11 +114,15 @@ class HomeActiveDashboard extends StatefulWidget {
     super.key,
     required this.userId,
     required this.isDriver,
+    this.showCustomer = true,
     this.streams,
+    this.onActiveTransportChanged,
   });
   final String userId;
   final bool isDriver;
+  final bool showCustomer;
   final HomeDashboardStreams? streams;
+  final ValueChanged<bool>? onActiveTransportChanged;
 
   @override
   State<HomeActiveDashboard> createState() => _HomeActiveDashboardState();
@@ -124,8 +130,8 @@ class HomeActiveDashboard extends StatefulWidget {
 
 class _HomeActiveDashboardState extends State<HomeActiveDashboard> {
   late HomeDashboardStreams _streams;
-  final Map<String, Stream<CarpoolRide?>> _rides = {};
   final Map<String, CarpoolRide?> _rideValues = {};
+  bool? _reportedActiveTransport;
   Timer? _timeTick;
   Timer? _retryTimer;
 
@@ -149,7 +155,6 @@ class _HomeActiveDashboardState extends State<HomeActiveDashboard> {
     _retryTimer?.cancel();
     _retryTimer = null;
     setState(() {
-      _rides.clear();
       _rideValues.clear();
       _streams = widget.streams ?? HomeDashboardStreams.live();
     });
@@ -165,8 +170,10 @@ class _HomeActiveDashboardState extends State<HomeActiveDashboard> {
     padding: const EdgeInsets.only(bottom: 10),
     child: Text(
       text,
-      style: Theme.of(context).textTheme.titleMedium
-          ?.copyWith(fontWeight: FontWeight.w800, color: KhidmaColors.ink),
+      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.w800,
+        color: context.khidma.ink,
+      ),
     ),
   );
 
@@ -174,214 +181,241 @@ class _HomeActiveDashboardState extends State<HomeActiveDashboard> {
     padding: const EdgeInsets.only(bottom: 18),
     child: error
         ? TextButton(onPressed: _retry, child: Text('$message Retry'))
-        : Text(message, style: TextStyle(color: KhidmaColors.mutedInk)),
+        : Text(message, style: TextStyle(color: context.khidma.mutedInk)),
   );
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
-    children: [_customer(), if (widget.isDriver) _driver()],
+    children: [
+      if (widget.showCustomer) _customer(),
+      if (widget.isDriver) _driver(),
+    ],
   );
 
-  Widget _customer() => StreamBuilder<List<TransportBooking>>(
-    stream: _streams.customerSolo,
-    builder: (context, soloSnap) => StreamBuilder<List<DeliveryRequest>>(
-      stream: _streams.customerDelivery,
-      builder: (context, deliverySnap) => StreamBuilder<List<CarpoolBooking>>(
-        stream: _streams.customerCarpool,
-        builder: (context, carpoolSnap) {
-          final solo = activeCustomerSolo(
-            soloSnap.hasError ? [] : soloSnap.data ?? [],
-            widget.userId,
-          );
-          final deliveries = activeCustomerDeliveries(
-            deliverySnap.hasError ? [] : deliverySnap.data ?? [],
-            widget.userId,
-          );
-          final carpool = activeCustomerCarpool(
-            carpoolSnap.hasError ? [] : carpoolSnap.data ?? [],
-            widget.userId,
-          );
-          final wanted = carpool.map((b) => b.rideId).toSet();
-          _rides.removeWhere((id, _) => !wanted.contains(id));
-          _rideValues.removeWhere((id, _) => !wanted.contains(id));
-          final hasError =
-              soloSnap.hasError ||
-              deliverySnap.hasError ||
-              carpoolSnap.hasError;
-          if (hasError) _retryAfterError();
-          final loading =
-              !soloSnap.hasData ||
-              !deliverySnap.hasData ||
-              !carpoolSnap.hasData;
-          final hasActiveCarpool = carpool.any(
-            (booking) =>
-                isActiveCarpoolBooking(booking, _rideValues[booking.rideId]),
-          );
-          final waitingForRide = carpool.any(
-            (booking) => !_rideValues.containsKey(booking.rideId),
-          );
-          final visible =
-              hasError ||
-              loading ||
-              waitingForRide ||
-              solo.isNotEmpty ||
-              deliveries.isNotEmpty ||
-              hasActiveCarpool;
-          return Offstage(
-            offstage: !visible,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (solo.isNotEmpty ||
-                      deliveries.isNotEmpty ||
-                      hasActiveCarpool)
-                    _heading('Your Active Bookings'),
-                  if (hasError)
-                    _feedback('Unable to load all bookings.', error: true),
-                  for (final booking in solo)
-                    PassengerTripCard(
-                      key: ValueKey('solo-${booking.id}'),
-                      booking: booking,
-                    ),
-                  for (final request in deliveries)
-                    ActiveDeliveryCard(
-                      key: ValueKey('delivery-${request.id}'),
-                      request: request,
-                    ),
-                  for (final booking in carpool)
-                    StreamBuilder<CarpoolRide?>(
-                      key: ValueKey('carpool-${booking.id}'),
-                      stream: _rides.putIfAbsent(
-                        booking.rideId,
-                        () => _streams.ride(booking.rideId),
-                      ),
-                      builder: (context, rideSnap) {
-                        if (rideSnap.hasError) {
-                          _retryAfterError();
-                          return _feedback(
-                            'Unable to load a carpool booking.',
-                            error: true,
-                          );
-                        }
-                        final ride = rideSnap.data;
-                        if ((rideSnap.hasData ||
-                                rideSnap.connectionState ==
-                                    ConnectionState.done) &&
-                            (!_rideValues.containsKey(booking.rideId) ||
-                                _rideValues[booking.rideId] != ride)) {
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            if (mounted)
-                              setState(
-                                () => _rideValues[booking.rideId] = ride,
-                              );
-                          });
-                        }
-                        if (!isActiveCarpoolBooking(booking, ride)) {
-                          return const SizedBox.shrink();
-                        }
-                        return ActiveCarpoolBookingCard(
+  Widget _customer() => RefreshStreamBuilder<List<TransportBooking>>(
+    streamKey: _streams,
+    createStream: () =>
+        (widget.streams ?? HomeDashboardStreams.live()).customerSolo,
+    builder: (context, soloSnap) => RefreshStreamBuilder<List<DeliveryRequest>>(
+      streamKey: _streams,
+      createStream: () =>
+          (widget.streams ?? HomeDashboardStreams.live()).customerDelivery,
+      builder: (context, deliverySnap) =>
+          RefreshStreamBuilder<List<CarpoolBooking>>(
+            streamKey: _streams,
+            createStream: () =>
+                (widget.streams ?? HomeDashboardStreams.live()).customerCarpool,
+            builder: (context, carpoolSnap) {
+              final solo = activeCustomerSolo(
+                soloSnap.hasError ? [] : soloSnap.data ?? [],
+                widget.userId,
+              );
+              final deliveries = activeCustomerDeliveries(
+                deliverySnap.hasError ? [] : deliverySnap.data ?? [],
+                widget.userId,
+              );
+              final carpool = activeCustomerCarpool(
+                carpoolSnap.hasError ? [] : carpoolSnap.data ?? [],
+                widget.userId,
+              );
+              final wanted = carpool.map((b) => b.rideId).toSet();
+              _rideValues.removeWhere((id, _) => !wanted.contains(id));
+              final hasError =
+                  soloSnap.hasError ||
+                  deliverySnap.hasError ||
+                  carpoolSnap.hasError;
+              if (hasError) _retryAfterError();
+              final loading =
+                  !soloSnap.hasData ||
+                  !deliverySnap.hasData ||
+                  !carpoolSnap.hasData;
+              final hasActiveCarpool = carpool.any(
+                (booking) => isActiveCarpoolBooking(
+                  booking,
+                  _rideValues[booking.rideId],
+                ),
+              );
+              final waitingForRide = carpool.any(
+                (booking) => !_rideValues.containsKey(booking.rideId),
+              );
+              final activeTransport = solo.isNotEmpty || hasActiveCarpool;
+              if ((activeTransport ||
+                      (!loading && !waitingForRide && !hasError)) &&
+                  _reportedActiveTransport != activeTransport) {
+                _reportedActiveTransport = activeTransport;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) {
+                    widget.onActiveTransportChanged?.call(activeTransport);
+                  }
+                });
+              }
+              final visible =
+                  hasError ||
+                  loading ||
+                  waitingForRide ||
+                  solo.isNotEmpty ||
+                  deliveries.isNotEmpty ||
+                  hasActiveCarpool;
+              return Offstage(
+                offstage: !visible,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (solo.isNotEmpty ||
+                          deliveries.isNotEmpty ||
+                          hasActiveCarpool)
+                        _heading('Your Active Bookings'),
+                      if (hasError)
+                        _feedback('Unable to load all bookings.', error: true),
+                      for (final booking in solo)
+                        PassengerTripCard(
+                          key: ValueKey('solo-${booking.id}'),
                           booking: booking,
-                          ride: ride!,
-                        );
-                      },
-                    ),
-                  if ((loading || waitingForRide) &&
-                      solo.isEmpty &&
-                      deliveries.isEmpty &&
-                      !hasActiveCarpool)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 16),
-                      child: LinearProgressIndicator(),
-                    ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
+                        ),
+                      for (final request in deliveries)
+                        ActiveDeliveryCard(
+                          key: ValueKey('delivery-${request.id}'),
+                          request: request,
+                        ),
+                      for (final booking in carpool)
+                        RefreshStreamBuilder<CarpoolRide?>(
+                          key: ValueKey('carpool-${booking.id}'),
+                          streamKey: _streams,
+                          createStream: () =>
+                              (widget.streams ?? HomeDashboardStreams.live())
+                                  .ride(booking.rideId),
+                          builder: (context, rideSnap) {
+                            if (rideSnap.hasError) {
+                              _retryAfterError();
+                              return _feedback(
+                                'Unable to load a carpool booking.',
+                                error: true,
+                              );
+                            }
+                            final ride = rideSnap.data;
+                            if ((rideSnap.hasData ||
+                                    rideSnap.connectionState ==
+                                        ConnectionState.done) &&
+                                (!_rideValues.containsKey(booking.rideId) ||
+                                    _rideValues[booking.rideId] != ride)) {
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (mounted)
+                                  setState(
+                                    () => _rideValues[booking.rideId] = ride,
+                                  );
+                              });
+                            }
+                            if (!isActiveCarpoolBooking(booking, ride)) {
+                              return const SizedBox.shrink();
+                            }
+                            return ActiveCarpoolBookingCard(
+                              booking: booking,
+                              ride: ride!,
+                            );
+                          },
+                        ),
+                      if ((loading || waitingForRide) &&
+                          solo.isEmpty &&
+                          deliveries.isEmpty &&
+                          !hasActiveCarpool)
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: 16),
+                          child: LinearProgressIndicator(),
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
     ),
   );
 
-  Widget _driver() => StreamBuilder<List<TransportBooking>>(
-    stream: _streams.driverSolo,
-    builder: (context, soloSnap) => StreamBuilder<List<DeliveryRequest>>(
-      stream: _streams.driverDelivery,
-      builder: (context, deliverySnap) => StreamBuilder<List<CarpoolRide>>(
-        stream: _streams.driverCarpool,
-        builder: (context, carpoolSnap) {
-          final solo = activeDriverSolo(
-            soloSnap.hasError ? [] : soloSnap.data ?? [],
-            widget.userId,
-          );
-          final deliveries = activeDriverDeliveries(
-            deliverySnap.hasError ? [] : deliverySnap.data ?? [],
-            widget.userId,
-          );
-          final carpool = activeDriverCarpool(
-            carpoolSnap.hasError ? [] : carpoolSnap.data ?? [],
-            widget.userId,
-            DateTime.now(),
-          );
-          final hasError =
-              soloSnap.hasError ||
-              deliverySnap.hasError ||
-              carpoolSnap.hasError;
-          if (hasError) _retryAfterError();
-          final loading =
-              !soloSnap.hasData ||
-              !deliverySnap.hasData ||
-              !carpoolSnap.hasData;
-          final hasJobs =
-              solo.isNotEmpty || deliveries.isNotEmpty || carpool.isNotEmpty;
-          return Offstage(
-            offstage: !hasJobs && !loading && !hasError,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (hasJobs) _heading('Your Active Jobs'),
-                  if (hasError)
-                    _feedback('Unable to load all jobs.', error: true),
-                  if (solo.isNotEmpty)
-                    DriverLocationBroadcaster(
-                      child: Column(
-                        children: [
-                          for (final booking in solo)
-                            DriverTripJobCard(
-                              key: ValueKey('job-solo-${booking.id}'),
-                              booking: booking,
-                            ),
-                        ],
-                      ),
+  Widget _driver() => RefreshStreamBuilder<List<TransportBooking>>(
+    streamKey: _streams,
+    createStream: () =>
+        (widget.streams ?? HomeDashboardStreams.live()).driverSolo,
+    builder: (context, soloSnap) => RefreshStreamBuilder<List<DeliveryRequest>>(
+      streamKey: _streams,
+      createStream: () =>
+          (widget.streams ?? HomeDashboardStreams.live()).driverDelivery,
+      builder: (context, deliverySnap) =>
+          RefreshStreamBuilder<List<CarpoolRide>>(
+            streamKey: _streams,
+            createStream: () =>
+                (widget.streams ?? HomeDashboardStreams.live()).driverCarpool,
+            builder: (context, carpoolSnap) {
+              final solo = activeDriverSolo(
+                soloSnap.hasError ? [] : soloSnap.data ?? [],
+                widget.userId,
+              );
+              final deliveries = activeDriverDeliveries(
+                deliverySnap.hasError ? [] : deliverySnap.data ?? [],
+                widget.userId,
+              );
+              final carpool = activeDriverCarpool(
+                carpoolSnap.hasError ? [] : carpoolSnap.data ?? [],
+                widget.userId,
+                DateTime.now(),
+              );
+              final hasError =
+                  soloSnap.hasError ||
+                  deliverySnap.hasError ||
+                  carpoolSnap.hasError;
+              if (hasError) _retryAfterError();
+              final loading =
+                  !soloSnap.hasData ||
+                  !deliverySnap.hasData ||
+                  !carpoolSnap.hasData;
+              final hasJobs =
+                  solo.isNotEmpty ||
+                  deliveries.isNotEmpty ||
+                  carpool.isNotEmpty;
+              return DriverLocationBroadcaster(
+                enabled: hasJobs,
+                child: Offstage(
+                  offstage: !hasJobs && !loading && !hasError,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (hasJobs) _heading('Your Active Jobs'),
+                        if (hasError)
+                          _feedback('Unable to load all jobs.', error: true),
+                        for (final booking in solo)
+                          DriverTripJobCard(
+                            key: ValueKey('job-solo-${booking.id}'),
+                            booking: booking,
+                          ),
+                        for (final request in deliveries)
+                          DriverDeliveryJobCard(
+                            key: ValueKey('job-delivery-${request.id}'),
+                            request: request,
+                          ),
+                        for (final ride in carpool)
+                          DriverCarpoolJobCard(
+                            key: ValueKey('job-carpool-${ride.id}'),
+                            ride: ride,
+                          ),
+                        if (loading &&
+                            solo.isEmpty &&
+                            deliveries.isEmpty &&
+                            carpool.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.only(bottom: 16),
+                            child: LinearProgressIndicator(),
+                          ),
+                      ],
                     ),
-                  for (final request in deliveries)
-                    DriverDeliveryJobCard(
-                      key: ValueKey('job-delivery-${request.id}'),
-                      request: request,
-                    ),
-                  for (final ride in carpool)
-                    DriverCarpoolJobCard(
-                      key: ValueKey('job-carpool-${ride.id}'),
-                      ride: ride,
-                    ),
-                  if (loading &&
-                      solo.isEmpty &&
-                      deliveries.isEmpty &&
-                      carpool.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 16),
-                      child: LinearProgressIndicator(),
-                    ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
+                  ),
+                ),
+              );
+            },
+          ),
     ),
   );
 }

@@ -1,12 +1,17 @@
+import '../services/app_mode_service.dart';
+import '../widgets/app_mode_host.dart';
+
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../models/route_result.dart';
+import '../models/campus_pickup_area.dart';
 import '../models/selected_location.dart';
 import '../services/delivery_service.dart';
 import '../services/delivery_fare_service.dart';
 import '../widgets/adaptive_amount_row.dart';
 import '../services/routes_service.dart';
+import '../services/places_service.dart';
 import '../widgets/khidma_design.dart';
 import '../widgets/location_autocomplete_field.dart';
 import '../widgets/trip_ui.dart';
@@ -18,8 +23,14 @@ class DeliveryRequestPage extends StatefulWidget {
     super.key,
     this.initialCategory = 'food',
     this.initialInstructions,
+    this.deliveryService,
+    this.routesService,
+    this.placesService,
   });
 
+  final PlacesService? placesService;
+  final DeliveryService? deliveryService;
+  final RoutesService? routesService;
   final String initialCategory;
   final String? initialInstructions;
 
@@ -28,9 +39,13 @@ class DeliveryRequestPage extends StatefulWidget {
 }
 
 class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
-  final _routesService = RoutesService();
-  final _deliveryService = DeliveryService();
+  late final _routesService = widget.routesService ?? RoutesService();
+  late final _deliveryService = widget.deliveryService ?? DeliveryService();
   late final TextEditingController _instructionsController;
+  final _foodController = TextEditingController();
+  CampusPickupArea? _pickupArea;
+  String _pickupScope = 'inside';
+  String? _areaError;
   final _budgetController = TextEditingController();
   SelectedLocation? _pickup;
   SelectedLocation? _destination;
@@ -74,7 +89,11 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
 
   static const _hints = {
     'food': ['No spicy', 'Pack separately', 'Call when you arrive'],
-    'essentials': ['Check expiry date', 'Pick the cheaper one', 'Call when you arrive'],
+    'essentials': [
+      'Check expiry date',
+      'Pick the cheaper one',
+      'Call when you arrive',
+    ],
     'parcel': ['Handle with care', 'Leave at the door', 'Call when you arrive'],
     'others': ['Leave at the door', 'Call when you arrive'],
   };
@@ -100,7 +119,45 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
       text: widget.initialInstructions ?? '',
     )..addListener(() => setState(() {}));
     _budgetController.addListener(() => setState(() {}));
+    _foodController.addListener(() => setState(() {}));
+    _loadPickupArea();
     _loadCurrentLocationOnce();
+  }
+
+  List<String> get _foodItems => _foodController.text
+      .split('\n')
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty)
+      .toSet()
+      .toList();
+
+  Future<void> _loadPickupArea() async {
+    try {
+      final area = await _deliveryService.pickupArea();
+      if (mounted) {
+        setState(() {
+          _pickupArea = area;
+          _areaError = area == null
+              ? 'Campus pickup area is not configured yet.'
+              : null;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _areaError = 'Unable to load the campus pickup area.');
+      }
+    }
+  }
+
+  void _changePickupScope(String scope) {
+    setState(() {
+      _pickupScope = scope;
+      _pickup = null;
+      _route = null;
+      _routeError = null;
+      _isRouteLoading = false;
+      _routeGeneration++;
+    });
   }
 
   Future<void> _loadCurrentLocationOnce() async {
@@ -137,6 +194,13 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
   }
 
   Future<void> _setPickup(SelectedLocation location) async {
+    if (_pickupArea?.accepts(location, _pickupScope) != true) {
+      setState(
+        () => _routeError =
+            'Choose a pickup location ${_pickupScope == 'inside' ? 'inside' : 'outside'} campus.',
+      );
+      return;
+    }
     setState(() {
       _pickup = location;
       _route = null;
@@ -155,6 +219,14 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
   }
 
   Future<void> _swap() async {
+    if (_destination == null ||
+        _pickupArea?.accepts(_destination!, _pickupScope) != true) {
+      setState(
+        () => _routeError =
+            'The destination is outside the selected pickup area. Change the pickup area before swapping.',
+      );
+      return;
+    }
     setState(() {
       final p = _pickup;
       _pickup = _destination;
@@ -177,11 +249,17 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
         pickup: _pickup!,
         destination: _destination!,
       );
-      if (mounted && generation == _routeGeneration) setState(() => _route = route);
+      if (mounted && generation == _routeGeneration) {
+        setState(() => _route = route);
+      }
     } on RoutesException catch (error) {
-      if (mounted && generation == _routeGeneration) setState(() => _routeError = error.message);
+      if (mounted && generation == _routeGeneration) {
+        setState(() => _routeError = error.message);
+      }
     } finally {
-      if (mounted && generation == _routeGeneration) setState(() => _isRouteLoading = false);
+      if (mounted && generation == _routeGeneration) {
+        setState(() => _isRouteLoading = false);
+      }
     }
   }
 
@@ -201,11 +279,20 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
   Future<void> _submit() async {
     if (_isSubmitting || _isRouteLoading) return;
     if (_pickup == null || _destination == null || _route == null) return;
-    if (_instructionsController.text.trim().isEmpty) {
-      setState(() => _routeError = 'Please write instructions for the runner.');
+    if (_category == 'food'
+        ? _foodItems.isEmpty ||
+              _foodItems.length > 20 ||
+              _foodItems.any((s) => s.length > 80)
+        : _instructionsController.text.trim().isEmpty) {
+      setState(
+        () => _routeError =
+            'Add food items (up to 20, 80 characters each) or instructions for the runner.',
+      );
       return;
     }
-    if (_needsBudget && (_budget == null || !_budget!.isFinite || _budget! <= 0)) {
+    if (_pickupArea?.accepts(_pickup!, _pickupScope) != true) return;
+    if (_needsBudget &&
+        (_budget == null || !_budget!.isFinite || _budget! <= 0)) {
       setState(() => _routeError = 'Enter your maximum item budget.');
       return;
     }
@@ -214,7 +301,10 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
       _routeError = null;
     });
     try {
-      final fare = DeliveryFareService.serviceFee(_route!.distanceKm, _category);
+      final fare = DeliveryFareService.serviceFee(
+        _route!.distanceKm,
+        _category,
+      );
       final requestId = await AppOverlay.run('Sending delivery request...', () {
         return _deliveryService.createRequest(
           pickupName: _pickup!.name,
@@ -224,6 +314,9 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
           destinationLat: _destination!.latitude,
           destinationLng: _destination!.longitude,
           category: _category,
+          pickupScope: _pickupScope,
+          pickupPlaceId: _pickup!.placeId,
+          foodItems: _category == 'food' ? _foodItems : const [],
           instructions: _instructionsController.text.trim(),
           distanceKm: _route!.distanceKm,
           fare: fare,
@@ -234,13 +327,22 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => DeliveryFindingRunnerPage(requestId: requestId),
+          builder: (_) => DeliveryFindingRunnerPage(
+            requestId: requestId,
+            deliveryService: _deliveryService,
+          ),
         ),
       );
     } on DeliveryException catch (error) {
       if (mounted) {
         await AppOverlay.error('Unable to send request', error.message);
       }
+    } catch (_) {
+      if (mounted)
+        await AppOverlay.error(
+          'Unable to send request',
+          'Check your connection and try again. Your details are still here.',
+        );
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -250,16 +352,17 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
   void dispose() {
     _instructionsController.dispose();
     _budgetController.dispose();
+    _foodController.dispose();
     super.dispose();
   }
 
   // ---------- UI helpers ----------
   Widget _card({required Widget child}) => Container(
     width: double.infinity,
-    padding: const EdgeInsets.all(18),
+    padding: KhidmaLayout.cardPadding,
     decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(26),
+      color: context.khidma.card,
+      borderRadius: KhidmaLayout.cardRadius,
       boxShadow: KhidmaLayout.cardShadow,
     ),
     child: child,
@@ -273,8 +376,8 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
           width: 30,
           height: 30,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: KhidmaColors.primary,
+          decoration: BoxDecoration(
+            color: context.khidma.actionSurface,
             shape: BoxShape.circle,
           ),
           child: Text(
@@ -293,16 +396,19 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
             children: [
               Text(
                 title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w900,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
                   fontSize: 18,
-                  color: KhidmaColors.ink,
+                  color: context.khidma.ink,
                 ),
               ),
               if (sub != null)
                 Text(
                   sub,
-                  style: TextStyle(fontSize: 12.5, color: KhidmaColors.mutedInk),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: context.khidma.mutedInk,
+                  ),
                 ),
             ],
           ),
@@ -311,90 +417,35 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
     ),
   );
 
-  Widget _categoryGrid() {
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      childAspectRatio: 1.45,
-      children: _categories.map((cat) {
-        final selected = _category == cat['value'];
-        return GestureDetector(
-          onTap: () => setState(() => _category = cat['value'] as String),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOut,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: selected ? KhidmaColors.primary : const Color(0xFFFBF6F2),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: selected
-                    ? KhidmaColors.primary
-                    : const Color(0xFFEADFD5),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? Colors.white.withValues(alpha: 0.16)
-                            : KhidmaColors.softGreen,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        cat['icon'] as IconData,
-                        size: 20,
-                        color: selected ? Colors.white : KhidmaColors.accent,
-                      ),
-                    ),
-                    const Spacer(),
-                    AnimatedOpacity(
-                      duration: const Duration(milliseconds: 200),
-                      opacity: selected ? 1 : 0,
-                      child: const Icon(
-                        Icons.check_circle_rounded,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                Text(
-                  cat['label'] as String,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 16,
-                    color: selected ? Colors.white : KhidmaColors.ink,
-                  ),
-                ),
-                Text(
-                  cat['sub'] as String,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: selected
-                        ? Colors.white.withValues(alpha: 0.75)
-                        : KhidmaColors.mutedInk,
-                  ),
-                ),
-              ],
-            ),
+  Widget _categoryGrid() => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      for (final category in _categories)
+        ChoiceChip(
+          avatar: Icon(
+            category['icon'] as IconData,
+            size: 18,
+            color: _category == category['value']
+                ? Colors.white
+                : context.khidma.primary,
           ),
-        );
-      }).toList(),
-    );
-  }
+          label: Text(category['label'] as String),
+          showCheckmark: false,
+          selected: _category == category['value'],
+          selectedColor: context.khidma.actionSurface,
+          labelStyle: TextStyle(
+            color: _category == category['value']
+                ? Colors.white
+                : context.khidma.ink,
+          ),
+          onSelected: (_) => setState(() {
+            _category = category['value'] as String;
+            _routeError = null;
+          }),
+        ),
+    ],
+  );
 
   InputDecoration _fieldDecoration({
     required String label,
@@ -407,7 +458,7 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
       hintText: hint,
       hintMaxLines: 3,
       helperText: helper,
-      helperMaxLines: 2,
+      helperMaxLines: 4,
       prefixText: prefix,
       alignLabelWithHint: true,
       filled: true,
@@ -418,7 +469,7 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: KhidmaColors.primary, width: 1.5),
+        borderSide: BorderSide(color: context.khidma.primary, width: 1.5),
       ),
     );
   }
@@ -428,7 +479,7 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
       width: 14,
       height: 14,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.khidma.card,
         shape: BoxShape.circle,
         border: Border.all(color: c, width: 4),
       ),
@@ -450,7 +501,22 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
           child: Column(
             children: [
               LocationAutocompleteField(
-                label: 'Pickup (where to collect)',
+                key: ValueKey(_pickupScope),
+                placesService: widget.placesService,
+                label: 'Pickup location',
+                enabled: _pickupArea != null,
+                onChanged: () {
+                  setState(() {
+                    _pickup = null;
+                    _route = null;
+                    _routeGeneration++;
+                    _isRouteLoading = false;
+                  });
+                },
+                locationFilter: (location) =>
+                    _pickupArea?.accepts(location, _pickupScope) == true,
+                searchLatitude: _pickupArea?.latitude,
+                searchLongitude: _pickupArea?.longitude,
                 icon: Icons.storefront_outlined,
                 selectedLocation: _pickup,
                 onSelected: _setPickup,
@@ -459,7 +525,16 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
               ),
               const SizedBox(height: 12),
               LocationAutocompleteField(
-                label: 'Destination (where to deliver)',
+                placesService: widget.placesService,
+                label: 'Drop-off location',
+                onChanged: () {
+                  setState(() {
+                    _destination = null;
+                    _route = null;
+                    _routeGeneration++;
+                    _isRouteLoading = false;
+                  });
+                },
                 icon: Icons.location_on_outlined,
                 selectedLocation: _destination,
                 onSelected: _setDestination,
@@ -476,18 +551,18 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
             bottom: 0,
             child: Center(
               child: Material(
-                color: KhidmaColors.softGreen,
+                color: context.khidma.softGreen,
                 shape: const CircleBorder(),
                 elevation: 2,
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: _swap,
-                  child: const Padding(
+                  child: Padding(
                     padding: EdgeInsets.all(8),
                     child: Icon(
                       Icons.swap_vert_rounded,
                       size: 20,
-                      color: KhidmaColors.primary,
+                      color: context.khidma.primary,
                     ),
                   ),
                 ),
@@ -524,13 +599,13 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
         label: label,
         amount: value,
         labelStyle: TextStyle(
-          color: bold ? KhidmaColors.ink : KhidmaColors.mutedInk,
+          color: bold ? context.khidma.ink : context.khidma.mutedInk,
           fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
         ),
         amountStyle: TextStyle(
           fontWeight: bold ? FontWeight.w900 : FontWeight.w700,
           fontSize: bold ? 20 : 14.5,
-          color: KhidmaColors.ink,
+          color: context.khidma.ink,
         ),
       ),
     );
@@ -587,7 +662,7 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
             Text(
               'The item budget is not charged upfront. You will pay for the actual items based on the runner\'s receipt.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11.5, color: KhidmaColors.mutedInk),
+              style: TextStyle(fontSize: 11.5, color: context.khidma.mutedInk),
             ),
           ],
         ],
@@ -613,7 +688,7 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
         key: ValueKey(_needsBudget),
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
         decoration: BoxDecoration(
-          color: KhidmaColors.softGreen,
+          color: context.khidma.softGreen,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
@@ -625,26 +700,26 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
                     Container(
                       width: 38,
                       height: 38,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
+                      decoration: BoxDecoration(
+                        color: context.khidma.card,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(s.$1, size: 19, color: KhidmaColors.accent),
+                      child: Icon(s.$1, size: 19, color: context.khidma.accent),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       s.$2,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 12,
-                        color: KhidmaColors.ink,
+                        color: context.khidma.ink,
                       ),
                     ),
                     Text(
                       s.$3,
                       style: TextStyle(
                         fontSize: 10.5,
-                        color: KhidmaColors.mutedInk,
+                        color: context.khidma.mutedInk,
                       ),
                     ),
                   ],
@@ -658,11 +733,23 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
 
   @override
   Widget build(BuildContext context) {
-    final hasInstructions = _instructionsController.text.trim().isNotEmpty;
+    if (AppModeService.currentMode == AppMode.driver) {
+      return const ModeRestrictedPage(requiredMode: AppMode.normal);
+    }
+    final hasInstructions = _category == 'food'
+        ? _foodItems.isNotEmpty &&
+              _foodItems.length <= 20 &&
+              _foodItems.every((s) => s.length <= 80)
+        : _instructionsController.text.trim().isNotEmpty;
     final hasLocations = _pickup != null && _destination != null;
-    final budgetOk = !_needsBudget || (_budget != null && _budget! > 0);
+    final budgetOk =
+        !_needsBudget || (_budget != null && _budget!.isFinite && _budget! > 0);
     final canSubmit =
-        _route != null && hasInstructions && budgetOk && !_isSubmitting;
+        _route != null &&
+        hasInstructions &&
+        budgetOk &&
+        !_isSubmitting &&
+        !_isRouteLoading;
 
     final buttonLabel = !hasLocations
         ? 'Select locations first'
@@ -671,7 +758,7 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
         : _route == null
         ? 'Route not available'
         : !hasInstructions
-        ? 'Add instructions'
+        ? (_category == 'food' ? 'Add food items' : 'Add instructions')
         : !budgetOk
         ? 'Enter item budget'
         : 'Send request';
@@ -679,14 +766,84 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // ===== 1. What do you need =====
+        // ===== 1. Locations =====
         _card(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _stepHeader(1, 'What do you need?', 'Pick a type and describe it'),
+              _stepHeader(
+                1,
+                'From where to where?',
+                'Collection and delivery points',
+              ),
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(
+                    value: 'inside',
+                    label: Text('Inside Campus'),
+                    icon: Icon(Icons.school_outlined),
+                  ),
+                  ButtonSegment(
+                    value: 'outside',
+                    label: Text('Outside Campus'),
+                    icon: Icon(Icons.public),
+                  ),
+                ],
+                selected: {_pickupScope},
+                onSelectionChanged: (values) =>
+                    _changePickupScope(values.single),
+              ),
+              const SizedBox(height: 12),
+              if (_areaError != null) ...[
+                Text(
+                  _areaError!,
+                  style: TextStyle(color: context.khidma.mutedInk),
+                ),
+                TextButton(
+                  onPressed: _loadPickupArea,
+                  child: const Text('Retry'),
+                ),
+              ] else
+                Text(
+                  _pickupArea == null
+                      ? 'Loading campus area…'
+                      : '${_pickupArea!.name} · Select a suggested location to confirm pickup.',
+                  style: TextStyle(color: context.khidma.mutedInk),
+                ),
+              const SizedBox(height: 16),
+              _locations(),
+            ],
+          ),
+        ),
+        const SizedBox(height: KhidmaLayout.itemGap),
+
+        // ===== 2. What do you need =====
+        _card(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _stepHeader(
+                2,
+                'What do you need?',
+                'Pick a type and describe it',
+              ),
               _categoryGrid(),
               const SizedBox(height: 16),
+              if (_category == 'food') ...[
+                TextField(
+                  controller: _foodController,
+                  minLines: 2,
+                  maxLines: 5,
+                  maxLength: 1600,
+                  decoration: _fieldDecoration(
+                    label: 'Food items',
+                    hint: 'Chicken rice\nIced tea',
+                    helper:
+                        'One name per line. Add quantities and preferences below.',
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               TextField(
                 controller: _instructionsController,
                 maxLines: 4,
@@ -694,8 +851,12 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
                 maxLength: _maxChars,
                 textInputAction: TextInputAction.newline,
                 decoration: _fieldDecoration(
-                  label: 'Instructions for the runner',
-                  hint: _placeholders[_category],
+                  label: _category == 'food'
+                      ? 'Additional instructions (optional)'
+                      : 'Instructions for the runner',
+                  hint: _category == 'food'
+                      ? '2 chicken rice, 1 iced tea. Less spicy, please.'
+                      : _placeholders[_category],
                 ),
               ),
               AnimatedSize(
@@ -734,7 +895,7 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
                           ),
                         ),
                         avatar: const Icon(Icons.add, size: 14),
-                        backgroundColor: KhidmaColors.softGreen,
+                        backgroundColor: context.khidma.softGreen,
                         side: BorderSide.none,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
@@ -747,23 +908,7 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
             ],
           ),
         ),
-        const SizedBox(height: 14),
-
-        // ===== 2. Locations =====
-        _card(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _stepHeader(
-                2,
-                'From where to where?',
-                'Collection and delivery points',
-              ),
-              _locations(),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
+        const SizedBox(height: KhidmaLayout.itemGap),
 
         // ===== 3. Summary =====
         _card(
@@ -807,26 +952,23 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: KhidmaColors.softGreen,
+                    color: context.khidma.softGreen,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
-                        Icons.route_outlined,
-                        color: KhidmaColors.primary,
-                      ),
+                      Icon(Icons.route_outlined, color: context.khidma.primary),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'Select pickup and destination to see the distance and fee.',
-                          style: TextStyle(color: KhidmaColors.primary),
+                          style: TextStyle(color: context.khidma.primary),
                         ),
                       ),
                     ],
                   ),
                 ),
-              const SizedBox(height: 14),
+              const SizedBox(height: KhidmaLayout.itemGap),
               _howItWorks(),
               const SizedBox(height: 16),
               SizedBox(
@@ -834,29 +976,26 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
                 child: FilledButton.icon(
                   onPressed: canSubmit ? _submit : null,
                   icon: _isSubmitting
-                      ? const SizedBox(
+                      ? SizedBox(
                           height: 18,
                           width: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: context.khidma.card,
                           ),
                         )
                       : const Icon(Icons.delivery_dining_rounded),
-                  label: Text(
-                    _isSubmitting ? 'SENDING...' : buttonLabel.toUpperCase(),
-                  ),
+                  label: Text(_isSubmitting ? 'Sending…' : buttonLabel),
                   style: FilledButton.styleFrom(
-                    backgroundColor: KhidmaColors.primary,
+                    backgroundColor: context.khidma.actionSurface,
                     foregroundColor: Colors.white,
-                    minimumSize: const Size.fromHeight(56),
+                    minimumSize: const Size.fromHeight(48),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: KhidmaLayout.smallRadius,
                     ),
                     textStyle: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.2,
-                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
                     ),
                   ),
                 ),

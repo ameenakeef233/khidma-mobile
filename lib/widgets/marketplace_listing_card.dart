@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../models/marketplace_listing.dart';
 import 'marketplace_like_control.dart';
 import 'khidma_design.dart';
+import 'rated_profile_name.dart';
+import '../services/campus_service.dart';
+import 'listing_age.dart';
 
 class MarketplaceListingCard extends StatelessWidget {
   const MarketplaceListingCard({
@@ -10,16 +13,18 @@ class MarketplaceListingCard extends StatelessWidget {
     required this.listing,
     required this.onTap,
     this.showLike = true,
+    this.onProfile,
   });
 
   final MarketplaceListing listing;
   final VoidCallback onTap;
   final bool showLike;
+  final ValueChanged<String>? onProfile;
 
   String? get _dealLabel {
     switch (listing.dealMethod) {
       case 'cod':
-        return 'COD';
+        return 'Delivery';
       case 'delivery':
         return 'Delivery';
       case 'meetup':
@@ -36,9 +41,8 @@ class MarketplaceListingCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: KhidmaColors.card,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: KhidmaLayout.cardShadow,
+        color: context.khidma.card,
+        borderRadius: KhidmaLayout.cardRadius,
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -55,18 +59,18 @@ class MarketplaceListingCard extends StatelessWidget {
                             listing.imageUrl!,
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stack) => Container(
-                              color: KhidmaColors.softGreen,
+                              color: context.khidma.softGreen,
                               child: Icon(
                                 Icons.image_not_supported_outlined,
-                                color: KhidmaColors.primary,
+                                color: context.khidma.primary,
                               ),
                             ),
                           )
                         : Container(
-                            color: KhidmaColors.softGreen,
+                            color: context.khidma.softGreen,
                             child: Icon(
                               Icons.shopping_bag_outlined,
-                              color: KhidmaColors.primary,
+                              color: context.khidma.primary,
                               size: 32,
                             ),
                           ),
@@ -85,7 +89,7 @@ class MarketplaceListingCard extends StatelessWidget {
                             color: Colors.red,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Text(
+                          child: Text(
                             'SOLD',
                             style: TextStyle(
                               color: Colors.white,
@@ -98,21 +102,21 @@ class MarketplaceListingCard extends StatelessWidget {
                     ),
                   if (deal != null && !sold)
                     Positioned(
-                      left: 8,
-                      bottom: 8,
+                      left: 10,
+                      top: 10,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.55),
+                          color: Colors.white.withValues(alpha: 0.96),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           deal,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: context.khidma.primary,
                             fontSize: 10.5,
                             fontWeight: FontWeight.w800,
                           ),
@@ -129,7 +133,7 @@ class MarketplaceListingCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -137,22 +141,47 @@ class MarketplaceListingCard extends StatelessWidget {
                     listing.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 15,
                       height: 1.15,
-                      color: KhidmaColors.ink,
+                      color: context.khidma.ink,
                     ),
                   ),
                   const SizedBox(height: 5),
                   Text(
                     'RM ${listing.price.toStringAsFixed(2)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      fontSize: 14.5,
-                      color: KhidmaColors.primary,
+                      fontSize: 18,
+                      color: context.khidma.accent,
                     ),
                   ),
+                  const SizedBox(height: 5),
+                  Text(
+                    [
+                      if (listing.conditionLabel != null)
+                        listing.conditionLabel!,
+                      listingAge(listing.createdAt),
+                    ].join(' · '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: context.khidma.mutedInk,
+                    ),
+                  ),
+                  if (CampusService.enabled || listing.sellerReputation != null)
+                    RatedProfileName(
+                      userId: listing.sellerId,
+                      role: 'seller',
+                      reputation: listing.sellerReputation,
+                      compact: true,
+                      showRating: false,
+                      onOpen: onProfile == null
+                          ? null
+                          : () => onProfile!(listing.sellerId),
+                    ),
                   if (listing.location != null &&
                       listing.location!.isNotEmpty) ...[
                     const SizedBox(height: 4),
@@ -161,7 +190,7 @@ class MarketplaceListingCard extends StatelessWidget {
                         Icon(
                           Icons.location_on_outlined,
                           size: 13,
-                          color: KhidmaColors.mutedInk,
+                          color: context.khidma.mutedInk,
                         ),
                         const SizedBox(width: 2),
                         Expanded(
@@ -170,7 +199,7 @@ class MarketplaceListingCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: KhidmaColors.mutedInk,
+                              color: context.khidma.mutedInk,
                               fontSize: 11.5,
                             ),
                           ),
@@ -193,8 +222,6 @@ class _LikeBadge extends StatelessWidget {
   final String listingId;
 
   @override
-  Widget build(BuildContext context) => MarketplaceLikeControl(
-    listingId: listingId,
-    compact: true,
-  );
+  Widget build(BuildContext context) =>
+      MarketplaceLikeControl(listingId: listingId, compact: true);
 }

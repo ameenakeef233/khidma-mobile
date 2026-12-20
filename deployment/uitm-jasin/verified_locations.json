@@ -1,0 +1,78 @@
+{
+  "verified_on": "2026-12-11",
+  "area": {
+    "id": true,
+    "name": "UiTM Jasin",
+    "south": 2.2211342,
+    "west": 102.4518979,
+    "north": 2.2298806,
+    "east": 102.4584188,
+    "boundary": [
+      [
+        102.4538265,
+        2.2296448
+      ],
+      [
+        102.4564632,
+        2.2298806
+      ],
+      [
+        102.4575624,
+        2.2287688
+      ],
+      [
+        102.4583244,
+        2.2265721
+      ],
+      [
+        102.4584188,
+        2.2243619
+      ],
+      [
+        102.457414,
+        2.2228659
+      ],
+      [
+        102.4546694,
+        2.2228794
+      ],
+      [
+        102.4541839,
+        2.2211342
+      ],
+      [
+        102.4532061,
+        2.2211544
+      ],
+      [
+        102.452579,
+        2.2212554
+      ],
+      [
+        102.4518979,
+        2.2214509
+      ]
+    ]
+  },
+  "boundary_source": "https://www.openstreetmap.org/way/913262495",
+  "boundary_version": 2,
+  "location_source": "https://melaka.uitm.edu.my/index.php/en/component/content/article/557-lokasi-uitm-melaka?Itemid=286",
+  "restaurants": [
+    {
+      "placeId": "ChIJrS1F6wvD0TERhW2Z6WgEtyI",
+      "name": "Kafetaria UiTM Jasin",
+      "address": "Jln Uitm, Kampung Seri Mendapat, 77300 Merlimau, Melaka, Malaysia",
+      "latitude": 2.2248935999999997,
+      "longitude": 102.4574279,
+      "source": "https://www.google.com/maps/search/?api=1&query=Kafetaria+UiTM+Jasin&query_place_id=ChIJrS1F6wvD0TERhW2Z6WgEtyI"
+    },
+    {
+      "placeId": "ChIJIySD2I3C0TEROJthvZBa7Wk",
+      "name": "Kedai Black UiTM Jasin",
+      "address": "Kampung Seri Mendapat, 77300 Merlimau, Melaka, Malaysia",
+      "latitude": 2.2176392,
+      "longitude": 102.45547479999999,
+      "source": "https://www.google.com/maps/search/?api=1&query=Kedai+Black+UiTM+Jasin&query_place_id=ChIJIySD2I3C0TEROJthvZBa7Wk"
+    }
+  ]
+}

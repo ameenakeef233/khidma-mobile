@@ -154,8 +154,8 @@ abstract final class FaqBot {
         'alert', 'mesej', 'message'],
       answer:
           'Updates appear as a banner at the top of the screen and are saved in '
-          'your Inbox (the bell icon on Home). Chats with drivers and runners '
-          'are in the chat icon inside the Inbox.',
+          'Notifications (the bell icon). All personal, group, ride, delivery '
+          'and marketplace chats are together in Community.',
       followUps: ['How do I book a ride?', 'How do I pay?'],
     ),
     const _Entry(

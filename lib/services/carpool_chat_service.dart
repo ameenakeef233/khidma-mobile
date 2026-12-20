@@ -39,7 +39,7 @@ class CarpoolChatService {
   Future<void> sendImage(String bookingId, File imageFile) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
-      throw const CarpoolChatException('Sila log masuk semula.');
+      throw const CarpoolChatException('Please sign in again.');
     }
     try {
       final ext = imageFile.path.split('.').last;

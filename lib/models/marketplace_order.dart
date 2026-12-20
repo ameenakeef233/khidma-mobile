@@ -8,6 +8,7 @@ class MarketplaceOrder {
     required this.status,
     required this.paymentStatus,
     this.dealMethod,
+    this.fulfillmentMethod,
     required this.createdAt,
   });
 
@@ -18,7 +19,8 @@ class MarketplaceOrder {
   final double amount;
   final String status;
   final String paymentStatus;
-  final String? dealMethod;
+  final String? dealMethod, fulfillmentMethod;
+  bool get sellerShips => dealMethod == 'cod' || fulfillmentMethod == 'seller';
   final DateTime createdAt;
 
   factory MarketplaceOrder.fromMap(Map<String, dynamic> map) {
@@ -31,6 +33,7 @@ class MarketplaceOrder {
       status: map['status'] as String? ?? 'pending',
       paymentStatus: map['payment_status'] as String? ?? 'unpaid',
       dealMethod: map['deal_method'] as String?,
+      fulfillmentMethod: map['fulfillment_method'] as String?,
       createdAt: DateTime.parse(map['created_at'] as String),
     );
   }

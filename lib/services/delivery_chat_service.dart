@@ -39,7 +39,7 @@ class DeliveryChatService {
   Future<void> sendImage(String requestId, File imageFile) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
-      throw const DeliveryChatException('Sila log masuk semula.');
+      throw const DeliveryChatException('Please sign in again.');
     }
     try {
       final ext = imageFile.path.split('.').last;

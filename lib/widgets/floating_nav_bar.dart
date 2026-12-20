@@ -50,9 +50,7 @@ class FloatingNavBar extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.72),
               borderRadius: BorderRadius.circular(40),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.7),
-              ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.7)),
             ),
             child: Row(
               children: List.generate(items.length, (i) {
@@ -68,7 +66,7 @@ class FloatingNavBar extends StatelessWidget {
                       margin: const EdgeInsets.symmetric(horizontal: 2),
                       decoration: BoxDecoration(
                         color: selected
-                            ? KhidmaColors.softGreen.withValues(alpha: 0.9)
+                            ? context.khidma.softGreen.withValues(alpha: 0.9)
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(32),
                       ),
@@ -79,8 +77,8 @@ class FloatingNavBar extends StatelessWidget {
                             selected ? item.selectedIcon : item.icon,
                             size: 22,
                             color: selected
-                                ? KhidmaColors.accent
-                                : KhidmaColors.mutedInk,
+                                ? context.khidma.accent
+                                : context.khidma.mutedInk,
                           ),
                           const SizedBox(height: 3),
                           Text(
@@ -92,8 +90,8 @@ class FloatingNavBar extends StatelessWidget {
                                   ? FontWeight.w800
                                   : FontWeight.w600,
                               color: selected
-                                  ? KhidmaColors.ink
-                                  : KhidmaColors.mutedInk,
+                                  ? context.khidma.ink
+                                  : context.khidma.mutedInk,
                             ),
                           ),
                         ],

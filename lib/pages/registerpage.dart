@@ -1,3 +1,5 @@
+import '../widgets/khidma_design.dart';
+
 import 'package:flutter/material.dart';
 
 import '../navigation/main_navigation.dart';
@@ -22,6 +24,7 @@ class _RegisterPageState extends State<RegisterPage> {
   String? _error;
 
   Future<void> _register() async {
+    if (_isLoading) return;
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
@@ -106,9 +109,10 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Register')),
+      appBar: AppBar(actions: const [], title: const Text('Register')),
       body: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
             constraints: BoxConstraints(
@@ -121,9 +125,18 @@ class _RegisterPageState extends State<RegisterPage> {
                   'Create Account',
                   style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: 8),
+                Text(
+                  'A little help goes a long way on campus.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: context.khidma.mutedInk),
+                ),
+                const SizedBox(height: 28),
                 TextField(
                   controller: _nameController,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.name],
                   decoration: const InputDecoration(
                     labelText: 'Name',
                     border: OutlineInputBorder(),
@@ -133,6 +146,10 @@ class _RegisterPageState extends State<RegisterPage> {
                 TextField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
+                  autocorrect: false,
+                  textCapitalization: TextCapitalization.none,
+                  autofillHints: const [AutofillHints.email],
+                  textInputAction: TextInputAction.next,
                   decoration: const InputDecoration(
                     labelText: 'Email',
                     border: OutlineInputBorder(),
@@ -160,6 +177,8 @@ class _RegisterPageState extends State<RegisterPage> {
                 const SizedBox(height: 15),
                 TextField(
                   controller: _confirmPasswordController,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _register(),
                   obscureText: !_showPassword,
                   decoration: const InputDecoration(
                     labelText: 'Confirm Password',

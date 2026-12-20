@@ -15,7 +15,7 @@ class MarketplaceSearchControls extends StatelessWidget {
               hintText: 'Search campus finds',
               prefixIcon: const Icon(Icons.search_rounded),
               filled: true,
-              fillColor: KhidmaColors.card,
+              fillColor: context.khidma.card,
               border: OutlineInputBorder(
                 borderRadius: KhidmaLayout.smallRadius,
                 borderSide: BorderSide.none,
@@ -29,15 +29,15 @@ class MarketplaceSearchControls extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Material(
-          color: KhidmaColors.softGreen,
+          color: context.khidma.softGreen,
           borderRadius: KhidmaLayout.smallRadius,
           child: InkWell(
             onTap: () {},
             borderRadius: KhidmaLayout.smallRadius,
-            child: const SizedBox(
+            child: SizedBox(
               height: 56,
               width: 56,
-              child: Icon(Icons.tune_rounded, color: KhidmaColors.primary),
+              child: Icon(Icons.tune_rounded, color: context.khidma.primary),
             ),
           ),
         ),

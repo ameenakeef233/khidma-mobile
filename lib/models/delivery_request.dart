@@ -1,6 +1,9 @@
 class DeliveryRequest {
   const DeliveryRequest({
+    this.riderReputation,
     required this.id,
+    this.driverChangedAt,
+    this.paymentMethod,
     required this.riderId,
     this.driverId,
     required this.pickupName,
@@ -19,9 +22,14 @@ class DeliveryRequest {
     this.itemBudget,
     this.itemCost,
     this.receiptUrl,
+    this.foodItems = const [],
+    this.pickupScope,
   });
 
   final String id;
+  final Map<String, dynamic>? riderReputation;
+  final DateTime? driverChangedAt;
+  final String? paymentMethod;
   final String riderId;
   final String? driverId;
   final String pickupName;
@@ -32,6 +40,12 @@ class DeliveryRequest {
   final double destinationLng;
   final String category;
   final String instructions;
+  final List<String> foodItems;
+  final String? pickupScope;
+  String get runnerSummary => [
+    if (foodItems.isNotEmpty) foodItems.join(', '),
+    if (instructions.isNotEmpty) instructions,
+  ].join(' · ');
   final double distanceKm;
   final double fare;
   final String status;
@@ -43,7 +57,14 @@ class DeliveryRequest {
 
   factory DeliveryRequest.fromMap(Map<String, dynamic> map) {
     return DeliveryRequest(
+      riderReputation: map['rider_reputation'] == null
+          ? null
+          : Map<String, dynamic>.from(map['rider_reputation']),
       id: map['id'] as String,
+      paymentMethod: map['payment_method'] as String?,
+      driverChangedAt: DateTime.tryParse(
+        map['driver_changed_at'] as String? ?? '',
+      ),
       riderId: map['rider_id'] as String,
       driverId: map['driver_id'] as String?,
       pickupName: map['pickup_name'] as String? ?? '',
@@ -54,6 +75,8 @@ class DeliveryRequest {
       destinationLng: (map['destination_lng'] as num?)?.toDouble() ?? 0,
       category: map['category'] as String? ?? 'others',
       instructions: map['instructions'] as String? ?? '',
+      foodItems: List<String>.from(map['food_items'] ?? const []),
+      pickupScope: map['pickup_scope'] as String?,
       distanceKm: (map['distance_km'] as num?)?.toDouble() ?? 0,
       fare: (map['fare'] as num?)?.toDouble() ?? 0,
       status: map['status'] as String? ?? 'finding_driver',

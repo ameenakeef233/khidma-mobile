@@ -11,11 +11,13 @@ class RouteMap extends StatefulWidget {
     this.pickup,
     this.destination,
     this.encodedPolyline,
+    this.padding = EdgeInsets.zero,
   });
 
   final SelectedLocation? pickup;
   final SelectedLocation? destination;
   final String? encodedPolyline;
+  final EdgeInsets padding;
 
   @override
   State<RouteMap> createState() => _RouteMapState();
@@ -109,6 +111,8 @@ class _RouteMapState extends State<RouteMap> {
       child: ClipRRect(
         borderRadius: KhidmaLayout.cardRadius,
         child: GoogleMap(
+          style: context.khidma.mapStyle,
+          padding: widget.padding,
           initialCameraPosition: const CameraPosition(
             target: _campus,
             zoom: 14,
@@ -132,7 +136,7 @@ class _RouteMapState extends State<RouteMap> {
                   Polyline(
                     polylineId: const PolylineId('route'),
                     points: points,
-                    color: KhidmaColors.primary,
+                    color: context.khidma.primary,
                     width: 5,
                   ),
                 },
@@ -143,51 +147,44 @@ class _RouteMapState extends State<RouteMap> {
     );
   }
 
-List<LatLng> _decodePolyline(String encoded) {
-  final points = <LatLng>[];
+  List<LatLng> _decodePolyline(String encoded) {
+    final points = <LatLng>[];
 
-  int index = 0;
-  int lat = 0;
-  int lng = 0;
+    int index = 0;
+    int lat = 0;
+    int lng = 0;
 
-  while (index < encoded.length) {
-    int result = 0;
-    int shift = 0;
-    int byte;
+    while (index < encoded.length) {
+      int result = 0;
+      int shift = 0;
+      int byte;
 
-    do {
-      byte = encoded.codeUnitAt(index++) - 63;
-      result |= (byte & 0x1f) << shift;
-      shift += 5;
-    } while (byte >= 0x20 && index < encoded.length);
+      do {
+        byte = encoded.codeUnitAt(index++) - 63;
+        result |= (byte & 0x1f) << shift;
+        shift += 5;
+      } while (byte >= 0x20 && index < encoded.length);
 
-    final deltaLat =
-        (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
+      final deltaLat = (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
 
-    lat += deltaLat;
+      lat += deltaLat;
 
-    result = 0;
-    shift = 0;
+      result = 0;
+      shift = 0;
 
-    do {
-      byte = encoded.codeUnitAt(index++) - 63;
-      result |= (byte & 0x1f) << shift;
-      shift += 5;
-    } while (byte >= 0x20 && index < encoded.length);
+      do {
+        byte = encoded.codeUnitAt(index++) - 63;
+        result |= (byte & 0x1f) << shift;
+        shift += 5;
+      } while (byte >= 0x20 && index < encoded.length);
 
-    final deltaLng =
-        (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
+      final deltaLng = (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
 
-    lng += deltaLng;
+      lng += deltaLng;
 
-    points.add(
-      LatLng(
-        lat / 1e5,
-        lng / 1e5,
-      ),
-    );
+      points.add(LatLng(lat / 1e5, lng / 1e5));
+    }
+
+    return points;
   }
-
-  return points;
-}
 }

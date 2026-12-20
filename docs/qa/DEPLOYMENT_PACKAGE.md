@@ -1,3 +1,11 @@
+> **Latest status — 12 December 2026:** pickup-only carpool (Radar v3) and distinct Home/Explore behavior supersede the earlier paired-public-destination flow. See [current pickup/Home report](PICKUP_HOME_2026-12-12.md). The forward migration is deployed and existing data/policies were preserved.
+
+> **Latest status — 11 December 2026:** user-approved app polish and Radar/scoped-delivery rollout are documented in [the current report](APP_POLISH_DEPLOYMENT_2026-12-11.md). Production Radar v2 and the UiTM Jasin catalogue are deployed; existing data and policies were preserved. Three hosted native acceptance tests also passed and their temporary QA records were cleaned. Earlier deployment holds and next-action instructions in this file are historical and must not be replayed.
+
+# Current campus package — 2026-12-08
+
+The new in-app-only proposal is in [CONNECTED_CAMPUS_DEPLOYMENT.md](CONNECTED_CAMPUS_DEPLOYMENT.md). It requires fresh explicit approval and a tested current backup. Historical approvals/deployments below do not authorize it. No hosted changes or local commits have been made for this task.
+
 # KHIDMA consolidated backend deployment package
 
 Prepared and reconciled against the linked hosted project on 2026-11-30. The approved package was subsequently executed as recorded below; the predeployment instructions remain for historical traceability. Do not rerun the migrations or Edge deployments.

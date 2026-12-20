@@ -1,3 +1,39 @@
+> **Latest chat update — 19 December 2026:** One chat per person, service context on messages, no Follow requirement for chatting, and mutual Follow for group invitations. See [the person-chat report](PERSON_CHAT_CONTEXTS_2026-12-19.md). Earlier chat rules and deployment holds below are historical.
+
+## Latest refresh follow-up — 2026-12-14
+
+Build 15 installed, version verified and launched on the iPhone. Pull-to-refresh added to the appropriate data pages with empty/error recovery, awaited responses and preserved search/filter state. Evidence: [PULL_TO_REFRESH_2026-12-14.md](PULL_TO_REFRESH_2026-12-14.md). Forms, chat composers and live maps keep their existing gestures. No backend deployment or dependency change.
+
+## Latest UI follow-up — 2026-12-14
+
+Build 14 installed and launched on the iPhone. Centered menu titles, removed redundant persona/intro cards, flattened listing details, consolidated own Profile and added authenticated name/email editing. Verified email synchronization migration deployed after isolated restore checks. Evidence: [UI_SIMPLIFICATION_2026-12-14.md](UI_SIMPLIFICATION_2026-12-14.md). This supersedes the build 13 profile layout; older entries below are historical.
+
+> **Latest navigation — 13 December 2026:** Community replaces Inbox in the fourth tab for both personas. Inbox moves to message actions, and Transport has a new discovery layout. See [the current Community/Transport report](COMMUNITY_TRANSPORT_2026-12-13.md). Earlier tab placements below are historical.
+
+> **Latest navigation — 12 December 2026:** the user replaced the shared Market/Community tabs with Home / Transport / Marketplace and Dashboard / Jobs / Earnings. Destination search, separate Solo/Carpool journeys, Home Radar and marketplace cards are documented in [the current journey report](DESTINATION_JOURNEYS_2026-12-12.md). Earlier navigation instructions below are historical. Do not replay deployed migrations.
+
+> **Latest status — 12 December 2026:** pickup-only carpool (Radar v3) and distinct Home/Explore behavior supersede the earlier paired-public-destination flow. See [current pickup/Home report](PICKUP_HOME_2026-12-12.md). The forward migration is deployed and existing data/policies were preserved.
+
+> **Latest status — 11 December 2026:** user-approved app polish and Radar/scoped-delivery rollout are documented in [the current report](APP_POLISH_DEPLOYMENT_2026-12-11.md). Production Radar v2 and the UiTM Jasin catalogue are deployed; existing data and policies were preserved. Three hosted native acceptance tests also passed and their temporary QA records were cleaned. Earlier deployment holds and next-action instructions in this file are historical and must not be replayed.
+
+## Approved deployment executed — 2026-12-08
+
+Exactly `20261207000000_connected_campus.sql` (approved SHA-256 unchanged) deployed to `hxrhegbxpigijevoxydj`. Fresh private backup `/private/tmp/khidma-campus-backup-20261208022654/public.dump`; successful isolated restore in `khidma_07b_disposable_campus_restore9`, all 27 public counts matched, candidate migration passed against restored actual schema. Initial restore into restore8 stopped on an already-existing empty public schema; no hosted changes occurred until a fresh successful restore. Portable restore preserved policies/grants and used local auth-ID stubs; Auth/Storage are outside the public backup scope. Deployment verified all existing table data digests, public function definitions and RLS policies unchanged. No other migrations, Edge Functions or commits executed.
+
+Next: hosted catalog verification, actual three-simulator campus journeys, security/history audit (never output secrets), analyzer triage and final regression. Do not replay migration. Latest user prohibits commits, pushes, credential rotation, destructive operations and history rewriting without further approval.
+
+# Current checkpoint — 2026-12-08
+
+Connected Campus is awaiting explicit deployment approval. Read `CONNECTED_CAMPUS_DEPLOYMENT.md` and the latest section of `CONNECTED_CAMPUS.md`. Preserve all uncommitted work in both repositories. Latest user prohibits commits, pushes, history rewrites, credential rotation and destructive operations without separate approval. Exactly one campus migration is proposed; no Edge Functions or prior pending carpool migration. Fresh tested backup is a mandatory pre-deployment gate. After approval: hosted verification on original three simulators, complete regression, secret-safe source/config/branches/history audit, fix verified issues, report actual evidence. No external sharing or website work.
+
+## Latest scope revision — Connected Campus, in-app sharing only
+
+Resume from `CONNECTED_CAMPUS.md`. External sharing/website/deep links were explicitly removed from this task; they are not blockers. Preserve implemented UX/Circles/Radar and user-owned `run_iphone.sh`. New campus migration remains undeployed. Revised mobile targeted tests: 13 passing; final SQL, graphical and full regression checks pending. Prepare one exact deployment package and request approval before any hosted changes.
+
+# Active task — Connected Campus (2026-12-07)
+
+This supersedes older stopping points below. Continue the four requested connected campus enhancements; do not restart historical audits. See `CONNECTED_CAMPUS.md` for current implementation and exact next steps. Uncommitted changes are this task's work; preserve user-owned `run_iphone.sh`. No campus hosted migration or deployment is authorized. Baseline mobile `c0356e2`, admin `15aaccc`; Flutter baseline 117 passing. Local database suite now 45 checks plus six-client concurrency passing. Current iOS build is in progress, not yet claimed passed.
+
 # Current continuation checkpoint — 2026-11-29
 
 ## Authentication task — 2026-12-04

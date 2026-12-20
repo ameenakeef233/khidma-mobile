@@ -27,10 +27,8 @@ abstract final class AppOverlay {
     if (o == null) return;
     _loadingDepth = 1;
     _loading = OverlayEntry(
-      builder: (_) => _Backdrop(
-        dismissible: false,
-        child: _LoadingCard(message: message),
-      ),
+      builder: (_) =>
+          _Backdrop(dismissible: false, child: _LoadingCard(message: message)),
     );
     o.insert(_loading!);
   }
@@ -115,11 +113,7 @@ abstract final class AppOverlay {
 }
 
 class _Backdrop extends StatefulWidget {
-  const _Backdrop({
-    required this.child,
-    required this.dismissible,
-    this.onTap,
-  });
+  const _Backdrop({required this.child, required this.dismissible, this.onTap});
 
   final Widget child;
   final bool dismissible;
@@ -180,10 +174,14 @@ class _LoadingCard extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 300),
       padding: const EdgeInsets.fromLTRB(28, 28, 28, 24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.khidma.card,
         borderRadius: BorderRadius.circular(28),
         boxShadow: const [
-          BoxShadow(color: Color(0x33000000), blurRadius: 30, offset: Offset(0, 12)),
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 30,
+            offset: Offset(0, 12),
+          ),
         ],
       ),
       child: Column(
@@ -198,10 +196,10 @@ class _LoadingCard extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 15.5,
-              color: KhidmaColors.ink,
+              color: context.khidma.ink,
               height: 1.3,
             ),
           ),
@@ -246,10 +244,14 @@ class _AlertCard extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 320),
       padding: const EdgeInsets.fromLTRB(24, 26, 24, 20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.khidma.card,
         borderRadius: BorderRadius.circular(28),
         boxShadow: const [
-          BoxShadow(color: Color(0x33000000), blurRadius: 30, offset: Offset(0, 12)),
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 30,
+            offset: Offset(0, 12),
+          ),
         ],
       ),
       child: Column(
@@ -268,10 +270,10 @@ class _AlertCard extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w900,
               fontSize: 18,
-              color: KhidmaColors.ink,
+              color: context.khidma.ink,
             ),
           ),
           if (message != null && message!.isNotEmpty) ...[
@@ -282,7 +284,7 @@ class _AlertCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14,
                 height: 1.4,
-                color: KhidmaColors.mutedInk,
+                color: context.khidma.mutedInk,
               ),
             ),
           ],
@@ -301,7 +303,7 @@ class _AlertCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             'Tap outside or press OK to close',
-            style: TextStyle(fontSize: 11, color: KhidmaColors.mutedInk),
+            style: TextStyle(fontSize: 11, color: context.khidma.mutedInk),
           ),
         ],
       ),

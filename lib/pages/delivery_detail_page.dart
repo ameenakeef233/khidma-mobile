@@ -1,6 +1,14 @@
+import 'payment_review_page.dart';
+import '../widgets/transaction_review.dart';
+import '../widgets/rated_profile_name.dart';
+import '../widgets/job_handoff_widgets.dart';
+import '../services/app_mode_service.dart';
+import '../widgets/app_mode_host.dart';
+import 'campus_private_share_page.dart';
+import '../services/campus_service.dart';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../models/delivery_request.dart';
 import '../services/delivery_service.dart';
@@ -57,13 +65,17 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
     if (_isMarkingPaid || _isPaying) return;
     setState(() => _isPaying = true);
     try {
-      await AppOverlay.run('Preparing payment...', () async {
-        final url = await _paymentService.createDeliveryPaymentUrl(request.id);
-        final uri = Uri.parse(url);
-        if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-          throw const PaymentException('Unable to open the payment link.');
-        }
-      });
+      final opened = await reviewPayment(
+        context,
+        loadQuote: () => _paymentService.getDeliveryQuote(request.id),
+        onConfirm: (quote) async => openPaymentUrl(
+          await _paymentService.createDeliveryPaymentUrl(
+            request.id,
+            reviewedTotal: quote.total,
+          ),
+        ),
+      );
+      if (!opened) return;
     } on PaymentException catch (error) {
       if (mounted) await AppOverlay.error('Payment failed', error.message);
     } finally {
@@ -87,7 +99,13 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Delivery Details')),
+      appBar: AppBar(
+        title: const Text('Delivery details'),
+        actions: [
+          if (CampusService.enabled)
+            CampusPrivateShareButton(kind: 'delivery', id: widget.requestId),
+        ],
+      ),
       body: StreamBuilder<DeliveryRequest?>(
         stream: _requestStream,
         builder: (context, snapshot) {
@@ -112,6 +130,9 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
           }
 
           final isDriver = _myId != null && request.driverId == _myId;
+          if (isDriver && AppModeService.currentMode != AppMode.driver) {
+            return const ModeRestrictedPage(requiredMode: AppMode.driver);
+          }
           final otherPartyId = isDriver ? request.riderId : request.driverId;
 
           return SingleChildScrollView(
@@ -119,6 +140,18 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (request.status == 'completed' && CampusService.enabled)
+                  TransactionReviewCard(kind: 'delivery', sourceId: request.id),
+                if (request.driverChangedAt != null && !isDriver)
+                  const DriverChangedNotice(),
+                if (isDriver &&
+                    request.status == 'accepted' &&
+                    (request.paymentStatus == 'unpaid' ||
+                        request.paymentMethod == 'toyyibpay') &&
+                    request.itemCost == null) ...[
+                  JobHandoffButton(kind: 'delivery', jobId: request.id),
+                  const SizedBox(height: 12),
+                ],
                 if (otherPartyId != null)
                   FutureBuilder<ProfileInfo?>(
                     future: _profileService.getProfile(otherPartyId),
@@ -137,14 +170,21 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      profileSnapshot.data?.name ??
-                                          'Loading...',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 18,
+                                    if (CampusService.enabled)
+                                      RatedProfileName(
+                                        userId: otherPartyId,
+                                        role: isDriver ? 'customer' : 'runner',
+                                        name: profileSnapshot.data?.name,
+                                      )
+                                    else
+                                      Text(
+                                        profileSnapshot.data?.name ??
+                                            'Loading...',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 18,
+                                        ),
                                       ),
-                                    ),
                                     Text(isDriver ? 'Customer' : 'Runner'),
                                   ],
                                 ),
@@ -172,7 +212,16 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                   label: 'Destination',
                   value: request.destinationName,
                 ),
-                _DetailRow(label: 'Instructions', value: request.instructions),
+                if (request.foodItems.isNotEmpty)
+                  _DetailRow(
+                    label: 'Food items',
+                    value: request.foodItems.join('\n'),
+                  ),
+                if (request.instructions.isNotEmpty)
+                  _DetailRow(
+                    label: 'Instructions',
+                    value: request.instructions,
+                  ),
                 _DetailRow(
                   label: 'Distance',
                   value: '${request.distanceKm.toStringAsFixed(1)} km',
@@ -247,6 +296,7 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                               builder: (_) => DeliveryChatPage(
                                 requestId: request.id,
                                 otherPartyName: profile?.name ?? 'User',
+                                otherPartyId: otherPartyId,
                               ),
                             ),
                           );

@@ -1,8 +1,17 @@
+import 'payment_review_page.dart';
+import '../widgets/transaction_review.dart';
+import '../widgets/job_handoff_widgets.dart';
+import '../services/app_mode_service.dart';
+import '../widgets/app_mode_host.dart';
+import 'campus_private_share_page.dart';
+import '../models/shared_resource.dart';
+import '../services/campus_service.dart';
+import '../widgets/campus_sharing.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../models/carpool_booking.dart';
 import '../models/carpool_ride.dart';
@@ -48,18 +57,30 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
   String? get _myId => Supabase.instance.client.auth.currentUser?.id;
 
   void _scheduleJoinCutoff(CarpoolRide ride) {
-    if (ride.status != 'open' || ride.seatsRemaining < 1) {
+    if (!ride.isPreStart) {
       _joinCutoffTimer?.cancel();
       _scheduledJoinCutoff = null;
       return;
     }
-    final cutoff = ride.departureAt.subtract(const Duration(minutes: 5));
+    final now = DateTime.now();
+    final cutoffs = [
+      ride.departureAt.subtract(const Duration(hours: 1)),
+      if (ride.status == 'open' && ride.seatsRemaining > 0)
+        ride.departureAt.subtract(const Duration(minutes: 5)),
+    ].where((time) => time.isAfter(now)).toList()..sort();
+    if (cutoffs.isEmpty) {
+      _joinCutoffTimer?.cancel();
+      _scheduledJoinCutoff = null;
+      return;
+    }
+    final cutoff = cutoffs.first;
     if (_scheduledJoinCutoff == cutoff) return;
     _joinCutoffTimer?.cancel();
     _scheduledJoinCutoff = cutoff;
     final delay = cutoff.difference(DateTime.now());
     if (delay.isNegative || delay == Duration.zero) return;
     _joinCutoffTimer = Timer(delay, () {
+      _scheduledJoinCutoff = null;
       if (mounted) setState(() {});
     });
   }
@@ -120,7 +141,10 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
       if (mounted) await AppOverlay.error('Unable to join ride', error.message);
     } catch (error) {
       if (mounted)
-        await AppOverlay.error('Something went wrong', error.toString());
+        await AppOverlay.error(
+          'Something went wrong',
+          'Check your connection and try again.',
+        );
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -150,7 +174,10 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
         await AppOverlay.error('Unable to leave ride', error.message);
     } catch (error) {
       if (mounted)
-        await AppOverlay.error('Something went wrong', error.toString());
+        await AppOverlay.error(
+          'Something went wrong',
+          'Check your connection and try again.',
+        );
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -169,7 +196,10 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
         await AppOverlay.error('Unable to update payment', error.message);
     } catch (error) {
       if (mounted)
-        await AppOverlay.error('Something went wrong', error.toString());
+        await AppOverlay.error(
+          'Something went wrong',
+          'Check your connection and try again.',
+        );
     }
   }
 
@@ -177,13 +207,17 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
     if (_isBusy || ride.status == 'cancelled') return;
     setState(() => _isBusy = true);
     try {
-      await AppOverlay.run('Preparing payment...', () async {
-        final url = await _paymentService.createCarpoolPaymentUrl(booking.id);
-        final uri = Uri.parse(url);
-        if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-          throw const PaymentException('Unable to open the payment link.');
-        }
-      });
+      final opened = await reviewPayment(
+        context,
+        loadQuote: () => _paymentService.getCarpoolQuote(booking.id),
+        onConfirm: (quote) async => openPaymentUrl(
+          await _paymentService.createCarpoolPaymentUrl(
+            booking.id,
+            reviewedTotal: quote.total,
+          ),
+        ),
+      );
+      if (!opened) return;
       if (mounted)
         await AppOverlay.info(
           'Payment page opened',
@@ -194,7 +228,10 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
         await AppOverlay.error('Unable to open payment', error.message);
     } catch (error) {
       if (mounted)
-        await AppOverlay.error('Something went wrong', error.toString());
+        await AppOverlay.error(
+          'Something went wrong',
+          'Check your connection and try again.',
+        );
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -203,8 +240,25 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: KhidmaColors.background,
-      appBar: AppBar(title: const Text('Ride details')),
+      backgroundColor: context.khidma.background,
+      appBar: AppBar(
+        title: const Text('Ride details'),
+        actions: [
+          if (CampusService.enabled)
+            IconButton(
+              tooltip: 'Share in Khidma',
+              icon: const Icon(Icons.send_outlined),
+              onPressed: () => showCampusShare(
+                context,
+                SharedResource('carpool', widget.rideId),
+              ),
+            ),
+          if (CampusService.enabled)
+            CampusPublishButton(
+              resource: SharedResource('carpool', widget.rideId),
+            ),
+        ],
+      ),
       body: StreamBuilder<CarpoolRide?>(
         stream: _rideStream,
         builder: (context, rideSnapshot) {
@@ -233,16 +287,28 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
           }
           _scheduleJoinCutoff(ride);
           final isDriverOfRide = ride.driverId == _myId;
+          if (isDriverOfRide !=
+              (AppModeService.currentMode == AppMode.driver)) {
+            return ModeRestrictedPage(
+              requiredMode: isDriverOfRide ? AppMode.driver : AppMode.normal,
+            );
+          }
           final joined = ride.totalSeats - ride.seatsRemaining;
 
           final content = ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
             children: [
+              if (ride.driverChangedAt != null && !isDriverOfRide)
+                const DriverChangedNotice(),
+              if (isDriverOfRide && ride.isPreStart) ...[
+                JobHandoffButton(kind: 'carpool', jobId: ride.id),
+                const SizedBox(height: 12),
+              ],
               // Kad utama: driver + route
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: KhidmaColors.card,
+                  color: context.khidma.card,
                   borderRadius: KhidmaLayout.cardRadius,
                   boxShadow: KhidmaLayout.cardShadow,
                 ),
@@ -302,7 +368,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: KhidmaColors.card,
+                  color: context.khidma.card,
                   borderRadius: KhidmaLayout.smallRadius,
                 ),
                 child: Column(
@@ -312,14 +378,14 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                         Icon(
                           Icons.event_seat_outlined,
                           size: 18,
-                          color: KhidmaColors.primary,
+                          color: context.khidma.primary,
                         ),
                         const SizedBox(width: 8),
                         Text(
                           '$joined/${ride.totalSeats} seats filled',
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
-                            color: KhidmaColors.primary,
+                            color: context.khidma.primary,
                           ),
                         ),
                         const Spacer(),
@@ -331,7 +397,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                             fontWeight: FontWeight.w700,
                             color: ride.seatsRemaining == 0
                                 ? Colors.red
-                                : KhidmaColors.mutedInk,
+                                : context.khidma.mutedInk,
                           ),
                         ),
                       ],
@@ -424,7 +490,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                                       if (context.mounted) {
                                         await AppOverlay.error(
                                           'Unable to cancel ride',
-                                          error.toString(),
+                                          'Check your connection and try again.',
                                         );
                                       }
                                     }
@@ -472,6 +538,7 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                 ],
                 _DriverRequestsSection(
                   rideId: ride.id,
+                  completed: ride.status == 'completed',
                   carpoolService: _carpoolService,
                   profileService: _profileService,
                   onMarkPaid: _markPaid,
@@ -513,13 +580,13 @@ class _InfoTile extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: KhidmaColors.card,
+        color: context.khidma.card,
         borderRadius: KhidmaLayout.smallRadius,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: KhidmaColors.primary),
+          Icon(icon, size: 20, color: context.khidma.primary),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -527,15 +594,18 @@ class _InfoTile extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: TextStyle(fontSize: 12, color: KhidmaColors.mutedInk),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: context.khidma.mutedInk,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
-                    color: KhidmaColors.ink,
+                    color: context.khidma.ink,
                   ),
                 ),
               ],
@@ -550,12 +620,14 @@ class _InfoTile extends StatelessWidget {
 class _DriverRequestsSection extends StatelessWidget {
   const _DriverRequestsSection({
     required this.rideId,
+    required this.completed,
     required this.carpoolService,
     required this.profileService,
     required this.onMarkPaid,
   });
 
   final String rideId;
+  final bool completed;
   final CarpoolService carpoolService;
   final ProfileService profileService;
   final ValueChanged<String> onMarkPaid;
@@ -582,7 +654,7 @@ class _DriverRequestsSection extends StatelessWidget {
         if (bookings.isEmpty) {
           return Text(
             'No passengers have joined yet.',
-            style: TextStyle(color: KhidmaColors.mutedInk),
+            style: TextStyle(color: context.khidma.mutedInk),
           );
         }
         return Column(
@@ -590,8 +662,9 @@ class _DriverRequestsSection extends StatelessWidget {
           children: [
             Text(
               'Passengers',
-              style: Theme.of(context).textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 10),
             ...bookings.map(
@@ -603,7 +676,7 @@ class _DriverRequestsSection extends StatelessWidget {
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: KhidmaColors.card,
+                      color: context.khidma.card,
                       borderRadius: KhidmaLayout.smallRadius,
                       boxShadow: KhidmaLayout.cardShadow,
                     ),
@@ -629,6 +702,7 @@ class _DriverRequestsSection extends StatelessWidget {
                                     builder: (_) => CarpoolChatPage(
                                       bookingId: booking.id,
                                       otherPartyName: riderName,
+                                      otherPartyId: booking.riderId,
                                     ),
                                   ),
                                 );
@@ -640,10 +714,20 @@ class _DriverRequestsSection extends StatelessWidget {
                           'Status: ${booking.status} · ${booking.paymentStatus}',
                           style: TextStyle(
                             fontSize: 12,
-                            color: KhidmaColors.mutedInk,
+                            color: context.khidma.mutedInk,
                           ),
                         ),
+                        if (CampusService.enabled && completed)
+                          TransactionReviewCard(
+                            kind: 'carpool',
+                            sourceId: booking.id,
+                          ),
                         const SizedBox(height: 8),
+                        if (CampusService.enabled)
+                          PublicReputation(
+                            userId: booking.riderId,
+                            role: 'passenger',
+                          ),
                         if (booking.paymentStatus != 'paid')
                           SizedBox(
                             width: double.infinity,
@@ -754,7 +838,7 @@ class _RiderRequestSection extends StatelessWidget {
                     ? null
                     : onRequestSeats,
                 style: FilledButton.styleFrom(
-                  backgroundColor: KhidmaColors.primary,
+                  backgroundColor: context.khidma.actionSurface,
                   minimumSize: const Size.fromHeight(54),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -773,6 +857,13 @@ class _RiderRequestSection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (CampusService.enabled)
+              Align(
+                alignment: Alignment.centerRight,
+                child: CampusPrivateShareButton(kind: 'carpool', id: my.id),
+              ),
+            if (CampusService.enabled && ride.status == 'completed')
+              TransactionReviewCard(kind: 'carpool', sourceId: my.id),
             if (my.status == 'pending')
               _banner(
                 Icons.hourglass_top_rounded,
@@ -835,6 +926,7 @@ class _RiderRequestSection extends StatelessWidget {
                         builder: (_) => CarpoolChatPage(
                           bookingId: my.id,
                           otherPartyName: driver?.name ?? 'Driver',
+                          otherPartyId: ride.driverId,
                         ),
                       ),
                     );
@@ -848,7 +940,7 @@ class _RiderRequestSection extends StatelessWidget {
                   label: const Text('Pay now'),
                   onPressed: isBusy ? null : () => onPayNow(my),
                   style: FilledButton.styleFrom(
-                    backgroundColor: KhidmaColors.primary,
+                    backgroundColor: context.khidma.actionSurface,
                     minimumSize: const Size.fromHeight(52),
                   ),
                 ),
@@ -880,12 +972,12 @@ class _RiderRequestSection extends StatelessWidget {
                   ),
                   onPressed: isBusy ? null : () => onLeaveRide(my),
                 )
-              else if (!ride.isFinished && !ride.isPreStart)
+              else if (!ride.isFinished && my.paymentStatus != 'paid')
                 _banner(
                   Icons.lock_clock_outlined,
                   Colors.orange,
                   'Cancellation closed',
-                  'Leaving is unavailable after the trip starts or ends.',
+                  'Cancellation closes one hour before departure and remains closed once the trip starts.',
                 ),
             ],
           ],

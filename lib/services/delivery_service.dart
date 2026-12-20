@@ -1,14 +1,32 @@
+import 'app_mode_service.dart';
+import 'social_service.dart';
+import 'campus_service.dart';
+
 import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/delivery_request.dart';
+import '../models/campus_pickup_area.dart';
 
 class DeliveryService {
-  DeliveryService({SupabaseClient? client})
-    : _client = client ?? Supabase.instance.client;
+  DeliveryService({SupabaseClient? client, CampusService? updates})
+    : _client = client ?? Supabase.instance.client,
+      _updates =
+          updates ?? CampusService(client: client ?? Supabase.instance.client);
 
   final SupabaseClient _client;
+  final CampusService _updates;
+  String? get currentUserId => _client.auth.currentUser?.id;
+
+  Future<CampusPickupArea?> pickupArea() async {
+    final row = await _client
+        .from('campus_delivery_area')
+        .select()
+        .eq('id', true)
+        .maybeSingle();
+    return row == null ? null : CampusPickupArea.fromMap(row);
+  }
 
   Future<String> createRequest({
     required String pickupName,
@@ -22,7 +40,13 @@ class DeliveryService {
     required double distanceKm,
     required double fare,
     double? itemBudget,
+    String? pickupScope,
+    String? pickupPlaceId,
+    List<String> foodItems = const [],
   }) async {
+    if (AppModeService.modeFor(_client) == AppMode.driver) {
+      throw const DeliveryException(AppModeService.normalMessage);
+    }
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
       throw const DeliveryException('Please log in again.');
@@ -43,6 +67,9 @@ class DeliveryService {
             'distance_km': distanceKm,
             'fare': fare,
             'item_budget': itemBudget,
+            'pickup_scope': ?pickupScope,
+            'pickup_place_id': ?pickupPlaceId,
+            if (foodItems.isNotEmpty) 'food_items': foodItems,
           })
           .select('id')
           .single();
@@ -53,45 +80,77 @@ class DeliveryService {
   }
 
   Stream<DeliveryRequest?> watchRequest(String requestId) {
-    return _client
-        .from('delivery_requests')
-        .stream(primaryKey: ['id'])
-        .eq('id', requestId)
-        .map(
-          (rows) => rows.isEmpty ? null : DeliveryRequest.fromMap(rows.first),
-        );
+    // Reuse authenticated, serialized reads with realtime invalidation and the
+    // existing polling fallback when a realtime transport is unavailable.
+    return _updates.watch(() async {
+      final row = await _client
+          .from('delivery_requests')
+          .select()
+          .eq('id', requestId)
+          .maybeSingle();
+      return row == null ? null : DeliveryRequest.fromMap(row);
+    });
   }
 
   Stream<List<DeliveryRequest>> watchAvailableRequests() {
-    return _client
-        .from('delivery_requests')
-        .stream(primaryKey: ['id'])
-        .eq('status', 'finding_driver')
-        .order('created_at')
-        .map((rows) => rows.map(DeliveryRequest.fromMap).toList());
+    final userId = currentUserId;
+    return _updates.watch(() async {
+      final rows = await _client
+          .from('delivery_requests')
+          .select()
+          .eq('status', 'finding_driver')
+          .isFilter('driver_id', null)
+          .neq('rider_id', userId ?? '')
+          .order('created_at');
+      final ranks = CampusService.enabled
+          ? await SocialService(
+              client: _client,
+            ).ranks(rows.map((r) => r['rider_id'] as String), role: 'customer')
+          : <String, dynamic>{};
+      final requests = rows
+          .map(
+            (r) => DeliveryRequest.fromMap({
+              ...r,
+              'rider_reputation': ranks[r['rider_id']],
+            }),
+          )
+          .toList();
+      if (CampusService.enabled)
+        requests.sort(
+          (a, b) => compareReputation(a.riderReputation, b.riderReputation),
+        );
+      return requests;
+    });
   }
 
   Stream<List<DeliveryRequest>> watchMyRequestsAsRider() {
-    final userId = _client.auth.currentUser?.id;
-    return _client
-        .from('delivery_requests')
-        .stream(primaryKey: ['id'])
-        .eq('rider_id', userId ?? '')
-        .order('created_at', ascending: false)
-        .map((rows) => rows.map(DeliveryRequest.fromMap).toList());
+    final userId = currentUserId;
+    return _updates.watch(() async {
+      final rows = await _client
+          .from('delivery_requests')
+          .select()
+          .eq('rider_id', userId ?? '')
+          .order('created_at', ascending: false);
+      return rows.map(DeliveryRequest.fromMap).toList();
+    });
   }
 
   Stream<List<DeliveryRequest>> watchMyAcceptedRequests() {
     final userId = _client.auth.currentUser?.id;
-    return _client
-        .from('delivery_requests')
-        .stream(primaryKey: ['id'])
-        .eq('driver_id', userId ?? '')
-        .order('created_at', ascending: false)
-        .map((rows) => rows.map(DeliveryRequest.fromMap).toList());
+    return _updates.watch(() async {
+      final rows = await _client
+          .from('delivery_requests')
+          .select()
+          .eq('driver_id', userId ?? '')
+          .order('created_at', ascending: false);
+      return rows.map(DeliveryRequest.fromMap).toList();
+    });
   }
 
   Future<void> acceptRequest(String requestId) async {
+    if (AppModeService.modeFor(_client) == AppMode.normal) {
+      throw const DeliveryException(AppModeService.driverMessage);
+    }
     final driverId = _client.auth.currentUser?.id;
     if (driverId == null) {
       throw const DeliveryException('Please log in again.');
@@ -141,7 +200,7 @@ class DeliveryService {
     try {
       final changed = await _client
           .from('delivery_requests')
-          .update({'payment_status': 'paid'})
+          .update({'payment_status': 'paid', 'payment_method': 'cash'})
           .eq('id', requestId)
           .eq('driver_id', uid)
           .eq('payment_status', 'unpaid')
@@ -166,6 +225,9 @@ class DeliveryService {
       category == 'food' || category == 'essentials';
 
   Future<String> uploadReceipt(File file) async {
+    if (AppModeService.modeFor(_client) == AppMode.normal) {
+      throw const DeliveryException(AppModeService.driverMessage);
+    }
     final uid = _client.auth.currentUser?.id;
     if (uid == null) throw const DeliveryException('Please log in again.');
     try {
@@ -188,6 +250,10 @@ class DeliveryService {
   }) async {
     final uid = _client.auth.currentUser?.id;
     if (uid == null) throw const DeliveryException('Please sign in again.');
+    if (asColumn == 'driver_id' &&
+        AppModeService.modeFor(_client) != AppMode.driver) {
+      throw const DeliveryException(AppModeService.driverMessage);
+    }
     try {
       var q = _client
           .from('delivery_requests')
@@ -208,6 +274,9 @@ class DeliveryService {
     required double itemCost,
     required String receiptUrl,
   }) async {
+    if (AppModeService.modeFor(_client) == AppMode.normal) {
+      throw const DeliveryException(AppModeService.driverMessage);
+    }
     final uid = _client.auth.currentUser?.id;
     if (uid == null) throw const DeliveryException('Please sign in again.');
     if (!itemCost.isFinite || itemCost < 0 || receiptUrl.trim().isEmpty) {

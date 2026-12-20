@@ -143,7 +143,7 @@ void main() {
           'unpaid',
           r.departureAt.subtract(const Duration(hours: 1)),
         ),
-        ['open', 'full'].contains(status),
+        false,
       );
     }
     expect(ride('in_progress').journeyStatus('accepted'), 'in_progress');
@@ -184,7 +184,7 @@ void main() {
         'unpaid',
         departure.add(const Duration(minutes: 1)),
       ),
-      true,
+      false,
     );
     expect(r.canLeave('accepted', 'paid', departure), false);
     expect(
@@ -240,7 +240,7 @@ void main() {
           'user': {
             'id': 'driver',
             'app_metadata': {},
-            'user_metadata': {},
+            'user_metadata': {'khidma_mode': 'driver'},
             'aud': 'authenticated',
             'created_at': '2026-01-01T00:00:00Z',
           },
@@ -275,6 +275,7 @@ void main() {
       expect(find.text('Complete Trip'), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
       await service.changes.close();
+      await tester.runAsync(() => Supabase.instance.client.auth.signOut(scope: SignOutScope.local));
     },
   );
   testWidgets(

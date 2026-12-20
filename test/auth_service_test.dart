@@ -148,6 +148,9 @@ void main() {
 
   test('successful account deletion clears the local auth session', () async {
     final client = await clientFor((request) async {
+      if (request.url.path == '/rest/v1/campus_circles') {
+        return http.Response('[]', 200, request: request, headers: {'content-type': 'application/json'});
+      }
       expect(
         request.url.path,
         anyOf('/functions/v1/delete-account', '/auth/v1/logout'),

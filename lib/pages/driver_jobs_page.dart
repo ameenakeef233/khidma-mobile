@@ -1,556 +1,980 @@
+import '../widgets/page_refresh.dart';
+import '../widgets/notifications_button.dart';
+
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
+import '../widgets/transaction_review.dart';
+import '../models/shared_resource.dart';
+import 'campus_resource_page.dart';
 
 import '../models/carpool_ride.dart';
 import '../models/delivery_request.dart';
 import '../models/transport_booking.dart';
+import '../services/app_mode_service.dart';
 import '../services/booking_service.dart';
 import '../services/carpool_service.dart';
 import '../services/delivery_service.dart';
+import '../services/driver_status_service.dart';
+import '../widgets/app_mode_host.dart';
 import '../widgets/app_overlay.dart';
+import '../widgets/driver_work_panel.dart';
+import '../widgets/driver_location_broadcaster.dart';
 import '../widgets/khidma_design.dart';
+import '../widgets/attention_badge.dart';
+import '../widgets/driver_active_job_card.dart';
+import '../widgets/driver_delivery_carpool_cards.dart';
+import '../services/pending_payment_service.dart';
+import '../widgets/service_state.dart';
 import 'booking_detail_page.dart';
 import 'carpool_slot_passengers_page.dart';
 import 'delivery_detail_page.dart';
-import 'my_activity_page.dart' show MarketplaceOrdersList;
+import 'earnings_detail_page.dart';
+import 'job_handoffs_page.dart';
+import 'post_carpool_ride_page.dart';
+
+enum DriverJobStage { available, active, history }
+
+bool driverJobMatchesStage(String status, DriverJobStage stage) =>
+    switch (stage) {
+      DriverJobStage.available => status == 'finding_driver',
+      DriverJobStage.active => const {
+        'accepted',
+        'in_progress',
+        'purchased',
+        'awaiting_approval',
+      }.contains(status),
+      DriverJobStage.history => const {
+        'completed',
+        'cancelled',
+        'rejected',
+        'expired',
+      }.contains(status),
+    };
+
+bool driverCarpoolMatchesStage(
+  CarpoolRide ride,
+  DriverJobStage stage,
+  DateTime now,
+) => switch (stage) {
+  DriverJobStage.available => false,
+  DriverJobStage.active => ride.isManageable(now),
+  DriverJobStage.history =>
+    ride.isFinished || (ride.isPreStart && !ride.departureAt.isAfter(now)),
+};
 
 String _fmtDate(DateTime dt) {
   const months = [
-    'Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun',
-    'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
   final l = dt.toLocal();
   final h = l.hour % 12 == 0 ? 12 : l.hour % 12;
-  final p = l.hour >= 12 ? 'PM' : 'AM';
-  final m = l.minute.toString().padLeft(2, '0');
-  return '${l.day} ${months[l.month - 1]} · $h:$m $p';
+  return '${l.day} ${months[l.month - 1]} · $h:${l.minute.toString().padLeft(2, '0')} ${l.hour >= 12 ? 'PM' : 'AM'}';
 }
 
-Color _statusColor(String status) {
-  switch (status) {
-    case 'open':
-    case 'accepted':
-    case 'in_progress':
-    case 'completed':
-    case 'paid':
-      return Colors.green;
-    case 'full':
-      return const Color(0xFF2F6BFF);
-    case 'cancelled':
-    case 'rejected':
-    case 'expired':
-      return Colors.red;
-    default:
-      return Colors.orange;
-  }
-}
+Color _statusColor(String status) => switch (status) {
+  'cancelled' || 'rejected' || 'expired' => Colors.red.shade700,
+  'completed' || 'paid' => KhidmaColors.primary,
+  _ => KhidmaColors.accent,
+};
 
 class DriverJobsPage extends StatefulWidget {
-  const DriverJobsPage({super.key});
+  const DriverJobsPage({
+    super.key,
+    this.asWorkHome = false,
+    this.onOpenProfile,
+    this.modeService,
+    this.bookingService,
+    this.carpoolService,
+    this.deliveryService,
+    this.driverStatusService,
+    this.trackLocation = true,
+  });
+  final bool asWorkHome;
+  final bool trackLocation;
+  final VoidCallback? onOpenProfile;
+  final AppModeService? modeService;
+  final BookingService? bookingService;
+  final CarpoolService? carpoolService;
+  final DeliveryService? deliveryService;
+  final DriverStatusService? driverStatusService;
 
   @override
   State<DriverJobsPage> createState() => _DriverJobsPageState();
 }
 
 class _DriverJobsPageState extends State<DriverJobsPage> {
-  final _bookingService = BookingService();
-  final _carpoolService = CarpoolService();
-  final _deliveryService = DeliveryService();
+  late final _bookingService = widget.bookingService ?? BookingService();
+  late final _carpoolService = widget.carpoolService ?? CarpoolService();
+  late final _deliveryService = widget.deliveryService ?? DeliveryService();
+  late final _locationSolo = _bookingService.watchMyAcceptedJobs();
+  late final _locationDelivery = _deliveryService.watchMyAcceptedRequests();
+  late final _locationCarpool = _carpoolService.watchMyRidesAsDriver();
+  final _scrollController = ScrollController();
+  int _serviceIndex = -1;
+  DriverJobStage _stage = DriverJobStage.available;
   final Set<String> _busyIds = {};
 
-  Future<void> _acceptTransport(String bookingId) async {
-    setState(() => _busyIds.add(bookingId));
+  Future<void> _accept(String id, Future<void> Function() action) async {
+    if (_busyIds.contains(id)) return;
+    setState(() => _busyIds.add(id));
     try {
-      await _bookingService.acceptBooking(bookingId);
+      await action();
       if (mounted) {
-        await AppOverlay.success(
-          'Booking accepted',
-          'The transport job is now in your jobs.',
+        setState(() => _stage = DriverJobStage.active);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _scrollController.hasClients) {
+            _scrollController.animateTo(
+              0,
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOut,
+            );
+          }
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Job accepted. Find it in Active.')),
         );
       }
-    } on BookingException catch (error) {
-      if (mounted) await AppOverlay.error('Unable to accept booking', error.message);
-    } catch (error) {
-      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
-    } finally {
-      if (mounted) setState(() => _busyIds.remove(bookingId));
-    }
-  }
-
-  Future<void> _acceptDelivery(String requestId) async {
-    if (_busyIds.contains(requestId)) return;
-    setState(() => _busyIds.add(requestId));
-    try {
-      await AppOverlay.run('Accepting delivery...', () => _deliveryService.acceptRequest(requestId));
+    } on BookingException catch (e) {
+      if (mounted) AppOverlay.error('Unable to accept job', e.message);
+    } on DeliveryException catch (e) {
+      if (mounted) AppOverlay.error('Unable to accept job', e.message);
+    } catch (_) {
       if (mounted) {
-        await AppOverlay.success(
-          'Delivery accepted',
-          'The delivery job is now in your jobs.',
+        AppOverlay.error(
+          'Unable to accept job',
+          'Check your connection and try again.',
         );
       }
-    } on DeliveryException catch (error) {
-      if (mounted) await AppOverlay.error('Unable to accept delivery', error.message);
-    } catch (error) {
-      if (mounted) await AppOverlay.error('Something went wrong', error.toString());
     } finally {
-      if (mounted) setState(() => _busyIds.remove(requestId));
+      if (mounted) setState(() => _busyIds.remove(id));
     }
   }
 
   @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _open(Widget page) =>
+      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
+
+  @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 4,
+    final driver =
+        widget.modeService?.isDriverMode ??
+        (AppModeService.currentMode == AppMode.driver);
+    if (!driver) return const ModeRestrictedPage(requiredMode: AppMode.driver);
+    return _WorkLocationHost(
+      enabled: widget.trackLocation,
+      userId: _bookingService.currentUserId,
+      solo: _locationSolo,
+      delivery: _locationDelivery,
+      carpool: _locationCarpool,
+      service: widget.driverStatusService,
       child: Scaffold(
-        backgroundColor: KhidmaColors.background,
+        backgroundColor: context.khidma.background,
         appBar: AppBar(
-          title: const Text('Driver Hub'),
-          bottom: const TabBar(
-            labelPadding: EdgeInsets.zero,
-            labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
-            unselectedLabelStyle: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+          automaticallyImplyLeading: !widget.asWorkHome,
+          centerTitle: true,
+          title: Text(widget.asWorkHome ? 'Jobs' : 'Driver Hub'),
+          actions: [
+            const NotificationsButton(isDriver: true),
+            IconButton(
+              tooltip: 'Job handovers',
+              icon: const Icon(Icons.swap_horiz_rounded),
+              onPressed: () => _open(const JobHandoffsPage()),
             ),
-            tabs: [
-              Tab(text: 'Solo'),
-              Tab(text: 'Carpool'),
-              Tab(text: 'Delivery'),
-              Tab(text: 'Marketplace'),
+          ],
+        ),
+        body: PageRefresh(
+          child: ListView(
+            key: const ValueKey('work-scroll'),
+            controller: _scrollController,
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+            children: [
+              DriverAvailabilityCard(
+                service: widget.driverStatusService,
+                modeService: widget.modeService,
+                compact: true,
+              ),
+              const SizedBox(height: 20),
+              _JobStages(
+                value: _stage,
+                onChanged: (value) => setState(() => _stage = value),
+              ),
+              const SizedBox(height: 14),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final (index, name) in [
+                      'All',
+                      'Solo',
+                      'Carpool',
+                      'Delivery',
+                    ].indexed)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(name),
+                          selected: _serviceIndex == index - 1,
+                          showCheckmark: false,
+                          selectedColor: context.khidma.softGreen,
+                          backgroundColor: context.khidma.card,
+                          side: BorderSide.none,
+                          shape: const StadiumBorder(),
+                          labelStyle: TextStyle(
+                            fontSize: 12,
+                            color: _serviceIndex == index - 1
+                                ? context.khidma.primary
+                                : context.khidma.mutedInk,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          onSelected: (_) =>
+                              setState(() => _serviceIndex = index - 1),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (!widget.asWorkHome)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed:
+                        widget.onOpenProfile ??
+                        () => _open(const EarningsDetailPage()),
+                    icon: const Icon(
+                      Icons.account_balance_wallet_outlined,
+                      size: 16,
+                    ),
+                    label: const Text('Earnings'),
+                  ),
+                ),
+              const SizedBox(height: 24),
+              switch (_serviceIndex) {
+                -1 => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const _JobsHeading('Solo rides'),
+                    const SizedBox(height: 12),
+                    _SoloJobsTab(
+                      key: ValueKey('all-solo-$_stage'),
+                      stage: _stage,
+                      bookingService: _bookingService,
+                      busyIds: _busyIds,
+                      onAccept: (id) =>
+                          _accept(id, () => _bookingService.acceptBooking(id)),
+                    ),
+                    const SizedBox(height: 24),
+                    const _JobsHeading('Deliveries'),
+                    if (_stage == DriverJobStage.available)
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Text(
+                          'Food, parcels & Marketplace deliveries.',
+                          style: TextStyle(
+                            color: context.khidma.mutedInk,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 12),
+                    _DeliveryJobsTab(
+                      key: ValueKey('all-delivery-$_stage'),
+                      stage: _stage,
+                      deliveryService: _deliveryService,
+                      busyIds: _busyIds,
+                      onAccept: (id) =>
+                          _accept(id, () => _deliveryService.acceptRequest(id)),
+                    ),
+                    ...[
+                      const SizedBox(height: 24),
+                      const _JobsHeading('Carpool rides'),
+                      const SizedBox(height: 12),
+                      _CarpoolJobsTab(
+                        key: ValueKey('all-carpool-$_stage'),
+                        stage: _stage,
+                        carpoolService: _carpoolService,
+                      ),
+                    ],
+                  ],
+                ),
+                0 => _SoloJobsTab(
+                  key: ValueKey('solo-$_stage'),
+                  stage: _stage,
+                  bookingService: _bookingService,
+                  busyIds: _busyIds,
+                  onAccept: (id) =>
+                      _accept(id, () => _bookingService.acceptBooking(id)),
+                ),
+                1 => _CarpoolJobsTab(
+                  key: ValueKey('carpool-$_stage'),
+                  stage: _stage,
+                  carpoolService: _carpoolService,
+                ),
+                _ => _DeliveryJobsTab(
+                  key: ValueKey('delivery-$_stage'),
+                  stage: _stage,
+                  deliveryService: _deliveryService,
+                  busyIds: _busyIds,
+                  onAccept: (id) =>
+                      _accept(id, () => _deliveryService.acceptRequest(id)),
+                ),
+              },
             ],
           ),
-        ),
-        body: TabBarView(
-          children: [
-            _SoloJobsTab(
-              bookingService: _bookingService,
-              busyIds: _busyIds,
-              onAccept: _acceptTransport,
-            ),
-            _CarpoolJobsTab(carpoolService: _carpoolService),
-            _DeliveryJobsTab(
-              deliveryService: _deliveryService,
-              busyIds: _busyIds,
-              onAccept: _acceptDelivery,
-            ),
-            const MarketplaceOrdersList(selling: true),
-          ],
         ),
       ),
     );
   }
 }
 
-// ---------------- SOLO ----------------
+/// Keep existing job tracking alive while any shared bottom tab is open.
+class _WorkLocationHost extends StatelessWidget {
+  const _WorkLocationHost({
+    required this.enabled,
+    required this.userId,
+    required this.solo,
+    required this.delivery,
+    required this.carpool,
+    required this.child,
+    this.service,
+  });
+  final String? userId;
+  final bool enabled;
+  final Stream<List<TransportBooking>> solo;
+  final Stream<List<DeliveryRequest>> delivery;
+  final Stream<List<CarpoolRide>> carpool;
+  final Widget child;
+  final DriverStatusService? service;
+  @override
+  Widget build(BuildContext context) => StreamBuilder<List<TransportBooking>>(
+    stream: solo,
+    builder: (context, s) => StreamBuilder<List<DeliveryRequest>>(
+      stream: delivery,
+      builder: (context, d) => StreamBuilder<List<CarpoolRide>>(
+        stream: carpool,
+        builder: (context, c) {
+          final active =
+              (s.data ?? []).any(
+                (j) =>
+                    j.driverId == userId &&
+                    driverJobMatchesStage(j.status, DriverJobStage.active),
+              ) ||
+              (d.data ?? []).any(
+                (j) =>
+                    j.driverId == userId &&
+                    driverJobMatchesStage(j.status, DriverJobStage.active),
+              ) ||
+              (c.data ?? []).any(
+                (r) => r.driverId == userId && r.isManageable(DateTime.now()),
+              );
+          return DriverLocationBroadcaster(
+            enabled: enabled && active,
+            service: service,
+            child: child,
+          );
+        },
+      ),
+    ),
+  );
+}
+
 class _SoloJobsTab extends StatelessWidget {
   const _SoloJobsTab({
+    super.key,
+    required this.stage,
     required this.bookingService,
     required this.busyIds,
     required this.onAccept,
   });
+  final DriverJobStage stage;
   final BookingService bookingService;
   final Set<String> busyIds;
   final ValueChanged<String> onAccept;
-
   @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      children: [
-        const _SectionLabel('Available'),
-        StreamBuilder<List<TransportBooking>>(
-          stream: bookingService.watchAvailableBookings(),
-          builder: (context, snapshot) {
-            if (!snapshot.hasData) return const _Loading();
-            final items = snapshot.data!;
-            if (items.isEmpty) {
-              return const _Empty(
-                'No bookings right now.',
-                icon: Icons.local_taxi_outlined,
-              );
-            }
-            return Column(
-              children: items.map((b) {
-                return _JobCard(
-                  pickup: b.pickupName,
-                  destination: b.destinationName,
-                  fare: 'RM ${b.fare.toStringAsFixed(2)}',
-                  meta:
-                      '${b.distanceKm.toStringAsFixed(1)} km · ${_fmtDate(b.scheduledAt)}',
-                  action: _AcceptButton(
+  Widget build(BuildContext context) => _JobResults<TransportBooking>(
+    createStream: stage == DriverJobStage.available
+        ? bookingService.watchAvailableBookings
+        : bookingService.watchMyAcceptedJobs,
+    emptyMessage: stage == DriverJobStage.available
+        ? 'No solo jobs available right now.'
+        : stage == DriverJobStage.active
+        ? 'No active solo jobs.'
+        : 'No past solo jobs yet.',
+    filter: (b) =>
+        driverJobMatchesStage(b.status, stage) &&
+        (stage == DriverJobStage.available
+            ? b.riderId != bookingService.currentUserId && b.driverId == null
+            : b.driverId == bookingService.currentUserId),
+    card: (context, b) => stage == DriverJobStage.active
+        ? DriverTripJobCard(booking: b)
+        : _JobCard(
+            serviceLabel: 'Solo ride',
+            reputation: b.riderReputation,
+            personId: b.riderId,
+            serviceIcon: Icons.directions_car_outlined,
+            pickup: b.pickupName,
+            destination: b.destinationName,
+            paymentPending: hasPendingPayment(b.status, b.paymentStatus),
+            fare: 'RM ${b.fare.toStringAsFixed(2)}',
+            meta:
+                '${_fmtDate(b.scheduledAt)} · ${b.distanceKm.toStringAsFixed(1)} km · ${b.paymentStatus == 'paid' ? 'Paid' : 'Unpaid'}',
+            statusLabel: stage == DriverJobStage.available
+                ? null
+                : b.status.replaceAll('_', ' '),
+            statusColor: _statusColor(b.status),
+            action: stage == DriverJobStage.available
+                ? _AcceptButton(
                     busy: busyIds.contains(b.id),
                     onPressed: () => onAccept(b.id),
-                  ),
-                );
-              }).toList(),
-            );
-          },
-        ),
-        const SizedBox(height: 16),
-        const _SectionLabel('My Jobs'),
-        StreamBuilder<List<TransportBooking>>(
-          stream: bookingService.watchMyAcceptedJobs(),
-          builder: (context, snapshot) {
-            if (!snapshot.hasData) return const _Loading();
-            final items = snapshot.data!;
-            if (items.isEmpty) {
-              return const _Empty(
-                'No jobs yet.',
-                icon: Icons.work_outline,
-              );
-            }
-            return Column(
-              children: items.map((b) {
-                return _JobCard(
-                  pickup: b.pickupName,
-                  destination: b.destinationName,
-                  statusLabel: b.status.replaceAll('_', ' '),
-                  statusColor: _statusColor(b.status),
-                  fare: 'RM ${b.fare.toStringAsFixed(2)}',
-                  meta:
-                      '${_fmtDate(b.scheduledAt)} · ${b.paymentStatus == 'paid' ? 'Paid' : 'Unpaid'}',
-                  onTap: () => Navigator.push(
+                  )
+                : null,
+            onTap: stage == DriverJobStage.available
+                ? null
+                : () => Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (_) =>
                           BookingDetailPage(bookingId: b.id, isDriver: true),
                     ),
                   ),
-                );
-              }).toList(),
-            );
-          },
-        ),
-      ],
-    );
-  }
+          ),
+  );
 }
 
-// ---------------- CARPOOL ----------------
 class _CarpoolJobsTab extends StatelessWidget {
-  const _CarpoolJobsTab({required this.carpoolService});
+  const _CarpoolJobsTab({
+    super.key,
+    required this.stage,
+    required this.carpoolService,
+  });
+  final DriverJobStage stage;
   final CarpoolService carpoolService;
-
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      children: [
-        const _SectionLabel('My Carpool Slots'),
-        StreamBuilder<List<CarpoolRide>>(
-          stream: carpoolService.watchMyRidesAsDriver(),
-          builder: (context, snapshot) {
-            if (!snapshot.hasData) return const _Loading();
-            final rides = snapshot.data!;
-            if (rides.isEmpty) {
-              return const _Empty(
-                'No carpool rides yet. Post a ride from the E-Hailing tab.',
-                icon: Icons.groups_outlined,
-              );
-            }
-            return Column(
-              children: rides.map((ride) {
-                final joined = ride.totalSeats - ride.seatsRemaining;
-                return _JobCard(
-                  pickup: ride.pickupName,
-                  destination: ride.destinationName,
-                  statusLabel: ride.status,
-                  statusColor: _statusColor(ride.status),
-                  fare: 'RM ${ride.pricePerSeat.toStringAsFixed(2)}/seat',
-                  meta: _fmtDate(ride.departureAt),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          CarpoolSlotPassengersPage(rideId: ride.id),
-                    ),
+    if (stage == DriverJobStage.available) {
+      return Material(
+        color: context.khidma.card,
+        borderRadius: BorderRadius.circular(22),
+        child: Padding(
+          padding: const EdgeInsets.all(22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: context.khidma.softGreen,
+                    borderRadius: BorderRadius.circular(15),
                   ),
-                  action: _SeatMeter(joined: joined, total: ride.totalSeats),
-                );
-              }).toList(),
-            );
-          },
+                  child: Icon(
+                    Icons.groups_outlined,
+                    size: 26,
+                    color: context.khidma.accent,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'Offer a carpool ride',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -.4,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Choose your route, departure time and seats.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: context.khidma.mutedInk,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 22),
+              FilledButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const PostCarpoolRidePage(),
+                  ),
+                ),
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: const Text('Post a carpool ride'),
+              ),
+            ],
+          ),
         ),
-      ],
+      );
+    }
+    return _JobResults<CarpoolRide>(
+      createStream: carpoolService.watchMyRidesAsDriver,
+      emptyMessage: stage == DriverJobStage.active
+          ? 'No active carpool rides. Post a ride from Available.'
+          : 'No past carpool rides yet.',
+      filter: (r) =>
+          r.driverId == carpoolService.currentUserId &&
+          driverCarpoolMatchesStage(r, stage, DateTime.now()),
+      card: (context, r) => stage == DriverJobStage.active
+          ? DriverCarpoolJobCard(ride: r)
+          : _JobCard(
+              serviceLabel: 'Carpool',
+              serviceIcon: Icons.groups_outlined,
+              pickup: r.pickupName,
+              destination: r.destinationName,
+              fare: 'RM ${r.pricePerSeat.toStringAsFixed(2)}/seat',
+              meta: _fmtDate(r.departureAt),
+              statusLabel: r.status.replaceAll('_', ' '),
+              statusColor: _statusColor(r.status),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CarpoolSlotPassengersPage(rideId: r.id),
+                ),
+              ),
+              action: _SeatMeter(
+                joined: r.totalSeats - r.seatsRemaining,
+                total: r.totalSeats,
+              ),
+            ),
     );
   }
 }
 
-// ---------------- DELIVERY ----------------
-class _DeliveryJobsTab extends StatefulWidget {
+class _DeliveryJobsTab extends StatelessWidget {
   const _DeliveryJobsTab({
+    super.key,
+    required this.stage,
     required this.deliveryService,
     required this.busyIds,
     required this.onAccept,
   });
+  final DriverJobStage stage;
   final DeliveryService deliveryService;
   final Set<String> busyIds;
   final ValueChanged<String> onAccept;
-
   @override
-  State<_DeliveryJobsTab> createState() => _DeliveryJobsTabState();
-}
-
-class _DeliveryJobsTabState extends State<_DeliveryJobsTab> {
-  late Stream<List<DeliveryRequest>> _available = widget.deliveryService.watchAvailableRequests();
-  late Stream<List<DeliveryRequest>> _accepted = widget.deliveryService.watchMyAcceptedRequests();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      children: [
-        const _SectionLabel('Available'),
-        StreamBuilder<List<DeliveryRequest>>(
-          stream: _available,
-          builder: (context, snapshot) {
-            if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) {
-              return TextButton(onPressed: () => setState(() => _available = widget.deliveryService.watchAvailableRequests()), child: const Text('Unable to load jobs. Retry'));
-            }
-            if (!snapshot.hasData) return const _Loading();
-            final items = snapshot.data!;
-            if (items.isEmpty) {
-              return const _Empty(
-                'No requests right now.',
-                icon: Icons.delivery_dining_outlined,
-              );
-            }
-            return Column(
-              children: items.map((d) {
-                return _JobCard(
-                  pickup: d.pickupName,
-                  destination: d.destinationName,
-                  fare: 'RM ${d.fare.toStringAsFixed(2)}',
-                  meta: d.instructions,
-                  metaLines: 2,
-                  action: _AcceptButton(
-                    busy: widget.busyIds.contains(d.id),
-                    onPressed: () => widget.onAccept(d.id),
-                  ),
-                );
-              }).toList(),
-            );
-          },
-        ),
-        const SizedBox(height: 16),
-        const _SectionLabel('My Jobs'),
-        StreamBuilder<List<DeliveryRequest>>(
-          stream: _accepted,
-          builder: (context, snapshot) {
-            if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) {
-              return TextButton(onPressed: () => setState(() => _accepted = widget.deliveryService.watchMyAcceptedRequests()), child: const Text('Unable to load jobs. Retry'));
-            }
-            if (!snapshot.hasData) return const _Loading();
-            final items = snapshot.data!;
-            if (items.isEmpty) {
-              return const _Empty(
-                'No jobs yet.',
-                icon: Icons.work_outline,
-              );
-            }
-            return Column(
-              children: items.map((d) {
-                return _JobCard(
-                  pickup: d.pickupName,
-                  destination: d.destinationName,
-                  statusLabel: d.status.replaceAll('_', ' '),
-                  statusColor: _statusColor(d.status),
-                  fare: 'RM ${d.fare.toStringAsFixed(2)}',
-                  meta: d.paymentStatus == 'paid' ? 'Paid' : 'Unpaid',
-                  onTap: () => Navigator.push(
+  Widget build(BuildContext context) => _JobResults<DeliveryRequest>(
+    createStream: stage == DriverJobStage.available
+        ? deliveryService.watchAvailableRequests
+        : deliveryService.watchMyAcceptedRequests,
+    emptyMessage: stage == DriverJobStage.available
+        ? 'No delivery jobs available right now.'
+        : stage == DriverJobStage.active
+        ? 'No active delivery jobs.'
+        : 'No past delivery jobs yet.',
+    filter: (d) =>
+        driverJobMatchesStage(d.status, stage) &&
+        (stage == DriverJobStage.available
+            ? d.riderId != deliveryService.currentUserId && d.driverId == null
+            : d.driverId == deliveryService.currentUserId),
+    card: (context, d) => stage == DriverJobStage.active
+        ? DriverDeliveryJobCard(request: d)
+        : _JobCard(
+            serviceLabel:
+                '${d.category[0].toUpperCase()}${d.category.substring(1)} delivery',
+            serviceIcon: Icons.delivery_dining_outlined,
+            reputation: d.riderReputation,
+            personId: d.riderId,
+            pickup: d.pickupName,
+            destination: d.destinationName,
+            paymentPending: hasPendingPayment(d.status, d.paymentStatus),
+            fare: 'RM ${d.fare.toStringAsFixed(2)}',
+            meta: stage == DriverJobStage.available
+                ? d.runnerSummary
+                : '${_fmtDate(d.createdAt)} · ${d.paymentStatus == 'paid' ? 'Paid' : 'Unpaid'}',
+            metaLines: 2,
+            statusLabel: stage == DriverJobStage.available
+                ? null
+                : d.status.replaceAll('_', ' '),
+            statusColor: _statusColor(d.status),
+            action: stage == DriverJobStage.available
+                ? _AcceptButton(
+                    busy: busyIds.contains(d.id),
+                    onPressed: () => onAccept(d.id),
+                  )
+                : null,
+            onTap: stage == DriverJobStage.available
+                ? null
+                : () => Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (_) => DeliveryDetailPage(requestId: d.id),
                     ),
                   ),
-                );
-              }).toList(),
-            );
-          },
-        ),
-      ],
-    );
-  }
+          ),
+  );
+}
+
+class _JobResults<T> extends StatelessWidget {
+  const _JobResults({
+    required this.createStream,
+    required this.emptyMessage,
+    required this.filter,
+    required this.card,
+  });
+  final Stream<List<T>> Function() createStream;
+  final String emptyMessage;
+  final bool Function(T) filter;
+  final Widget Function(BuildContext, T) card;
+  @override
+  Widget build(BuildContext context) => RecoverableStreamBuilder<List<T>>(
+    createStream: createStream,
+    builder: (context, snapshot) {
+      if (!snapshot.hasData) return const _Loading();
+      final items = snapshot.data!.where(filter).toList();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (items.isEmpty)
+            _Empty(emptyMessage, icon: Icons.work_outline)
+          else
+            for (final item in items) card(context, item),
+        ],
+      );
+    },
+  );
 }
 
 // ---------------- SHARED WIDGETS ----------------
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10, top: 4),
-      child: Text(
-        text,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w800,
-          color: KhidmaColors.ink,
-        ),
-      ),
-    );
-  }
-}
-
 class _JobCard extends StatelessWidget {
   const _JobCard({
+    this.reputation,
+    this.personId,
     required this.pickup,
     required this.destination,
+    required this.serviceLabel,
+    required this.serviceIcon,
     this.fare,
     this.meta,
     this.metaLines = 1,
     this.statusLabel,
     this.statusColor,
+    this.paymentPending = false,
     this.onTap,
     this.action,
   });
-
-  final String pickup;
-  final String destination;
-  final String? fare;
-  final String? meta;
+  final String pickup, destination, serviceLabel;
+  final Map<String, dynamic>? reputation;
+  final String? personId;
+  final IconData serviceIcon;
+  final String? fare, meta, statusLabel;
   final int metaLines;
-  final String? statusLabel;
   final Color? statusColor;
+  final bool paymentPending;
   final VoidCallback? onTap;
   final Widget? action;
 
-  Widget _dot(Color c) => Container(
-    width: 10,
-    height: 10,
-    decoration: BoxDecoration(
-      color: Colors.white,
-      shape: BoxShape.circle,
-      border: Border.all(color: c, width: 2.5),
-    ),
-  );
-
   @override
-  Widget build(BuildContext context) {
-    const blue = Color(0xFF2F6BFF);
-    const green = Color(0xFF2FB36D);
-    const textStyle = TextStyle(
-      fontSize: 14,
-      height: 1.3,
-      fontWeight: FontWeight.w600,
-      color: KhidmaColors.ink,
-    );
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: KhidmaColors.card,
-        borderRadius: KhidmaLayout.cardRadius,
-        boxShadow: KhidmaLayout.cardShadow,
-      ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: Material(
+      color: context.khidma.card,
+      borderRadius: BorderRadius.circular(22),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: KhidmaLayout.cardRadius,
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(18),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Atas: status + fare
-              if (statusLabel != null || fare != null)
-                Row(
+              if (reputation != null && personId != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: InkWell(
+                    onTap: () => openCampusResource(
+                      context,
+                      SharedResource('profile', personId!),
+                    ),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        Text(
+                          reputation!['name'] ?? 'Campus member',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        ReputationLabel(reputation: reputation),
+                      ],
+                    ),
+                  ),
+                ),
+              LayoutBuilder(
+                builder: (context, c) {
+                  final title = Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: context.khidma.softGreen.withValues(alpha: .7),
+                          borderRadius: BorderRadius.circular(11),
+                        ),
+                        child: Icon(
+                          serviceIcon,
+                          size: 18,
+                          color: context.khidma.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Text(
+                          serviceLabel,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: context.khidma.mutedInk,
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                  final amount = Text(
+                    fare ?? '',
+                    style: const TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -.5,
+                    ),
+                  );
+                  if (MediaQuery.textScalerOf(context).scale(19) > 27 ||
+                      c.maxWidth < 260) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [title, const SizedBox(height: 12), amount],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: title),
+                      const SizedBox(width: 12),
+                      amount,
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 18),
+              _JobPlace(
+                name: pickup,
+                icon: Icons.radio_button_checked_rounded,
+                color: context.khidma.primary,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 6, top: 4, bottom: 4),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    width: 1,
+                    height: 12,
+                    color: const Color(0xFFE4D8CE),
+                  ),
+                ),
+              ),
+              _JobPlace(
+                name: destination,
+                icon: Icons.place_outlined,
+                color: context.khidma.accent,
+              ),
+              if (meta?.isNotEmpty == true) ...[
+                const SizedBox(height: 14),
+                Text(
+                  meta!,
+                  maxLines: metaLines,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    height: 1.5,
+                    color: context.khidma.mutedInk,
+                  ),
+                ),
+              ],
+              if (statusLabel != null || paymentPending) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     if (statusLabel != null)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
+                          horizontal: 9,
+                          vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: (statusColor ?? Colors.orange).withValues(
-                            alpha: 0.15,
-                          ),
+                          color: (statusColor ?? context.khidma.accent)
+                              .withValues(alpha: .08),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           statusLabel!,
                           style: TextStyle(
-                            color: statusColor ?? Colors.orange,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 11,
+                            fontSize: 10,
+                            color: statusColor ?? context.khidma.accent,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
-                    const Spacer(),
-                    if (fare != null)
-                      Text(
-                        fare!,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 16,
-                          color: KhidmaColors.ink,
-                        ),
-                      ),
+                    if (paymentPending) const PaymentDueIndicator(),
                   ],
                 ),
-              if (statusLabel != null || fare != null)
-                const SizedBox(height: 12),
-
-              // Route: pickup -> destination
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Column(
-                    children: [
-                      const SizedBox(height: 4),
-                      _dot(blue),
-                      Container(
-                        width: 2,
-                        height: 22,
-                        color: const Color(0xFFD9DDDA),
-                      ),
-                      _dot(green),
-                    ],
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          pickup,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textStyle,
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          destination,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textStyle,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-
-              if (meta != null && meta!.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Text(
-                  meta!,
-                  maxLines: metaLines,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: KhidmaColors.mutedInk, fontSize: 12),
-                ),
               ],
-
-              if (action != null) ...[
+              if (action != null) ...[const SizedBox(height: 16), action!],
+              if (onTap != null) ...[
                 const SizedBox(height: 12),
-                SizedBox(width: double.infinity, child: action),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Text(
+                      'View details',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: context.khidma.accent,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 16,
+                      color: context.khidma.accent,
+                    ),
+                  ],
+                ),
               ],
             ],
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
+
+class _JobPlace extends StatelessWidget {
+  const _JobPlace({
+    required this.name,
+    required this.icon,
+    required this.color,
+  });
+  final String name;
+  final IconData icon;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: Icon(icon, size: 14, color: color),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Text(
+          name,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            height: 1.35,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class _JobsHeading extends StatelessWidget {
+  const _JobsHeading(this.text);
+  final String text;
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: const TextStyle(
+      fontSize: 17,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -.3,
+    ),
+  );
+}
+
+class _JobStages extends StatelessWidget {
+  const _JobStages({required this.value, required this.onChanged});
+  final DriverJobStage value;
+  final ValueChanged<DriverJobStage> onChanged;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final width = MediaQuery.textScalerOf(context).scale(13) > 18
+          ? math.max(c.maxWidth, 440.0)
+          : c.maxWidth;
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Container(
+          width: width,
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: context.khidma.card,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: SegmentedButton<DriverJobStage>(
+            expandedInsets: EdgeInsets.zero,
+            showSelectedIcon: false,
+            style: SegmentedButton.styleFrom(
+              side: BorderSide.none,
+              selectedBackgroundColor: context.khidma.primary,
+              selectedForegroundColor: Colors.white,
+              backgroundColor: context.khidma.card,
+              foregroundColor: context.khidma.mutedInk,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              textStyle: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            segments: const [
+              ButtonSegment(
+                value: DriverJobStage.available,
+                label: Text('Available'),
+              ),
+              ButtonSegment(
+                value: DriverJobStage.active,
+                label: Text('Active'),
+              ),
+              ButtonSegment(
+                value: DriverJobStage.history,
+                label: Text('History'),
+              ),
+            ],
+            selected: {value},
+            onSelectionChanged: (selection) => onChanged(selection.single),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 class _AcceptButton extends StatelessWidget {
@@ -572,11 +996,9 @@ class _AcceptButton extends StatelessWidget {
           : const Icon(Icons.check_rounded, size: 20),
       label: Text(busy ? 'Accepting...' : 'Accept'),
       style: FilledButton.styleFrom(
-        backgroundColor: KhidmaColors.primary,
+        backgroundColor: context.khidma.actionSurface,
         minimumSize: const Size.fromHeight(46),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
       ),
     );
@@ -585,46 +1007,24 @@ class _AcceptButton extends StatelessWidget {
 
 class _SeatMeter extends StatelessWidget {
   const _SeatMeter({required this.joined, required this.total});
-
-  final int joined;
-  final int total;
-
+  final int joined, total;
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Icon(
-              Icons.event_seat_outlined,
-              size: 18,
-              color: KhidmaColors.primary,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              '$joined/$total seat diisi',
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 13,
-                color: KhidmaColors.primary,
-              ),
-            ),
-            const Spacer(),
-            Icon(Icons.chevron_right, color: KhidmaColors.mutedInk),
-          ],
-        ),
-        const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            value: total == 0 ? 0 : joined / total,
-            minHeight: 6,
-            backgroundColor: const Color(0xFFE6EAE7),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        '$joined / $total seats filled',
+        style: TextStyle(fontSize: 12, color: context.khidma.mutedInk),
+      ),
+      const SizedBox(height: 8),
+      LinearProgressIndicator(
+        value: total > 0 ? (joined / total).clamp(0, 1) : 0,
+        color: context.khidma.accent,
+        backgroundColor: context.khidma.softGreen,
+        minHeight: 6,
+      ),
+    ],
+  );
 }
 
 class _Loading extends StatelessWidget {
@@ -647,17 +1047,17 @@ class _Empty extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: KhidmaColors.card,
+        color: context.khidma.card,
         borderRadius: KhidmaLayout.smallRadius,
       ),
       child: Row(
         children: [
-          Icon(icon, color: KhidmaColors.mutedInk),
+          Icon(icon, color: context.khidma.mutedInk),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               text,
-              style: TextStyle(color: KhidmaColors.mutedInk, fontSize: 13),
+              style: TextStyle(color: context.khidma.mutedInk, fontSize: 13),
             ),
           ),
         ],

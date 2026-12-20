@@ -8,6 +8,7 @@ void main() {
         .readAsStringSync();
 
     expect(source, contains('createHash("md5")'));
+    expect(source, isNot(contains('JSON.stringify(params)')));
     expect(source, contains(r'${secret}${status}${orderId}${refno}ok'));
     expect(
       source,

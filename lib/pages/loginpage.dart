@@ -1,3 +1,5 @@
+import '../widgets/khidma_design.dart';
+
 import 'package:flutter/material.dart';
 
 import '../navigation/main_navigation.dart';
@@ -81,9 +83,10 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('KHIDMA Login')),
+      appBar: AppBar(actions: const [], title: const Text('KHIDMA Login')),
       body: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
             constraints: BoxConstraints(
@@ -92,11 +95,26 @@ class _LoginPageState extends State<LoginPage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                CircleAvatar(
+                  radius: 32,
+                  backgroundColor: context.khidma.softGreen,
+                  child: Icon(
+                    Icons.school_outlined,
+                    size: 32,
+                    color: context.khidma.primary,
+                  ),
+                ),
+                const SizedBox(height: 18),
                 const Text(
                   'Welcome to KHIDMA',
                   style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: 8),
+                Text(
+                  'Your campus, connected.',
+                  style: TextStyle(color: context.khidma.mutedInk),
+                ),
+                const SizedBox(height: 28),
                 if (QuickLoginConfig.enabled) ...[
                   SegmentedButton<bool>(
                     segments: const [
@@ -117,6 +135,10 @@ class _LoginPageState extends State<LoginPage> {
                   TextField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
+                    autocorrect: false,
+                    textCapitalization: TextCapitalization.none,
+                    autofillHints: const [AutofillHints.email],
+                    textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
                       labelText: 'Email',
                       border: OutlineInputBorder(),
@@ -126,6 +148,9 @@ class _LoginPageState extends State<LoginPage> {
                   TextField(
                     controller: _passwordController,
                     obscureText: !_showPassword,
+                    autofillHints: const [AutofillHints.password],
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _login(),
                     decoration: InputDecoration(
                       labelText: 'Password',
                       border: const OutlineInputBorder(),

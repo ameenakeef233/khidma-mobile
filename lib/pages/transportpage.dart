@@ -1,31 +1,27 @@
+import 'carpool_page.dart';
+import '../widgets/passenger_journey_gate.dart';
+import '../widgets/job_handoff_widgets.dart';
+import '../services/app_mode_service.dart';
+import '../widgets/app_mode_host.dart';
+
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
-import '../main.dart';
 import '../models/route_result.dart';
 import '../models/transport_booking.dart';
 import '../models/selected_location.dart';
 import '../services/booking_service.dart';
 import '../services/fare_service.dart';
 import '../services/routes_service.dart';
-import '../widgets/distance_fare_summary.dart';
 import '../widgets/khidma_design.dart';
 import '../widgets/location_autocomplete_field.dart';
-import '../widgets/route_map.dart';
 import '../widgets/section_header.dart';
-import '../widgets/transport_input_card.dart';
-import '../widgets/transport_mode_switcher.dart';
 
 import 'dart:async';
+
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../services/driver_status_service.dart';
-import '../models/carpool_ride.dart';
-import '../models/carpool_booking.dart';
-import '../services/auth_service.dart';
-import '../services/carpool_service.dart';
-import 'carpool_ride_detail_page.dart';
-import 'post_carpool_ride_page.dart';
 import '../models/delivery_request.dart';
 import '../services/delivery_service.dart';
 import '../services/delivery_fare_service.dart';
@@ -35,170 +31,46 @@ import 'delivery_request_page.dart';
 import '../widgets/trip_ui.dart';
 import '../services/places_service.dart';
 import '../widgets/app_overlay.dart';
-import '../widgets/active_trip_card.dart';
 import '../widgets/live_driver_distance_card.dart';
-import '../widgets/driver_location_broadcaster.dart';
 import '../widgets/navigate_button.dart';
 import '../widgets/sos_button.dart';
+import '../widgets/solo_ride_review.dart';
 
-class TransportPage extends StatefulWidget {
-  const TransportPage({super.key});
-
-  @override
-  State<TransportPage> createState() => _TransportPageState();
-}
-
-class _TransportPageState extends State<TransportPage> {
-  int _mode = 0;
-  final _bookingService = BookingService();
-  late Stream<List<TransportBooking>> _myBookingsStream =
-      _bookingService.watchMyBookingsAsRider();
-  late Stream<List<TransportBooking>> _driverJobsStream =
-      _bookingService.watchMyAcceptedJobs();
-  final _carpoolService = CarpoolService();
-  late Stream<List<CarpoolBooking>> _carpoolBookingsStream =
-      _carpoolService.watchMyBookingsAsRider();
-  final Map<String, Stream<CarpoolRide?>> _carpoolRideStreams = {};
-  bool _isDriver = false;
-  bool _roleLoaded = false;
-  bool _roleFailed = false;
-
-  int _streamGeneration = 0;
-
-  void _retryTrips() {
-    setState(() {
-      _myBookingsStream = _bookingService.watchMyBookingsAsRider();
-      _driverJobsStream = _bookingService.watchMyAcceptedJobs();
-      _carpoolBookingsStream = _carpoolService.watchMyBookingsAsRider();
-      _carpoolRideStreams.clear();
-      _streamGeneration++;
-      _roleLoaded = false;
-      _roleFailed = false;
-    });
-    _loadTripRole();
-  }
-
-  Future<void> _loadTripRole() async {
-    final generation = _streamGeneration;
-    try {
-      final role = await AuthService().getCurrentUserRole(strict: true);
-      if (!mounted || generation != _streamGeneration) return;
-      setState(() { _isDriver = role == 2; _roleLoaded = true; });
-    } catch (_) {
-      if (!mounted || generation != _streamGeneration) return;
-      setState(() => _roleFailed = true);
-    }
-  }
-
-  Widget _tripLoadError(String message) => Center(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(message, textAlign: TextAlign.center),
-        TextButton(onPressed: _retryTrips, child: const Text('Retry')),
-      ],
-    ),
-  );
-
-  Widget _guardCarpool(List<CarpoolBooking> bookings, int index, Widget fallback) {
-    if (index >= bookings.length) return fallback;
-    final booking = bookings[index];
-    return StreamBuilder<CarpoolRide?>(
-      key: ValueKey(booking.rideId),
-      stream: _carpoolRideStreams.putIfAbsent(booking.rideId,
-          () => _carpoolService.watchRide(booking.rideId)),
-      builder: (context, snapshot) {
-        if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) return _tripLoadError('Unable to load your journey.');
-        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-        final ride = snapshot.data;
-        if (ride == null) return _tripLoadError('Unable to verify your active journey.');
-        if (ride.isFinished) return _guardCarpool(bookings, index + 1, fallback);
-        return _SoloMode(
-          mode: 1,
-          activeCarpoolRide: ride,
-          onModeChanged: (i) => setState(() => _mode = i),
-        );
-      },
-    );
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _loadTripRole();
-    khidmaAgentLog(
-      location: 'transportpage.dart:initState',
-      message: 'transport_page_instantiated',
-      hypothesisId: 'H2',
-      data: const {'mode': 'solo'},
-    );
-  }
-
+class TransportPage extends StatelessWidget {
+  const TransportPage({
+    super.key,
+    this.initialMode = 0,
+    this.initialDestination,
+  });
+  final SelectedLocation? initialDestination;
+  final int initialMode;
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<List<TransportBooking>>(
-      key: ValueKey(_streamGeneration),
-      stream: _myBookingsStream,
-      builder: (context, riderSnapshot) {
-        return StreamBuilder<List<TransportBooking>>(
-          stream: _driverJobsStream,
-          builder: (context, driverSnapshot) {
-            final riderActiveBookings = (riderSnapshot.data ?? [])
-                .where((booking) => activeTransportStatuses.contains(booking.status))
-                .toList();
-            final driverActiveBookings = (driverSnapshot.data ?? [])
-                .where((booking) => booking.status == 'accepted' || booking.status == 'in_progress')
-                .toList();
-            final riderActive = riderActiveBookings.isEmpty ? null : riderActiveBookings.first;
-            final driverActive = driverActiveBookings.isEmpty ? null : driverActiveBookings.first;
-            final useDriverBooking = _isDriver && driverActive != null;
-            final activeBooking = useDriverBooking ? driverActive : riderActive;
-            Widget content;
-            if (_roleFailed || riderSnapshot.hasError || driverSnapshot.hasError ||
-                riderSnapshot.connectionState == ConnectionState.done || driverSnapshot.connectionState == ConnectionState.done) {
-              content = _tripLoadError('Unable to load your trips.');
-            } else if (!_roleLoaded || riderSnapshot.data == null || driverSnapshot.data == null) {
-              content = const Center(child: CircularProgressIndicator());
-            } else {
-              content = _SoloMode(
-                mode: _mode,
-                activeBooking: activeBooking,
-                activeBookingIsDriver: useDriverBooking,
-                onModeChanged: (i) => setState(() => _mode = i),
-              );
-            }
-            if (_roleFailed || riderSnapshot.hasError || driverSnapshot.hasError ||
-                riderSnapshot.connectionState == ConnectionState.done || driverSnapshot.connectionState == ConnectionState.done ||
-                !_roleLoaded || riderSnapshot.data == null || driverSnapshot.data == null) {
-              // Do not expose booking controls until both trip streams are ready.
-            } else if (useDriverBooking && activeBooking != null) {
-              content = DriverLocationBroadcaster(child: content);
-            } else if (activeBooking == null) {
-              final fallback = content;
-              content = StreamBuilder<List<CarpoolBooking>>(
-                stream: _carpoolBookingsStream,
-                builder: (context, snapshot) {
-                  if (snapshot.hasError || snapshot.connectionState == ConnectionState.done) return _tripLoadError('Unable to load your bookings.');
-                  if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-                  final active = snapshot.data!.where((b) => b.status == 'accepted' || b.status == 'pending').toList();
-                  return _guardCarpool(active, 0, fallback);
-                },
-              );
-            }
-            return Scaffold(
-              backgroundColor: KhidmaColors.background,
-              resizeToAvoidBottomInset: false,
-              body: content,
-            );
-          },
-        );
-      },
+    if (AppModeService.currentMode == AppMode.driver)
+      return const ModeRestrictedPage(requiredMode: AppMode.normal);
+    if (initialMode == 1)
+      return CarpoolPage(initialDestination: initialDestination);
+    return Scaffold(
+      backgroundColor: context.khidma.background,
+      resizeToAvoidBottomInset: false,
+      appBar: AppBar(title: const Text('Solo ride'), actions: const []),
+      body: PassengerJourneyGate(
+        builder: (context, activeBooking) => _SoloMode(
+          initialDestination: initialDestination,
+          activeBooking: activeBooking,
+        ),
+      ),
     );
   }
 }
 
 class _ActiveTripSheet extends StatefulWidget {
-  const _ActiveTripSheet({required this.booking, this.isDriver = false, this.route, super.key});
+  const _ActiveTripSheet({
+    required this.booking,
+    this.isDriver = false,
+    this.route,
+    super.key,
+  });
   final TransportBooking booking;
   final bool isDriver;
   final RouteResult? route;
@@ -213,19 +85,31 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
 
   String get _title {
     switch (widget.booking.status) {
-      case 'finding_driver': return 'Finding a driver';
-      case 'accepted': return widget.isDriver ? 'Heading to pick up passenger' : 'Driver is heading to pickup';
-      case 'in_progress': return 'On the way';
-      default: return 'Trip active';
+      case 'finding_driver':
+        return 'Finding a driver';
+      case 'accepted':
+        return widget.isDriver
+            ? 'Heading to pick up passenger'
+            : 'Driver is heading to pickup';
+      case 'in_progress':
+        return 'On the way';
+      default:
+        return 'Trip active';
     }
   }
 
   String get _subtitle {
     switch (widget.booking.status) {
-      case 'finding_driver': return 'Khidma is finding a driver for your trip.';
-      case 'accepted': return widget.isDriver ? 'Navigate to the pickup location and start the trip once the passenger is onboard.' : 'The driver is heading to the pickup location. Please be ready.';
-      case 'in_progress': return 'Your trip is in progress to the destination.';
-      default: return 'Your trip status will be updated here.';
+      case 'finding_driver':
+        return 'Khidma is finding a driver for your trip.';
+      case 'accepted':
+        return widget.isDriver
+            ? 'Navigate to the pickup location and start the trip once the passenger is onboard.'
+            : 'The driver is heading to the pickup location. Please be ready.';
+      case 'in_progress':
+        return 'Your trip is in progress to the destination.';
+      default:
+        return 'Your trip status will be updated here.';
     }
   }
 
@@ -233,22 +117,36 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
     if (_cancelling || _advancing) return;
     setState(() => _cancelling = true);
     try {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Cancel booking?'),
-        content: Text(widget.booking.status == 'accepted'
-            ? 'The driver is heading to pickup. Are you sure you want to cancel?'
-            : 'We will stop looking for a driver.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep booking')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Yes, cancel')),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
-      await AppOverlay.run('Cancelling booking...', () => BookingService().cancelBooking(widget.booking.id));
-      await AppOverlay.success('Booking cancelled', 'Your booking has been cancelled.');
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Cancel booking?'),
+          content: Text(
+            widget.booking.status == 'accepted'
+                ? 'The driver is heading to pickup. Are you sure you want to cancel?'
+                : 'We will stop looking for a driver.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Keep booking'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Yes, cancel'),
+            ),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+      await AppOverlay.run(
+        'Cancelling booking...',
+        () => BookingService().cancelBooking(widget.booking.id),
+      );
+      await AppOverlay.success(
+        'Booking cancelled',
+        'Your booking has been cancelled.',
+      );
     } on BookingException catch (e) {
       AppOverlay.error('Could not cancel booking', e.message);
     } finally {
@@ -262,29 +160,43 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
     if (b.status != 'accepted' && b.status != 'in_progress') return;
     setState(() => _advancing = true);
     try {
-    final starting = b.status == 'accepted';
-    if (!starting) {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Complete trip?'),
-          content: const Text('Make sure the passenger has reached the destination.'),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Yes, complete')),
-          ],
-        ),
+      final starting = b.status == 'accepted';
+      if (!starting) {
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Complete trip?'),
+            content: const Text(
+              'Make sure the passenger has reached the destination.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('No'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Yes, complete'),
+              ),
+            ],
+          ),
+        );
+        if (confirmed != true || !mounted) return;
+      }
+      await AppOverlay.run(
+        starting ? 'Starting trip...' : 'Completing trip...',
+        () async {
+          if (starting) {
+            await BookingService().startTrip(b.id);
+          } else {
+            await BookingService().completeTrip(b.id);
+          }
+        },
       );
-      if (confirmed != true || !mounted) return;
-    }
-      await AppOverlay.run(starting ? 'Starting trip...' : 'Completing trip...', () async {
-        if (starting) {
-          await BookingService().startTrip(b.id);
-        } else {
-          await BookingService().completeTrip(b.id);
-        }
-      });
-      await AppOverlay.success(starting ? 'Trip started' : 'Trip completed', starting ? 'Your trip has started.' : 'Your trip is complete.');
+      await AppOverlay.success(
+        starting ? 'Trip started' : 'Trip completed',
+        starting ? 'Your trip has started.' : 'Your trip is complete.',
+      );
     } on BookingException catch (e) {
       if (mounted) await AppOverlay.error('Unable to update trip', e.message);
     } finally {
@@ -311,7 +223,7 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
         key: ValueKey('${b.status}-${b.driverId}'),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.khidma.card,
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: const Color(0xFFE6EAE7)),
           boxShadow: KhidmaLayout.cardShadow,
@@ -319,70 +231,198 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (b.driverChangedAt != null && !widget.isDriver)
+              const DriverChangedNotice(),
             Row(
               children: [
-                Container(width: 10, height: 10, decoration: BoxDecoration(color: onTrip ? const Color(0xFF2F6BFF) : b.status == 'accepted' ? KhidmaColors.primary : Colors.orange, shape: BoxShape.circle)),
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: onTrip
+                        ? context.khidma.accent
+                        : b.status == 'accepted'
+                        ? context.khidma.actionSurface
+                        : Colors.orange,
+                    shape: BoxShape.circle,
+                  ),
+                ),
                 const SizedBox(width: 9),
-                Expanded(child: Text(_title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: KhidmaColors.ink))),
+                Expanded(
+                  child: Text(
+                    _title,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w900,
+                      color: context.khidma.ink,
+                    ),
+                  ),
+                ),
                 if (onTrip) ...[
                   const SizedBox(width: 8),
-                  SizedBox(width: 76, child: SosButton(referenceType: 'transport_booking', referenceId: b.id)),
+                  SizedBox(
+                    width: 76,
+                    child: SosButton(
+                      referenceType: 'transport_booking',
+                      referenceId: b.id,
+                    ),
+                  ),
                 ],
               ],
             ),
             const SizedBox(height: 5),
-            Text(_subtitle, style: TextStyle(color: KhidmaColors.mutedInk, height: 1.35)),
+            Text(
+              _subtitle,
+              style: TextStyle(color: context.khidma.mutedInk, height: 1.35),
+            ),
             const SizedBox(height: 12),
-            Row(children: [
-              _SummaryTile(icon: Icons.straighten, label: 'Distance', value: '${(widget.route?.distanceKm ?? b.distanceKm).toStringAsFixed(1)} km'),
-              const SizedBox(width: 6),
-              _SummaryTile(icon: Icons.schedule, label: 'Time', value: widget.route == null ? '--' : formatDuration(widget.route!.duration)),
-              const SizedBox(width: 6),
-              _SummaryTile(icon: Icons.payments_outlined, label: 'Fare', value: 'RM ${b.fare.toStringAsFixed(2)}', highlight: true),
-            ]),
+            Row(
+              children: [
+                _SummaryTile(
+                  icon: Icons.straighten,
+                  label: 'Distance',
+                  value:
+                      '${(widget.route?.distanceKm ?? b.distanceKm).toStringAsFixed(1)} km',
+                ),
+                const SizedBox(width: 6),
+                _SummaryTile(
+                  icon: Icons.schedule,
+                  label: 'Time',
+                  value: widget.route == null
+                      ? '--'
+                      : formatDuration(widget.route!.duration),
+                ),
+                const SizedBox(width: 6),
+                _SummaryTile(
+                  icon: Icons.payments_outlined,
+                  label: 'Fare',
+                  value: 'RM ${b.fare.toStringAsFixed(2)}',
+                  highlight: true,
+                ),
+              ],
+            ),
             const SizedBox(height: 14),
             TripStepper(status: b.status),
             const SizedBox(height: 16),
             if (b.driverId == null)
               Container(
                 padding: const EdgeInsets.all(13),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-                child: const Row(children: [SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)), SizedBox(width: 10), Expanded(child: Text('Waiting for a driver to accept your booking...', style: TextStyle(fontWeight: FontWeight.w600)))]),
+                decoration: BoxDecoration(
+                  color: context.khidma.card,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Row(
+                  children: [
+                    SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Waiting for a driver to accept your booking...',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
               )
             else ...[
-              PersonChip(userId: widget.isDriver ? b.riderId : b.driverId!, subtitle: widget.isDriver ? 'Passenger' : 'Driver Khidma'),
+              PersonChip(
+                userId: widget.isDriver ? b.riderId : b.driverId!,
+                subtitle: widget.isDriver ? 'Passenger' : 'Driver Khidma',
+              ),
               const SizedBox(height: 12),
-              LiveDriverDistanceCard(driverId: b.driverId!, targetLat: targetLat, targetLng: targetLng),
+              LiveDriverDistanceCard(
+                driverId: b.driverId!,
+                targetLat: targetLat,
+                targetLng: targetLng,
+              ),
             ],
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(13),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                _ActiveTripLocationRow(icon: Icons.circle, color: const Color(0xFF2F6BFF), label: 'Pickup', location: b.pickupName),
-                const SizedBox(height: 10),
-                _ActiveTripLocationRow(icon: Icons.location_on, color: KhidmaColors.primary, label: 'Destination', location: b.destinationName),
-              ]),
+              decoration: BoxDecoration(
+                color: context.khidma.card,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _ActiveTripLocationRow(
+                    icon: Icons.circle,
+                    color: context.khidma.accent,
+                    label: 'Pickup',
+                    location: b.pickupName,
+                  ),
+                  const SizedBox(height: 10),
+                  _ActiveTripLocationRow(
+                    icon: Icons.location_on,
+                    color: context.khidma.primary,
+                    label: 'Destination',
+                    location: b.destinationName,
+                  ),
+                ],
+              ),
             ),
             if (widget.isDriver && (b.status == 'accepted' || onTrip)) ...[
               const SizedBox(height: 12),
               NavigateButton(booking: b),
               const SizedBox(height: 8),
-              SizedBox(width: double.infinity, child: FilledButton.icon(
-                onPressed: _advancing ? null : _advanceTrip,
-                icon: _advancing ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Icon(onTrip ? Icons.flag_rounded : Icons.play_arrow_rounded),
-                label: Text(_advancing ? 'Please wait...' : onTrip ? 'COMPLETE TRIP' : 'START TRIP'),
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), backgroundColor: onTrip ? KhidmaColors.primary : kBlue),
-              )),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _advancing ? null : _advanceTrip,
+                  icon: _advancing
+                      ? SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: context.khidma.card,
+                          ),
+                        )
+                      : Icon(
+                          onTrip
+                              ? Icons.flag_rounded
+                              : Icons.play_arrow_rounded,
+                        ),
+                  label: Text(
+                    _advancing
+                        ? 'Please wait...'
+                        : onTrip
+                        ? 'COMPLETE TRIP'
+                        : 'START TRIP',
+                  ),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    backgroundColor: onTrip
+                        ? context.khidma.actionSurface
+                        : kBlue,
+                  ),
+                ),
+              ),
             ],
 
             if (canCancel && !widget.isDriver) ...[
               const SizedBox(height: 10),
-              SizedBox(width: double.infinity, child: OutlinedButton(
-                onPressed: _cancelling ? null : _cancel,
-                style: OutlinedButton.styleFrom(foregroundColor: Colors.red, minimumSize: const Size.fromHeight(44)),
-                child: _cancelling ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Cancel booking'),
-              )),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: _cancelling ? null : _cancel,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.red,
+                    minimumSize: const Size.fromHeight(44),
+                  ),
+                  child: _cancelling
+                      ? const SizedBox(
+                          height: 18,
+                          width: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Cancel booking'),
+                ),
+              ),
             ],
           ],
         ),
@@ -392,119 +432,58 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
 }
 
 class _ActiveTripLocationRow extends StatelessWidget {
-  const _ActiveTripLocationRow({required this.icon, required this.color, required this.label, required this.location});
+  const _ActiveTripLocationRow({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.location,
+  });
   final IconData icon;
   final Color color;
   final String label;
   final String location;
 
   @override
-  Widget build(BuildContext context) => Row(children: [
-    Icon(icon, color: color, size: 15),
-    const SizedBox(width: 10),
-    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(label, style: TextStyle(fontSize: 11, color: KhidmaColors.mutedInk, fontWeight: FontWeight.w700)),
-      Text(location, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
-    ])),
-  ]);
-}
-
-class _ModeTab extends StatelessWidget {
-  const _ModeTab({
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
-          height: 40,
-          decoration: BoxDecoration(
-            color: selected ? KhidmaColors.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 18,
-                color: selected ? Colors.white : KhidmaColors.mutedInk,
+  Widget build(BuildContext context) => Row(
+    children: [
+      Icon(icon, color: color, size: 15),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                color: context.khidma.mutedInk,
+                fontWeight: FontWeight.w700,
               ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 14,
-                  color: selected ? Colors.white : KhidmaColors.mutedInk,
-                ),
-              ),
-            ],
-          ),
+            ),
+            Text(
+              location,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ],
         ),
       ),
-    );
-  }
-}
-
-class _TransportHeader extends StatelessWidget {
-  const _TransportHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'TRIP',
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: KhidmaColors.primary,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 1.4,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'E-HAILING',
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            color: KhidmaColors.ink,
-            fontWeight: FontWeight.w900,
-            letterSpacing: -0.6,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Move around campus with confidence.',
-          style: Theme.of(context).textTheme.bodyLarge
-              ?.copyWith(color: KhidmaColors.mutedInk, height: 1.4),
-        ),
-      ],
-    );
-  }
+    ],
+  );
 }
 
 class _SoloMode extends StatefulWidget {
-  const _SoloMode({super.key, required this.mode, required this.onModeChanged, this.activeBooking, this.activeBookingIsDriver = false, this.activeCarpoolRide});
+  const _SoloMode({
+    super.key,
+    this.activeBooking,
+    this.activeBookingIsDriver = false,
+    this.initialDestination,
+  });
+  final SelectedLocation? initialDestination;
 
-  final int mode;
   final TransportBooking? activeBooking;
-  final CarpoolRide? activeCarpoolRide;
   final bool activeBookingIsDriver;
-  final ValueChanged<int> onModeChanged;
 
   @override
   State<_SoloMode> createState() => _SoloModeState();
@@ -532,6 +511,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
   SelectedLocation? _pickup;
   SelectedLocation? _destination;
   RouteResult? _route;
+  int _routeGeneration = 0;
   bool _isRouteLoading = false;
   String? _routeError;
   bool _isBooking = false;
@@ -549,9 +529,8 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
   double _sheetMaxNow = 0.8;
   static const _pickupMarkerId = MarkerId('pickup');
   static const _destMarkerId = MarkerId('destination');
-  static const _campus = LatLng(3.0738, 101.4996);
-  static const _blue = Color(0xFF2F6BFF);
-  static const _green = Color(0xFF2FB36D);
+  static const _campus = LatLng(2.2213407, 102.4531015);
+  static const _blue = KhidmaColors.primary;
 
   @override
   void initState() {
@@ -559,20 +538,27 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _sheetController.addListener(_handleSheetExtentChanged);
     _syncActiveBooking(widget.activeBooking);
+    if (widget.activeBooking == null) _destination = widget.initialDestination;
     _loadCurrentLocationOnce();
-    _activeCountSub = _driverStatusService.watchActiveDriverCount().listen((
-      count,
-    ) {
-      if (mounted) setState(() => _activeDriverCount = count);
-    }, onError: (Object error) {
-      // Driver availability is supplemental UI; a transient realtime channel
-      // failure must not become an unhandled exception for the booking flow.
-    });
+    _activeCountSub = _driverStatusService.watchActiveDriverCount().listen(
+      (count) {
+        if (mounted) setState(() => _activeDriverCount = count);
+      },
+      onError: (Object error) {
+        // Driver availability is supplemental UI; a transient realtime channel
+        // failure must not become an unhandled exception for the booking flow.
+      },
+    );
   }
 
   @override
   void didUpdateWidget(covariant _SoloMode oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.activeBooking == null &&
+        oldWidget.initialDestination != widget.initialDestination &&
+        widget.initialDestination != null) {
+      _setDestination(widget.initialDestination!);
+    }
     if (oldWidget.activeBooking?.id != widget.activeBooking?.id ||
         oldWidget.activeBooking?.status != widget.activeBooking?.status ||
         oldWidget.activeBooking?.driverId != widget.activeBooking?.driverId) {
@@ -587,6 +573,10 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
   }
 
   void _syncActiveBooking(TransportBooking? booking) {
+    _routeGeneration++;
+    _route = null;
+    _routeError = null;
+    _isRouteLoading = false;
     if (booking == null) {
       _driverLocationSub?.cancel();
       _driverMarkerTimer?.cancel();
@@ -598,10 +588,22 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
       _destination = null;
       return;
     }
-    _pickup = SelectedLocation(placeId: 'active_pickup', name: booking.pickupName, address: booking.pickupName, latitude: booking.pickupLat, longitude: booking.pickupLng);
+    _pickup = SelectedLocation(
+      placeId: 'active_pickup',
+      name: booking.pickupName,
+      address: booking.pickupName,
+      latitude: booking.pickupLat,
+      longitude: booking.pickupLng,
+    );
     _destination = null;
     if (booking.destinationLat != null && booking.destinationLng != null) {
-      _destination = SelectedLocation(placeId: 'active_destination', name: booking.destinationName, address: booking.destinationName, latitude: booking.destinationLat!, longitude: booking.destinationLng!);
+      _destination = SelectedLocation(
+        placeId: 'active_destination',
+        name: booking.destinationName,
+        address: booking.destinationName,
+        latitude: booking.destinationLat!,
+        longitude: booking.destinationLng!,
+      );
     }
     if (booking.driverId != _subscribedDriverId) {
       _driverLocationSub?.cancel();
@@ -610,19 +612,30 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
       _liveDriverLocation = null;
       _displayDriverLocation = null;
       if (booking.driverId != null) {
-        _driverLocationSub = _driverStatusService.watchDriverLocation(booking.driverId!).listen((loc) {
-          if (!mounted || _subscribedDriverId != booking.driverId) return;
-          if (loc == null) { _clearLiveDriverLocation(); return; }
-          final next = LatLng(loc['lat']!, loc['lng']!);
-          setState(() => _liveDriverLocation = next);
-          _animateDriverMarker(next);
-          final current = widget.activeBooking;
-          if (current != null) _refreshActiveRoute(current, next);
-        }, onError: (Object error) {
-          if (_subscribedDriverId == booking.driverId) _clearLiveDriverLocation();
-        }, onDone: () {
-          if (_subscribedDriverId == booking.driverId) _clearLiveDriverLocation();
-        });
+        _driverLocationSub = _driverStatusService
+            .watchDriverLocation(booking.driverId!)
+            .listen(
+              (loc) {
+                if (!mounted || _subscribedDriverId != booking.driverId) return;
+                if (loc == null) {
+                  _clearLiveDriverLocation();
+                  return;
+                }
+                final next = LatLng(loc['lat']!, loc['lng']!);
+                setState(() => _liveDriverLocation = next);
+                _animateDriverMarker(next);
+                final current = widget.activeBooking;
+                if (current != null) _refreshActiveRoute(current, next);
+              },
+              onError: (Object error) {
+                if (_subscribedDriverId == booking.driverId)
+                  _clearLiveDriverLocation();
+              },
+              onDone: () {
+                if (_subscribedDriverId == booking.driverId)
+                  _clearLiveDriverLocation();
+              },
+            );
       }
     }
     if (booking.driverId == null) _activeRoute = null;
@@ -643,20 +656,34 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
   void _animateDriverMarker(LatLng target) {
     _driverMarkerTimer?.cancel();
     final from = _displayDriverLocation ?? target;
-    if (from == target) { setState(() => _displayDriverLocation = target); return; }
+    if (from == target) {
+      setState(() => _displayDriverLocation = target);
+      return;
+    }
     const steps = 16;
     var step = 0;
-    _driverMarkerTimer = Timer.periodic(const Duration(milliseconds: 35), (timer) {
+    _driverMarkerTimer = Timer.periodic(const Duration(milliseconds: 35), (
+      timer,
+    ) {
       step++;
       final t = Curves.easeOutCubic.transform(step / steps);
-      final next = LatLng(from.latitude + (target.latitude - from.latitude) * t, from.longitude + (target.longitude - from.longitude) * t);
-      if (!mounted) { timer.cancel(); return; }
+      final next = LatLng(
+        from.latitude + (target.latitude - from.latitude) * t,
+        from.longitude + (target.longitude - from.longitude) * t,
+      );
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
       setState(() => _displayDriverLocation = next);
       if (step >= steps) timer.cancel();
     });
   }
 
-  Future<void> _refreshActiveRoute(TransportBooking booking, LatLng driver) async {
+  Future<void> _refreshActiveRoute(
+    TransportBooking booking,
+    LatLng driver,
+  ) async {
     final target = booking.status == 'in_progress' ? _destination : _pickup;
     if (target == null || _activeRouteFetching) return;
     final last = _lastActiveRouteFetch;
@@ -666,16 +693,29 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     _lastActiveRouteFetch = DateTime.now();
     try {
       final route = await _routesService.computeRoute(
-        pickup: SelectedLocation(placeId: 'driver_live', name: 'Driver', address: '', latitude: driver.latitude, longitude: driver.longitude),
+        pickup: SelectedLocation(
+          placeId: 'driver_live',
+          name: 'Driver',
+          address: '',
+          latitude: driver.latitude,
+          longitude: driver.longitude,
+        ),
         destination: target,
       );
-      if (mounted && generation == _activeRouteGeneration && widget.activeBooking?.id == booking.id) setState(() => _activeRoute = route);
-    } catch (_) { /* keep last route / direct fallback */ }
-    finally {
+      if (mounted &&
+          generation == _activeRouteGeneration &&
+          widget.activeBooking?.id == booking.id)
+        setState(() => _activeRoute = route);
+    } catch (_) {
+      /* keep last route / direct fallback */
+    } finally {
       _activeRouteFetching = false;
       final current = widget.activeBooking;
       final location = _liveDriverLocation;
-      if (mounted && generation != _activeRouteGeneration && current != null && location != null) {
+      if (mounted &&
+          generation != _activeRouteGeneration &&
+          current != null &&
+          location != null) {
         _refreshActiveRoute(current, location);
       }
     }
@@ -745,7 +785,20 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
         setState(() {
           _currentLat = position.latitude;
           _currentLng = position.longitude;
+          if (widget.activeBooking == null && _pickup == null) {
+            _pickup = SelectedLocation(
+              placeId: 'current_location',
+              name: 'Current location',
+              address: '',
+              latitude: position.latitude,
+              longitude: position.longitude,
+            );
+          }
         });
+        if (widget.activeBooking == null &&
+            _pickup != null &&
+            _destination != null)
+          await _updateRoute();
       }
     } catch (error) {
       debugPrint('LOCATION ERROR: $error');
@@ -816,16 +869,16 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     const months = [
       'Jan',
       'Feb',
-      'Mac',
+      'Mar',
       'Apr',
-      'Mei',
+      'May',
       'Jun',
       'Jul',
-      'Ogo',
+      'Aug',
       'Sep',
-      'Okt',
+      'Oct',
       'Nov',
-      'Dis',
+      'Dec',
     ];
     final datePart = isToday
         ? 'Today'
@@ -841,53 +894,117 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
   }
 
   Future<void> _updateRoute() async {
-    if (_pickup == null || _destination == null) return;
-    setState(() => _isRouteLoading = true);
+    final generation = ++_routeGeneration;
+    if (_pickup == null || _destination == null) {
+      setState(() {
+        _route = null;
+        _isRouteLoading = false;
+      });
+      return;
+    }
+    setState(() {
+      _isRouteLoading = true;
+      _routeError = null;
+    });
     try {
       final route = await _routesService.computeRoute(
         pickup: _pickup!,
         destination: _destination!,
       );
-      if (mounted) setState(() => _route = route);
+      if (mounted && generation == _routeGeneration)
+        setState(() => _route = route);
     } on RoutesException catch (error) {
-      if (mounted) setState(() => _routeError = error.message);
+      if (mounted && generation == _routeGeneration)
+        setState(() {
+          _routeError = error.message;
+          _route = null;
+        });
     } finally {
-      if (mounted) setState(() => _isRouteLoading = false);
+      if (mounted && generation == _routeGeneration)
+        setState(() => _isRouteLoading = false);
     }
   }
 
   Future<void> _confirmBooking() async {
-    if (_pickup == null || _destination == null || _route == null) return;
+    if (_isBooking ||
+        _isRouteLoading ||
+        _pickup == null ||
+        _destination == null ||
+        _route == null ||
+        widget.activeBooking != null)
+      return;
+    final pickup = _pickup!, destination = _destination!, route = _route!;
+    final fare = FareService.estimate(route.distanceKm);
+    if (_timeChipIndex != 0 && !_selectedDate.isAfter(DateTime.now())) {
+      AppOverlay.error(
+        'Choose a pickup time',
+        'That time has passed. Choose ASAP or a future pickup time.',
+      );
+      return;
+    }
     setState(() => _isBooking = true);
     try {
-      final fare = FareService.estimate(_route!.distanceKm);
+      final confirmed = await showModalBottomSheet<bool>(
+        context: context,
+        useSafeArea: true,
+        isScrollControlled: true,
+        showDragHandle: true,
+        backgroundColor: context.khidma.background,
+        builder: (_) => SoloRideReview(
+          pickup: pickup,
+          destination: destination,
+          distanceKm: route.distanceKm,
+          fare: fare,
+          pickupTime: _timeChipIndex == 0 ? 'ASAP' : _formattedDate,
+        ),
+      );
+      if (!mounted || confirmed != true || widget.activeBooking != null) return;
+      final scheduledAt = _timeChipIndex == 0 ? DateTime.now() : _selectedDate;
+      if (_timeChipIndex != 0 && !scheduledAt.isAfter(DateTime.now())) {
+        AppOverlay.error(
+          'Choose a pickup time',
+          'That time has passed. Please choose another pickup time.',
+        );
+        return;
+      }
       await AppOverlay.run(
         'Requesting your ride...',
         () => _bookingService.createBooking(
-          pickupName: _pickup!.name,
-          pickupLat: _pickup!.latitude,
-          pickupLng: _pickup!.longitude,
-          destinationName: _destination!.name,
-          destinationLat: _destination!.latitude,
-          destinationLng: _destination!.longitude,
-          distanceKm: _route!.distanceKm,
+          pickupName: pickup.name,
+          pickupLat: pickup.latitude,
+          pickupLng: pickup.longitude,
+          destinationName: destination.name,
+          destinationLat: destination.latitude,
+          destinationLng: destination.longitude,
+          distanceKm: route.distanceKm,
           fare: fare,
-          scheduledAt: _selectedDate,
+          scheduledAt: scheduledAt,
         ),
       );
       // TransportPage's booking stream switches the existing map sheet into active-trip mode.
       // Keep the user on this page so the map remains visible.
     } on BookingException catch (error) {
       AppOverlay.error('Could not request ride', error.message);
+    } catch (_) {
+      AppOverlay.error(
+        'Could not request ride',
+        'Check your connection and try again.',
+      );
     } finally {
       if (mounted) setState(() => _isBooking = false);
     }
   }
+
   List<DateTime> get _quickSlots {
     final now = DateTime.now();
     final add = 10 - (now.minute % 10);
-    final first = DateTime(now.year, now.month, now.day, now.hour, now.minute)
-        .add(Duration(minutes: add));
+    final first = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      now.hour,
+      now.minute,
+    ).add(Duration(minutes: add));
     return [
       first,
       first.add(const Duration(minutes: 10)),
@@ -908,8 +1025,11 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
 
   Widget _buildPickupTimeChips() {
     final slots = _quickSlots;
+    final scaler = MediaQuery.textScalerOf(context);
     return SizedBox(
-      height: 64,
+      height: (20 + scaler.scale(11) * 1.5 + scaler.scale(16) * 1.5)
+          .clamp(64, double.infinity)
+          .toDouble(),
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
@@ -958,28 +1078,25 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                     width: 14,
                     height: 14,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.khidma.card,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: const Color(0xFF2F6BFF),
+                        color: context.khidma.accent,
                         width: 4,
                       ),
                     ),
                   ),
                   Expanded(
-                    child: Container(
-                      width: 3,
-                      color: const Color(0xFF2F6BFF),
-                    ),
+                    child: Container(width: 3, color: context.khidma.accent),
                   ),
                   Container(
                     width: 14,
                     height: 14,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.khidma.card,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: const Color(0xFF2FB36D),
+                        color: context.khidma.primary,
                         width: 4,
                       ),
                     ),
@@ -993,9 +1110,19 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
             child: Column(
               children: [
                 LocationAutocompleteField(
+                  searchLatitude: _currentLat ?? 2.2213407,
+                  searchLongitude: _currentLng ?? 102.4531015,
                   label: 'Pickup location',
                   icon: Icons.my_location_rounded,
                   selectedLocation: _pickup,
+                  onChanged: () {
+                    setState(() {
+                      _pickup = null;
+                      _route = null;
+                      _routeError = null;
+                    });
+                    _updateRoute();
+                  },
                   onSelected: _setPickup,
                   currentLatitude: _currentLat,
                   currentLongitude: _currentLng,
@@ -1003,11 +1130,22 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                 ),
                 const SizedBox(height: 12),
                 LocationAutocompleteField(
+                  searchLatitude: _currentLat ?? 2.2213407,
+                  searchLongitude: _currentLng ?? 102.4531015,
                   label: _pickup == null
                       ? 'Destination (set pickup first)'
                       : 'Destination',
+                  showCurrentLocation: false,
                   icon: Icons.location_on_outlined,
                   selectedLocation: _destination,
+                  onChanged: () {
+                    setState(() {
+                      _destination = null;
+                      _route = null;
+                      _routeError = null;
+                    });
+                    _updateRoute();
+                  },
                   onSelected: _setDestination,
                   currentLatitude: _currentLat,
                   currentLongitude: _currentLng,
@@ -1021,8 +1159,6 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
       ),
     );
   }
-
-
 
   LatLng _ll(SelectedLocation l) => LatLng(l.latitude, l.longitude);
 
@@ -1090,7 +1226,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     } catch (_) {}
   }
 
-    void _startPin(int target) {
+  void _startPin(int target) {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _pinTarget = target);
     Future.delayed(const Duration(milliseconds: 350), () {
@@ -1145,47 +1281,18 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     _applyPin(t, p);
   }
 
-  Widget _modeSwitch() {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF5EBE3),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        children: [
-          _ModeTab(
-            icon: Icons.person_rounded,
-            label: 'Solo',
-            selected: widget.mode == 0,
-            onTap: () => widget.onModeChanged(0),
-          ),
-          _ModeTab(
-            icon: Icons.groups_rounded,
-            label: 'Carpool',
-            selected: widget.mode == 1,
-            onTap: () => widget.onModeChanged(1),
-          ),
-        ],
-      ),
-    );
-  }
-
-
-
   @override
   Widget build(BuildContext context) {
-    final solo = widget.mode == 0;
     final routePoints = widget.activeBooking != null
         ? _decodeEncodedPolyline(_activeRoute?.encodedPolyline ?? '')
-        : (solo ? _decodeEncodedPolyline(_route?.encodedPolyline ?? '') : <LatLng>[]);
-    if (solo || widget.activeBooking != null) _syncCamera(routePoints);
+        : _decodeEncodedPolyline(_route?.encodedPolyline ?? '');
+    _syncCamera(routePoints);
 
     final buttonLabel = _activeDriverCount == 0
         ? 'No active drivers'
         : (_route == null
               ? 'Select pickup & destination'
-              : (_isBooking ? 'Booking...' : 'Request car'));
+              : (_isBooking ? 'Please wait...' : 'Review ride'));
     final topInset = MediaQuery.of(context).padding.top;
     final active = _activeDriverCount > 0;
 
@@ -1202,6 +1309,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
             // MAP
             Positioned.fill(
               child: GoogleMap(
+                style: context.khidma.mapStyle,
                 initialCameraPosition: CameraPosition(
                   target: (_currentLat != null && _currentLng != null)
                       ? LatLng(_currentLat!, _currentLng!)
@@ -1210,7 +1318,12 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                 ),
                 padding: EdgeInsets.only(
                   top: topInset + 60,
-                  bottom: h * (_sheetController.isAttached ? _sheetController.size : _sheetDefault) + 12,
+                  bottom:
+                      h *
+                          (_sheetController.isAttached
+                              ? _sheetController.size
+                              : _sheetDefault) +
+                      12,
                 ),
                 onMapCreated: (controller) {
                   _mapController = controller;
@@ -1219,12 +1332,42 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                 onTap: widget.activeBooking == null ? _onMapTap : null,
                 markers: widget.activeBooking != null
                     ? {
-                        Marker(markerId: _pickupMarkerId, position: _ll(_pickup!), icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure), infoWindow: InfoWindow(title: 'Pickup', snippet: widget.activeBooking!.pickupName)),
-                        if (_destination != null) Marker(markerId: _destMarkerId, position: _ll(_destination!), icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen), infoWindow: InfoWindow(title: 'Destination', snippet: widget.activeBooking!.destinationName)),
-                        if (_displayDriverLocation != null) Marker(markerId: const MarkerId('live_driver'), position: _displayDriverLocation!, icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueOrange), infoWindow: const InfoWindow(title: 'Driver live location')),
+                        Marker(
+                          markerId: _pickupMarkerId,
+                          position: _ll(_pickup!),
+                          icon: BitmapDescriptor.defaultMarkerWithHue(
+                            BitmapDescriptor.hueOrange,
+                          ),
+                          infoWindow: InfoWindow(
+                            title: 'Pickup',
+                            snippet: widget.activeBooking!.pickupName,
+                          ),
+                        ),
+                        if (_destination != null)
+                          Marker(
+                            markerId: _destMarkerId,
+                            position: _ll(_destination!),
+                            icon: BitmapDescriptor.defaultMarkerWithHue(
+                              BitmapDescriptor.hueRose,
+                            ),
+                            infoWindow: InfoWindow(
+                              title: 'Destination',
+                              snippet: widget.activeBooking!.destinationName,
+                            ),
+                          ),
+                        if (_displayDriverLocation != null)
+                          Marker(
+                            markerId: const MarkerId('live_driver'),
+                            position: _displayDriverLocation!,
+                            icon: BitmapDescriptor.defaultMarkerWithHue(
+                              BitmapDescriptor.hueOrange,
+                            ),
+                            infoWindow: const InfoWindow(
+                              title: 'Driver live location',
+                            ),
+                          ),
                       }
-                    : solo
-                    ? {
+                    : {
                         if (_pickup != null)
                           Marker(
                             markerId: _pickupMarkerId,
@@ -1232,7 +1375,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                             draggable: true,
                             onDragEnd: (p) => _applyPin(0, p),
                             icon: BitmapDescriptor.defaultMarkerWithHue(
-                              BitmapDescriptor.hueAzure,
+                              BitmapDescriptor.hueOrange,
                             ),
                             infoWindow: InfoWindow(
                               title: 'PICKUP',
@@ -1246,17 +1389,37 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                             draggable: true,
                             onDragEnd: (p) => _applyPin(1, p),
                             icon: BitmapDescriptor.defaultMarkerWithHue(
-                              BitmapDescriptor.hueGreen,
+                              BitmapDescriptor.hueRose,
                             ),
                             infoWindow: InfoWindow(
                               title: 'DROPOFF',
                               snippet: _destination!.name,
                             ),
                           ),
-                      }
-                    : <Marker>{},
+                      },
                 polylines: routePoints.isEmpty
-                    ? (widget.activeBooking != null && _displayDriverLocation != null && (_destination != null || _pickup != null) ? {Polyline(polylineId: const PolylineId('active_fallback'), points: [_displayDriverLocation!, _ll(widget.activeBooking!.status == 'in_progress' ? (_destination ?? _pickup!) : _pickup!)], color: KhidmaColors.primary, width: 5, startCap: Cap.roundCap, endCap: Cap.roundCap)} : {})
+                    ? (widget.activeBooking != null &&
+                              _displayDriverLocation != null &&
+                              (_destination != null || _pickup != null)
+                          ? {
+                              Polyline(
+                                polylineId: const PolylineId('active_fallback'),
+                                points: [
+                                  _displayDriverLocation!,
+                                  _ll(
+                                    widget.activeBooking!.status ==
+                                            'in_progress'
+                                        ? (_destination ?? _pickup!)
+                                        : _pickup!,
+                                  ),
+                                ],
+                                color: context.khidma.primary,
+                                width: 5,
+                                startCap: Cap.roundCap,
+                                endCap: Cap.roundCap,
+                              ),
+                            }
+                          : {})
                     : {
                         Polyline(
                           polylineId: const PolylineId('route'),
@@ -1283,14 +1446,18 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                 left: 16,
                 right: 16,
                 child: Material(
-                  color: KhidmaColors.primary,
+                  color: context.khidma.actionSurface,
                   elevation: 6,
                   borderRadius: BorderRadius.circular(18),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
                     child: Row(
                       children: [
-                        const Icon(Icons.push_pin, color: Colors.white, size: 18),
+                        const Icon(
+                          Icons.push_pin,
+                          color: Colors.white,
+                          size: 18,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -1305,7 +1472,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                         ),
                         TextButton(
                           onPressed: _cancelPin,
-                          child: const Text(
+                          child: Text(
                             'Cancel',
                             style: TextStyle(color: Colors.white),
                           ),
@@ -1327,7 +1494,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
               builder: (context, scrollController) {
                 return Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.khidma.card,
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(30),
                     ),
@@ -1358,16 +1525,19 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                             ),
                             const SizedBox(height: 14),
                             if (widget.activeBooking != null)
-                              _ActiveTripSheet(booking: widget.activeBooking!, isDriver: widget.activeBookingIsDriver, route: _activeRoute)
-                            else if (widget.activeCarpoolRide != null) ...[
-                              const Text('Your active carpool journey', style: TextStyle(fontWeight: FontWeight.w700)),
-                              const SizedBox(height: 12),
-                              CarpoolRideCard(ride: widget.activeCarpoolRide!, onTap: () => Navigator.push(context,
-                                MaterialPageRoute(builder: (_) => CarpoolRideDetailPage(rideId: widget.activeCarpoolRide!.id)))),
-                            ] else ...[
-                              _modeSwitch(),
+                              _ActiveTripSheet(
+                                booking: widget.activeBooking!,
+                                isDriver: widget.activeBookingIsDriver,
+                                route: _activeRoute,
+                              )
+                            else ...[
+                              Text(
+                                'Your own ride, ready when you are.',
+                                style: TextStyle(
+                                  color: context.khidma.mutedInk,
+                                ),
+                              ),
                               const SizedBox(height: 18),
-                              if (solo) ...[
                               Row(
                                 children: [
                                   Expanded(
@@ -1378,7 +1548,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                                           .headlineSmall
                                           ?.copyWith(
                                             fontWeight: FontWeight.w900,
-                                            color: KhidmaColors.ink,
+                                            color: context.khidma.ink,
                                           ),
                                     ),
                                   ),
@@ -1389,7 +1559,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                                     ),
                                     decoration: BoxDecoration(
                                       color: active
-                                          ? KhidmaColors.softGreen
+                                          ? context.khidma.softGreen
                                           : const Color(0xFFFFE8E6),
                                       borderRadius: BorderRadius.circular(20),
                                     ),
@@ -1412,7 +1582,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                                             fontWeight: FontWeight.w800,
                                             fontSize: 12,
                                             color: active
-                                                ? KhidmaColors.primary
+                                                ? context.khidma.primary
                                                 : Colors.red.shade700,
                                           ),
                                         ),
@@ -1426,7 +1596,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                                 'Pickup time',
                                 style: Theme.of(context).textTheme.titleSmall
                                     ?.copyWith(
-                                      color: KhidmaColors.mutedInk,
+                                      color: context.khidma.mutedInk,
                                       fontWeight: FontWeight.w600,
                                     ),
                               ),
@@ -1446,49 +1616,129 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                                     label: const Text('Swap'),
                                   ),
                                 ),
-                            ] else
-                              const _CarpoolMode(key: ValueKey('carpool')),
                             ],
-                            if (solo && widget.activeBooking == null && widget.activeCarpoolRide == null) ...[
+                            if (widget.activeBooking == null) ...[
                               const SizedBox(height: 14),
                               Container(
-                                padding: const EdgeInsets.fromLTRB(0, 12, 0, 24),
+                                padding: const EdgeInsets.fromLTRB(
+                                  0,
+                                  12,
+                                  0,
+                                  24,
+                                ),
                                 decoration: const BoxDecoration(
-                                  border: Border(top: BorderSide(color: Color(0xFFF0E5DC))),
+                                  border: Border(
+                                    top: BorderSide(color: Color(0xFFF0E5DC)),
+                                  ),
                                 ),
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     if (_isRouteLoading)
                                       const Padding(
-                                        padding: EdgeInsets.symmetric(vertical: 12),
-                                        child: SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 12,
+                                        ),
+                                        child: SizedBox(
+                                          height: 22,
+                                          width: 22,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2.5,
+                                          ),
+                                        ),
                                       )
                                     else if (_routeError != null)
-                                      _RouteMessage(message: _routeError!, isError: true)
+                                      Column(
+                                        children: [
+                                          _RouteMessage(
+                                            message: _routeError!,
+                                            isError: true,
+                                          ),
+                                          TextButton.icon(
+                                            onPressed: _updateRoute,
+                                            icon: const Icon(Icons.refresh),
+                                            label: const Text(
+                                              'Retry route estimate',
+                                            ),
+                                          ),
+                                        ],
+                                      )
                                     else if (_route != null)
-                                      Row(children: [
-                                        _SummaryTile(icon: Icons.straighten, label: 'Distance', value: '${_route!.distanceKm.toStringAsFixed(1)} km'),
-                                        const SizedBox(width: 8),
-                                        _SummaryTile(icon: Icons.schedule, label: 'Time', value: formatDuration(_route!.duration)),
-                                        const SizedBox(width: 8),
-                                        _SummaryTile(icon: Icons.payments_outlined, label: 'Fare', value: 'RM ${FareService.estimate(_route!.distanceKm).toStringAsFixed(2)}', highlight: true),
-                                      ])
+                                      Row(
+                                        children: [
+                                          _SummaryTile(
+                                            icon: Icons.straighten,
+                                            label: 'Distance',
+                                            value:
+                                                '${_route!.distanceKm.toStringAsFixed(1)} km',
+                                          ),
+                                          const SizedBox(width: 8),
+                                          _SummaryTile(
+                                            icon: Icons.schedule,
+                                            label: 'Time',
+                                            value: formatDuration(
+                                              _route!.duration,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          _SummaryTile(
+                                            icon: Icons.payments_outlined,
+                                            label: 'Fare',
+                                            value:
+                                                'RM ${FareService.estimate(_route!.distanceKm).toStringAsFixed(2)}',
+                                            highlight: true,
+                                          ),
+                                        ],
+                                      )
                                     else
-                                      const _RouteMessage(message: 'Select pickup and destination to see an estimate.'),
+                                      const _RouteMessage(
+                                        message:
+                                            'Select pickup and destination to see an estimate.',
+                                      ),
                                     const SizedBox(height: 10),
                                     SizedBox(
                                       width: double.infinity,
                                       child: FilledButton.icon(
-                                        onPressed: (_route != null && !_isBooking && _activeDriverCount > 0) ? _confirmBooking : null,
-                                        icon: _isBooking ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.local_taxi_rounded),
+                                        onPressed:
+                                            (_route != null &&
+                                                !_isBooking &&
+                                                _activeDriverCount > 0)
+                                            ? _confirmBooking
+                                            : null,
+                                        icon: _isBooking
+                                            ? SizedBox(
+                                                height: 18,
+                                                width: 18,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color:
+                                                          context.khidma.card,
+                                                    ),
+                                              )
+                                            : const Icon(
+                                                Icons.local_taxi_rounded,
+                                              ),
                                         label: Text(buttonLabel.toUpperCase()),
                                         style: FilledButton.styleFrom(
-                                          backgroundColor: KhidmaColors.primary,
+                                          backgroundColor:
+                                              context.khidma.actionSurface,
                                           foregroundColor: Colors.white,
-                                          padding: const EdgeInsets.symmetric(vertical: 15),
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                          textStyle: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: 1.2),
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 15,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              16,
+                                            ),
+                                          ),
+                                          textStyle: Theme.of(context)
+                                              .textTheme
+                                              .titleSmall
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w900,
+                                                letterSpacing: 1.2,
+                                              ),
                                         ),
                                       ),
                                     ),
@@ -1499,8 +1749,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                           ],
                         ),
                       ),
-
-                                          ],
+                    ],
                   ),
                 );
               },
@@ -1519,11 +1768,11 @@ class _RouteMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isError ? Colors.red.shade700 : KhidmaColors.primary;
+    final color = isError ? Colors.red.shade700 : context.khidma.primary;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: isError ? const Color(0xFFFFE8E6) : KhidmaColors.softGreen,
+        color: isError ? const Color(0xFFFFE8E6) : context.khidma.softGreen,
         borderRadius: KhidmaLayout.smallRadius,
       ),
       child: Row(
@@ -1536,8 +1785,9 @@ class _RouteMessage extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: color),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: color),
             ),
           ),
         ],
@@ -1566,7 +1816,7 @@ class _SummaryTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: highlight ? KhidmaColors.softGreen : const Color(0xFFF1F3F6),
+          color: highlight ? context.khidma.softGreen : context.khidma.card,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
@@ -1574,25 +1824,26 @@ class _SummaryTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 14, color: KhidmaColors.mutedInk),
+                Icon(icon, size: 14, color: context.khidma.mutedInk),
                 const SizedBox(width: 4),
-                Text(
-                  label,
-                  style: TextStyle(fontSize: 11, color: KhidmaColors.mutedInk),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: context.khidma.mutedInk,
+                    ),
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 4),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                value,
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: highlight ? 18 : 15,
-                  color: highlight ? KhidmaColors.primary : KhidmaColors.ink,
-                ),
+            Text(
+              value,
+              style: TextStyle(
+                fontWeight: FontWeight.w900,
+                fontSize: highlight ? 18 : 15,
+                color: highlight ? context.khidma.primary : context.khidma.ink,
               ),
             ),
           ],
@@ -1619,7 +1870,7 @@ class _TimeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const blue = Color(0xFF2F6BFF);
+    final blue = context.khidma.primary;
     return Padding(
       padding: const EdgeInsets.only(right: 10),
       child: GestureDetector(
@@ -1628,7 +1879,7 @@ class _TimeChip extends StatelessWidget {
           constraints: const BoxConstraints(minWidth: 88),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFFEAF0FF) : Colors.white,
+            color: selected ? context.khidma.softGreen : context.khidma.card,
             borderRadius: BorderRadius.circular(32),
             border: Border.all(
               color: selected ? blue : const Color(0xFFD9DDDA),
@@ -1645,14 +1896,14 @@ class _TimeChip extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
-                    color: selected ? blue : KhidmaColors.mutedInk,
+                    color: selected ? blue : context.khidma.mutedInk,
                   ),
                 ),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (icon != null) ...[
-                    Icon(icon, size: 16, color: KhidmaColors.ink),
+                    Icon(icon, size: 16, color: context.khidma.ink),
                     const SizedBox(width: 6),
                   ],
                   Text(
@@ -1660,7 +1911,7 @@ class _TimeChip extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: KhidmaColors.ink,
+                      color: context.khidma.ink,
                     ),
                   ),
                 ],
@@ -1703,7 +1954,7 @@ class _TripLocationRow extends StatelessWidget {
                 width: 12,
                 height: 12,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.khidma.card,
                   shape: BoxShape.circle,
                   border: Border.all(color: dotColor, width: 3),
                 ),
@@ -1721,15 +1972,15 @@ class _TripLocationRow extends StatelessWidget {
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: hasValue
-                            ? KhidmaColors.ink
-                            : KhidmaColors.mutedInk,
+                            ? context.khidma.ink
+                            : context.khidma.mutedInk,
                       ),
                     ),
                     Text(
                       subtitle,
                       style: TextStyle(
                         fontSize: 13,
-                        color: KhidmaColors.mutedInk,
+                        color: context.khidma.mutedInk,
                       ),
                     ),
                   ],
@@ -1737,11 +1988,7 @@ class _TripLocationRow extends StatelessWidget {
               ),
               if (hasValue) ...[
                 const SizedBox(width: 8),
-                Icon(
-                  Icons.my_location_rounded,
-                  size: 20,
-                  color: dotColor,
-                ),
+                Icon(Icons.my_location_rounded, size: 20, color: dotColor),
               ],
             ],
           ),
@@ -1799,104 +2046,6 @@ String formatDuration(String? raw) {
   return m == 0 ? '$h jam' : '$h jam $m min';
 }
 
-class _CarpoolMode extends StatefulWidget {
-  const _CarpoolMode({super.key});
-
-  @override
-  State<_CarpoolMode> createState() => _CarpoolModeState();
-}
-
-class _CarpoolModeState extends State<_CarpoolMode> {
-  final _carpoolService = CarpoolService();
-  final _authService = AuthService();
-  late Stream<List<CarpoolRide>> _availableRides;
-  bool _isDriver = false;
-  bool _roleLoaded = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _availableRides = _carpoolService.watchAvailableRides();
-    _loadRole();
-  }
-
-  Future<void> _loadRole() async {
-    final role = await _authService.getCurrentUserRole();
-    if (mounted) {
-      setState(() {
-        _isDriver = role == 2;
-        _roleLoaded = true;
-      });
-    }
-  }
-
-  Widget _rideCard(CarpoolRide ride) => CarpoolRideCard(
-    key: ValueKey(ride.id),
-    ride: ride,
-    onTap: () => Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => CarpoolRideDetailPage(rideId: ride.id)),
-    ),
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    if (!_roleLoaded) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            const Expanded(child: SectionHeader(title: 'Available rides')),
-            if (_isDriver)
-              TextButton.icon(
-                onPressed: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const PostCarpoolRidePage(),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.add),
-                label: const Text('Post Ride'),
-              ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        const Text('Find a seat with students heading your way.'),
-        const SizedBox(height: 16),
-        StreamBuilder<List<CarpoolRide>>(
-          stream: _availableRides,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return TextButton(
-                onPressed: () => setState(
-                  () => _availableRides = _carpoolService.watchAvailableRides(),
-                ),
-                child: const Text('Unable to load rides. Retry'),
-              );
-            }
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final rides = snapshot.data!;
-            if (rides.isEmpty) {
-              return Text(
-                'No rides are available right now.',
-                style: TextStyle(color: KhidmaColors.mutedInk),
-              );
-            }
-            return Column(children: rides.map(_rideCard).toList());
-          },
-        ),
-      ],
-    );
-  }
-}
-
 class _DeliveryMode extends StatefulWidget {
   const _DeliveryMode({super.key});
 
@@ -1926,6 +2075,7 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
   SelectedLocation? _destination;
   String _category = 'food';
   RouteResult? _route;
+  int _routeGeneration = 0;
   bool _isRouteLoading = false;
   String? _routeError;
   bool _isSubmitting = false;
@@ -1998,18 +2148,28 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
   }
 
   Future<void> _updateRoute() async {
-    if (_pickup == null || _destination == null) return;
+    final generation = ++_routeGeneration;
+    if (_pickup == null || _destination == null) {
+      setState(() {
+        _route = null;
+        _isRouteLoading = false;
+      });
+      return;
+    }
     setState(() => _isRouteLoading = true);
     try {
       final route = await _routesService.computeRoute(
         pickup: _pickup!,
         destination: _destination!,
       );
-      if (mounted) setState(() => _route = route);
+      if (mounted && generation == _routeGeneration)
+        setState(() => _route = route);
     } on RoutesException catch (error) {
-      if (mounted) setState(() => _routeError = error.message);
+      if (mounted && generation == _routeGeneration)
+        setState(() => _routeError = error.message);
     } finally {
-      if (mounted) setState(() => _isRouteLoading = false);
+      if (mounted && generation == _routeGeneration)
+        setState(() => _isRouteLoading = false);
     }
   }
 
@@ -2024,7 +2184,10 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
       _routeError = null;
     });
     try {
-      final fare = DeliveryFareService.serviceFee(_route!.distanceKm, _category);
+      final fare = DeliveryFareService.serviceFee(
+        _route!.distanceKm,
+        _category,
+      );
       final requestId = await _deliveryService.createRequest(
         pickupName: _pickup!.name,
         pickupLat: _pickup!.latitude,
@@ -2068,6 +2231,14 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
           label: 'Pickup location',
           icon: Icons.storefront_outlined,
           selectedLocation: _pickup,
+          onChanged: () {
+            setState(() {
+              _pickup = null;
+              _route = null;
+              _routeError = null;
+            });
+            _updateRoute();
+          },
           onSelected: _setPickup,
           currentLatitude: _currentLat,
           currentLongitude: _currentLng,
@@ -2077,6 +2248,14 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
           label: 'Destination',
           icon: Icons.location_on_outlined,
           selectedLocation: _destination,
+          onChanged: () {
+            setState(() {
+              _destination = null;
+              _route = null;
+              _routeError = null;
+            });
+            _updateRoute();
+          },
           onSelected: _setDestination,
           currentLatitude: _currentLat,
           currentLongitude: _currentLng,
@@ -2084,8 +2263,9 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
         const SizedBox(height: 16),
         Text(
           'Category',
-          style: Theme.of(context).textTheme.titleSmall
-              ?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         Row(
@@ -2099,12 +2279,12 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? KhidmaColors.primary
-                        : KhidmaColors.card,
+                        ? context.khidma.actionSurface
+                        : context.khidma.card,
                     borderRadius: KhidmaLayout.smallRadius,
                     border: Border.all(
                       color: isSelected
-                          ? KhidmaColors.primary
+                          ? context.khidma.primary
                           : const Color(0xFFE6EAE7),
                     ),
                   ),
@@ -2112,7 +2292,9 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
                     children: [
                       Icon(
                         cat['icon'] as IconData,
-                        color: isSelected ? Colors.white : KhidmaColors.primary,
+                        color: isSelected
+                            ? Colors.white
+                            : context.khidma.primary,
                         size: 22,
                       ),
                       const SizedBox(height: 4),
@@ -2121,7 +2303,7 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: isSelected ? Colors.white : KhidmaColors.ink,
+                          color: isSelected ? Colors.white : context.khidma.ink,
                         ),
                       ),
                     ],
@@ -2137,7 +2319,8 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
           maxLines: 4,
           decoration: const InputDecoration(
             labelText: 'Instructions for the runner',
-            hintText: 'Example: Buy one chicken nasi lemak from the shop near the main gate, estimated RM6. No sambal.',
+            hintText:
+                'Example: Buy one chicken nasi lemak from the shop near the main gate, estimated RM6. No sambal.',
             border: OutlineInputBorder(),
             alignLabelWithHint: true,
           ),
@@ -2151,7 +2334,7 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: KhidmaColors.softGreen,
+              color: context.khidma.softGreen,
               borderRadius: KhidmaLayout.smallRadius,
             ),
             child: Text(
@@ -2165,16 +2348,16 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
           child: FilledButton(
             onPressed: (_route != null && !_isSubmitting) ? _submit : null,
             style: FilledButton.styleFrom(
-              backgroundColor: KhidmaColors.primary,
+              backgroundColor: context.khidma.actionSurface,
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),
             child: _isSubmitting
-                ? const SizedBox(
+                ? SizedBox(
                     height: 18,
                     width: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Colors.white,
+                      color: context.khidma.card,
                     ),
                   )
                 : const Text('Submit Delivery Request'),
@@ -2206,7 +2389,7 @@ class _DeliveryRunnerView extends StatelessWidget {
             if (requests.isEmpty) {
               return Text(
                 'No delivery requests right now.',
-                style: TextStyle(color: KhidmaColors.mutedInk),
+                style: TextStyle(color: context.khidma.mutedInk),
               );
             }
             return Column(
@@ -2234,7 +2417,7 @@ class _DeliveryRunnerView extends StatelessWidget {
             if (requests.isEmpty) {
               return Text(
                 'No deliveries accepted yet.',
-                style: TextStyle(color: KhidmaColors.mutedInk),
+                style: TextStyle(color: context.khidma.mutedInk),
               );
             }
             return Column(
@@ -2277,7 +2460,11 @@ class _DeliveryRequestCardState extends State<_DeliveryRequestCard> {
         'Accepting delivery...',
         () => _deliveryService.acceptRequest(widget.request.id),
       );
-      if (mounted) AppOverlay.success('Delivery accepted', 'You have accepted this delivery request.');
+      if (mounted)
+        AppOverlay.success(
+          'Delivery accepted',
+          'You have accepted this delivery request.',
+        );
     } on DeliveryException catch (error) {
       if (mounted) AppOverlay.error('Could not accept delivery', error.message);
     } finally {
@@ -2303,7 +2490,7 @@ class _DeliveryRequestCardState extends State<_DeliveryRequestCard> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: KhidmaColors.card,
+        color: context.khidma.card,
         borderRadius: KhidmaLayout.cardRadius,
         boxShadow: KhidmaLayout.cardShadow,
       ),
@@ -2333,7 +2520,7 @@ class _DeliveryRequestCardState extends State<_DeliveryRequestCard> {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: KhidmaColors.softGreen,
+                      color: context.khidma.softGreen,
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
@@ -2341,7 +2528,7 @@ class _DeliveryRequestCardState extends State<_DeliveryRequestCard> {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: KhidmaColors.primary,
+                        color: context.khidma.primary,
                       ),
                     ),
                   ),
@@ -2359,10 +2546,10 @@ class _DeliveryRequestCardState extends State<_DeliveryRequestCard> {
               ),
               const SizedBox(height: 4),
               Text(
-                widget.request.instructions,
+                widget.request.runnerSummary,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: KhidmaColors.mutedInk, fontSize: 12),
+                style: TextStyle(color: context.khidma.mutedInk, fontSize: 12),
               ),
               if (widget.showAcceptButton) ...[
                 const SizedBox(height: 10),
@@ -2383,7 +2570,10 @@ class _DeliveryRequestCardState extends State<_DeliveryRequestCard> {
                 const SizedBox(height: 6),
                 Text(
                   'Status: ${widget.request.status} · ${widget.request.paymentStatus}',
-                  style: TextStyle(fontSize: 11, color: KhidmaColors.mutedInk),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: context.khidma.mutedInk,
+                  ),
                 ),
               ],
             ],

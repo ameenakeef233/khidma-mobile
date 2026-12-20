@@ -1,3 +1,5 @@
+import '../models/payment_quote.dart';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class PaymentService {
@@ -8,7 +10,7 @@ class PaymentService {
 
   /// Reloads the stored quote so delivery history cannot pay only the runner
   /// fee for a Marketplace purchase or reuse stale screen amounts.
-  Future<String> createDeliveryPaymentUrl(String requestId) async {
+  Future<PaymentQuote> getDeliveryQuote(String requestId) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
       throw const PaymentException('Please log in again.');
@@ -16,7 +18,9 @@ class PaymentService {
     try {
       final request = await _client
           .from('delivery_requests')
-          .select('id, rider_id, status, payment_status, fare, item_cost')
+          .select(
+            'id, rider_id, status, payment_status, fare, item_cost, pickup_name, destination_name, category, instructions',
+          )
           .eq('id', requestId)
           .eq('rider_id', userId)
           .single();
@@ -26,7 +30,9 @@ class PaymentService {
       }
       final order = await _client
           .from('marketplace_orders')
-          .select('id, buyer_id, amount, status, payment_status')
+          .select(
+            'id, buyer_id, amount, status, payment_status, marketplace_listings(name)',
+          )
           .eq('delivery_request_id', requestId)
           .eq('buyer_id', userId)
           .maybeSingle();
@@ -43,9 +49,16 @@ class PaymentService {
             amount < 0) {
           throw const PaymentException('This order is not awaiting payment.');
         }
-        return await createPaymentUrl(
-          bookingId: 'market:${order['id']}',
-          fare: fare + amount,
+        final listing = order['marketplace_listings'] as Map<String, dynamic>?;
+        return PaymentQuote(
+          reference: 'market:${order['id']}',
+          title: 'Marketplace delivery',
+          lines: [
+            PaymentLine(listing?['name'] as String? ?? 'Item price', amount),
+            PaymentLine('Delivery fee', fare),
+          ],
+          details: _routeDetails(request),
+          note: 'After payment is confirmed, your delivery becomes available to runners. Opening the bank page does not mark the order as paid.',
         );
       }
       if (request['status'] == 'pending_payment') {
@@ -57,16 +70,29 @@ class PaymentService {
       if (!itemCost.isFinite || itemCost < 0) {
         throw const PaymentException('Invalid item cost.');
       }
-      return await createPaymentUrl(
-        bookingId: 'delivery:$requestId',
-        fare: fare + itemCost,
+      if (['food', 'essentials'].contains(request['category']) &&
+          (request['item_cost'] == null ||
+              request['status'] == 'awaiting_approval')) {
+        throw const PaymentException(
+          'Wait for the final item cost and approve any extra cost before paying.',
+        );
+      }
+      return PaymentQuote(
+        reference: 'delivery:$requestId',
+        title: 'Delivery',
+        lines: [
+          PaymentLine('Delivery fee', fare),
+          if (request['item_cost'] != null)
+            PaymentLine('Items purchased', itemCost),
+        ],
+        details: _routeDetails(request),
       );
     } on PostgrestException catch (error) {
       throw PaymentException(error.message);
     }
   }
 
-  Future<String> createTransportPaymentUrl(String bookingId) async {
+  Future<PaymentQuote> getTransportQuote(String bookingId) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
       throw const PaymentException('Please log in again.');
@@ -74,7 +100,9 @@ class PaymentService {
     try {
       final booking = await _client
           .from('transport_bookings')
-          .select('id, rider_id, status, payment_status, fare')
+          .select(
+            'id, rider_id, status, payment_status, fare, pickup_name, destination_name, scheduled_at',
+          )
           .eq('id', bookingId)
           .eq('rider_id', userId)
           .single();
@@ -86,13 +114,18 @@ class PaymentService {
           fare <= 0) {
         throw const PaymentException('This booking is not awaiting payment.');
       }
-      return await createPaymentUrl(bookingId: bookingId, fare: fare);
+      return PaymentQuote(
+        reference: bookingId,
+        title: 'Solo ride',
+        lines: [PaymentLine('Ride fare', fare)],
+        details: _routeDetails(booking),
+      );
     } on PostgrestException catch (error) {
       throw PaymentException(error.message);
     }
   }
 
-  Future<String> createCarpoolPaymentUrl(String bookingId) async {
+  Future<PaymentQuote> getCarpoolQuote(String bookingId) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
       throw const PaymentException('Please log in again.');
@@ -102,7 +135,7 @@ class PaymentService {
           .from('carpool_bookings')
           .select(
             'id, rider_id, status, payment_status, seats_requested, '
-            'carpool_rides(price_per_seat, status)',
+            'carpool_rides(price_per_seat, status, pickup_name, destination_name)',
           )
           .eq('id', bookingId)
           .eq('rider_id', userId)
@@ -125,14 +158,56 @@ class PaymentService {
           'This carpool booking is not awaiting payment.',
         );
       }
-      return await createPaymentUrl(
-        bookingId: 'carpool:$bookingId',
-        fare: total,
+      return PaymentQuote(
+        reference: 'carpool:$bookingId',
+        title: 'Carpool ride',
+        lines: [
+          PaymentLine(
+            '$seats seat${seats == 1 ? '' : 's'} × RM ${price.toStringAsFixed(2)}',
+            total,
+          ),
+        ],
+        details: _routeDetails(ride!),
       );
     } on PostgrestException catch (error) {
       throw PaymentException(error.message);
     }
   }
+
+  Map<String, String> _routeDetails(Map<String, dynamic> row) => {
+    if (row['pickup_name'] is String) 'Pickup': row['pickup_name'] as String,
+    if (row['destination_name'] is String)
+      'Destination': row['destination_name'] as String,
+    if (row['instructions'] is String &&
+        (row['instructions'] as String).isNotEmpty)
+      'Instructions': row['instructions'] as String,
+  };
+
+  Future<String> _payQuote(PaymentQuote quote, double? reviewedTotal) async {
+    if (!quote.valid || quote.total <= 0) {
+      throw const PaymentException('Invalid payment amount.');
+    }
+    if (reviewedTotal != null &&
+        (reviewedTotal * 100).round() != (quote.total * 100).round()) {
+      throw const PaymentException(
+        'The amount has changed. Go back and review the updated payment before confirming.',
+      );
+    }
+    return createPaymentUrl(bookingId: quote.reference, fare: quote.total);
+  }
+
+  Future<String> createDeliveryPaymentUrl(
+    String id, {
+    double? reviewedTotal,
+  }) async => _payQuote(await getDeliveryQuote(id), reviewedTotal);
+  Future<String> createTransportPaymentUrl(
+    String id, {
+    double? reviewedTotal,
+  }) async => _payQuote(await getTransportQuote(id), reviewedTotal);
+  Future<String> createCarpoolPaymentUrl(
+    String id, {
+    double? reviewedTotal,
+  }) async => _payQuote(await getCarpoolQuote(id), reviewedTotal);
 
   Future<String> createPaymentUrl({
     required String bookingId,
@@ -149,13 +224,15 @@ class PaymentService {
         }
         final order = await _client
             .from('marketplace_orders')
-            .select('deal_method')
+            .select('deal_method,fulfillment_method')
             .eq('id', bookingId.substring('market:'.length))
             .eq('buyer_id', buyerId)
             .maybeSingle();
-        if (order == null || order['deal_method'] == 'meetup') {
+        if (order == null ||
+            order['deal_method'] == 'meetup' ||
+            order['fulfillment_method'] == 'seller') {
           throw const PaymentException(
-            'Online payment is not available for meetup orders.',
+            'Arrange payment directly with the seller for this order.',
           );
         }
       }

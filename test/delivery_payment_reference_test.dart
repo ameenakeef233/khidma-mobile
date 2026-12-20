@@ -55,6 +55,96 @@ void main() {
       },
     );
   }
+  test('review quote includes stored item price and delivery without creating a bill', () async {
+    var bills = 0;
+    final client = await clientFor((request) async {
+      if (request.url.path.contains('/functions/')) bills++;
+      return _json(
+        request,
+        request.url.path.endsWith('/delivery_requests')
+            ? {
+                'id': 'delivery-id',
+                'rider_id': 'qa-rider',
+                'status': 'pending_payment',
+                'payment_status': 'unpaid',
+                'fare': 4.5,
+                'pickup_name': 'Seller',
+                'destination_name': 'Campus',
+              }
+            : {
+                'id': 'order-id',
+                'buyer_id': 'qa-rider',
+                'amount': 25,
+                'status': 'pending',
+                'payment_status': 'unpaid',
+                'marketplace_listings': {'name': 'Textbook'},
+              },
+      );
+    });
+    addTearDown(client.dispose);
+    final quote = await PaymentService(client: client)
+        .getDeliveryQuote('delivery-id');
+    expect(quote.lines.map((line) => line.label), ['Textbook', 'Delivery fee']);
+    expect(quote.lines.map((line) => line.amount), [25, 4.5]);
+    expect(quote.total, 29.5);
+    expect(quote.details, {'Pickup': 'Seller', 'Destination': 'Campus'});
+    expect(bills, 0);
+  });
+
+  test('changed price cannot create a bill for an unreviewed amount', () async {
+    var bills = 0;
+    final client = await clientFor((request) async {
+      if (request.url.path.contains('/functions/')) bills++;
+      return _json(request, {
+        'id': 'booking-id',
+        'rider_id': 'qa-rider',
+        'status': 'accepted',
+        'payment_status': 'unpaid',
+        'fare': 13,
+      });
+    });
+    addTearDown(client.dispose);
+    await expectLater(
+      PaymentService(client: client)
+          .createTransportPaymentUrl('booking-id', reviewedTotal: 12.5),
+      throwsA(isA<PaymentException>()),
+    );
+    expect(bills, 0);
+  });
+
+  for (final status in ['accepted', 'awaiting_approval']) {
+    test(
+      'food delivery $status cannot pay before final item costs are approved',
+      () async {
+        var bills = 0;
+        final client = await clientFor((request) async {
+          if (request.url.path.contains('/functions/')) bills++;
+          return _json(
+            request,
+            request.url.path.endsWith('/delivery_requests')
+                ? {
+                    'id': 'delivery-id',
+                    'rider_id': 'qa-rider',
+                    'status': status,
+                    'payment_status': 'unpaid',
+                    'fare': 4.5,
+                    'category': 'food',
+                    'item_cost': status == 'accepted' ? null : 20,
+                  }
+                : [],
+          );
+        });
+        addTearDown(client.dispose);
+        await expectLater(
+          PaymentService(client: client)
+              .createDeliveryPaymentUrl('delivery-id'),
+          throwsA(isA<PaymentException>()),
+        );
+        expect(bills, 0);
+      },
+    );
+  }
+
   test('missing linked order fails closed before payment initiation', () async {
     var billCalls = 0;
     final client = await clientFor((r) async {
@@ -83,21 +173,25 @@ void main() {
     expect(billCalls, 0);
   });
 
-  test('meetup order cannot create an online payment bill', () async {
-    var billCalls = 0;
-    final client = await clientFor((request) async {
-      if (request.url.path.contains('/functions/')) billCalls++;
-      return _json(request, {'deal_method': 'meetup'});
+  for (final method in ['meetup', 'seller']) {
+    test('$method order cannot create an online payment bill', () async {
+      var billCalls = 0;
+      final client = await clientFor((request) async {
+        if (request.url.path.contains('/functions/')) billCalls++;
+        return _json(request, {
+          'deal_method': method == 'meetup' ? 'meetup' : 'delivery',
+          'fulfillment_method': method == 'seller' ? 'seller' : null,
+        });
+      });
+      addTearDown(client.dispose);
+      await expectLater(
+        PaymentService(client: client)
+            .createPaymentUrl(bookingId: 'market:qa-order', fare: 10),
+        throwsA(isA<PaymentException>()),
+      );
+      expect(billCalls, 0);
     });
-    addTearDown(client.dispose);
-    await expectLater(
-      PaymentService(client: client)
-          .createPaymentUrl(bookingId: 'market:qa-order', fare: 10),
-      throwsA(isA<PaymentException>()),
-    );
-    expect(billCalls, 0);
-  });
-
+  }
   test('transport payment reloads the authenticated booking fare', () async {
     final calls = <http.Request>[];
     final client = await clientFor((request) async {

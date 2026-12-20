@@ -1,3 +1,9 @@
+import '../widgets/page_refresh.dart';
+import '../widgets/job_handoff_widgets.dart';
+import '../services/app_mode_service.dart';
+import '../widgets/app_mode_host.dart';
+import '../widgets/service_state.dart';
+
 import 'package:flutter/material.dart';
 
 import '../models/carpool_booking.dart';
@@ -23,118 +29,128 @@ class _CarpoolSlotPassengersPageState extends State<CarpoolSlotPassengersPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (AppModeService.currentMode != AppMode.driver) {
+      return const ModeRestrictedPage(requiredMode: AppMode.driver);
+    }
     return Scaffold(
-      appBar: AppBar(title: const Text('Carpool slot')),
-      body: StreamBuilder<CarpoolRide?>(
-        stream: _service.watchRide(widget.rideId),
-        builder: (context, rideSnap) {
-          final ride = rideSnap.data;
-          if (ride == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final joined = ride.totalSeats - ride.seatsRemaining;
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: KhidmaColors.card,
-                  borderRadius: KhidmaLayout.cardRadius,
-                  boxShadow: KhidmaLayout.cardShadow,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${ride.pickupName} → ${ride.destinationName}',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          '$joined/${ride.totalSeats}',
-                          style: Theme.of(context)
-                              .textTheme
-                              .displaySmall
-                              ?.copyWith(
-                                fontWeight: FontWeight.w900,
-                                color: KhidmaColors.primary,
-                              ),
-                        ),
-                        const SizedBox(width: 8),
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Text(
-                            'seat diisi · ${ride.status}',
-                            style: TextStyle(color: KhidmaColors.mutedInk),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: ride.totalSeats == 0
-                            ? 0
-                            : joined / ride.totalSeats,
-                        minHeight: 8,
-                        backgroundColor: const Color(0xFFE6EAE7),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton(
-                        onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                CarpoolRideDetailPage(rideId: ride.id),
-                          ),
-                        ),
-                        child: const Text('Edit / cancel ride'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'Passengers',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleSmall
-                    ?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 10),
-              StreamBuilder<List<CarpoolBooking>>(
-                stream: _service.watchBookingsForRide(widget.rideId),
-                builder: (context, snap) {
-                  if (!snap.hasData) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  final all = snap.data!;
-                  if (all.isEmpty) {
-                    return Text(
-                      'Belum ada yang join.',
-                      style: TextStyle(color: KhidmaColors.mutedInk),
+      appBar: AppBar(actions: const [], title: const Text('Carpool slot')),
+      body: PageRefresh(
+        child: RecoverableStreamBuilder<CarpoolRide?>(
+          createStream: () => _service.watchRide(widget.rideId),
+          builder: (context, rideSnap) {
+            final ride = rideSnap.data;
+            if (ride == null) {
+              return rideSnap.connectionState == ConnectionState.waiting
+                  ? const Center(child: CircularProgressIndicator())
+                  : const ServiceState(
+                      icon: Icons.directions_car_outlined,
+                      title: 'Ride unavailable',
+                      message: 'This ride may have ended or been removed.',
                     );
-                  }
-                  return Column(
-                    children: all.map((b) => _passengerCard(b)).toList(),
-                  );
-                },
-              ),
-            ],
-          );
-        },
+            }
+            final joined = ride.totalSeats - ride.seatsRemaining;
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: context.khidma.card,
+                    borderRadius: KhidmaLayout.cardRadius,
+                    boxShadow: KhidmaLayout.cardShadow,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${ride.pickupName} → ${ride.destinationName}',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            '$joined/${ride.totalSeats}',
+                            style: Theme.of(context).textTheme.displaySmall
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w900,
+                                  color: context.khidma.primary,
+                                ),
+                          ),
+                          const SizedBox(width: 8),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Text(
+                              'seats filled · ${ride.status}',
+                              style: TextStyle(color: context.khidma.mutedInk),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: ride.totalSeats == 0
+                              ? 0
+                              : joined / ride.totalSeats,
+                          minHeight: 8,
+                          backgroundColor: const Color(0xFFE6EAE7),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton(
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  CarpoolRideDetailPage(rideId: ride.id),
+                            ),
+                          ),
+                          child: const Text('Edit / cancel ride'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                if (ride.isPreStart)
+                  JobHandoffButton(kind: 'carpool', jobId: ride.id),
+                const SizedBox(height: 12),
+                Text(
+                  'Passengers',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 10),
+                RecoverableStreamBuilder<List<CarpoolBooking>>(
+                  createStream: () =>
+                      _service.watchBookingsForRide(widget.rideId),
+                  builder: (context, snap) {
+                    if (!snap.hasData) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final all = snap.data!;
+                    if (all.isEmpty) {
+                      return Text(
+                        'No passengers yet.',
+                        style: TextStyle(color: context.khidma.mutedInk),
+                      );
+                    }
+                    return Column(
+                      children: all.map((b) => _passengerCard(b)).toList(),
+                    );
+                  },
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -147,7 +163,7 @@ class _CarpoolSlotPassengersPageState extends State<CarpoolSlotPassengersPage> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: KhidmaColors.card,
+          color: context.khidma.card,
           borderRadius: KhidmaLayout.smallRadius,
           boxShadow: KhidmaLayout.cardShadow,
         ),
@@ -159,15 +175,17 @@ class _CarpoolSlotPassengersPageState extends State<CarpoolSlotPassengersPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '$name · ${b.seatsRequested} seat',
+                  '$name · ${b.seatsRequested} ${b.seatsRequested == 1 ? 'seat' : 'seats'}',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '${b.status} · ${b.paymentStatus}',
-                  style: TextStyle(color: KhidmaColors.mutedInk, fontSize: 12),
+                  style: TextStyle(
+                    color: context.khidma.mutedInk,
+                    fontSize: 12,
+                  ),
                 ),
-
               ],
             );
           },

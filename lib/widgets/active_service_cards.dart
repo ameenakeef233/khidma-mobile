@@ -94,7 +94,7 @@ class _ActiveDeliverySectionState extends State<ActiveDeliverySection> {
               'Active delivery',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w800,
-                color: KhidmaColors.ink,
+                color: context.khidma.ink,
               ),
             ),
             const SizedBox(height: 10),
@@ -132,22 +132,7 @@ class ActiveDeliveryCard extends StatelessWidget {
       personSubtitle: 'Your runner',
       serviceIcon: Icons.delivery_dining_outlined,
       serviceLabel: '${deliveryCategoryLabel(request.category)} delivery',
-      progressLabels: const ['Requested', 'Runner found', 'Delivering', 'Done'],
-      extra: Wrap(
-        spacing: 8,
-        runSpacing: 6,
-        children: [
-          StatusChip(request.status),
-          StatusChip(request.paymentStatus),
-        ],
-      ),
       onTap: open,
-      actions: OutlinedButton.icon(
-        onPressed: open,
-        icon: const Icon(Icons.route_outlined),
-        label: const Text('View / Track'),
-        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
-      ),
     );
   }
 }
@@ -258,27 +243,7 @@ class ActiveCarpoolBookingCard extends StatelessWidget {
       personSubtitle: 'Your driver',
       serviceIcon: Icons.groups_outlined,
       serviceLabel: 'Carpool transportation',
-      progressLabels: const ['Booked', 'Seat confirmed', 'On trip', 'Done'],
-      extra: Wrap(
-        spacing: 8,
-        runSpacing: 6,
-        children: [
-          StatusChip(booking.status),
-          StatusChip(ride.status),
-          StatusChip(booking.paymentStatus),
-          Text(
-            'Departure: ${fmtDateTime(ride.departureAt)}',
-            style: TextStyle(color: KhidmaColors.mutedInk),
-          ),
-        ],
-      ),
       onTap: open,
-      actions: OutlinedButton.icon(
-        onPressed: open,
-        icon: const Icon(Icons.route_outlined),
-        label: const Text('View Booking'),
-        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
-      ),
     );
   }
 }

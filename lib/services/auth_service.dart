@@ -1,3 +1,5 @@
+import 'campus_service.dart';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthService {
@@ -82,6 +84,17 @@ class AuthService {
   /// Returns 1 = user, 2 = driver, 3 = admin. Defaults to 1 if lookup fails.
   Future<void> deleteAccount() async {
     try {
+      if (CampusService.enabled) {
+        final owned = await _client
+            .from('campus_circles')
+            .select('id')
+            .eq('owner_id', _client.auth.currentUser!.id)
+            .limit(1);
+        if (owned.isNotEmpty)
+          throw const AuthServiceException(
+            'Transfer ownership or delete your Circles in Community before deleting your account.',
+          );
+      }
       await _client.functions.invoke('delete-account');
       await _client.auth.signOut();
     } on FunctionException catch (error) {

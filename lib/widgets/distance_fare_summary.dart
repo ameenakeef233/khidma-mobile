@@ -18,19 +18,21 @@ class DistanceFareSummary extends StatelessWidget {
     final fare = FareService.estimate(distanceKm);
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: const BoxDecoration(
-        color: KhidmaColors.softGreen,
+      decoration: BoxDecoration(
+        color: context.khidma.softGreen,
         borderRadius: KhidmaLayout.cardRadius,
       ),
       child: AdaptiveAmountRow(
-        leading: const Icon(Icons.route_rounded, color: KhidmaColors.primary),
+        leading: Icon(Icons.route_rounded, color: context.khidma.primary),
         label:
             'Distance: ${distanceKm.toStringAsFixed(1)} km${duration == null ? '' : ' · $duration'}',
         amount: 'RM ${fare.toStringAsFixed(2)}',
-        labelStyle: Theme.of(context).textTheme.bodyMedium
-            ?.copyWith(color: KhidmaColors.ink, fontWeight: FontWeight.w700),
+        labelStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: context.khidma.ink,
+          fontWeight: FontWeight.w700,
+        ),
         amountStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
-          color: KhidmaColors.primary,
+          color: context.khidma.primary,
           fontWeight: FontWeight.w900,
         ),
       ),

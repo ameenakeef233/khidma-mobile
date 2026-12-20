@@ -1,20 +1,36 @@
+import '../services/theme_service.dart';
+import '../widgets/page_refresh.dart';
+import '../widgets/attention_badge.dart';
+import '../widgets/app_mode_host.dart';
+import '../services/app_mode_service.dart';
+import '../widgets/driver_work_panel.dart';
+import '../services/campus_service.dart';
+import 'campus_private_share_page.dart';
+import 'campus_resource_page.dart';
+import '../models/shared_resource.dart';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../models/transport_booking.dart';
-import '../models/withdrawal_request.dart';
 import '../services/auth_service.dart';
 import '../services/earnings_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/khidma_design.dart';
+import '../widgets/service_state.dart';
+import '../widgets/campus_ui.dart';
+import '../services/social_service.dart';
+import 'social_page.dart';
+import 'edit_profile_dialog.dart';
+
+import 'dart:async';
+
+import 'wishlist_page.dart';
 import '../widgets/app_overlay.dart';
 import 'loginpage.dart';
-import '../services/driver_status_service.dart';
 import 'register_driver_page.dart';
 import 'my_listings_page.dart';
 import 'driver_jobs_page.dart';
-import 'inbox_page.dart';
+import 'notifications_page.dart';
 import '../models/notification.dart';
 import '../services/notification_service.dart';
 
@@ -27,15 +43,20 @@ import 'my_activity_page.dart';
 import 'chatbot_page.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
+  const ProfilePage({super.key, this.socialService, this.profileService});
+  final ProfileService? profileService;
+  final SocialService? socialService;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
 }
 
-class _ProfilePageState extends State<ProfilePage> {
+class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
   final _authService = AuthService();
-  final _profileService = ProfileService();
+  late final _profileService = widget.profileService ?? ProfileService();
+  late final _social = widget.socialService ?? SocialService();
+  StreamSubscription<AuthState>? _authChanges;
+  String? _pendingEmail;
   final _earningsService = EarningsService();
 
   String _name = '';
@@ -43,19 +64,65 @@ class _ProfilePageState extends State<ProfilePage> {
   String? _avatarUrl;
   int _role = 1;
   bool _isLoading = true;
+  bool _profileFailed = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _authChanges = Supabase.instance.client.auth.onAuthStateChange.listen((
+      event,
+    ) {
+      final user = event.session?.user;
+      if (mounted && user != null)
+        setState(() {
+          _email = user.email ?? _email;
+          _pendingEmail = user.newEmail?.isNotEmpty == true
+              ? user.newEmail
+              : null;
+        });
+    });
     _loadProfile();
   }
 
-  Future<void> _loadProfile() async {
-    final userId = Supabase.instance.client.auth.currentUser?.id;
-    if (userId == null) return;
-    final profile = await _profileService.getProfile(userId);
-    final role = await _authService.getCurrentUserRole();
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refreshEmail();
+  }
+
+  Future<void> _refreshEmail() async {
     try {
+      final user = (await Supabase.instance.client.auth.getUser()).user;
+      if (mounted && user != null)
+        setState(() {
+          _email = user.email ?? _email;
+          _pendingEmail = user.newEmail?.isNotEmpty == true
+              ? user.newEmail
+              : null;
+        });
+    } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _authChanges?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadProfile({bool refreshing = false}) async {
+    if (mounted)
+      setState(() {
+        _isLoading = !refreshing;
+        _profileFailed = false;
+      });
+    final userId = Supabase.instance.client.auth.currentUser?.id;
+    try {
+      if (userId == null) throw StateError('No session');
+      final profile = await _profileService.getProfile(userId);
+      if (profile == null) throw StateError('Profile unavailable');
+      await AppModeService.instance.load();
+      final role = AppModeService.instance.role;
       final row = await Supabase.instance.client
           .from('profiles')
           .select('avatar_url')
@@ -64,14 +131,17 @@ class _ProfilePageState extends State<ProfilePage> {
       if (mounted) {
         setState(() => _avatarUrl = row['avatar_url'] as String?);
       }
-    } catch (_) {}
-    if (mounted) {
+      if (!mounted) return;
       setState(() {
-        _name = profile?.name ?? 'User';
-        _email = profile?.email ?? '';
+        _name = profile.name;
+        _email = profile.email;
+        _pendingEmail = Supabase.instance.client.auth.currentUser?.newEmail;
         _role = role;
-        _isLoading = false;
       });
+    } catch (_) {
+      if (mounted) setState(() => _profileFailed = true);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -100,14 +170,21 @@ class _ProfilePageState extends State<ProfilePage> {
           .eq('id', userId);
       if (mounted) setState(() => _avatarUrl = publicUrl);
     } catch (error) {
-      if (mounted) AppOverlay.error('Failed to upload profile photo', error.toString());
+      if (mounted)
+        AppOverlay.error(
+          'Failed to upload profile photo',
+          'Check your connection and try again.',
+        );
     }
   }
+
+  bool get _driverMode =>
+      _role == 2 && AppModeService.currentMode == AppMode.driver;
 
   String get _roleLabel {
     switch (_role) {
       case 2:
-        return 'Driver';
+        return _driverMode ? 'Driver mode' : 'Student · Driver approved';
       case 3:
         return 'Admin';
       default:
@@ -116,39 +193,21 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _editProfile() async {
-    final controller = TextEditingController(text: _name);
-    final newName = await showDialog<String>(
+    final result = await showDialog<ProfileUpdate>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Edit Profile'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(labelText: 'Name'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('Save'),
-          ),
-        ],
+      barrierDismissible: false,
+      builder: (_) => EditProfileDialog(
+        name: _name,
+        email: _pendingEmail ?? _email,
+        service: _profileService,
       ),
     );
-    if (newName == null || newName.isEmpty || !mounted) return;
-    try {
-      final userId = Supabase.instance.client.auth.currentUser?.id;
-      if (userId == null) return;
-      await Supabase.instance.client
-          .from('profiles')
-          .update({'name': newName})
-          .eq('id', userId);
-      if (mounted) setState(() => _name = newName);
-    } catch (error) {
-      if (mounted) AppOverlay.error('Failed to update profile', error.toString());
-    }
+    if (result != null && mounted)
+      setState(() {
+        _name = result.name;
+        _email = result.email;
+        _pendingEmail = result.pendingEmail;
+      });
   }
 
   Future<void> _registerAsDriver() async {
@@ -177,7 +236,7 @@ class _ProfilePageState extends State<ProfilePage> {
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Ya, Padam'),
+            child: const Text('Delete account'),
           ),
         ],
       ),
@@ -232,184 +291,304 @@ class _ProfilePageState extends State<ProfilePage> {
     if (_isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+    if (_profileFailed) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Profile'),
+          actions: const [ThemeToggleButton()],
+        ),
+        body: PageRefresh(
+          onRefresh: () => _loadProfile(refreshing: true),
+          child: ServiceState(
+            icon: Icons.person_outline,
+            title: 'Unable to load your profile',
+            message: 'Check your connection and try again.',
+            actionLabel: 'Try again',
+            onAction: _loadProfile,
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
-      backgroundColor: KhidmaColors.background,
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: KhidmaLayout.pagePadding,
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  const SizedBox(height: 12),
-                  _ProfileHeader(
-                    name: _name,
-                    email: _email,
-                    roleLabel: _roleLabel,
-                    avatarUrl: _avatarUrl,
-                    onTapAvatar: _uploadAvatar,
-                  ),
-                  if (_role == 2) ...[
-                    const SizedBox(height: 24),
-                    _DriverActiveToggle(onDeactivated: _loadProfile),
-                    const SizedBox(height: 24),
-                    const _SectionTitle('Earnings'),
-                    const SizedBox(height: 12),
-                    _DriverEarningsCard(earningsService: _earningsService),
-                    _WithdrawalHistory(earningsService: _earningsService),
-                    const SizedBox(height: 24),
-                  ],
-                  const SizedBox(height: 24),
-                  const _SectionTitle('Activity'),
-                  const SizedBox(height: 12),
-                  KhidmaMenuCard(
-                    child: Column(
-                      children: [
-                        if (_role != 3) ...[
-                          ListTile(
-                            leading: Icon(
-                              Icons.support_agent_rounded,
-                              color: KhidmaColors.primary,
-                            ),
-                            title: const Text('Help & Support'),
-                            subtitle: const Text('Ask the assistant'),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => ChatBotPage(isDriver: _role == 2),
+      backgroundColor: context.khidma.background,
+      appBar: AppBar(
+        centerTitle: true,
+        title: const Text('My profile'),
+        actions: const [ThemeToggleButton(), SizedBox(width: 8)],
+      ),
+      body: ListTileTheme.merge(
+        textColor: context.khidma.ink,
+        iconColor: context.khidma.primary,
+        titleTextStyle: Theme.of(
+          context,
+        ).textTheme.titleMedium?.copyWith(color: context.khidma.ink),
+        subtitleTextStyle: Theme.of(
+          context,
+        ).textTheme.bodyMedium?.copyWith(color: context.khidma.mutedInk),
+        child: PageRefresh(
+          onRefresh: () async {
+            await _loadProfile(refreshing: true);
+            await _refreshEmail();
+          },
+          child: SafeArea(
+            child: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: KhidmaLayout.pagePadding,
+                  sliver: SliverList(
+                    delegate: SliverChildListDelegate([
+                      const SizedBox(height: KhidmaLayout.itemGap),
+                      ProfileIdentityCard(
+                        name: _name,
+                        email: _email,
+                        roleLabel: _roleLabel,
+                        avatarUrl: _avatarUrl,
+                        onTapAvatar: _uploadAvatar,
+                        onEdit: _editProfile,
+                        pendingEmail: _pendingEmail,
+                        userId: Supabase.instance.client.auth.currentUser?.id,
+                        social:
+                            (CampusService.enabled ||
+                                widget.socialService != null)
+                            ? _social
+                            : null,
+                      ),
+                      const SizedBox(height: 16),
+                      const AccountModeCard(),
+                      if (_driverMode) ...[
+                        const SizedBox(height: 24),
+                        const DriverAvailabilityCard(),
+                        const SizedBox(height: 24),
+                        const _SectionTitle('Earnings'),
+                        const SizedBox(height: KhidmaLayout.itemGap),
+                        _DriverEarningsCard(earningsService: _earningsService),
+                      ],
+                      if (CampusService.enabled ||
+                          widget.socialService != null) ...[
+                        const SizedBox(height: KhidmaLayout.sectionGap),
+                        const _SectionTitle('Community'),
+                        const SizedBox(height: KhidmaLayout.itemGap),
+                        CampusGroup(
+                          children: [
+                            ListTile(
+                              leading: const Icon(Icons.rate_review_outlined),
+                              title: const Text('Reviews & feedback'),
+                              subtitle: const Text(
+                                'Rate completed rides, deliveries and purchases',
+                              ),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) => SocialPage(
+                                    service: _social,
+                                    initialReviews: true,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                          const Divider(height: 1),
-                        ],
-                        ListTile(
-                          leading: Icon(
-                            Icons.receipt_long_outlined,
-                            color: KhidmaColors.primary,
-                          ),
-                          title: const Text('My Activity'),
-                          subtitle: const Text('Rides, carpool, delivery & marketplace'),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const MyActivityPage(),
-                            ),
-                          ),
+                          ],
                         ),
-                        const Divider(height: 1),
-                        ListTile(
-                          leading: Icon(
-                            Icons.inbox_outlined,
-                            color: KhidmaColors.primary,
-                          ),
-                          title: const Text('Inbox'),
-                          subtitle: const Text('Notifikasi & chat'),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
+                      ],
+                      const SizedBox(height: 24),
+                      const _SectionTitle('Activity'),
+                      const SizedBox(height: KhidmaLayout.itemGap),
+                      CampusGroup(
+                        children: [
+                          Column(
                             children: [
-                              StreamBuilder<List<AppNotification>>(
-                                stream: NotificationService()
-                                    .watchNotifications(),
-                                builder: (context, snapshot) {
-                                  final count = snapshot.data
-                                          ?.where((n) => !n.isRead)
-                                          .length ??
-                                      0;
-                                  if (count == 0) return const SizedBox.shrink();
-                                  return Container(
-                                    margin: const EdgeInsets.only(right: 6),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 2,
+                              if (_role != 3) ...[
+                                ListTile(
+                                  leading: Icon(
+                                    Icons.support_agent_rounded,
+                                    color: context.khidma.primary,
+                                  ),
+                                  title: const Text('Help & Support'),
+                                  subtitle: const Text('Ask the assistant'),
+                                  trailing: const Icon(Icons.chevron_right),
+                                  onTap: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          ChatBotPage(isDriver: _driverMode),
                                     ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.red,
-                                      borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                const Divider(height: 1),
+                              ],
+                              ListTile(
+                                leading: PendingPaymentsBuilder(
+                                  builder: (context, pending) => AttentionBadge(
+                                    count: pending.total,
+                                    child: Icon(
+                                      Icons.receipt_long_outlined,
+                                      color: context.khidma.primary,
                                     ),
-                                    child: Text(
-                                      count > 9 ? '9+' : '$count',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                title: const Text('My Activity'),
+                                subtitle: const Text(
+                                  'Activity and purchases on this account',
+                                ),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const MyActivityPage(),
+                                  ),
+                                ),
+                              ),
+                              const Divider(height: 1),
+                              ListTile(
+                                leading: Icon(
+                                  Icons.notifications_outlined,
+                                  color: context.khidma.primary,
+                                ),
+                                title: const Text('Notifications'),
+                                subtitle: const Text(
+                                  'Booking updates and campus alerts',
+                                ),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    RefreshStreamBuilder<List<AppNotification>>(
+                                      createStream: NotificationService()
+                                          .watchNotifications,
+                                      builder: (context, snapshot) {
+                                        final count =
+                                            snapshot.data
+                                                ?.where((n) => !n.isRead)
+                                                .length ??
+                                            0;
+                                        if (count == 0)
+                                          return const SizedBox.shrink();
+                                        return Container(
+                                          margin: const EdgeInsets.only(
+                                            right: 6,
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.red,
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            count > 9 ? '9+' : '$count',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                    const Icon(Icons.chevron_right),
+                                  ],
+                                ),
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => NotificationsPage(
+                                        isDriver: _driverMode,
                                       ),
                                     ),
                                   );
                                 },
                               ),
-                              const Icon(Icons.chevron_right),
+                              if (_driverMode) ...[
+                                const Divider(height: 1),
+                                ListTile(
+                                  leading: Icon(
+                                    Icons.work_outline,
+                                    color: context.khidma.primary,
+                                  ),
+                                  title: const Text('Driver Hub'),
+                                  trailing: const Icon(Icons.chevron_right),
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => const DriverJobsPage(),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
                             ],
                           ),
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => InboxPage(isDriver: _role == 2),
-                              ),
-                            );
-                          },
-                        ),
-                        if (_role == 2) ...[
-                          const Divider(height: 1),
-                          ListTile(
-                            leading: Icon(
-                              Icons.work_outline,
-                              color: KhidmaColors.primary,
-                            ),
-                            title: const Text('Driver Hub'),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const DriverJobsPage(),
-                                ),
-                              );
-                            },
-                          ),
                         ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  const _SectionTitle('Marketplace'),
-                  const SizedBox(height: 12),
-                  KhidmaMenuCard(
-                    child: ListTile(
-                      leading: Icon(
-                        Icons.storefront_outlined,
-                        color: KhidmaColors.primary,
                       ),
-                      title: const Text('My Listings'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const MyListingsPage(),
-                          ),
-                        );
-                      },
-                    ),
+                      const SizedBox(height: 24),
+                      if (!_driverMode) ...[
+                        const _SectionTitle('Marketplace'),
+                        const SizedBox(height: KhidmaLayout.itemGap),
+                        CampusGroup(
+                          children: [
+                            ListTile(
+                              leading: const Icon(Icons.storefront_outlined),
+                              title: const Text('My Listings'),
+                              subtitle: const Text(
+                                'Items for sale and incoming orders',
+                              ),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const MyListingsPage(),
+                                ),
+                              ),
+                            ),
+                            ListTile(
+                              leading: const Icon(Icons.receipt_long_outlined),
+                              title: const Text('My Purchases'),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      const MarketplacePurchasesPage(),
+                                ),
+                              ),
+                            ),
+                            ListTile(
+                              leading: const Icon(
+                                Icons.favorite_border_rounded,
+                              ),
+                              title: const Text('Wishlist'),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const WishlistPage(),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 24),
+                      ],
+                      const _SectionTitle('Account'),
+                      const SizedBox(height: KhidmaLayout.itemGap),
+                      _AccountMenu(
+                        onLogout: _logout,
+                        isDriverEligible: _role == 1,
+                        onRegisterAsDriver: _registerAsDriver,
+                        onDeleteAccount: _deleteAccount,
+                      ),
+                      const SizedBox(height: 32),
+                    ]),
                   ),
-                  const SizedBox(height: 24),
-                  const _SectionTitle('Account'),
-                  const SizedBox(height: 12),
-                  _AccountMenu(
-                    onEdit: _editProfile,
-                    onLogout: _logout,
-                    isDriverEligible: _role == 1,
-                    onRegisterAsDriver: _registerAsDriver,
-                    onDeleteAccount: _deleteAccount,
-                  ),
-                  const SizedBox(height: 32),
-                ]),
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -424,440 +603,274 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       title,
-      style: Theme.of(context).textTheme.titleMedium
-          ?.copyWith(color: KhidmaColors.ink, fontWeight: FontWeight.w800),
+      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+        color: context.khidma.ink,
+        fontWeight: FontWeight.w800,
+      ),
     );
   }
 }
 
-class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({
+class ProfileIdentityCard extends StatelessWidget {
+  const ProfileIdentityCard({
+    super.key,
     required this.name,
     required this.email,
     required this.roleLabel,
     required this.avatarUrl,
     required this.onTapAvatar,
+    required this.onEdit,
+    this.pendingEmail,
+    this.userId,
+    this.social,
   });
-
-  final String name;
-  final String email;
-  final String roleLabel;
-  final String? avatarUrl;
-  final VoidCallback onTapAvatar;
-
+  final String name, email, roleLabel;
+  final String? avatarUrl, pendingEmail, userId;
+  final VoidCallback onTapAvatar, onEdit;
+  final SocialService? social;
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: KhidmaColors.card,
-        borderRadius: KhidmaLayout.cardRadius,
-        boxShadow: KhidmaLayout.cardShadow,
-      ),
+  Widget build(BuildContext context) => Material(
+    color: context.khidma.card,
+    textStyle: Theme.of(
+      context,
+    ).textTheme.bodyMedium?.copyWith(color: context.khidma.ink),
+    borderRadius: BorderRadius.circular(24),
+    clipBehavior: Clip.antiAlias,
+    child: Padding(
+      padding: const EdgeInsets.all(20),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          GestureDetector(
-            onTap: onTapAvatar,
-            child: Stack(
-              children: [
-                CircleAvatar(
-                  radius: 44,
-                  backgroundColor: KhidmaColors.softGreen,
-                  backgroundImage: avatarUrl != null
-                      ? NetworkImage(avatarUrl!)
-                      : null,
-                  child: avatarUrl == null
-                      ? Icon(
-                          Icons.person,
-                          size: 44,
-                          color: KhidmaColors.primary,
-                        )
-                      : null,
-                ),
-                Positioned(
-                  bottom: 0,
-                  right: 0,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: KhidmaColors.primary,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
-                    ),
-                    child: const Icon(
-                      Icons.camera_alt,
-                      size: 14,
-                      color: Colors.white,
-                    ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                button: true,
+                label: 'Change profile photo',
+                child: GestureDetector(
+                  onTap: onTapAvatar,
+                  child: Stack(
+                    children: [
+                      CircleAvatar(
+                        radius: 32,
+                        backgroundColor: context.khidma.softGreen,
+                        backgroundImage: avatarUrl?.isNotEmpty == true
+                            ? NetworkImage(avatarUrl!)
+                            : null,
+                        onBackgroundImageError: avatarUrl?.isNotEmpty == true
+                            ? (_, _) {}
+                            : null,
+                        child: avatarUrl?.isNotEmpty != true
+                            ? Icon(
+                                Icons.person_outline,
+                                size: 32,
+                                color: context.khidma.primary,
+                              )
+                            : null,
+                      ),
+                      Positioned(
+                        bottom: 0,
+                        right: 0,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: context.khidma.actionSurface,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.camera_alt_outlined,
+                            size: 12,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: TextStyle(
+                        color: context.khidma.ink,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      email,
+                      style: campusCaption.copyWith(
+                        fontSize: 12,
+                        color: context.khidma.mutedInk,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      roleLabel,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: context.khidma.mutedInk,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Edit profile',
+                onPressed: onEdit,
+                icon: const Icon(Icons.edit_outlined, size: 20),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
+          if (pendingEmail?.isNotEmpty == true) ...[
+            const SizedBox(height: 14),
+            Text(
+              'Confirm $pendingEmail using the verification email.',
+              style: campusCaption.copyWith(
+                fontSize: 12,
+                color: context.khidma.mutedInk,
+              ),
+            ),
+          ],
+          if (social != null && userId != null) ...[
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Divider(height: 1),
+            ),
+            CampusFeed<Map<String, dynamic>?>(
+              service: social!.updates,
+              load: () => social!.profile(userId!),
+              builder: (context, data) {
+                if (data == null) return const SizedBox.shrink();
+                return Row(
+                  children: [
+                    Expanded(
+                      child: _ProfileCount(
+                        value: '${data['followers']}',
+                        label: 'Followers',
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => SocialPeoplePage(
+                              service: social,
+                              scope: 'followers',
+                              owner: userId,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: _ProfileCount(
+                        value: '${data['following']}',
+                        label: 'Following',
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => SocialPeoplePage(
+                              service: social,
+                              scope: 'following',
+                              owner: userId,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+class _ProfileCount extends StatelessWidget {
+  const _ProfileCount({
+    required this.value,
+    required this.label,
+    required this.onTap,
+  });
+  final String value, label;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(12),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        children: [
           Text(
-            name,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: KhidmaColors.ink,
+            value,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: context.khidma.ink,
             ),
           ),
           const SizedBox(height: 4),
           Text(
-            email,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: KhidmaColors.mutedInk),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: KhidmaColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              roleLabel,
-              style: TextStyle(
-                color: KhidmaColors.primary,
-                fontWeight: FontWeight.w700,
-                fontSize: 12,
-              ),
+            label,
+            style: campusCaption.copyWith(
+              fontSize: 12,
+              color: context.khidma.mutedInk,
             ),
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _DriverEarningsCard extends StatefulWidget {
   const _DriverEarningsCard({required this.earningsService});
   final EarningsService earningsService;
-
   @override
   State<_DriverEarningsCard> createState() => _DriverEarningsCardState();
 }
 
 class _DriverEarningsCardState extends State<_DriverEarningsCard> {
-  double _earned = 0;
-  double _claimed = 0;
-  bool _loading = true;
-  bool _isSubmitting = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final earned = await widget.earningsService.getTotalEarned();
-    final claimed = await widget.earningsService.getTotalClaimed();
-    if (mounted) {
+  int _generation = 0;
+  Future<void> _open() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const EarningsDetailPage()),
+    );
+    if (mounted)
       setState(() {
-        _earned = earned;
-        _claimed = claimed;
-        _loading = false;
+        _generation++;
       });
-    }
   }
 
-  double get _available => (_earned - _claimed).clamp(0, double.infinity);
-
-  Future<void> _openWithdrawDialog() async {
-    final amountController = TextEditingController();
-    final bankController = TextEditingController();
-    final accountController = TextEditingController();
-    final nameController = TextEditingController();
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Request Withdrawal'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Available: RM ${_available.toStringAsFixed(2)}'),
-              const SizedBox(height: 12),
-              TextField(
-                controller: amountController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
-                ],
-                decoration: const InputDecoration(labelText: 'Amount (RM)'),
-              ),
-              TextField(
-                controller: bankController,
-                decoration: const InputDecoration(labelText: 'Bank Name'),
-              ),
-              TextField(
-                controller: accountController,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(labelText: 'Account Number'),
-              ),
-              TextField(
-                controller: nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Account Holder Name',
-                ),
-              ),
-            ],
-          ),
+  @override
+  Widget build(BuildContext context) => RefreshStreamBuilder(
+    streamKey: _generation,
+    createStream: () => widget.earningsService.getDashboard().asStream(),
+    builder: (context, snapshot) => KhidmaMenuCard(
+      child: ListTile(
+        onTap: _open,
+        leading: const Icon(Icons.account_balance_wallet_outlined),
+        title: Text(
+          snapshot.hasData
+              ? 'Available: RM ${snapshot.data!.available.toStringAsFixed(2)}'
+              : 'Earnings & withdrawals',
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Submit'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
-
-    final amount = double.tryParse(amountController.text.trim());
-    if (amount == null ||
-        amount <= 0 ||
-        amount > _available ||
-        bankController.text.trim().isEmpty ||
-        accountController.text.trim().isEmpty ||
-        nameController.text.trim().isEmpty) {
-      AppOverlay.warning(
-        'Incomplete information',
-        'Please provide complete and valid information.',
-      );
-      return;
-    }
-
-    setState(() => _isSubmitting = true);
-    try {
-      await widget.earningsService.requestWithdrawal(
-        amount: amount,
-        bankName: bankController.text.trim(),
-        accountNumber: accountController.text.trim(),
-        accountHolderName: nameController.text.trim(),
-      );
-      if (mounted) {
-        AppOverlay.success(
-          'Request submitted',
-          'Your withdrawal request has been submitted successfully.',
-        );
-      }
-      await _load();
-    } on EarningsException catch (error) {
-      if (mounted) AppOverlay.error('Failed to submit withdrawal request', error.message);
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: KhidmaLayout.cardRadius,
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const EarningsDetailPage()),
-        );
-      },
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              KhidmaColors.primary,
-              KhidmaColors.primary.withValues(alpha: 0.8),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: KhidmaLayout.cardRadius,
+        subtitle: const Text(
+          'View income, request a withdrawal and track admin review',
         ),
-        child: _loading
-            ? const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(20),
-                  child: CircularProgressIndicator(color: Colors.white),
-                ),
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Available Balance',
-                    style: TextStyle(color: Colors.white70, fontSize: 13),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'RM ${_available.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 32,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Total earned: RM ${_earned.toStringAsFixed(2)}',
-                    style: const TextStyle(color: Colors.white70, fontSize: 12),
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: (_isSubmitting || _available <= 0)
-                          ? null
-                          : _openWithdrawDialog,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: KhidmaColors.primary,
-                      ),
-                      child: Text(
-                        _isSubmitting ? 'Submitting...' : 'Request Withdrawal',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+        trailing: const Icon(Icons.chevron_right),
       ),
-    );
-  }
-}
-
-class _WithdrawalHistory extends StatelessWidget {
-  const _WithdrawalHistory({required this.earningsService});
-  final EarningsService earningsService;
-
-  @override
-  Widget build(BuildContext context) {
-    return StreamBuilder<List<WithdrawalRequest>>(
-      stream: earningsService.watchMyWithdrawals(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) return const SizedBox.shrink();
-        final requests = snapshot.data!;
-        if (requests.isEmpty) return const SizedBox.shrink();
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 16),
-            Text(
-              'Withdrawal Requests',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                color: KhidmaColors.mutedInk,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 10),
-            ...requests.map(
-              (r) => Column(
-                children: [
-                  _HistoryTile(
-                    title: 'RM ${r.amount.toStringAsFixed(2)} · ${r.bankName}',
-                    subtitle: r.accountNumber,
-                    trailing: r.status,
-                    trailingColor: r.status == 'processed'
-                        ? Colors.green
-                        : r.status == 'rejected' || r.status == 'cancelled'
-                        ? Colors.red
-                        : Colors.orange,
-                  ),
-                  if (r.status == 'pending')
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () async {
-                          await earningsService.cancelWithdrawal(r.id);
-                        },
-                        child: const Text(
-                          'Cancel',
-                          style: TextStyle(color: Colors.red, fontSize: 12),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _HistoryTile extends StatelessWidget {
-  const _HistoryTile({
-    required this.title,
-    required this.subtitle,
-    required this.trailing,
-    required this.trailingColor,
-  });
-
-  final String title;
-  final String subtitle;
-  final String trailing;
-  final Color trailingColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: KhidmaColors.card,
-        borderRadius: KhidmaLayout.smallRadius,
-        boxShadow: KhidmaLayout.cardShadow,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: TextStyle(color: KhidmaColors.mutedInk, fontSize: 12),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: trailingColor.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              trailing,
-              style: TextStyle(
-                color: trailingColor,
-                fontWeight: FontWeight.w700,
-                fontSize: 11,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+    ),
+  );
 }
 
 class _EmptyHint extends StatelessWidget {
@@ -870,13 +883,13 @@ class _EmptyHint extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: KhidmaColors.card,
+        color: context.khidma.card,
         borderRadius: KhidmaLayout.smallRadius,
       ),
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: TextStyle(color: KhidmaColors.mutedInk),
+        style: TextStyle(color: context.khidma.mutedInk),
       ),
     );
   }
@@ -884,13 +897,11 @@ class _EmptyHint extends StatelessWidget {
 
 class _AccountMenu extends StatelessWidget {
   const _AccountMenu({
-    required this.onEdit,
     required this.onLogout,
     required this.isDriverEligible,
     required this.onRegisterAsDriver,
     required this.onDeleteAccount,
   });
-  final VoidCallback onEdit;
   final VoidCallback onLogout;
   final bool isDriverEligible;
   final VoidCallback onRegisterAsDriver;
@@ -898,155 +909,56 @@ class _AccountMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return KhidmaMenuCard(
-      child: Column(
-        children: [
+    return CampusGroup(
+      children: [
+        if (CampusService.enabled) ...[
           ListTile(
-            leading: Icon(Icons.edit_outlined, color: KhidmaColors.primary),
-            title: const Text('Edit Profile'),
+            leading: const Icon(Icons.person_outline),
+            title: const Text('Public profile'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: onEdit,
+            onTap: () {
+              final id = Supabase.instance.client.auth.currentUser?.id;
+              if (id != null)
+                openCampusResource(context, SharedResource('profile', id));
+            },
           ),
-          if (isDriverEligible) ...[
-            const Divider(height: 1),
-            ListTile(
-              leading: Icon(
-                Icons.drive_eta_outlined,
-                color: KhidmaColors.primary,
-              ),
-              title: const Text('Register as Driver'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: onRegisterAsDriver,
-            ),
-          ],
-          const Divider(height: 1),
           ListTile(
-            leading: const Icon(Icons.logout, color: Colors.red),
-            title: const Text('Log Out', style: TextStyle(color: Colors.red)),
-            onTap: onLogout,
-          ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.delete_forever, color: Colors.red),
-            title: const Text(
-              'Delete Account',
-              style: TextStyle(color: Colors.red),
-            ),
-            onTap: onDeleteAccount,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DriverActiveToggle extends StatefulWidget {
-  const _DriverActiveToggle({required this.onDeactivated});
-
-  final VoidCallback onDeactivated;
-
-  @override
-  State<_DriverActiveToggle> createState() => _DriverActiveToggleState();
-}
-
-class _DriverActiveToggleState extends State<_DriverActiveToggle> {
-  final _driverStatusService = DriverStatusService();
-  bool _isActive = false;
-  bool _loading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final active = await _driverStatusService.getMyActiveStatus();
-    if (mounted) {
-      setState(() {
-        _isActive = active;
-        _loading = false;
-      });
-    }
-  }
-
-  Future<void> _toggle(bool value) async {
-    setState(() => _isActive = value);
-    await _driverStatusService.setActive(value);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_loading) return const SizedBox.shrink();
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: KhidmaColors.card,
-        borderRadius: KhidmaLayout.cardRadius,
-        boxShadow: KhidmaLayout.cardShadow,
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Icon(
-                _isActive ? Icons.circle : Icons.circle_outlined,
-                color: _isActive ? Colors.green : Colors.grey,
-                size: 14,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  _isActive
-                      ? 'Active — accepting requests'
-                      : 'Offline — not accepting requests',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
-              Switch(value: _isActive, onChanged: _toggle),
-            ],
-          ),
-          const Divider(height: 20),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: () async {
-                final confirmed = await showDialog<bool>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: const Text('Deactivate as Driver'),
-                    content: const Text(
-                      'You will return to a regular student account. You can register as a driver again at any time.',
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context, false),
-                        child: const Text('Batal'),
-                      ),
-                      FilledButton(
-                        onPressed: () => Navigator.pop(context, true),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.red,
-                        ),
-                        child: const Text('Deactivate'),
-                      ),
-                    ],
-                  ),
-                );
-                if (confirmed == true) {
-                  await _driverStatusService.deactivateDriverRole();
-                  widget.onDeactivated();
-                }
-              },
-              child: const Text(
-                'Deactivate as Driver',
-                style: TextStyle(color: Colors.red),
+            leading: const Icon(Icons.lock_outline),
+            title: const Text('Private shares'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const CampusPrivateSharesPage(),
               ),
             ),
           ),
         ],
-      ),
+        if (isDriverEligible) ...[
+          ListTile(
+            leading: Icon(
+              Icons.drive_eta_outlined,
+              color: context.khidma.primary,
+            ),
+            title: const Text('Register as Driver'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: onRegisterAsDriver,
+          ),
+        ],
+        ListTile(
+          leading: const Icon(Icons.logout, color: Colors.red),
+          title: const Text('Log Out', style: TextStyle(color: Colors.red)),
+          onTap: onLogout,
+        ),
+        ListTile(
+          leading: const Icon(Icons.delete_forever, color: Colors.red),
+          title: const Text(
+            'Delete Account',
+            style: TextStyle(color: Colors.red),
+          ),
+          onTap: onDeleteAccount,
+        ),
+      ],
     );
   }
 }

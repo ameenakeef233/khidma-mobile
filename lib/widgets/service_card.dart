@@ -20,10 +20,10 @@ class ServiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = prominent ? Colors.white : KhidmaColors.ink;
-    final subdued = prominent ? Colors.white70 : KhidmaColors.mutedInk;
+    final foreground = prominent ? Colors.white : context.khidma.ink;
+    final subdued = prominent ? Colors.white70 : context.khidma.mutedInk;
     return Material(
-      color: prominent ? KhidmaColors.deepGreen : KhidmaColors.card,
+      color: prominent ? context.khidma.actionSurface : context.khidma.card,
       borderRadius: KhidmaLayout.cardRadius,
       child: InkWell(
         onTap: onTap,
@@ -43,12 +43,12 @@ class ServiceCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: prominent
                       ? Colors.white.withValues(alpha: 0.16)
-                      : KhidmaColors.softGreen,
+                      : context.khidma.softGreen,
                   borderRadius: KhidmaLayout.smallRadius,
                 ),
                 child: Icon(
                   icon,
-                  color: prominent ? Colors.white : KhidmaColors.primary,
+                  color: prominent ? Colors.white : context.khidma.primary,
                 ),
               ),
               const SizedBox(width: 16),
@@ -66,15 +66,16 @@ class ServiceCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       description,
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: subdued),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: subdued),
                     ),
                   ],
                 ),
               ),
               Icon(
                 Icons.arrow_forward_rounded,
-                color: prominent ? Colors.white : KhidmaColors.primary,
+                color: prominent ? Colors.white : context.khidma.primary,
               ),
             ],
           ),

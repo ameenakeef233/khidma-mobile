@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/carpool_ride.dart';
+import '../services/campus_service.dart';
 import 'adaptive_amount_row.dart';
 import 'khidma_design.dart';
+import 'rated_profile_name.dart';
 
 const kBlue = Color(0xFF2F6BFF);
 const kGreen = Color(0xFF2FB36D);
@@ -105,12 +107,14 @@ class PersonChip extends StatelessWidget {
     this.subtitle,
     this.radius = 20,
     this.trailing,
+    this.reputationRole = 'driver',
   });
 
   final String userId;
   final String? subtitle;
   final double radius;
   final Widget? trailing;
+  final String reputationRole;
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +127,7 @@ class PersonChip extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: radius,
-              backgroundColor: KhidmaColors.softGreen,
+              backgroundColor: context.khidma.softGreen,
               backgroundImage: url != null && url.isNotEmpty
                   ? NetworkImage(url)
                   : null,
@@ -134,7 +138,7 @@ class PersonChip extends StatelessWidget {
                   ? Icon(
                       Icons.person,
                       size: radius,
-                      color: KhidmaColors.primary,
+                      color: context.khidma.primary,
                     )
                   : null,
             ),
@@ -143,16 +147,22 @@ class PersonChip extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    p?.name ?? '...',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: radius > 22 ? 17 : 14,
-                      color: KhidmaColors.ink,
+                  if (CampusService.enabled)
+                    RatedProfileName(
+                      userId: userId,
+                      role: reputationRole,
+                      name: p?.name,
+                    )
+                  else
+                    Text(
+                      p?.name ?? '...',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: context.khidma.ink,
+                      ),
                     ),
-                  ),
                   if (subtitle != null)
                     Text(
                       subtitle!,
@@ -160,7 +170,7 @@ class PersonChip extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 12,
-                        color: KhidmaColors.mutedInk,
+                        color: context.khidma.mutedInk,
                       ),
                     ),
                 ],
@@ -196,11 +206,11 @@ class RouteBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
+    final style = TextStyle(
       fontSize: 14,
       height: 1.3,
       fontWeight: FontWeight.w600,
-      color: KhidmaColors.ink,
+      color: context.khidma.ink,
     );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -270,7 +280,7 @@ class CarpoolRideCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: KhidmaColors.card,
+        color: context.khidma.card,
         borderRadius: KhidmaLayout.cardRadius,
         boxShadow: KhidmaLayout.cardShadow,
       ),
@@ -298,17 +308,17 @@ class CarpoolRideCard extends StatelessWidget {
                       children: [
                         Text(
                           'RM ${ride.pricePerSeat.toStringAsFixed(2)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w900,
                             fontSize: 17,
-                            color: KhidmaColors.ink,
+                            color: context.khidma.ink,
                           ),
                         ),
                         Text(
                           'per seat',
                           style: TextStyle(
                             fontSize: 11,
-                            color: KhidmaColors.mutedInk,
+                            color: context.khidma.mutedInk,
                           ),
                         ),
                       ],
@@ -324,14 +334,18 @@ class CarpoolRideCard extends StatelessWidget {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  Icon(Icons.schedule, size: 16, color: KhidmaColors.mutedInk),
+                  Icon(
+                    Icons.schedule,
+                    size: 16,
+                    color: context.khidma.mutedInk,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     fmtDateTime(ride.departureAt),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: KhidmaColors.mutedInk,
+                      color: context.khidma.mutedInk,
                     ),
                   ),
                   const Spacer(),
@@ -343,7 +357,7 @@ class CarpoolRideCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
-                        color: full ? Colors.red : KhidmaColors.primary,
+                        color: full ? Colors.red : context.khidma.primary,
                       ),
                     ),
                 ],
@@ -380,21 +394,23 @@ class TripStepper extends StatelessWidget {
     super.key,
     required this.status,
     this.labels = const ['Booked', 'Driver found', 'On trip', 'Done'],
+    this.currentStep,
   });
   final String status;
   final List<String> labels;
+  final int? currentStep;
 
   @override
   Widget build(BuildContext context) {
-    final idx = tripStepIndex(status);
+    final idx = currentStep ?? tripStepIndex(status);
     Widget dot(int i) => Container(
       width: 14,
       height: 14,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: i <= idx ? KhidmaColors.primary : Colors.white,
+        color: i <= idx ? context.khidma.actionSurface : context.khidma.card,
         border: Border.all(
-          color: i <= idx ? KhidmaColors.primary : const Color(0xFFD9DDDA),
+          color: i <= idx ? context.khidma.primary : const Color(0xFFD9DDDA),
           width: 2,
         ),
       ),
@@ -412,7 +428,7 @@ class TripStepper extends StatelessWidget {
                   child: Container(
                     height: 3,
                     color: i <= idx
-                        ? KhidmaColors.primary
+                        ? context.khidma.actionSurface
                         : const Color(0xFFE6EAE7),
                   ),
                 ),
@@ -435,7 +451,9 @@ class TripStepper extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: i == idx ? FontWeight.w800 : FontWeight.w500,
-                    color: i <= idx ? KhidmaColors.ink : KhidmaColors.mutedInk,
+                    color: i <= idx
+                        ? context.khidma.ink
+                        : context.khidma.mutedInk,
                   ),
                 ),
               ),
@@ -460,9 +478,6 @@ class TripCardShell extends StatelessWidget {
     this.personSubtitle,
     this.serviceIcon,
     this.serviceLabel,
-    this.progressLabels,
-    this.extra,
-    this.actions,
     this.onTap,
   });
 
@@ -476,9 +491,6 @@ class TripCardShell extends StatelessWidget {
   final String? personSubtitle;
   final IconData? serviceIcon;
   final String? serviceLabel;
-  final List<String>? progressLabels;
-  final Widget? extra;
-  final Widget? actions;
   final VoidCallback? onTap;
 
   @override
@@ -486,7 +498,7 @@ class TripCardShell extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: KhidmaColors.card,
+        color: context.khidma.card,
         borderRadius: KhidmaLayout.cardRadius,
         boxShadow: KhidmaLayout.cardShadow,
       ),
@@ -504,16 +516,16 @@ class TripCardShell extends StatelessWidget {
                     Icon(
                       serviceIcon ?? Icons.route_outlined,
                       size: 17,
-                      color: KhidmaColors.primary,
+                      color: context.khidma.primary,
                     ),
                     const SizedBox(width: 7),
                     Flexible(
                       child: Text(
                         serviceLabel!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
-                          color: KhidmaColors.primary,
+                          color: context.khidma.primary,
                         ),
                       ),
                     ),
@@ -532,28 +544,44 @@ class TripCardShell extends StatelessWidget {
                 ),
                 label: title,
                 amount: 'RM ${fare.toStringAsFixed(2)}',
-                labelStyle: const TextStyle(
+                labelStyle: TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: 16,
-                  color: KhidmaColors.ink,
+                  color: context.khidma.ink,
                 ),
                 amountStyle: const TextStyle(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 12),
-              TripStepper(
-                status: status,
-                labels:
-                    progressLabels ??
-                    const ['Booked', 'Driver found', 'On trip', 'Done'],
-              ),
               if (personId != null) ...[
                 const SizedBox(height: 14),
-                PersonChip(userId: personId!, subtitle: personSubtitle),
+                PersonChip(
+                  userId: personId!,
+                  subtitle: personSubtitle,
+                  reputationRole:
+                      personSubtitle?.toLowerCase().contains('passenger') ==
+                          true
+                      ? 'passenger'
+                      : personSubtitle?.toLowerCase().contains('customer') ==
+                            true
+                      ? 'customer'
+                      : personSubtitle?.toLowerCase().contains('runner') == true
+                      ? 'runner'
+                      : 'driver',
+                ),
               ],
               const SizedBox(height: 14),
               RouteBlock(pickup: pickup, destination: destination),
-              if (extra != null) ...[const SizedBox(height: 12), extra!],
-              if (actions != null) ...[const SizedBox(height: 14), actions!],
+              if (onTap != null) ...[
+                const SizedBox(height: 14),
+                OutlinedButton.icon(
+                  onPressed: onTap,
+                  icon: const Icon(Icons.receipt_long_outlined),
+                  label: const Text('View details'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(46),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

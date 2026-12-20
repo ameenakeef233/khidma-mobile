@@ -18,8 +18,8 @@ class TransportModeSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: const BoxDecoration(
-        color: KhidmaColors.softGreen,
+      decoration: BoxDecoration(
+        color: context.khidma.softGreen,
         borderRadius: KhidmaLayout.smallRadius,
       ),
       child: Row(
@@ -58,7 +58,7 @@ class _ModeOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: isSelected ? KhidmaColors.card : Colors.transparent,
+      color: isSelected ? context.khidma.card : Colors.transparent,
       borderRadius: const BorderRadius.all(Radius.circular(11)),
       child: InkWell(
         onTap: onTap,
@@ -69,7 +69,9 @@ class _ModeOption extends StatelessWidget {
           child: Text(
             label,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: isSelected ? KhidmaColors.primary : KhidmaColors.mutedInk,
+              color: isSelected
+                  ? context.khidma.primary
+                  : context.khidma.mutedInk,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.5,
             ),

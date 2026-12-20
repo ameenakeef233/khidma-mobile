@@ -1,26 +1,42 @@
-/// Build-time demo configuration. Production builds omit these defines.
+import 'package:flutter/foundation.dart' show kDebugMode;
+
+/// Local demo accounts are available in debug or explicitly opted-in demo builds.
 class QuickLoginConfig {
-  static const enabled = bool.fromEnvironment('KHIDMA_QUICK_LOGIN_ENABLED');
-  static const accounts = <QuickLoginAccount>[
+  static const demoBuild = bool.fromEnvironment('KHIDMA_DEMO_BUILD');
+  static const enabled =
+      (kDebugMode || demoBuild) &&
+      bool.fromEnvironment('KHIDMA_QUICK_LOGIN_ENABLED');
+  static const accounts = enabled ? _demoAccounts : <QuickLoginAccount>[];
+  static const _demoAccounts = <QuickLoginAccount>[
     QuickLoginAccount(
-      'Driver 1',
+      'Amin',
       String.fromEnvironment('KHIDMA_DRIVER1_EMAIL'),
       String.fromEnvironment('KHIDMA_DRIVER1_PASSWORD'),
     ),
     QuickLoginAccount(
-      'User 1',
+      'Akif',
       String.fromEnvironment('KHIDMA_USER1_EMAIL'),
       String.fromEnvironment('KHIDMA_USER1_PASSWORD'),
     ),
     QuickLoginAccount(
-      'User 2',
+      'Arep',
       String.fromEnvironment('KHIDMA_USER2_EMAIL'),
       String.fromEnvironment('KHIDMA_USER2_PASSWORD'),
     ),
     QuickLoginAccount(
-      'User 3',
+      'Nini',
       String.fromEnvironment('KHIDMA_USER3_EMAIL'),
       String.fromEnvironment('KHIDMA_USER3_PASSWORD'),
+    ),
+    QuickLoginAccount(
+      'Ain',
+      String.fromEnvironment('KHIDMA_USER4_EMAIL'),
+      String.fromEnvironment('KHIDMA_USER4_PASSWORD'),
+    ),
+    QuickLoginAccount(
+      'Arin',
+      String.fromEnvironment('KHIDMA_USER5_EMAIL'),
+      String.fromEnvironment('KHIDMA_USER5_PASSWORD'),
     ),
   ];
 }

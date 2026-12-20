@@ -1,13 +1,17 @@
+import 'services/theme_service.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 // import 'package:google_fonts/google_fonts.dart';
 import 'pages/loginpage.dart';
 import 'navigation/main_navigation.dart';
 import 'widgets/khidma_theme.dart';
 import 'widgets/app_overlay.dart';
+import 'widgets/app_mode_host.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,6 +29,11 @@ Future<void> main() async {
   );
   // #endregion
 
+  try {
+    await ThemeService.instance.load();
+  } catch (_) {
+    // Storage availability must not prevent opening the app; use System mode.
+  }
   runApp(const KhidmaApp());
 }
 
@@ -35,6 +44,8 @@ void khidmaAgentLog({
   required String hypothesisId,
   Map<String, Object?> data = const {},
 }) {
+  if (!kDebugMode || !const bool.fromEnvironment('KHIDMA_DEBUG_LOGGING'))
+    return;
   http
       .post(
         Uri.parse(
@@ -62,16 +73,23 @@ class KhidmaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'KHIDMA',
-      theme: KhidmaTheme.light(),
-      home: Supabase.instance.client.auth.currentSession != null &&
-              !Supabase.instance.client.auth.currentSession!.isExpired
-          ? const MainNavigation()
-          : const LoginPage(),
-      navigatorKey: appNavigatorKey,
+    return ListenableBuilder(
+      listenable: ThemeService.instance,
+      builder: (context, _) => MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'KHIDMA',
+        theme: KhidmaTheme.light(),
+        darkTheme: KhidmaTheme.dark(),
+        themeMode: ThemeService.instance.mode,
+        home:
+            Supabase.instance.client.auth.currentSession != null &&
+                !Supabase.instance.client.auth.currentSession!.isExpired
+            ? const MainNavigation()
+            : const LoginPage(),
+        navigatorKey: appNavigatorKey,
+        builder: (context, child) =>
+            AppModeHost(child: child ?? const SizedBox.shrink()),
+      ),
     );
   }
 }
-

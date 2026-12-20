@@ -1,16 +1,20 @@
+import '../widgets/job_handoff_chat_card.dart';
+import '../pages/earnings_detail_page.dart';
+import '../pages/campus_resource_page.dart';
+import '../models/shared_resource.dart';
+import '../services/campus_service.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/notification.dart';
-import '../models/transport_booking.dart';
 import '../pages/booking_detail_page.dart';
 import '../pages/carpool_ride_detail_page.dart';
-import '../pages/chat_inbox_page.dart';
+import '../pages/community_page.dart';
 import '../pages/delivery_detail_page.dart';
-import '../pages/inbox_page.dart';
+import '../pages/notifications_page.dart';
 import '../pages/listing_detail_page.dart';
 import '../services/booking_service.dart';
 import '../services/delivery_service.dart';
@@ -21,7 +25,7 @@ import 'khidma_design.dart';
 import 'trip_ui.dart';
 import '../widgets/app_overlay.dart';
 
-/// Buka page ikut jenis notifikasi. Dikongsi banner dan page Inbox.
+/// Buka page ikut jenis notifikasi. Dikongsi banner dan page Notifications.
 Future<void> openNotificationTarget(
   BuildContext context,
   AppNotification n,
@@ -31,6 +35,16 @@ Future<void> openNotificationTarget(
   if (id == null) return;
   Widget? page;
   switch (n.referenceType) {
+    case 'community_profile':
+      if (CampusService.enabled)
+        page = CampusResourcePage(resource: SharedResource('profile', id));
+      break;
+    case 'withdrawal_request':
+      page = const EarningsDetailPage();
+      break;
+    case 'job_handoff':
+      await openJobHandoffChat(context, id);
+      return;
     case 'transport_booking':
       page = BookingDetailPage(bookingId: id, isDriver: isDriver);
       break;
@@ -46,8 +60,12 @@ Future<void> openNotificationTarget(
       if (l == null || !context.mounted) return;
       page = ListingDetailPage(listing: l);
       break;
+    case 'circle_invitation':
+      if (CampusService.enabled)
+        page = CampusResourcePage(resource: SharedResource('invite', id));
+      break;
     case 'chat':
-      page = const ChatInboxPage();
+      page = const CommunityPage();
       break;
   }
   if (page == null || !context.mounted) return;
@@ -85,7 +103,19 @@ class _Item {
 }
 
 class AppBannerHost extends StatefulWidget {
-  const AppBannerHost({super.key, required this.isDriver, required this.child});
+  const AppBannerHost({
+    super.key,
+    required this.isDriver,
+    required this.child,
+    this.bookingService,
+    this.deliveryService,
+    this.statusService,
+    this.notificationService,
+  });
+  final BookingService? bookingService;
+  final DeliveryService? deliveryService;
+  final DriverStatusService? statusService;
+  final NotificationService? notificationService;
 
   final bool isDriver;
   final Widget child;
@@ -98,9 +128,10 @@ class _AppBannerHostState extends State<AppBannerHost> {
   static const _offerSeconds = 20;
   static const _infoSeconds = 5;
 
-  final _bookings = BookingService();
-  final _deliveries = DeliveryService();
-  final _notifs = NotificationService();
+  late final _bookings = widget.bookingService ?? BookingService();
+  late final _deliveries = widget.deliveryService ?? DeliveryService();
+  late final _notifs = widget.notificationService ?? NotificationService();
+  late final _status = widget.statusService ?? DriverStatusService();
 
   final List<StreamSubscription> _subs = [];
   Timer? _statusTimer;
@@ -111,7 +142,7 @@ class _AppBannerHostState extends State<AppBannerHost> {
   bool _busy = false;
 
   // tawaran
-  final Map<String, bool> _first = {'ride': true, 'delivery': true};
+  final Map<String, List<_Offer>> _latestOffers = {};
   final Set<String> _offerSeen = {};
   final Map<String, DateTime> _offerSeenAt = {};
   final List<_Offer> _offers = [];
@@ -126,7 +157,7 @@ class _AppBannerHostState extends State<AppBannerHost> {
 
   _Item? _current;
 
-  String? get _myId => Supabase.instance.client.auth.currentUser?.id;
+  String? get _myId => _bookings.currentUserId;
 
   @override
   void initState() {
@@ -152,7 +183,12 @@ class _AppBannerHostState extends State<AppBannerHost> {
           (list) => _onOffers(
             'ride',
             list
-                .where((b) => b.riderId != _myId)
+                .where(
+                  (b) =>
+                      b.riderId != _myId &&
+                      b.driverId == null &&
+                      b.status == 'finding_driver',
+                )
                 .map(
                   (b) => _Offer(
                     kind: 'ride',
@@ -175,6 +211,12 @@ class _AppBannerHostState extends State<AppBannerHost> {
           (list) => _onOffers(
             'delivery',
             list
+                .where(
+                  (d) =>
+                      d.riderId != _myId &&
+                      d.driverId == null &&
+                      d.status == 'finding_driver',
+                )
                 .map(
                   (d) => _Offer(
                     kind: 'delivery',
@@ -182,7 +224,7 @@ class _AppBannerHostState extends State<AppBannerHost> {
                     fare: d.fare,
                     pickup: d.pickupName,
                     destination: d.destinationName,
-                    instructions: d.instructions,
+                    instructions: d.runnerSummary,
                   ),
                 )
                 .toList(),
@@ -206,15 +248,21 @@ class _AppBannerHostState extends State<AppBannerHost> {
 
   Future<void> _refreshOnline() async {
     try {
-      final on = await DriverStatusService().getMyActiveStatus();
+      final on = await _status.getMyActiveStatus();
       if (!mounted || on == _online) return;
       setState(() {
         _online = on;
         if (!on) {
+          _offerSeen.clear();
           _offers.clear();
           if (_current?.offer != null) _current = null;
         }
       });
+      if (on) {
+        for (final entry in _latestOffers.entries.toList()) {
+          _onOffers(entry.key, entry.value);
+        }
+      }
     } catch (_) {}
   }
 
@@ -222,15 +270,13 @@ class _AppBannerHostState extends State<AppBannerHost> {
   void _onOffers(String kind, List<_Offer> list) {
     final ids = list.map((o) => '$kind:${o.id}').toSet();
 
-    if (_first[kind] == true) {
-      _offerSeen.addAll(ids);
-      _first[kind] = false;
-      return;
-    }
-
-    final fresh = list.where((o) => !_offerSeen.contains('$kind:${o.id}'));
+    _latestOffers[kind] = list;
+    // Keep existing offers discoverable when opening Job mode or going online.
+    // Offline reads must not consume them before the driver can receive them.
+    final freshList = _online
+        ? list.where((o) => !_offerSeen.contains('$kind:${o.id}')).toList()
+        : <_Offer>[];
     final now = DateTime.now();
-    final freshList = fresh.toList();
     for (final o in freshList) {
       _offerSeen.add('$kind:${o.id}');
       _offerSeenAt[o.id] = now;
@@ -271,6 +317,16 @@ class _AppBannerHostState extends State<AppBannerHost> {
 
   void _enqueueInfo(AppNotification n) {
     if (!mounted) return;
+    // Work offers use the live job feed in Job mode. In Normal mode the
+    // compact Home hint replaces these role-wide notification banners.
+    if (n.type == 'transport_booking_new' || n.type == 'delivery_request_new') {
+      return;
+    }
+    if (widget.isDriver &&
+        (n.referenceType == 'marketplace_listing' ||
+            n.referenceType == 'marketplace_like')) {
+      return;
+    }
     final now = DateTime.now();
 
     // sama dengan tawaran yang baru keluar
@@ -368,7 +424,7 @@ class _AppBannerHostState extends State<AppBannerHost> {
     } on DeliveryException catch (e) {
       error = e.message;
     } catch (_) {
-      error = 'Gagal terima tawaran.';
+      error = 'Unable to accept the offer.';
     }
     if (!mounted) return;
     setState(() {
@@ -377,7 +433,10 @@ class _AppBannerHostState extends State<AppBannerHost> {
     });
     if (error == null) {
       HapticFeedback.mediumImpact();
-      AppOverlay.success('Accepted', 'Find it under Active jobs on Home.');
+      AppOverlay.success(
+        'Accepted',
+        'Find it in Job mode under Jobs → Active.',
+      );
     } else {
       AppOverlay.error('Could not accept', error);
     }
@@ -393,11 +452,13 @@ class _AppBannerHostState extends State<AppBannerHost> {
     await openNotificationTarget(context, n, widget.isDriver);
   }
 
-  void _openInbox() {
+  void _openNotifications() {
     _dismiss();
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => InboxPage(isDriver: widget.isDriver)),
+      MaterialPageRoute(
+        builder: (_) => NotificationsPage(isDriver: widget.isDriver),
+      ),
     );
   }
 
@@ -419,11 +480,11 @@ class _AppBannerHostState extends State<AppBannerHost> {
       } else if (item.summaryCount != null) {
         card = _InfoCard(
           icon: Icons.notifications_rounded,
-          color: KhidmaColors.primary,
+          color: context.khidma.primary,
           title: '${item.summaryCount} notifikasi baru',
-          body: 'Ketuk untuk buka Inbox',
+          body: 'Ketuk untuk lihat notifikasi',
           seconds: _infoSeconds,
-          onTap: _openInbox,
+          onTap: _openNotifications,
           onClose: _dismiss,
         );
       } else {
@@ -485,11 +546,13 @@ class _AppBannerHostState extends State<AppBannerHost> {
       case 'marketplace_like':
         return (Icons.favorite_rounded, Colors.red);
       case 'marketplace_listing':
-        return (Icons.shopping_bag_rounded, KhidmaColors.primary);
+        return (Icons.shopping_bag_rounded, context.khidma.primary);
+      case 'circle_invitation':
+        return (Icons.groups_rounded, kGreen);
       case 'chat':
         return (Icons.chat_bubble_rounded, kBlue);
       default:
-        return (Icons.notifications_rounded, KhidmaColors.primary);
+        return (Icons.notifications_rounded, context.khidma.primary);
     }
   }
 }
@@ -519,7 +582,7 @@ class _InfoCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       child: Material(
-        color: Colors.white,
+        color: context.khidma.card,
         elevation: 10,
         shadowColor: Colors.black38,
         borderRadius: BorderRadius.circular(20),
@@ -561,10 +624,10 @@ class _InfoCard extends StatelessWidget {
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 14.5,
-                              color: KhidmaColors.ink,
+                              color: context.khidma.ink,
                             ),
                           ),
                           if (body != null && body!.isNotEmpty)
@@ -574,7 +637,7 @@ class _InfoCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 12.5,
-                                color: KhidmaColors.mutedInk,
+                                color: context.khidma.mutedInk,
                               ),
                             ),
                         ],
@@ -620,7 +683,7 @@ class _OfferCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       child: Material(
-        color: Colors.white,
+        color: context.khidma.card,
         elevation: 12,
         shadowColor: Colors.black38,
         borderRadius: BorderRadius.circular(24),
@@ -656,19 +719,19 @@ class _OfferCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           pending > 0 ? '$title · +$pending lagi' : title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w900,
                             fontSize: 15,
-                            color: KhidmaColors.ink,
+                            color: context.khidma.ink,
                           ),
                         ),
                       ),
                       Text(
                         'RM ${offer.fare.toStringAsFixed(2)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 18,
-                          color: KhidmaColors.ink,
+                          color: context.khidma.ink,
                         ),
                       ),
                     ],
@@ -686,7 +749,7 @@ class _OfferCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: KhidmaColors.mutedInk,
+                        color: context.khidma.mutedInk,
                         fontSize: 13,
                       ),
                     ),
@@ -714,18 +777,18 @@ class _OfferCard extends StatelessWidget {
                         child: FilledButton.icon(
                           onPressed: busy ? null : onAccept,
                           icon: busy
-                              ? const SizedBox(
+                              ? SizedBox(
                                   height: 16,
                                   width: 16,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: Colors.white,
+                                    color: context.khidma.card,
                                   ),
                                 )
                               : const Icon(Icons.check_rounded),
                           label: Text(busy ? 'Accepting...' : 'ACCEPT'),
                           style: FilledButton.styleFrom(
-                            backgroundColor: KhidmaColors.primary,
+                            backgroundColor: context.khidma.actionSurface,
                             minimumSize: const Size.fromHeight(46),
                             textStyle: const TextStyle(
                               fontWeight: FontWeight.w900,

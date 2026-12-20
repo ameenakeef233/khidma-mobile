@@ -1,0 +1,8 @@
+-- Catalog checks complement behavioral authorization tests.
+select qa_assert((select count(*)=14 and bool_and(relrowsecurity) from pg_class where relnamespace='public'::regnamespace and relkind='r' and relname like 'campus_%'),'all fourteen campus tables have RLS');
+select qa_assert(not exists(select from pg_class where relnamespace='public'::regnamespace and relkind='r' and relname like 'campus_%' and (has_table_privilege('authenticated',oid,'INSERT') or has_table_privilege('authenticated',oid,'UPDATE') or has_table_privilege('authenticated',oid,'DELETE'))),'authenticated roles cannot bypass mutation RPCs');
+select qa_assert(not exists(select from pg_proc where pronamespace='public'::regnamespace and proname like 'campus_%' and has_function_privilege('anon',oid,'EXECUTE')),'anonymous role cannot execute campus functions');
+select qa_assert(not has_function_privilege('authenticated','campus_booking_summary(text,uuid,uuid)','EXECUTE'),'private source helper cannot impersonate another participant');
+select qa_assert((select count(*)=14 from pg_policies where schemaname='public' and tablename like 'campus_%'),'all new tables have explicit read policies');
+select qa_assert(exists(select from pg_constraint where conrelid='campus_circles'::regclass and confrelid='profiles'::regclass and confdeltype='r'),'account deletion cannot orphan Circle ownership');
+select qa_assert(not exists(select from information_schema.columns where table_schema='public' and table_name like 'campus_%' and column_name in ('token','invite_url','share_url')),'no external invitation tokens or sharing URLs');
