@@ -1,3 +1,9 @@
+import '../widgets/group_photo.dart';
+import '../widgets/app_overlay.dart';
+
+import 'dart:async';
+
+import 'create_group_page.dart';
 import '../services/navigation_attention_service.dart';
 import '../widgets/attention_viewed.dart';
 
@@ -22,7 +28,6 @@ import '../widgets/notifications_button.dart';
 import '../widgets/khidma_design.dart';
 import '../widgets/page_refresh.dart';
 import 'campus_resource_page.dart';
-import 'social_page.dart';
 import 'public_profile_page.dart';
 import '../widgets/community_identity.dart';
 
@@ -32,10 +37,12 @@ class CommunityPage extends StatefulWidget {
     this.service,
     this.socialService,
     this.attentionService,
+    this.initialUnreadOnly = false,
   });
   final NavigationAttentionService? attentionService;
   final CampusService? service;
   final SocialService? socialService;
+  final bool initialUnreadOnly;
 
   @override
   State<CommunityPage> createState() => _CommunityPageState();
@@ -46,9 +53,21 @@ class _CommunityPageState extends State<CommunityPage> {
   final search = TextEditingController();
   String query = '';
   int reload = 0;
+  late bool unreadOnly = widget.initialUnreadOnly;
+  Timer? debounce;
+  String peopleQuery = '';
+
+  void _search(String value) {
+    debounce?.cancel();
+    setState(() => query = value.trim().toLowerCase());
+    debounce = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) setState(() => peopleQuery = value.trim());
+    });
+  }
 
   @override
   void dispose() {
+    debounce?.cancel();
     search.dispose();
     super.dispose();
   }
@@ -75,39 +94,16 @@ class _CommunityPageState extends State<CommunityPage> {
     };
   }
 
-  void _findPeople() => Navigator.push(
-    context,
-    MaterialPageRoute<void>(
-      builder: (_) => CampusService.enabled || widget.socialService != null
-          ? SocialPeoplePage(
-              service: widget.socialService,
-              campusService: service,
-              initialQuery: search.text.trim(),
-            )
-          : CampusPeoplePage(initialQuery: search.text.trim()),
-    ),
-  );
-
   Future<void> _createGroup() async {
-    String? id;
-    await campusForm(
+    final id = await Navigator.push<String>(
       context,
-      'Create group',
-      {'Name': '', 'Description': '', 'Image URL (optional)': ''},
-      (values) async {
-        final result = await service.action('create_circle', {
-          'name': values['Name'],
-          'description': values['Description'],
-          'image_url': values['Image URL (optional)'],
-        });
-        id = result['id'];
-      },
+      MaterialPageRoute(builder: (_) => CreateGroupPage(service: service)),
     );
     if (id != null && mounted) {
       await Navigator.push(
         context,
         MaterialPageRoute<void>(
-          builder: (_) => CirclePage(id: id!, service: service),
+          builder: (_) => CirclePage(id: id, service: service),
         ),
       );
     }
@@ -119,7 +115,14 @@ class _CommunityPageState extends State<CommunityPage> {
     appBar: AppBar(
       centerTitle: true,
       title: const Text('Community'),
-      actions: const [NotificationsButton(), SizedBox(width: 8)],
+      actions: [
+        IconButton(
+          tooltip: 'New group',
+          onPressed: _createGroup,
+          icon: const Icon(Icons.group_add_outlined),
+        ),
+        const NotificationsButton(),
+      ],
     ),
     body: PageRefresh(
       child: CampusFeed<Map<String, dynamic>>(
@@ -138,6 +141,7 @@ class _CommunityPageState extends State<CommunityPage> {
               conversations.add({
                 'circle_id': circle['id'],
                 'title': circle['name'],
+                'avatar_url': circle['image_url'],
                 'unread': 0,
               });
             }
@@ -147,6 +151,13 @@ class _CommunityPageState extends State<CommunityPage> {
                 .compareTo(DateTime.tryParse('${a['time']}') ?? DateTime(1970)),
           );
           final visible = conversations
+              .where(
+                (row) =>
+                    !unreadOnly ||
+                    ((row['unread'] as num?) ?? 0) +
+                            ((row['attention'] as num?) ?? 0) >
+                        0,
+              )
               .where(
                 (row) => '${row['title']} ${row['source'] ?? ''}'
                     .toLowerCase()
@@ -161,12 +172,15 @@ class _CommunityPageState extends State<CommunityPage> {
             children: [
               TextField(
                 controller: search,
-                onChanged: (value) =>
-                    setState(() => query = value.trim().toLowerCase()),
-                onSubmitted: (_) => _findPeople(),
+                onChanged: _search,
+                onSubmitted: (value) {
+                  debounce?.cancel();
+                  setState(() => peopleQuery = value.trim());
+                  FocusScope.of(context).unfocus();
+                },
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  hintText: 'Search chats or find people',
+                  hintText: 'Search names or groups',
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: search.text.isEmpty
                       ? null
@@ -175,27 +189,14 @@ class _CommunityPageState extends State<CommunityPage> {
                           icon: const Icon(Icons.close_rounded),
                           onPressed: () {
                             search.clear();
-                            setState(() => query = '');
+                            debounce?.cancel();
+                            setState(() {
+                              query = '';
+                              peopleQuery = '';
+                            });
                           },
                         ),
                 ),
-              ),
-              const SizedBox(height: KhidmaLayout.itemGap),
-              Wrap(
-                spacing: KhidmaLayout.itemGap,
-                runSpacing: KhidmaLayout.smallGap,
-                children: [
-                  TextButton.icon(
-                    onPressed: _findPeople,
-                    icon: const Icon(Icons.person_search_outlined),
-                    label: const Text('Find people'),
-                  ),
-                  TextButton.icon(
-                    onPressed: _createGroup,
-                    icon: const Icon(Icons.group_add_outlined),
-                    label: const Text('New group'),
-                  ),
-                ],
               ),
               if (invites.isNotEmpty) ...[
                 const SizedBox(height: KhidmaLayout.itemGap),
@@ -205,8 +206,27 @@ class _CommunityPageState extends State<CommunityPage> {
                 ),
               ],
               const SizedBox(height: KhidmaLayout.sectionGap),
-              const Text('Chats', style: KhidmaLayout.sectionTitle),
+              Text(
+                query.isEmpty ? 'Chats' : 'Existing chats',
+                style: KhidmaLayout.sectionTitle,
+              ),
               const SizedBox(height: KhidmaLayout.itemGap),
+              if (unreadOnly ||
+                  conversations.any(
+                    (row) =>
+                        ((row['unread'] as num?) ?? 0) +
+                            ((row['attention'] as num?) ?? 0) >
+                        0,
+                  ))
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilterChip(
+                    label: const Text('Unread'),
+                    selected: unreadOnly,
+                    onSelected: (selected) =>
+                        setState(() => unreadOnly = selected),
+                  ),
+                ),
               if (errors.isNotEmpty) ...[
                 Text(
                   'Some chats couldn’t load. Pull down to try again.',
@@ -224,10 +244,16 @@ class _CommunityPageState extends State<CommunityPage> {
               if (visible.isEmpty && errors.isEmpty)
                 CampusEmpty(
                   Icons.forum_outlined,
-                  query.isEmpty ? 'No chats yet' : 'No matching chats',
-                  query.isEmpty
-                      ? 'Find people or create a group to start a conversation.'
-                      : 'Try another name or tap Find people to search campus.',
+                  unreadOnly
+                      ? 'You’re all caught up'
+                      : query.isEmpty
+                      ? 'No chats yet'
+                      : 'No matching chats',
+                  unreadOnly
+                      ? 'There are no unread chats or handovers to review.'
+                      : query.isEmpty
+                      ? 'Search a name or create a group to start a conversation.'
+                      : 'People you haven’t chatted with appear below.',
                 ),
               if (visible.isNotEmpty)
                 Material(
@@ -240,15 +266,23 @@ class _CommunityPageState extends State<CommunityPage> {
                         if (index > 0) const Divider(indent: 80, endIndent: 16),
                         ConversationRow(
                           flat: true,
+                          avatar: row['circle_id'] == null
+                              ? null
+                              : GroupAvatar(
+                                  service: service,
+                                  reference: row['avatar_url'] as String?,
+                                ),
                           source: row['source'],
                           title: row['title'] ?? 'Conversation',
-                          preview:
-                              row['preview'] ??
-                              (row['circle_id'] != null
-                                  ? 'Group · No messages yet'
-                                  : 'No messages yet'),
+                          preview: ((row['attention'] as num?) ?? 0) > 0
+                              ? 'Job handover to review'
+                              : row['preview'] ??
+                                    (row['circle_id'] != null
+                                        ? 'Group · No messages yet'
+                                        : 'No messages yet'),
                           timestamp: row['time'],
                           unread: (row['unread'] as num?)?.toInt() ?? 0,
+                          needsAttention: ((row['attention'] as num?) ?? 0) > 0,
                           icon: row['circle_id'] != null
                               ? Icons.groups_outlined
                               : Icons.person_outline,
@@ -269,10 +303,167 @@ class _CommunityPageState extends State<CommunityPage> {
                     ],
                   ),
                 ),
+              if (peopleQuery.isNotEmpty && peopleQuery.toLowerCase() == query)
+                _CommunityPeopleResults(
+                  key: ValueKey(peopleQuery),
+                  query: peopleQuery,
+                  service: service,
+                  socialService: widget.socialService,
+                  existingPeers: conversations
+                      .map((row) => row['peer_id'])
+                      .whereType<String>()
+                      .toSet(),
+                ),
             ],
           );
         },
       ),
+    ),
+  );
+}
+
+/// Search suggestions never create a conversation until the user sends a message.
+class _CommunityPeopleResults extends StatefulWidget {
+  const _CommunityPeopleResults({
+    super.key,
+    required this.query,
+    required this.service,
+    required this.existingPeers,
+    this.socialService,
+  });
+  final String query;
+  final CampusService service;
+  final SocialService? socialService;
+  final Set<String> existingPeers;
+
+  @override
+  State<_CommunityPeopleResults> createState() =>
+      _CommunityPeopleResultsState();
+}
+
+class _CommunityPeopleResultsState extends State<_CommunityPeopleResults> {
+  late final social =
+      widget.socialService ?? (CampusService.enabled ? SocialService() : null);
+  late Future<List<Map<String, dynamic>>> results = load();
+  final people = <Map<String, dynamic>>[];
+  int offset = 0;
+  bool more = false;
+
+  Future<List<Map<String, dynamic>>> load() async {
+    final rows = social == null
+        ? await widget.service.people(widget.query)
+        : socialRows(
+            (await social!.people(
+              search: widget.query,
+              offset: offset,
+            ))['people'],
+          );
+    more = social != null && rows.length >= 30;
+    final page = rows.take(30).toList();
+    for (final person in page) {
+      if (!people.any((row) => row['id'] == person['id'])) people.add(person);
+    }
+    offset += page.length;
+    return people;
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: KhidmaLayout.sectionGap),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text('Start a new chat', style: KhidmaLayout.sectionTitle),
+        const SizedBox(height: KhidmaLayout.itemGap),
+        FutureBuilder<List<Map<String, dynamic>>>(
+          future: results,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return TextButton.icon(
+                onPressed: () => setState(() => results = load()),
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Could not search people. Retry'),
+              );
+            }
+            if (!snapshot.hasData) {
+              return const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: CircularProgressIndicator(),
+                ),
+              );
+            }
+            final matches = snapshot.data!
+                .where(
+                  (person) =>
+                      !widget.existingPeers.contains(person['id']) &&
+                      (social == null || person['id'] != social!.userId),
+                )
+                .toList();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (matches.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Text('No new people found.', style: campusCaption),
+                  ),
+                if (matches.isNotEmpty)
+                  _CommunitySurface(
+                    child: Column(
+                      children: [
+                        for (final (index, person) in matches.indexed) ...[
+                          if (index > 0)
+                            const Divider(indent: 80, endIndent: 16),
+                          ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            leading: CommunityAvatar(
+                              name: person['name'] ?? 'Member',
+                              url: person['avatar_url'],
+                            ),
+                            title: Text(person['name'] ?? 'Member'),
+                            subtitle: const Text('No previous chat'),
+                            onTap: () => openPublicProfile(
+                              context,
+                              person['id'],
+                              service: widget.service,
+                              socialService: social,
+                            ),
+                            trailing: IconButton(
+                              tooltip: 'Message ${person['name'] ?? 'member'}',
+                              icon: const Icon(
+                                Icons.chat_bubble_outline_rounded,
+                              ),
+                              onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) => CampusConversationPage(
+                                    service: widget.service,
+                                    socialService: social,
+                                    peerId: person['id'],
+                                    title: person['name'] ?? 'Member',
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                if (more)
+                  TextButton(
+                    onPressed: () => setState(() => results = load()),
+                    child: const Text('More people'),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
     ),
   );
 }
@@ -517,10 +708,945 @@ class _CampusPeoplePageState extends State<CampusPeoplePage> {
   );
 }
 
-class CirclePage extends StatelessWidget {
+class CirclePage extends StatefulWidget {
   const CirclePage({super.key, required this.id, this.service});
   final String id;
   final CampusService? service;
+  @override
+  State<CirclePage> createState() => _CirclePageState();
+}
+
+class _CirclePageState extends State<CirclePage> {
+  late final service = widget.service ?? CampusService();
+  String get id => widget.id;
+  final memberSearch = TextEditingController();
+  bool busy = false, descriptionExpanded = false;
+  String query = '';
+
+  @override
+  void dispose() {
+    memberSearch.dispose();
+    super.dispose();
+  }
+
+  Future<bool> confirm(
+    String title,
+    String message,
+    String action, {
+    bool destructive = false,
+  }) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(title),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              style: destructive
+                  ? FilledButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.error,
+                    )
+                  : null,
+              child: Text(action),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
+  Future<bool> perform(
+    String label,
+    Future<void> Function() action,
+    String success,
+  ) async {
+    if (busy) return false;
+    setState(() => busy = true);
+    try {
+      await AppOverlay.run(label, action);
+      if (mounted) await AppOverlay.success(success);
+      return true;
+    } on GroupException catch (error) {
+      if (mounted) await AppOverlay.error('Group not updated', error.message);
+    } catch (_) {
+      if (mounted) {
+        await AppOverlay.error(
+          'Group not updated',
+          'Please try again. Your existing group information is unchanged.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+    return false;
+  }
+
+  Future<void> editField(String field, String value) async {
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => _GroupInfoFieldEditor(
+        field: field,
+        initialValue: value,
+        onSave: (value) => service.updateGroupField(id, field, value),
+      ),
+    );
+    if (saved == true && mounted) {
+      if (field == 'description') setState(() => descriptionExpanded = false);
+      await AppOverlay.success(
+        field == 'name' ? 'Group name updated' : 'Description updated',
+      );
+    }
+  }
+
+  Future<void> viewPhoto(String reference) async {
+    try {
+      final url = await service.groupPhotoUrl(reference);
+      if (url == null || !mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (context) => Dialog(
+          insetPadding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  tooltip: 'Close photo',
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ),
+              Flexible(
+                child: InteractiveViewer(
+                  child: Image.network(
+                    url,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text('Couldn’t load this photo. Try again.'),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    } catch (_) {
+      if (mounted) AppOverlay.error('Photo unavailable', 'Please try again.');
+    }
+  }
+
+  Future<void> photoActions(String? reference) async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (reference != null)
+              ListTile(
+                leading: const Icon(Icons.image_outlined),
+                title: const Text('View photo'),
+                onTap: () => Navigator.pop(context, 'view'),
+              ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Choose from gallery'),
+              onTap: () => Navigator.pop(context, 'gallery'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Take a photo'),
+              onTap: () => Navigator.pop(context, 'camera'),
+            ),
+            if (reference != null)
+              ListTile(
+                leading: Icon(
+                  Icons.delete_outline,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                title: const Text('Remove photo'),
+                onTap: () => Navigator.pop(context, 'remove'),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    if (choice == 'view') {
+      await viewPhoto(reference!);
+      return;
+    }
+    if (choice == 'remove') {
+      await perform(
+        'Removing group photo…',
+        () => service.setGroupPhoto(id, null),
+        'Group photo removed',
+      );
+      return;
+    }
+    try {
+      final photo = await pickGroupPhotoFromSource(
+        choice == 'camera' ? ImageSource.camera : ImageSource.gallery,
+      );
+      if (photo == null || !mounted) return;
+      await perform('Updating group photo…', () async {
+        final reference = await service.uploadGroupPhoto(
+          file: photo,
+          groupId: id,
+          clientId: campusRequestId(),
+        );
+        await service.setGroupPhoto(id, reference);
+      }, 'Group photo updated');
+    } catch (_) {
+      if (mounted) {
+        AppOverlay.error('Couldn’t open photos', 'Please try again.');
+      }
+    }
+  }
+
+  Future<void> addMembers(List<Map<String, dynamic>> members) async {
+    final result = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CreateGroupPage(
+          service: service,
+          groupId: id,
+          existingMembers: {
+            for (final member in members) member['user_id'] as String,
+          },
+        ),
+      ),
+    );
+    if (result != null && mounted) await AppOverlay.success('Members added');
+  }
+
+  Future<void> memberActions(
+    Map<String, dynamic> member,
+    Map<String, dynamic> data, {
+    required bool owner,
+    required bool manager,
+  }) async {
+    final target = member['user_id'] as String;
+    final name = member['name'] as String? ?? 'Campus member';
+    final targetOwner = target == data['owner_id'];
+    final targetAdmin = member['role'] == 'admin';
+    final canManage = target != service.userId && !targetOwner;
+    final canRemove = manager && canManage && (owner || !targetAdmin);
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: CommunityAvatar(
+                  name: name,
+                  url: member['avatar_url'] as String?,
+                  radius: 22,
+                ),
+                title: Text(
+                  name,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Text(
+                  targetOwner
+                      ? 'Group owner'
+                      : targetAdmin
+                      ? 'Group admin'
+                      : 'Group member',
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.person_outline_rounded),
+                title: const Text('View profile'),
+                onTap: () => Navigator.pop(context, 'profile'),
+              ),
+              if (target != service.userId)
+                ListTile(
+                  leading: const Icon(Icons.chat_bubble_outline_rounded),
+                  title: const Text('Message'),
+                  onTap: () => Navigator.pop(context, 'message'),
+                ),
+              if (owner && canManage) ...[
+                ListTile(
+                  leading: const Icon(Icons.admin_panel_settings_outlined),
+                  title: Text(
+                    targetAdmin ? 'Dismiss as admin' : 'Make group admin',
+                  ),
+                  onTap: () =>
+                      Navigator.pop(context, targetAdmin ? 'member' : 'admin'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.manage_accounts_outlined),
+                  title: const Text('Transfer ownership'),
+                  onTap: () => Navigator.pop(context, 'transfer'),
+                ),
+              ],
+              if (canRemove)
+                ListTile(
+                  leading: Icon(
+                    Icons.person_remove_outlined,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  title: Text(
+                    'Remove from group',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                  onTap: () => Navigator.pop(context, 'remove_member'),
+                ),
+              if (manager && !owner && targetAdmin && !targetOwner)
+                const Padding(
+                  padding: EdgeInsets.all(20),
+                  child: Text(
+                    'Only the group owner can manage other admins.',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    if (choice == 'profile') {
+      await openPublicProfile(context, target, service: service);
+      return;
+    }
+    if (choice == 'message') {
+      await Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => CampusConversationPage(
+            peerId: target,
+            title: name,
+            service: service,
+          ),
+        ),
+      );
+      return;
+    }
+    final (title, message, button) = switch (choice) {
+      'remove_member' => (
+        'Remove $name?',
+        'They will no longer receive messages from this group.',
+        'Remove',
+      ),
+      'admin' => (
+        'Make $name an admin?',
+        'They will be able to edit group details and add or remove members.',
+        'Make admin',
+      ),
+      'member' => (
+        'Dismiss $name as admin?',
+        'They will stay in the group as a member.',
+        'Dismiss admin',
+      ),
+      _ => (
+        'Transfer ownership to $name?',
+        'You will no longer have owner-only controls for this group.',
+        'Transfer',
+      ),
+    };
+    if (!await confirm(
+          title,
+          message,
+          button,
+          destructive: choice == 'remove_member',
+        ) ||
+        !mounted) {
+      return;
+    }
+    await perform(
+      'Updating member…',
+      () => service.groupAction(
+        choice == 'admin' || choice == 'member' ? 'set_role' : choice,
+        {
+          'circle_id': id,
+          'user_id': target,
+          if (choice == 'admin' || choice == 'member') 'role': choice,
+        },
+      ),
+      choice == 'remove_member'
+          ? 'Member removed'
+          : choice == 'transfer'
+          ? 'Ownership transferred'
+          : 'Member role updated',
+    );
+  }
+
+  Future<void> exitGroup(bool owner) async {
+    if (!await confirm(
+          owner ? 'Delete this group?' : 'Leave this group?',
+          owner
+              ? 'The group, its messages and travel plans will be deleted. Existing service bookings remain unchanged.'
+              : 'You will lose access to this group and its messages.',
+          owner ? 'Delete group' : 'Leave group',
+          destructive: true,
+        ) ||
+        !mounted) {
+      return;
+    }
+    setState(() => busy = true);
+    try {
+      await AppOverlay.run(
+        owner ? 'Deleting group…' : 'Leaving group…',
+        () => service.groupAction(owner ? 'delete_circle' : 'leave', {
+          'circle_id': id,
+        }),
+      );
+      if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+      await AppOverlay.success(owner ? 'Group deleted' : 'You left the group');
+    } on GroupException catch (error) {
+      if (mounted) await AppOverlay.error('Group not updated', error.message);
+    } catch (_) {
+      if (mounted) {
+        await AppOverlay.error('Group not updated', 'Please try again.');
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Widget surface(
+    Widget child, {
+    EdgeInsetsGeometry padding = const EdgeInsets.all(20),
+  }) => Material(
+    color: context.khidma.card,
+    shape: RoundedRectangleBorder(
+      borderRadius: KhidmaLayout.cardRadius,
+      side: BorderSide(color: context.khidma.softGreen),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Padding(padding: padding, child: child),
+  );
+
+  Widget description(String value, bool manager, String? createdAt) => surface(
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Description',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              ),
+            ),
+            if (manager)
+              IconButton(
+                tooltip: 'Edit group description',
+                onPressed: busy ? null : () => editField('description', value),
+                icon: const Icon(Icons.edit_outlined, size: 20),
+              ),
+          ],
+        ),
+        if (value.isEmpty)
+          manager
+              ? Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: busy
+                        ? null
+                        : () => editField('description', value),
+                    child: const Text('Add a group description'),
+                  ),
+                )
+              : Text(
+                  'No description yet.',
+                  style: TextStyle(color: context.khidma.mutedInk),
+                )
+        else
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final style = DefaultTextStyle.of(context).style.merge(
+                TextStyle(fontSize: 14, height: 1.5, color: context.khidma.ink),
+              );
+              final painter = TextPainter(
+                text: TextSpan(text: value, style: style),
+                textDirection: Directionality.of(context),
+                textScaler: MediaQuery.textScalerOf(context),
+                maxLines: 3,
+              )..layout(maxWidth: constraints.maxWidth);
+              final overflow = painter.didExceedMaxLines;
+              painter.dispose();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    value,
+                    style: style,
+                    maxLines: descriptionExpanded ? null : 3,
+                    overflow: descriptionExpanded
+                        ? TextOverflow.visible
+                        : TextOverflow.ellipsis,
+                  ),
+                  if (overflow || descriptionExpanded)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: () => setState(
+                          () => descriptionExpanded = !descriptionExpanded,
+                        ),
+                        child: Text(
+                          descriptionExpanded ? 'Show less' : 'Read more',
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        if (createdAt != null && DateTime.tryParse(createdAt) != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            'Created ${MaterialLocalizations.of(context).formatMediumDate(DateTime.parse(createdAt).toLocal())}',
+            style: TextStyle(fontSize: 11.5, color: context.khidma.mutedInk),
+          ),
+        ],
+      ],
+    ),
+  );
+
+  Widget memberTile(
+    Map<String, dynamic> member,
+    Map<String, dynamic> data,
+    bool owner,
+    bool manager,
+  ) {
+    final self = member['user_id'] == service.userId;
+    final name = member['name'] as String? ?? (self ? 'You' : 'Campus member');
+    final label = self && name != 'You' ? '$name (You)' : name;
+    final role = member['user_id'] == data['owner_id']
+        ? 'Owner'
+        : member['role'] == 'admin'
+        ? 'Admin'
+        : null;
+    final large = MediaQuery.textScalerOf(context).scale(14) > 20;
+    Widget badge() => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: context.khidma.softGreen,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        role!,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: context.khidma.primary,
+        ),
+      ),
+    );
+    return ListTile(
+      key: ValueKey('group-member-${member['user_id']}'),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      leading: CommunityAvatar(
+        name: name,
+        url: member['avatar_url'] as String?,
+        radius: 21,
+      ),
+      title: Text(
+        label,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+      ),
+      subtitle: large && role != null
+          ? Align(alignment: Alignment.centerLeft, child: badge())
+          : null,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!large && role != null) badge(),
+          if (!self) ...[
+            const SizedBox(width: 6),
+            const Icon(Icons.more_vert_rounded, size: 20),
+          ],
+        ],
+      ),
+      onTap: busy
+          ? null
+          : () => memberActions(member, data, owner: owner, manager: manager),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: context.khidma.background,
+    appBar: AppBar(centerTitle: true, title: const Text('Group info')),
+    body: PageRefresh(
+      child: CampusFeed<Map<String, dynamic>>(
+        service: service,
+        load: () => service.circle(id),
+        builder: (context, data) {
+          final members = List<Map<String, dynamic>>.from(
+            data['members'] as List,
+          );
+          final me = members
+              .where((member) => member['user_id'] == service.userId)
+              .firstOrNull;
+          final owner = data['owner_id'] == service.userId;
+          final manager = owner || me?['role'] == 'admin';
+          int rank(Map<String, dynamic> member) =>
+              member['user_id'] == data['owner_id']
+              ? 0
+              : member['role'] == 'admin'
+              ? 1
+              : 2;
+          members.sort((a, b) {
+            final role = rank(a).compareTo(rank(b));
+            return role != 0
+                ? role
+                : '${a['name']}'.toLowerCase().compareTo(
+                    '${b['name']}'.toLowerCase(),
+                  );
+          });
+          final visible = members
+              .where(
+                (member) =>
+                    '${member['name'] ?? 'Campus member'} ${member['user_id'] == service.userId ? 'you' : ''}'
+                        .toLowerCase()
+                        .contains(query),
+              )
+              .toList();
+          final photo = data['image_url'] as String?;
+          final plans = List<Map<String, dynamic>>.from(
+            data['plans'] as List? ?? [],
+          );
+          final invites = List<Map<String, dynamic>>.from(
+            data['invites'] as List? ?? [],
+          ).where((invite) => invite['status'] == 'pending').toList();
+          return ListView(
+            padding: KhidmaLayout.pagePadding,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            children: [
+              const SizedBox(height: 4),
+              Center(
+                child: SizedBox.square(
+                  dimension: 104,
+                  child: Stack(
+                    children: [
+                      GroupAvatar(
+                        service: service,
+                        reference: photo,
+                        size: 104,
+                        tooltip: manager
+                            ? 'Edit group photo'
+                            : 'View group photo',
+                        onTap: busy
+                            ? null
+                            : manager
+                            ? () => photoActions(photo)
+                            : photo == null
+                            ? null
+                            : () => viewPhoto(photo),
+                      ),
+                      if (manager)
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: IgnorePointer(
+                            child: CircleAvatar(
+                              radius: 16,
+                              backgroundColor: context.khidma.actionSurface,
+                              child: const Icon(
+                                Icons.photo_camera_outlined,
+                                color: Colors.white,
+                                size: 18,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  if (manager) const SizedBox(width: 48),
+                  Expanded(
+                    child: Text(
+                      data['name'] as String? ?? 'Group',
+                      textAlign: TextAlign.center,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                  if (manager)
+                    IconButton(
+                      tooltip: 'Edit group name',
+                      onPressed: busy
+                          ? null
+                          : () => editField(
+                              'name',
+                              data['name'] as String? ?? '',
+                            ),
+                      icon: const Icon(Icons.edit_outlined, size: 20),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Group · ${members.length} ${members.length == 1 ? 'member' : 'members'}',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, color: context.khidma.mutedInk),
+              ),
+              const SizedBox(height: 20),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: busy
+                        ? null
+                        : () => Navigator.push(
+                            context,
+                            MaterialPageRoute<void>(
+                              builder: (_) => CampusConversationPage(
+                                circleId: id,
+                                title: data['name'] as String? ?? 'Group',
+                                service: service,
+                              ),
+                            ),
+                          ),
+                    icon: const Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      size: 19,
+                    ),
+                    label: const Text('Open chat'),
+                  ),
+                  if (manager)
+                    FilledButton.icon(
+                      onPressed: busy ? null : () => addMembers(members),
+                      icon: const Icon(Icons.person_add_alt_outlined, size: 19),
+                      label: const Text('Add members'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: KhidmaLayout.sectionGap),
+              description(
+                data['description'] as String? ?? '',
+                manager,
+                data['created_at'] as String?,
+              ),
+              const SizedBox(height: KhidmaLayout.sectionGap),
+              Text(
+                '${members.length} ${members.length == 1 ? 'member' : 'members'}',
+                style: KhidmaLayout.sectionTitle,
+              ),
+              const SizedBox(height: 12),
+              surface(
+                Column(
+                  children: [
+                    if (members.length > 5 || query.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: TextField(
+                          controller: memberSearch,
+                          onChanged: (value) => setState(
+                            () => query = value.trim().toLowerCase(),
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Search members',
+                            prefixIcon: const Icon(Icons.search_rounded),
+                            suffixIcon: query.isEmpty
+                                ? null
+                                : IconButton(
+                                    tooltip: 'Clear member search',
+                                    onPressed: () => setState(() {
+                                      memberSearch.clear();
+                                      query = '';
+                                    }),
+                                    icon: const Icon(Icons.close_rounded),
+                                  ),
+                          ),
+                        ),
+                      ),
+                    if (data['member_profiles_error'] == true)
+                      TextButton.icon(
+                        onPressed: service.notifyChanges,
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: const Text('Couldn’t load member names. Retry'),
+                      ),
+                    if (visible.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Text('No members found'),
+                      ),
+                    for (final (index, member) in visible.indexed) ...[
+                      if (index > 0)
+                        const Divider(height: 1, indent: 72, endIndent: 16),
+                      memberTile(member, data, owner, manager),
+                    ],
+                  ],
+                ),
+                padding: EdgeInsets.zero,
+              ),
+              const SizedBox(height: KhidmaLayout.sectionGap),
+              surface(
+                Column(
+                  children: [
+                    ListTile(
+                      leading: Icon(
+                        Icons.event_outlined,
+                        color: context.khidma.accent,
+                      ),
+                      title: const Text('Plan a trip'),
+                      subtitle: const Text('Choose a time and place together'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: busy ? null : () => _plan(context),
+                    ),
+                    if (plans.isNotEmpty)
+                      ExpansionTile(
+                        title: Text('Travel plans · ${plans.length}'),
+                        shape: const Border(),
+                        collapsedShape: const Border(),
+                        children: [
+                          for (final plan in plans)
+                            ListTile(
+                              title: Text(
+                                plan['destination'] as String? ?? 'Travel plan',
+                              ),
+                              subtitle: Text(
+                                campusDate(context, plan['departure_at']),
+                              ),
+                              onTap: () => openCampusResource(
+                                context,
+                                SharedResource('plan', plan['id']),
+                              ),
+                              trailing:
+                                  manager ||
+                                      plan['creator_id'] == service.userId
+                                  ? PopupMenuButton<String>(
+                                      onSelected: (action) async {
+                                        if (action == 'edit') {
+                                          await _plan(context, plan);
+                                        } else if (await confirm(
+                                          'Delete this plan?',
+                                          'This removes the travel plan and its responses. Existing bookings remain unchanged.',
+                                          'Delete',
+                                          destructive: true,
+                                        )) {
+                                          await campusRun(
+                                            'Deleting plan…',
+                                            () =>
+                                                service.action('delete_plan', {
+                                                  'id': plan['id'],
+                                                  'circle_id': id,
+                                                }),
+                                          );
+                                        }
+                                      },
+                                      itemBuilder: (_) => const [
+                                        PopupMenuItem(
+                                          value: 'edit',
+                                          child: Text('Edit plan'),
+                                        ),
+                                        PopupMenuItem(
+                                          value: 'delete',
+                                          child: Text('Delete plan'),
+                                        ),
+                                      ],
+                                    )
+                                  : null,
+                            ),
+                        ],
+                      ),
+                    if (manager && invites.isNotEmpty)
+                      ExpansionTile(
+                        title: const Text('Previous invitations'),
+                        shape: const Border(),
+                        collapsedShape: const Border(),
+                        children: [
+                          for (final invite in invites)
+                            ListTile(
+                              title: PublicName(
+                                id: invite['recipient'],
+                                service: service,
+                              ),
+                              subtitle: Text(
+                                campusDate(context, invite['expires_at']),
+                              ),
+                              trailing: TextButton(
+                                onPressed: () => perform(
+                                  'Revoking invitation…',
+                                  () => service.groupAction('revoke_invite', {
+                                    'id': invite['id'],
+                                  }),
+                                  'Invitation revoked',
+                                ),
+                                child: const Text('Revoke'),
+                              ),
+                            ),
+                        ],
+                      ),
+                  ],
+                ),
+                padding: EdgeInsets.zero,
+              ),
+              const SizedBox(height: KhidmaLayout.sectionGap),
+              surface(
+                ListTile(
+                  leading: Icon(
+                    owner ? Icons.delete_outline_rounded : Icons.logout_rounded,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  title: Text(
+                    owner ? 'Delete group' : 'Leave group',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  onTap: busy ? null : () => exitGroup(owner),
+                ),
+                padding: EdgeInsets.zero,
+              ),
+              if (owner && members.length > 1)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    'To leave without deleting the group, transfer ownership from a member’s options.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.4,
+                      color: context.khidma.mutedInk,
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    ),
+  );
+
   Future<void> _plan(BuildContext context, [Map<String, dynamic>? plan]) async {
     final day = await showDatePicker(
       context: context,
@@ -549,8 +1675,7 @@ class CirclePage extends StatelessWidget {
           width: 400,
           height: 300,
           child: CampusFeed(
-            load: () =>
-                (service ?? CampusService()).client.rpc('campus_plan_rides'),
+            load: () => service.client.rpc('campus_plan_rides'),
             builder: (context, rides) => ListView(
               children: [
                 ListTile(
@@ -587,7 +1712,7 @@ class CirclePage extends StatelessWidget {
         'Description': plan?['description'] ?? '',
       },
       (v) async {
-        await (service ?? CampusService()).action('save_plan', {
+        await service.action('save_plan', {
           'id': plan?['id'],
           'circle_id': id,
           'destination': v['Destination'],
@@ -599,345 +1724,138 @@ class CirclePage extends StatelessWidget {
       },
     );
   }
+}
+
+class _GroupInfoFieldEditor extends StatefulWidget {
+  const _GroupInfoFieldEditor({
+    required this.field,
+    required this.initialValue,
+    required this.onSave,
+  });
+  final String field, initialValue;
+  final Future<void> Function(String) onSave;
+  @override
+  State<_GroupInfoFieldEditor> createState() => _GroupInfoFieldEditorState();
+}
+
+class _GroupInfoFieldEditorState extends State<_GroupInfoFieldEditor> {
+  late final controller = TextEditingController(text: widget.initialValue);
+  final form = GlobalKey<FormState>();
+  bool saving = false;
+  String? error;
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> save() async {
+    if (saving || !form.currentState!.validate()) return;
+    setState(() {
+      saving = true;
+      error = null;
+    });
+    try {
+      await widget.onSave(controller.text.trim());
+      if (mounted) Navigator.pop(context, true);
+    } on GroupException catch (failure) {
+      if (mounted) setState(() => error = failure.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => error = 'Couldn’t save your changes. Please try again.');
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
-    final service = this.service ?? CampusService();
-    return Scaffold(
-      appBar: AppBar(centerTitle: true, title: const Text('Circle')),
-      body: PageRefresh(
-        child: CampusFeed(
-          service: service,
-          load: () => service.circle(id),
-          builder: (context, data) {
-            final members = data['members'] as List;
-            final me = members
-                .where((m) => m['user_id'] == service.userId)
-                .firstOrNull;
-            final owner = data['owner_id'] == service.userId,
-                manager = owner || me?['role'] == 'admin';
-            return ListView(
-              padding: campusPadding,
+  Widget build(BuildContext context) => PopScope(
+    canPop: !saving,
+    child: SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          8,
+          20,
+          MediaQuery.viewInsetsOf(context).bottom + 20,
+        ),
+        child: SingleChildScrollView(
+          child: Form(
+            key: form,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CampusHero(
-                  title: data['name'],
-                  subtitle:
-                      '${members.length} ${members.length == 1 ? 'member' : 'members'} · ${owner
-                          ? 'Owner'
-                          : manager
-                          ? 'Administrator'
-                          : 'Member'}',
-                  icon: Icons.groups_outlined,
-                  child: (data['description'] as String? ?? '').isNotEmpty
-                      ? Text(data['description'], style: campusCaption)
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        widget.field == 'name'
+                            ? 'Edit group name'
+                            : 'Edit description',
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Cancel editing',
+                      onPressed: saving ? null : () => Navigator.pop(context),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: controller,
+                  enabled: !saving,
+                  autofocus: true,
+                  maxLength: widget.field == 'name' ? 80 : 1000,
+                  minLines: widget.field == 'name' ? 1 : 3,
+                  maxLines: widget.field == 'name' ? 1 : 6,
+                  textCapitalization: widget.field == 'name'
+                      ? TextCapitalization.words
+                      : TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: widget.field == 'name'
+                        ? 'Group name'
+                        : 'Description (optional)',
+                  ),
+                  validator: (value) =>
+                      widget.field == 'name' &&
+                          (value == null || value.trim().isEmpty)
+                      ? 'Enter a group name'
                       : null,
                 ),
-                if (data['image_url'] is String &&
-                    (data['image_url'] as String).isNotEmpty)
+                if (error != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: 14),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(22),
-                      child: Image.network(
-                        data['image_url'],
-                        height: 160,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
                       ),
                     ),
                   ),
-                const SizedBox(height: 18),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    FilledButton.icon(
-                      icon: const Icon(Icons.chat_bubble_outline),
-                      label: const Text('Circle chat'),
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => CampusConversationPage(
-                            circleId: id,
-                            title: data['name'],
-                          ),
-                        ),
-                      ),
-                    ),
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.event_outlined),
-                      label: const Text('Plan a trip'),
-                      onPressed: () => _plan(context),
-                    ),
-                  ],
-                ),
-                if ((data['plans'] as List).isNotEmpty) ...[
-                  const CampusSection('Travel plans'),
-                  CampusGroup(
-                    children: [
-                      for (final plan in data['plans'])
-                        ListTile(
-                          title: Text(plan['destination']),
-                          leading: const Icon(Icons.event_outlined),
-                          subtitle: Text(
-                            campusDate(context, plan['departure_at']),
-                          ),
-                          onTap: () => openCampusResource(
-                            context,
-                            SharedResource('plan', plan['id']),
-                          ),
-                          trailing:
-                              manager || plan['creator_id'] == service.userId
-                              ? PopupMenuButton<String>(
-                                  onSelected: (action) async {
-                                    if (action == 'edit') {
-                                      await _plan(context, plan);
-                                    } else if (await campusConfirm(
-                                      context,
-                                      'Delete plan?',
-                                      'This removes the plan and its responses, without changing bookings.',
-                                    )) {
-                                      await campusRun(
-                                        'Deleting…',
-                                        () => service.action('delete_plan', {
-                                          'id': plan['id'],
-                                          'circle_id': id,
-                                        }),
-                                      );
-                                    }
-                                  },
-                                  itemBuilder: (_) => [
-                                    const PopupMenuItem(
-                                      value: 'edit',
-                                      child: Text('Edit'),
-                                    ),
-                                    const PopupMenuItem(
-                                      value: 'delete',
-                                      child: Text('Delete'),
-                                    ),
-                                  ],
-                                )
-                              : null,
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Each person books their own seat.',
-                    style: campusCaption,
-                  ),
-                ],
-                if ((data['plans'] as List).isEmpty) ...[
-                  const CampusSection('Travel plans'),
-                  const CampusPanel(
-                    child: CampusEmpty(
-                      Icons.event_outlined,
-                      'Make a plan together',
-                      'Choose a destination and time, then let everyone book their own seat.',
-                    ),
-                  ),
-                ],
-                const CampusSection('Members'),
-                CampusGroup(
-                  children: [
-                    for (final member in members)
-                      ListTile(
-                        leading: const CampusIcon(Icons.person_outline_rounded),
-                        title: PublicName(
-                          id: member['user_id'],
-                          service: service,
-                        ),
-                        subtitle: Text(
-                          member['user_id'] == data['owner_id']
-                              ? 'Owner'
-                              : member['role'] == 'admin'
-                              ? 'Administrator'
-                              : 'Member',
-                        ),
-                        onTap: () => openCampusResource(
-                          context,
-                          SharedResource('profile', member['user_id']),
-                        ),
-                        trailing:
-                            manager &&
-                                member['user_id'] != service.userId &&
-                                member['user_id'] != data['owner_id']
-                            ? PopupMenuButton<String>(
-                                onSelected: (action) async {
-                                  if (!await campusConfirm(
-                                    context,
-                                    'Change membership?',
-                                    'This changes access to the Circle and its messages.',
-                                  ))
-                                    return;
-                                  await campusRun(
-                                    'Updating member…',
-                                    () => service.action(
-                                      action == 'admin' || action == 'member'
-                                          ? 'set_role'
-                                          : action,
-                                      {
-                                        'circle_id': id,
-                                        'user_id': member['user_id'],
-                                        'role': action,
-                                      },
-                                    ),
-                                  );
-                                },
-                                itemBuilder: (_) => [
-                                  if (owner) ...[
-                                    const PopupMenuItem(
-                                      value: 'admin',
-                                      child: Text('Make administrator'),
-                                    ),
-                                    const PopupMenuItem(
-                                      value: 'member',
-                                      child: Text('Make member'),
-                                    ),
-                                    const PopupMenuItem(
-                                      value: 'transfer',
-                                      child: Text('Transfer ownership'),
-                                    ),
-                                  ],
-                                  const PopupMenuItem(
-                                    value: 'remove_member',
-                                    child: Text('Remove member'),
-                                  ),
-                                ],
-                              )
-                            : null,
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                CampusPanel(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 4,
-                  ),
-                  child: ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    shape: const Border(),
-                    collapsedShape: const Border(),
-                    title: Text(
-                      manager ? 'Manage Circle' : 'Circle settings',
-                      style: campusTitle,
-                    ),
-                    leading: const Icon(Icons.tune_rounded),
-                    children: [
-                      if (manager)
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            if (manager)
-                              TextButton(
-                                onPressed: () => campusForm(
-                                  context,
-                                  'Edit Circle',
-                                  {
-                                    'Name': data['name'],
-                                    'Description': data['description'],
-                                    'Image URL (optional)':
-                                        data['image_url'] ?? '',
-                                  },
-                                  (v) => service.action('edit_circle', {
-                                    'circle_id': id,
-                                    'name': v['Name'],
-                                    'description': v['Description'],
-                                    'image_url': v['Image URL (optional)'],
-                                  }),
-                                ),
-                                child: const Text('Edit Circle'),
-                              ),
-                            if (manager)
-                              TextButton(
-                                onPressed: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => CampusPeoplePage(
-                                      service: service,
-                                      onSelect: (user) => campusRun(
-                                        'Inviting…',
-                                        () => service.action('invite', {
-                                          'circle_id': id,
-                                          'user_id': user,
-                                        }),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                child: const Text('Invite mutual followers'),
-                              ),
-                          ],
-                        ),
-                      if (manager && (data['invites'] as List).isNotEmpty)
-                        ExpansionTile(
-                          title: const Text('Invitations'),
-                          children: [
-                            for (final invite in data['invites'])
-                              ListTile(
-                                title: PublicName(
-                                  id: invite['recipient'],
-                                  service: service,
-                                ),
-                                subtitle: Text(
-                                  invite['status'] == 'pending' &&
-                                          DateTime.parse(invite['expires_at'])
-                                              .isBefore(DateTime.now())
-                                      ? 'Expired'
-                                      : campusLabel(invite['status']),
-                                ),
-                                trailing: invite['status'] == 'pending'
-                                    ? TextButton(
-                                        onPressed: () => campusRun(
-                                          'Revoking…',
-                                          () => service.action(
-                                            'revoke_invite',
-                                            {'id': invite['id']},
-                                          ),
-                                        ),
-                                        child: const Text('Revoke'),
-                                      )
-                                    : null,
-                              ),
-                          ],
-                        ),
-                    ],
-                  ),
-                ),
-                TextButton(
-                  onPressed: () async {
-                    if (await campusConfirm(
-                      context,
-                      owner ? 'Delete Circle?' : 'Leave Circle?',
-                      owner
-                          ? 'All Circle plans and messages will be removed. Existing bookings remain unchanged.'
-                          : 'You will lose access to this Circle and its history.',
-                    )) {
-                      if (await campusRun(
-                            'Updating Circle…',
-                            () => service.action(
-                              owner ? 'delete_circle' : 'leave',
-                              {'circle_id': id},
-                            ),
-                          ) &&
-                          context.mounted)
-                        Navigator.pop(context);
-                    }
-                  },
-                  style: TextButton.styleFrom(
-                    foregroundColor: Theme.of(context).colorScheme.error,
-                  ),
-                  child: Text(owner ? 'Delete Circle' : 'Leave Circle'),
+                FilledButton(
+                  onPressed: saving ? null : save,
+                  child: saving
+                      ? const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Save changes'),
                 ),
               ],
-            );
-          },
+            ),
+          ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class CampusConversationPage extends StatefulWidget {
@@ -1157,21 +2075,69 @@ class _CampusConversationPageState extends State<CampusConversationPage> {
             ),
           ),
       ],
-      title: ChatProfileTitle(
-        name: widget.title,
-        userId: widget.peerId,
-        subtitle: widget.circleId != null
-            ? 'Group chat'
-            : 'Tap to view profile',
-        onOpen: widget.peerId == null
-            ? null
-            : () => openPublicProfile(
-                context,
-                widget.peerId!,
-                service: service,
-                socialService: widget.socialService,
+      title: widget.circleId != null
+          ? RefreshStreamBuilder<Map<String, dynamic>?>(
+              createStream: () =>
+                  service.watch(() => service.groupIdentity(widget.circleId!)),
+              builder: (context, snapshot) => InkWell(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        CirclePage(id: widget.circleId!, service: service),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    GroupAvatar(
+                      service: service,
+                      reference: snapshot.data?['image_url'] as String?,
+                      size: 32,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            snapshot.data?['name'] as String? ?? widget.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            'Tap for group info',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: context.khidma.mutedInk,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-      ),
+            )
+          : ChatProfileTitle(
+              name: widget.title,
+              userId: widget.peerId,
+              subtitle: widget.circleId != null
+                  ? 'Group chat'
+                  : 'Tap to view profile',
+              onOpen: widget.peerId == null
+                  ? null
+                  : () => openPublicProfile(
+                      context,
+                      widget.peerId!,
+                      service: service,
+                      socialService: widget.socialService,
+                    ),
+            ),
     ),
     body: SafeArea(
       child: Column(
@@ -1188,7 +2154,7 @@ class _CampusConversationPageState extends State<CampusConversationPage> {
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: const EdgeInsets.all(16),
                 children: [
-                  for (final (index, message) in messages.indexed)
+                  for (final (index, message) in messages.indexed) ...[
                     AttentionViewed(
                       key: ValueKey(
                         '${message['message_source'] ?? 'community'}:${message['id']}',
@@ -1222,6 +2188,14 @@ class _CampusConversationPageState extends State<CampusConversationPage> {
                         ),
                       ),
                     ),
+                    if (widget.circleId != null &&
+                        (index + 1 == messages.length ||
+                            _groupMessageDay(message['created_at']) !=
+                                _groupMessageDay(
+                                  messages[index + 1]['created_at'],
+                                )))
+                      _GroupChatDateDivider(value: message['created_at']),
+                  ],
                   if (messages.length >= (olderGeneration + 1) * 100)
                     TextButton(
                       onPressed: () => setState(() => olderGeneration++),
@@ -1241,7 +2215,7 @@ class _CampusConversationPageState extends State<CampusConversationPage> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             decoration: BoxDecoration(
               color: context.khidma.card,
-              border: Border(top: BorderSide(color: Color(0xFFEFE8EC))),
+              border: Border(top: BorderSide(color: context.khidma.softGreen)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1427,6 +2401,22 @@ class CampusMessage extends StatelessWidget {
     final body = message['body'] as String? ?? '';
     final entry = ServiceChatContext.fromMessage(message);
     final image = message['image_url'] as String?;
+    if (circle) {
+      return _GroupChatMessage(
+        message: message,
+        mine: mine,
+        onOpenProfile: onOpenProfile ?? (id) => openPublicProfile(context, id),
+        contextCard: entry == null || !showContext
+            ? null
+            : ServiceContextCard(
+                details: entry,
+                compact: true,
+                onTap: onOpenService == null
+                    ? null
+                    : () => onOpenService!(entry),
+              ),
+      );
+    }
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -1439,33 +2429,6 @@ class CampusMessage extends StatelessWidget {
               ? CrossAxisAlignment.end
               : CrossAxisAlignment.start,
           children: [
-            if (!mine && circle)
-              Padding(
-                padding: const EdgeInsets.only(left: 4, bottom: 4),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: message['sender_id'] == null
-                      ? null
-                      : () {
-                          final id = message['sender_id'] as String;
-                          if (onOpenProfile != null) {
-                            onOpenProfile!(id);
-                          } else {
-                            openPublicProfile(context, id);
-                          }
-                        },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Text(
-                      message['sender_name'] ?? 'Former member',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: context.khidma.accent,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
             if (entry != null && showContext) ...[
               ServiceContextCard(
                 details: entry,
@@ -1489,50 +2452,7 @@ class CampusMessage extends StatelessWidget {
                 ),
               ),
             if (image != null && image.isNotEmpty) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: GestureDetector(
-                  onTap: () => showDialog<void>(
-                    context: context,
-                    builder: (_) => Dialog(
-                      child: Stack(
-                        children: [
-                          InteractiveViewer(
-                            child: Image.network(
-                              image,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, _, _) => const Padding(
-                                padding: EdgeInsets.all(24),
-                                child: Text('Photo unavailable'),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            right: 0,
-                            top: 0,
-                            child: CloseButton(
-                              onPressed: () => Navigator.pop(context),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  child: Image.network(
-                    image,
-                    width: 240,
-                    height: 200,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const SizedBox(
-                      width: 200,
-                      height: 80,
-                      child: Center(
-                        child: Text('Photo unavailable', style: campusCaption),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              _CampusMessagePhoto(url: image),
               if (body.isNotEmpty) const SizedBox(height: 5),
             ],
             if (body.isNotEmpty)
@@ -1579,6 +2499,280 @@ class CampusMessage extends StatelessWidget {
               child: Text(
                 campusDate(context, message['created_at']),
                 style: campusCaption.copyWith(fontSize: 12),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CampusMessagePhoto extends StatelessWidget {
+  const _CampusMessagePhoto({required this.url});
+  final String url;
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(16),
+    child: GestureDetector(
+      onTap: () => showDialog<void>(
+        context: context,
+        builder: (_) => Dialog(
+          child: Stack(
+            children: [
+              InteractiveViewer(
+                child: Image.network(
+                  url,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text('Photo unavailable'),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 0,
+                top: 0,
+                child: CloseButton(onPressed: () => Navigator.pop(context)),
+              ),
+            ],
+          ),
+        ),
+      ),
+      child: Image.network(
+        url,
+        width: 240,
+        height: 200,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const SizedBox(
+          width: 200,
+          height: 80,
+          child: Center(child: Text('Photo unavailable', style: campusCaption)),
+        ),
+      ),
+    ),
+  );
+}
+
+DateTime? _groupMessageDay(dynamic value) {
+  final date = value is String ? DateTime.tryParse(value)?.toLocal() : null;
+  return date == null ? null : DateTime(date.year, date.month, date.day);
+}
+
+class _GroupChatDateDivider extends StatelessWidget {
+  const _GroupChatDateDivider({required this.value});
+  final dynamic value;
+  @override
+  Widget build(BuildContext context) {
+    final day = _groupMessageDay(value);
+    if (day == null) return const SizedBox.shrink();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    final label = day == today
+        ? 'Today'
+        : day == yesterday
+        ? 'Yesterday'
+        : MaterialLocalizations.of(context).formatMediumDate(day);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 20),
+      child: Center(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.khidma.softGreen,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: context.khidma.mutedInk,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GroupChatMessage extends StatelessWidget {
+  const _GroupChatMessage({
+    required this.message,
+    required this.mine,
+    required this.onOpenProfile,
+    this.contextCard,
+  });
+  final Map<String, dynamic> message;
+  final bool mine;
+  final ValueChanged<String> onOpenProfile;
+  final Widget? contextCard;
+
+  @override
+  Widget build(BuildContext context) {
+    final sender = message['sender_id'] as String?;
+    final rawName = (message['sender_name'] as String?)?.trim();
+    final name = sender == null
+        ? 'Former member'
+        : rawName?.isNotEmpty == true
+        ? rawName!
+        : 'Group member';
+    final body = message['body'] as String? ?? '';
+    final image = message['image_url'] as String?;
+    final date = DateTime.tryParse(message['created_at'] as String? ?? '')
+        ?.toLocal();
+    final time = date == null
+        ? ''
+        : MaterialLocalizations.of(context).formatTimeOfDay(
+            TimeOfDay.fromDateTime(date),
+            alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+          );
+    final VoidCallback? open = sender == null
+        ? null
+        : () => onOpenProfile(sender);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          mainAxisAlignment: mine
+              ? MainAxisAlignment.end
+              : MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            if (!mine) ...[
+              Semantics(
+                button: open != null,
+                label: open == null ? name : 'View $name’s profile',
+                excludeSemantics: true,
+                child: Tooltip(
+                  message: open == null ? name : 'View profile',
+                  child: InkResponse(
+                    key: ValueKey('group-sender-avatar-${message['id']}'),
+                    onTap: open,
+                    customBorder: const CircleBorder(),
+                    child: SizedBox.square(
+                      dimension: 44,
+                      child: Center(
+                        child: CommunityAvatar(
+                          name: name,
+                          url: message['sender_avatar_url'] as String?,
+                          radius: 17,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
+            Flexible(
+              child: Container(
+                key: ValueKey('group-message-bubble-${message['id']}'),
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * (mine ? .84 : .86),
+                ),
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                decoration: BoxDecoration(
+                  color: mine
+                      ? context.khidma.actionSurface
+                      : context.khidma.card,
+                  borderRadius: BorderRadius.only(
+                    topLeft: const Radius.circular(16),
+                    topRight: const Radius.circular(16),
+                    bottomLeft: Radius.circular(mine ? 16 : 4),
+                    bottomRight: Radius.circular(mine ? 4 : 16),
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (!mine)
+                          Semantics(
+                            button: open != null,
+                            child: InkWell(
+                              key: ValueKey(
+                                'group-sender-name-${message['id']}',
+                              ),
+                              borderRadius: BorderRadius.circular(6),
+                              onTap: open,
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  top: 4,
+                                  bottom: 8,
+                                ),
+                                child: Text(
+                                  name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: context.khidma.accent,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (contextCard != null) ...[
+                          contextCard!,
+                          const SizedBox(height: 6),
+                        ],
+                        if (message['image_unavailable'] == true)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 24),
+                            child: Text('Photo unavailable'),
+                          ),
+                        if (image?.isNotEmpty == true) ...[
+                          _CampusMessagePhoto(url: image!),
+                          if (body.isNotEmpty) const SizedBox(height: 8),
+                        ],
+                        if (body.isNotEmpty)
+                          Text(
+                            body,
+                            style: TextStyle(
+                              fontSize: 15,
+                              height: 1.4,
+                              color: mine ? Colors.white : context.khidma.ink,
+                            ),
+                          ),
+                        if (message['content_kind'] != null) ...[
+                          if (body.isNotEmpty) const SizedBox(height: 6),
+                          SharedContentCard(
+                            resource: SharedResource(
+                              message['content_kind'],
+                              message['content_id'],
+                            ),
+                            resolved: true,
+                            preview: message['preview'] == null
+                                ? null
+                                : Map<String, dynamic>.from(message['preview']),
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (time.isNotEmpty) ...[
+                      const SizedBox(height: 5),
+                      Text(
+                        time,
+                        style: TextStyle(
+                          fontSize: 10,
+                          height: 1.2,
+                          color: mine
+                              ? Colors.white.withValues(alpha: .75)
+                              : context.khidma.mutedInk,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           ],

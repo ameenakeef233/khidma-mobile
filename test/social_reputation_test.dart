@@ -100,6 +100,8 @@ class SocialFixture implements SocialService {
     'has_more': false,
   };
   @override
+  Future<Map<String, dynamic>> reviewDashboard() => dashboard();
+  @override
   Future<Map<String, dynamic>> dashboard() async => {
     'me': {
       'reputation': {'rating': null, 'review_count': 0},
@@ -247,9 +249,7 @@ void main() {
     tester,
   ) async {
     final s = await mount(tester, (s) => SocialPage(service: s));
-    expect(find.text('Rate & give feedback'), findsNothing);
-    await tester.tap(find.text('Reviews'));
-    await tester.pumpAndSettle();
+    expect(find.text('Rate & give feedback'), findsOneWidget);
     await tester.tap(find.text('Received a purchase?'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('I received this item'));
@@ -297,13 +297,12 @@ void main() {
     s.updates.notifyChanges();
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('Reviews'),
+      find.text('About you'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Reviews'));
-    await tester.pumpAndSettle();
+
     await tester.scrollUntilVisible(
       find.text('Rate & give feedback'),
       200,
@@ -318,6 +317,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+  testWidgets(
+    'reviews page separates unreviewed transactions from received feedback',
+    (tester) async {
+      final s = await mount(
+        tester,
+        (s) => SocialPage(service: s),
+        narrow: true,
+      );
+      expect(find.text('Following'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Rate & give feedback'), 180,
+      scrollable: find.byType(Scrollable).first,
+    );
+      expect(find.text('Rate & give feedback'), findsOneWidget);
+      await tester.tap(find.text('About you'));
+      await tester.pumpAndSettle();
+      expect(find.text('Friendly and punctual'), findsOneWidget);
+      expect(find.text('Rate & give feedback'), findsNothing);
+      expect(find.text('Campus → Town'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('To review').first);
+      await tester.pumpAndSettle();
+      s.reviewed = true;
+      s.updates.notifyChanges();
+      await tester.pumpAndSettle();
+      expect(find.text('Rate & give feedback'), findsNothing);
+    },
+  );
   test('destination matching keeps location eligibility before reputation', () {
     final now = DateTime(2026, 12, 14);
     CarpoolRide ride(String id, double lat, double score) => CarpoolRide(

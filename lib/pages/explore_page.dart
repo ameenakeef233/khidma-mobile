@@ -85,7 +85,7 @@ class ExplorePage extends StatelessWidget {
                   for (final entry in const [
                     (
                       Icons.directions_car_outlined,
-                      'Solo ride',
+                      'Private ride',
                       'A ride on your schedule',
                       TransportPage(),
                     ),

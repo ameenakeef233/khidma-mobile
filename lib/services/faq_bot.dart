@@ -27,7 +27,7 @@ abstract final class FaqBot {
       'delivery, payments or the marketplace, or pick a topic below.';
 
   static final _fareText =
-      'Solo rides and delivery fees use the same formula:\n\n'
+      'Private rides and delivery fees use the same formula:\n\n'
       'RM ${FareService.baseFare.toStringAsFixed(2)} + '
       '(distance in km × RM ${FareService.perKmRate.toStringAsFixed(2)})\n'
       'Minimum fare: RM ${FareService.minimumFare.toStringAsFixed(2)}.\n\n'
@@ -47,7 +47,7 @@ abstract final class FaqBot {
       keywords: ['book', 'booking', 'ride', 'request car', 'tempah', 'naik',
         'solo', 'grab', 'ehailing', 'e-hailing', 'taxi', 'kereta'],
       answer:
-          '1. Open the E-Hailing tab and stay on Solo.\n'
+          '1. Open Transport and choose Private Ride.\n'
           '2. Choose your pickup time, pickup and destination.\n'
           '3. Check the distance, time and fare.\n'
           '4. Tap REQUEST CAR. We will find a driver for you.\n\n'

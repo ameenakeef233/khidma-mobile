@@ -1,4 +1,5 @@
 import 'support/attention_fixture.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -224,7 +225,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Balance breakdown'), findsOneWidget);
     expect(find.text('Cash received'), findsOneWidget);
-    expect(find.text('Online received'), findsOneWidget);
+    expect(find.text('ToyyibPay received'), findsOneWidget);
     expect(find.text('Item reimbursements'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
@@ -241,9 +242,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: const TextScaler.linear(1.8)),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: const TextScaler.linear(1.8)),
           child: child!,
         ),
         home: EarningsDetailPage(service: service),

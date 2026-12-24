@@ -1,3 +1,5 @@
+import 'navigate_button.dart';
+
 import 'package:flutter/material.dart';
 
 import '../models/carpool_ride.dart';
@@ -31,6 +33,9 @@ class DriverCarpoolJobCard extends StatelessWidget {
     color: statusColorOf(ride.status),
     fare: ride.pricePerSeat,
     status: ride.status,
+    navigationAction: JobNavigationTarget.carpool(ride) == null
+        ? null
+        : JobNavigateButton(target: JobNavigationTarget.carpool(ride)),
     pickup: ride.pickupName,
     destination: ride.destinationName,
     personId: ride.driverId,
@@ -53,6 +58,9 @@ class DriverDeliveryJobCard extends StatelessWidget {
     color: statusColorOf(request.status),
     fare: request.fare,
     status: request.status,
+    navigationAction: JobNavigationTarget.delivery(request) == null
+        ? null
+        : JobNavigateButton(target: JobNavigationTarget.delivery(request)),
     pickup: request.pickupName,
     destination: request.destinationName,
     personId: request.riderId,

@@ -46,6 +46,9 @@ extension KhidmaPaletteContext on BuildContext {
 
 abstract final class KhidmaLayout {
   static const pageInset = 20.0;
+  static const toolbarActionsPadding = EdgeInsetsDirectional.only(
+    end: pageInset,
+  );
   static const smallGap = 8.0;
   static const itemGap = 16.0;
   static const sectionGap = 24.0;

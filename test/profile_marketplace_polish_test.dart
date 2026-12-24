@@ -1,3 +1,7 @@
+import 'package:fyptest/widgets/app_banner_host.dart';
+import 'package:fyptest/models/notification.dart';
+import 'package:fyptest/pages/marketplace_order_detail_page.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -249,9 +253,8 @@ void main() {
         theme: KhidmaTheme.light(),
         navigatorKey: appNavigatorKey,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(narrow ? 1.8 : 1)),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(narrow ? 1.8 : 1)),
           child: child!,
         ),
         home: child,
@@ -299,6 +302,10 @@ void main() {
       find.widgetWithText(ListTile, 'Reviews & feedback'),
       200,
     );
+    await tester.ensureVisible(
+      find.widgetWithText(ListTile, 'Reviews & feedback'),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ListTile, 'Reviews & feedback'));
     await settle(tester);
     expect(
@@ -310,8 +317,64 @@ void main() {
     expect(find.text('Rate & give feedback'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
   polishWidgets(
-    'Marketplace search and price sorting only show available listings',
+    'admin updates open your profile or the specific marketplace order',
+    (tester) async {
+      AppNotification update(String ref) => AppNotification(
+        id: 'admin',
+        type: 'admin_service_cancelled',
+        title: 'Update',
+        body: 'Please check your updated request.',
+        referenceType: ref,
+        referenceId: 'order-from-admin',
+        isRead: true,
+        createdAt: DateTime(2026),
+      );
+      await mount(
+        tester,
+        Builder(
+          builder: (context) => Scaffold(
+            body: Column(
+              children: [
+                TextButton(
+                  onPressed: () =>
+                      openNotificationTarget(context, update('profile'), false),
+                  child: const Text('Account update'),
+                ),
+                TextButton(
+                  onPressed: () => openNotificationTarget(
+                    context,
+                    update('marketplace_order'),
+                    false,
+                  ),
+                  child: const Text('Order update'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Account update'));
+      await settle(tester);
+      expect(find.byType(ProfilePage), findsOneWidget);
+      await tester.pageBack();
+      await settle(tester);
+      await tester.tap(find.text('Order update'));
+      await settle(tester);
+      expect(
+        tester
+            .widget<MarketplaceOrderDetailPage>(
+              find.byType(MarketplaceOrderDetailPage),
+            )
+            .orderId,
+        'order-from-admin',
+      );
+    },
+  );
+
+  polishWidgets(
+    'Marketplace hides sold by default and restores defaults after searching sold',
     (tester) async {
       final s = MarketFixture();
       addTearDown(s.events.close);
@@ -325,8 +388,18 @@ void main() {
       await settle(tester);
       expect(find.text('Study lamp'), findsOneWidget);
       expect(find.text('Campus textbook'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'backpack');
+      await tester.pump(const Duration(milliseconds: 300));
+      await settle(tester);
+      expect(find.text('Old backpack'), findsOneWidget);
+      expect(find.text('SOLD'), findsOneWidget);
       await tester.tap(find.byTooltip('Clear search'));
       await settle(tester);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty,
+      );
+      expect(find.text('Old backpack'), findsNothing);
       await tester.tap(find.byTooltip('Sort items'));
       await settle(tester);
       await tester.tap(find.text('Price: low to high'));
@@ -355,16 +428,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   polishWidgets(
-    'seller can switch to sales and cancel deletion without a write',
+    'My Items has no sales tab and cancelling deletion makes no write',
     (tester) async {
       final s = MarketFixture();
       addTearDown(s.events.close);
       await mount(tester, MyListingsPage(service: s));
-      await tester.tap(find.text('Sales'));
-      await settle(tester);
-      expect(find.text('Open order chat'), findsOneWidget);
-      await tester.tap(find.text('Listings'));
-      await settle(tester);
+      expect(find.text('My Items'), findsOneWidget);
+      expect(find.text('Sales'), findsNothing);
+      expect(find.text('Orders'), findsNothing);
       await tester.tap(find.byTooltip('Listing options').first);
       await settle(tester);
       await tester.tap(find.text('Delete'));
@@ -401,9 +472,8 @@ void main() {
         body: Builder(
           builder: (context) {
             return MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(viewInsets: const EdgeInsets.only(bottom: 300)),
+              data: MediaQuery.of(context)
+                  .copyWith(viewInsets: const EdgeInsets.only(bottom: 300)),
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 300),
                 child: Column(
@@ -472,7 +542,8 @@ void main() {
       await settle(tester);
       expect(profile.savedName, 'Amir New');
       expect(profile.savedEmail, 'new@example.invalid');
-      expect(find.text('Edit profile'), findsNothing);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byTooltip('Edit profile'), findsOneWidget);
       expect(find.text('Amir New'), findsOneWidget);
       expect(find.text('amir@example.invalid'), findsOneWidget);
       expect(

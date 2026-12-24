@@ -42,14 +42,14 @@ class CarpoolRide {
   bool get isPreStart => status == 'open' || status == 'full';
   bool get canStart => isPreStart;
   bool get canComplete => status == 'in_progress';
-  bool get isFinished => status == 'completed' || status == 'cancelled';
+  bool get isFinished => {'completed', 'cancelled', 'expired'}.contains(status);
+  // Departure limits joining; only a terminal ride status ends an active trip.
+  bool get isActive => isPreStart || status == 'in_progress';
   bool canJoin(DateTime now) =>
       status == 'open' &&
       seatsRemaining > 0 &&
       departureAt.isAfter(now.add(const Duration(minutes: 5)));
-  bool isManageable(DateTime now) =>
-      status == 'in_progress' ||
-      ((status == 'open' || status == 'full') && departureAt.isAfter(now));
+  bool isManageable(DateTime now) => isActive;
   bool canLeave(String bookingStatus, String paymentStatus, DateTime now) =>
       isPreStart &&
       bookingStatus == 'accepted' &&

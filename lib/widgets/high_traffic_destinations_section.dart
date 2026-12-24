@@ -263,7 +263,7 @@ class _HighTrafficDestinationsSectionState
                         onChanged: (value) =>
                             setSheetState(() => selectedMode = value!),
                         title: Text(
-                          'Solo — RM ${soloFare.toStringAsFixed(2)}',
+                          'Private Ride — RM ${soloFare.toStringAsFixed(2)}',
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         subtitle: const Text(
@@ -274,7 +274,7 @@ class _HighTrafficDestinationsSectionState
                       _DetailRow(
                         icon: Icons.payments_outlined,
                         label: 'Fare',
-                        value: 'RM ${soloFare.toStringAsFixed(2)} (Solo)',
+                        value: 'RM ${soloFare.toStringAsFixed(2)} (Private Ride)',
                       ),
                     ],
                     const SizedBox(height: 20),

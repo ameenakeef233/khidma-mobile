@@ -95,7 +95,7 @@ class PassengerTripCard extends StatelessWidget {
     personId: booking.driverId,
     personSubtitle: 'Your driver',
     serviceIcon: Icons.directions_car_outlined,
-    serviceLabel: 'Solo transportation',
+    serviceLabel: 'Private Ride transportation',
     onTap: () => Navigator.push(
       context,
       MaterialPageRoute(

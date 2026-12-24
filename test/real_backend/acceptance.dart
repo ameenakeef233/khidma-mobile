@@ -159,7 +159,7 @@ void main() {
             .eq('resource_id', id),
         isEmpty,
       );
-      await tester.tap(find.text('OK'));
+      await tester.pump(const Duration(seconds: 4));
       await tester.pump(const Duration(milliseconds: 500));
       // Open the unchanged real Radar page: initial read and 15-second fallback.
       await page(tester, const CampusRadarPage());

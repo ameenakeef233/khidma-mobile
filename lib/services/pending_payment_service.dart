@@ -41,10 +41,6 @@ class PendingPaymentService {
           .from('delivery_requests')
           .select('status,payment_status')
           .eq('rider_id', uid),
-      _client
-          .from('marketplace_orders')
-          .select('status,payment_status,deal_method')
-          .eq('buyer_id', uid),
     ]);
     int count(List<Map<String, dynamic>> items, {bool carpool = false}) =>
         items.where((row) {
@@ -73,7 +69,9 @@ class PendingPaymentService {
       rides: count(rows[0]),
       carpool: count(rows[1], carpool: true),
       delivery: count(rows[2]),
-      market: count(rows[3].where((r) => r['deal_method'] != null).toList()),
+      // Marketplace history starts after payment. Abandoned checkout rows have
+      // no resumable payment action and must not create a hidden pending badge.
+      market: 0,
     );
   });
 }

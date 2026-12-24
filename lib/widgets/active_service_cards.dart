@@ -24,11 +24,7 @@ bool isActiveCarpoolBooking(
   CarpoolBooking booking,
   CarpoolRide? ride, {
   DateTime? now,
-}) =>
-    booking.status == 'accepted' &&
-    ride != null &&
-    (ride.status == 'in_progress' ||
-        (ride.isPreStart && ride.departureAt.isAfter(now ?? DateTime.now())));
+}) => booking.status == 'accepted' && ride != null && ride.isActive;
 
 String deliveryCategoryLabel(String value) => switch (value) {
   'parcel' => 'Parcel',

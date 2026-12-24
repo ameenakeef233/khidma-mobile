@@ -94,9 +94,7 @@ class _CampusFormState extends State<_CampusForm> {
     } catch (error) {
       await AppOverlay.error(
         'Unable to save',
-        error is PostgrestException && error.code == 'P0001'
-            ? error.message
-            : 'Check the required fields, connection and your permissions. Your entries have been kept.',
+        error is PostgrestException && error.code == 'P0001' ? error.message : 'Check the required fields, connection and your permissions. Your entries have been kept.',
       );
     } finally {
       if (mounted) setState(() => busy = false);
@@ -230,10 +228,12 @@ class CampusHero extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     this.child,
+    this.trailing,
   });
   final String title, subtitle;
   final IconData icon;
   final Widget? child;
+  final Widget? trailing;
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(24),
@@ -259,7 +259,7 @@ class CampusHero extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 16),
-            Icon(icon, color: context.khidma.accent, size: 30),
+            trailing ?? Icon(icon, color: context.khidma.accent, size: 30),
           ],
         ),
         const SizedBox(height: 12),
@@ -271,6 +271,7 @@ class CampusHero extends StatelessWidget {
 }
 
 String campusLabel(String value) {
+  if (value == 'solo') return 'Private ride';
   final text = value.trim().replaceAll('_', ' ');
   return text.isEmpty ? '' : text[0].toUpperCase() + text.substring(1);
 }
@@ -300,7 +301,7 @@ String campusDate(BuildContext context, Object? raw, {bool compact = false}) {
   'location' => (Icons.place_outlined, 'Meeting point'),
   'service' => (Icons.delivery_dining_outlined, 'Delivery service'),
   'carpool' => (Icons.directions_car_outlined, 'Carpool'),
-  'solo' || 'solo_driver' => (Icons.directions_car_outlined, 'Solo ride'),
+  'solo' || 'solo_driver' => (Icons.directions_car_outlined, 'Private ride'),
   'delivery' => (Icons.delivery_dining_outlined, 'Delivery'),
   'listing' => (Icons.storefront_outlined, 'Marketplace'),
   'availability' => (Icons.near_me_outlined, 'Driver availability'),
@@ -353,9 +354,8 @@ class CampusGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: context.khidma.card,
-    textStyle: Theme.of(
-      context,
-    ).textTheme.bodyMedium?.copyWith(color: context.khidma.ink),
+    textStyle: Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: context.khidma.ink),
     borderRadius: BorderRadius.circular(22),
     clipBehavior: Clip.antiAlias,
     child: ListTileTheme(
@@ -416,14 +416,18 @@ class ConversationRow extends StatelessWidget {
     required this.onTap,
     this.timestamp,
     this.unread = 0,
+    this.needsAttention = false,
     this.source,
     this.flat = false,
+    this.avatar,
   });
   final bool flat;
+  final Widget? avatar;
   final String title, preview;
   final String? source;
   final Object? timestamp;
   final int unread;
+  final bool needsAttention;
   final IconData icon;
   final VoidCallback onTap;
 
@@ -438,7 +442,7 @@ class ConversationRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
         child: Row(
           children: [
-            CampusIcon(icon),
+            avatar ?? CampusIcon(icon),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -451,7 +455,7 @@ class ConversationRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: campusTitle.copyWith(
-                      fontWeight: unread > 0
+                      fontWeight: unread > 0 || needsAttention
                           ? FontWeight.w800
                           : FontWeight.w600,
                     ),
@@ -461,7 +465,7 @@ class ConversationRow extends StatelessWidget {
                     preview,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: unread > 0
+                    style: unread > 0 || needsAttention
                         ? campusCaption.copyWith(
                             color: context.khidma.ink,
                             fontWeight: FontWeight.w500,
@@ -488,6 +492,14 @@ class ConversationRow extends StatelessWidget {
                       count: unread,
                       textColor: Colors.white,
                       largeSize: 20,
+                    ),
+                  ),
+                if (unread == 0 && needsAttention)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Semantics(
+                      label: 'Job handover to review',
+                      child: Badge(backgroundColor: Colors.red.shade700),
                     ),
                   ),
               ],

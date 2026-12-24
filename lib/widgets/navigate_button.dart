@@ -3,17 +3,84 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/transport_booking.dart';
+import '../models/carpool_ride.dart';
+import '../models/delivery_request.dart';
 import 'khidma_design.dart';
 import 'app_overlay.dart';
 import 'trip_ui.dart';
 
-Future<void> _open(BuildContext context, String url) async {
-  final ok = await launchUrl(
-    Uri.parse(url),
-    mode: LaunchMode.externalApplication,
-  );
-  if (!ok && context.mounted) {
-    AppOverlay.error('Unable to open maps', 'Tak dapat buka aplikasi peta.');
+/// The next physical stop for an assigned, unfinished job.
+class JobNavigationTarget {
+  const JobNavigationTarget({
+    required this.lat,
+    required this.lng,
+    required this.name,
+    required this.toPickup,
+  });
+  final double lat, lng;
+  final String name;
+  final bool toPickup;
+  String get buttonLabel =>
+      toPickup ? 'Navigate to pickup' : 'Navigate to destination';
+
+  static JobNavigationTarget? _stop(
+    bool pickup,
+    double? lat,
+    double? lng,
+    String name,
+  ) {
+    if (lat == null ||
+        lng == null ||
+        !lat.isFinite ||
+        !lng.isFinite ||
+        lat.abs() > 90 ||
+        lng.abs() > 180 ||
+        (lat == 0 && lng == 0))
+      return null;
+    return JobNavigationTarget(
+      lat: lat,
+      lng: lng,
+      name: name,
+      toPickup: pickup,
+    );
+  }
+
+  static JobNavigationTarget? transport(TransportBooking b) {
+    if (!{'accepted', 'in_progress'}.contains(b.status)) return null;
+    final pickup = b.status == 'accepted' && b.pickupPhase != 'picked_up';
+    return _stop(
+      pickup,
+      pickup ? b.pickupLat : b.destinationLat,
+      pickup ? b.pickupLng : b.destinationLng,
+      pickup ? b.pickupName : b.destinationName,
+    );
+  }
+
+  static JobNavigationTarget? delivery(DeliveryRequest r) {
+    if (!{
+      'accepted',
+      'awaiting_approval',
+      'purchased',
+      'in_progress',
+    }.contains(r.status))
+      return null;
+    final pickup = r.status == 'accepted' || r.status == 'awaiting_approval';
+    return _stop(
+      pickup,
+      pickup ? r.pickupLat : r.destinationLat,
+      pickup ? r.pickupLng : r.destinationLng,
+      pickup ? r.pickupName : r.destinationName,
+    );
+  }
+
+  static JobNavigationTarget? carpool(CarpoolRide r) {
+    if (!r.isPreStart && r.status != 'in_progress') return null;
+    return _stop(
+      r.isPreStart,
+      r.isPreStart ? r.pickupLat : r.destinationLat,
+      r.isPreStart ? r.pickupLng : r.destinationLng,
+      r.isPreStart ? r.pickupName : r.destinationName,
+    );
   }
 }
 
@@ -22,25 +89,21 @@ Future<void> showNavigationChooser(
   required double lat,
   required double lng,
   required String label,
-}) {
-  Widget tile(IconData icon, String name, String url) => ListTile(
-    leading: Icon(icon, color: context.khidma.primary),
-    title: Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
-    trailing: const Icon(Icons.chevron_right),
-    onTap: () {
-      Navigator.pop(context);
-      _open(context, url);
-    },
-  );
+}) async {
+  Widget tile(BuildContext sheet, IconData icon, String name, String url) =>
+      ListTile(
+        leading: Icon(icon, color: sheet.khidma.primary),
+        title: Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.pop(sheet, Uri.parse(url)),
+      );
 
-  return showModalBottomSheet(
+  final uri = await showModalBottomSheet<Uri>(
     context: context,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
-    builder: (_) => SafeArea(
+    showDragHandle: true,
+    builder: (sheet) => SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 16, 8, 12),
+        padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -51,7 +114,7 @@ Future<void> showNavigationChooser(
                 child: Text(
                   label,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     fontSize: 17,
                   ),
                 ),
@@ -59,16 +122,19 @@ Future<void> showNavigationChooser(
             ),
             const SizedBox(height: 8),
             tile(
+              sheet,
               Icons.map_outlined,
               'Google Maps',
               'https://www.google.com/maps/dir/?api=1&destination=$lat,$lng&travelmode=driving',
             ),
             tile(
+              sheet,
               Icons.navigation_outlined,
               'Waze',
               'https://waze.com/ul?ll=$lat,$lng&navigate=yes',
             ),
             tile(
+              sheet,
               Icons.apple,
               'Apple Maps',
               'https://maps.apple.com/?daddr=$lat,$lng&dirflg=d',
@@ -78,34 +144,51 @@ Future<void> showNavigationChooser(
       ),
     ),
   );
+  if (uri == null || !context.mounted) return;
+  try {
+    if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
+  } catch (_) {
+    // Platform launch errors use the same recoverable feedback as a false result.
+  }
+  if (context.mounted) {
+    AppOverlay.error(
+      'Unable to open maps',
+      'Try another maps app or check that it is available on your phone.',
+    );
+  }
 }
 
-/// Butang navigate ikut status: accepted -> pickup, in_progress -> destination
+class JobNavigateButton extends StatelessWidget {
+  const JobNavigateButton({super.key, required this.target});
+  final JobNavigationTarget? target;
+  @override
+  Widget build(BuildContext context) {
+    final stop = target;
+    if (stop == null) return const SizedBox.shrink();
+    return FilledButton.tonalIcon(
+      icon: const Icon(Icons.navigation_rounded),
+      label: Text(stop.buttonLabel),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(48),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+      ),
+      onPressed: () => showNavigationChooser(
+        context,
+        lat: stop.lat,
+        lng: stop.lng,
+        label: stop.name,
+      ),
+    );
+  }
+}
+
+/// Existing transport entry points share the same status-aware navigation.
 class NavigateButton extends StatelessWidget {
   const NavigateButton({super.key, required this.booking});
   final TransportBooking booking;
-
   @override
-  Widget build(BuildContext context) {
-    final toPickup =
-        booking.status == 'accepted' && booking.pickupPhase != 'picked_up';
-    final lat = toPickup ? booking.pickupLat : booking.destinationLat;
-    final lng = toPickup ? booking.pickupLng : booking.destinationLng;
-    final name = toPickup ? booking.pickupName : booking.destinationName;
-    if (lat == null || lng == null || (lat == 0 && lng == 0)) {
-      return const SizedBox.shrink();
-    }
-    return FilledButton.tonalIcon(
-      icon: const Icon(Icons.navigation_rounded),
-      label: Text(toPickup ? 'Navigate to pickup' : 'Navigate to destination'),
-      style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(48),
-        textStyle: const TextStyle(fontWeight: FontWeight.w800),
-      ),
-      onPressed: () =>
-          showNavigationChooser(context, lat: lat, lng: lng, label: name),
-    );
-  }
+  Widget build(BuildContext context) =>
+      JobNavigateButton(target: JobNavigationTarget.transport(booking));
 }
 
 /// Peta kecil: pin pickup dan destination

@@ -205,7 +205,7 @@ void main() {
           DriverJobStage.history,
           now,
         ),
-        true,
+        false,
       );
     },
   );
@@ -270,9 +270,8 @@ void main() {
       MaterialApp(
         theme: dark ? KhidmaTheme.dark() : KhidmaTheme.light(),
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(scale)),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
         home: Scaffold(
@@ -337,9 +336,13 @@ void main() {
     tester,
   ) async {
     final (s, _) = await pumpWork(tester);
-    await tester.ensureVisible(find.text('Accept').first);
+    final accept = find.descendant(
+      of: find.byKey(const ValueKey('all-job-transport:Open solo')),
+      matching: find.text('Accept'),
+    );
+    await tester.ensureVisible(accept);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Accept').first);
+    await tester.tap(accept);
     await tester.pumpAndSettle();
     expect(s.accepted, 'Open solo');
     expect(
@@ -414,9 +417,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Upcoming carpool'), findsOneWidget);
     expect(find.text('Past carpool'), findsNothing);
-    await tester.tap(find.text('History'));
-    await tester.pumpAndSettle();
-    expect(find.text('Past carpool'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Departed slot'),
       120,
@@ -428,6 +428,20 @@ void main() {
           .first,
     );
     expect(find.text('Departed slot'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('History'),
+      -120,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('work-scroll')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+    expect(find.text('Past carpool'), findsOneWidget);
+    expect(find.text('Departed slot'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
   testWidgets('Work and shared navigation fit narrow screens with large text', (

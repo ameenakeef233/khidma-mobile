@@ -106,7 +106,7 @@ void main() {
       service,
       CampusConversationPage(peerId: 'akif', title: 'Akif', service: service),
     );
-    expect(find.text('Solo ride · Booking'), findsOneWidget);
+    expect(find.text('Private ride · Booking'), findsOneWidget);
     expect(find.byTooltip('Switch to normal chat'), findsNothing);
     await send(tester, 'Hello Akif');
     expect(service.sent.single.context, isNull);
@@ -138,12 +138,12 @@ void main() {
       expect(service.sent, isEmpty);
       await send(tester, 'I am at the pickup');
       expect(service.sent.single.context?.id, booking.id);
-      expect(find.text('Solo ride · Booking'), findsNWidgets(2));
+      expect(find.text('Private ride · Booking'), findsNWidgets(2));
       await tester.tap(find.byTooltip('Switch to normal chat'));
       await tester.pumpAndSettle();
       await send(tester, 'How are you?');
       expect(service.sent.last.context, isNull);
-      expect(find.text('Solo ride · Booking'), findsOneWidget);
+      expect(find.text('Private ride · Booking'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

@@ -7,6 +7,103 @@ import 'khidma_design.dart';
 import 'rated_profile_name.dart';
 import 'listing_age.dart';
 
+/// Shared marketplace controls, including large-text layouts.
+class MarketTabs<T> extends StatelessWidget {
+  const MarketTabs({
+    super.key,
+    required this.segments,
+    required this.selected,
+    required this.onChanged,
+  });
+  final List<ButtonSegment<T>> segments;
+  final T selected;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final large = MediaQuery.textScalerOf(context).scale(14) > 20;
+      final control = SegmentedButton<T>(
+        showSelectedIcon: false,
+        segments: segments,
+        selected: {selected},
+        onSelectionChanged: (values) => onChanged(values.single),
+      );
+      if (!large) return SizedBox(width: double.infinity, child: control);
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minWidth: constraints.maxWidth),
+          child: control,
+        ),
+      );
+    },
+  );
+}
+
+class MarketStatusTabs extends StatelessWidget {
+  const MarketStatusTabs({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+  });
+  final String selected;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => MarketTabs<String>(
+    selected: selected,
+    onChanged: onChanged,
+    segments: [
+      for (final filter in const [
+        ('all', 'All'),
+        ('available', 'Available'),
+        ('sold', 'Sold'),
+      ])
+        ButtonSegment(
+          value: filter.$1,
+          label: Text(filter.$2, key: ValueKey('listing-filter-${filter.$1}')),
+        ),
+    ],
+  );
+}
+
+/// Uses the same grid spacing and card proportions throughout the marketplace.
+class MarketGrid extends StatelessWidget {
+  const MarketGrid({
+    super.key,
+    required this.itemCount,
+    required this.itemBuilder,
+    this.shrinkWrap = false,
+    this.padding = KhidmaLayout.pagePadding,
+    this.extraHeight = 0,
+  });
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+  final bool shrinkWrap;
+  final EdgeInsetsGeometry padding;
+  final double extraHeight;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => GridView.builder(
+      shrinkWrap: shrinkWrap,
+      physics: shrinkWrap
+          ? const NeverScrollableScrollPhysics()
+          : const AlwaysScrollableScrollPhysics(),
+      padding: padding,
+      gridDelegate: marketGridDelegate(
+        context,
+        constraints.maxWidth -
+            padding.resolve(Directionality.of(context)).horizontal,
+        extraHeight: extraHeight,
+      ),
+      itemCount: itemCount,
+      itemBuilder: itemBuilder,
+    ),
+  );
+}
+
 class MarketIntro extends StatelessWidget {
   const MarketIntro({
     super.key,
@@ -199,7 +296,11 @@ int marketColumns(BuildContext context, double width) =>
     : width >= 300
     ? 2
     : 1;
-SliverGridDelegate marketGridDelegate(BuildContext context, double width) {
+SliverGridDelegate marketGridDelegate(
+  BuildContext context,
+  double width, {
+  double extraHeight = 0,
+}) {
   final columns = marketColumns(context, width);
   final cell = (width - (columns - 1) * KhidmaLayout.itemGap) / columns;
   return SliverGridDelegateWithFixedCrossAxisCount(
@@ -207,7 +308,8 @@ SliverGridDelegate marketGridDelegate(BuildContext context, double width) {
     mainAxisSpacing: KhidmaLayout.itemGap,
     crossAxisSpacing: KhidmaLayout.itemGap,
     mainAxisExtent:
-        cell * .9 + 180 * MediaQuery.textScalerOf(context).scale(14) / 14,
+        cell * .9 +
+        (180 + extraHeight) * MediaQuery.textScalerOf(context).scale(14) / 14,
   );
 }
 

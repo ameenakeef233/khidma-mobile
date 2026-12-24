@@ -94,7 +94,11 @@ class _NavigationAttentionBuilderState
   @override
   Widget build(BuildContext context) => StreamBuilder<NavigationAttention>(
     stream: stream,
-    builder: (context, snapshot) =>
-        widget.builder(context, snapshot.data ?? const NavigationAttention()),
+    builder: (context, snapshot) => widget.builder(
+      context,
+      snapshot.hasError
+          ? const NavigationAttention()
+          : snapshot.data ?? const NavigationAttention(),
+    ),
   );
 }

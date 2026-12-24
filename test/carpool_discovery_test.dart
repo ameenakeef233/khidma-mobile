@@ -172,6 +172,7 @@ void main() {
         isFalse,
       );
     }
-    expect(ride('past', '2026-11-24T09:00:00Z').isManageable(now), isFalse);
+    // Passing the departure time does not complete a driver's active ride.
+    expect(ride('past', '2026-11-24T09:00:00Z').isManageable(now), isTrue);
   });
 }

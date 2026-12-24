@@ -1,4 +1,5 @@
 import 'support/attention_fixture.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -20,6 +21,14 @@ class CommunityFixture implements CampusService {
   bool empty = false;
   @override
   String get userId => 'me';
+  @override
+  Future<List<Map<String, dynamic>>> people(String search) async => [
+    {'id': 'friend', 'name': 'Aina'},
+    {'id': 'new-friend', 'name': 'Aina New'},
+  ];
+  @override
+  Future<List<Map<String, dynamic>>> mutualPeople([String search = '']) async =>
+      [];
   @override
   Future<List<UnifiedConversation>> serviceChats() async => [];
   @override
@@ -118,8 +127,14 @@ void main() {
       expect(find.text('See you at the library'), findsOneWidget);
       expect(find.text('Your network'), findsNothing);
       expect(find.text('Following & reviews'), findsNothing);
+      expect(find.text('Find people'), findsNothing);
       await tester.enterText(find.byType(TextField), 'aina');
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
+      expect(find.text('Existing chats'), findsOneWidget);
+      expect(find.text('Start a new chat'), findsOneWidget);
+      expect(find.text('Aina'), findsOneWidget);
+      expect(find.text('Aina New'), findsOneWidget);
       expect(find.text('Campus friends'), findsNothing);
       await tester.tap(find.text('Aina'));
       await tester.pumpAndSettle();
@@ -187,10 +202,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('No chats yet'), findsOneWidget);
-    await tester.tap(find.text('New group'));
+    await tester.tap(find.byTooltip('New group'));
     await tester.pumpAndSettle();
-    expect(find.text('Create group'), findsOneWidget);
-    expect(find.text('Save'), findsOneWidget);
+    expect(find.text('Create group'), findsNWidgets(2));
+    expect(find.text('Group name'), findsOneWidget);
     expect(service.actions, isEmpty);
     await tester.pumpWidget(const SizedBox());
   });
@@ -212,9 +227,8 @@ void main() {
         MaterialApp(
           theme: KhidmaTheme.light(),
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: const TextScaler.linear(1.8)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.8)),
             child: child!,
           ),
           home: CommunityPage(service: service, attentionService: attention),

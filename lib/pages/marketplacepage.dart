@@ -79,17 +79,17 @@ class _MarketplacePageState extends State<MarketplacePage> {
 
   void _onSearchChanged(String value) {
     _debounce?.cancel();
+    if (value.trim().isEmpty) {
+      setState(() => _query = '');
+      return;
+    }
     _debounce = Timer(const Duration(milliseconds: 250), () {
       if (mounted) setState(() => _query = value.trim().toLowerCase());
     });
     setState(() {}); // to update the clear button immediately
   }
 
-  void _clearSearch() {
-    _debounce?.cancel();
-    _searchController.clear();
-    setState(() => _query = '');
-  }
+  void _clearSearch() => _resetAll();
 
   void _resetAll() {
     _debounce?.cancel();
@@ -106,7 +106,8 @@ class _MarketplacePageState extends State<MarketplacePage> {
   List<MarketplaceListing> _apply(List<MarketplaceListing> all) {
     final words = _query.split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
     final result = all.where((l) {
-      if (l.status != 'available') return false;
+      if (l.status != 'available' && !(_query.isNotEmpty && l.status == 'sold'))
+        return false;
       if (_selectedCategory != null && l.category != _selectedCategory) {
         return false;
       }
@@ -237,6 +238,11 @@ class _MarketplacePageState extends State<MarketplacePage> {
                         TextField(
                           controller: _searchController,
                           onChanged: _onSearchChanged,
+                          onSubmitted: (value) {
+                            _debounce?.cancel();
+                            setState(() => _query = value.trim().toLowerCase());
+                            FocusScope.of(context).unfocus();
+                          },
                           textInputAction: TextInputAction.search,
                           decoration: InputDecoration(
                             hintText: 'Search campus finds',
@@ -489,9 +495,8 @@ class _EmptyState extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               hasFilter ? 'No items found' : 'No listings yet',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 6),
             Text(

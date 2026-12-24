@@ -13,13 +13,19 @@ class MarketplaceListingCard extends StatelessWidget {
     required this.listing,
     required this.onTap,
     this.showLike = true,
+    this.compact = false,
     this.onProfile,
+    this.showSeller = true,
+    this.trailing,
   });
 
   final MarketplaceListing listing;
   final VoidCallback onTap;
   final bool showLike;
+  final bool compact;
   final ValueChanged<String>? onProfile;
+  final bool showSeller;
+  final Widget? trailing;
 
   String? get _dealLabel {
     switch (listing.dealMethod) {
@@ -81,8 +87,8 @@ class MarketplaceListingCard extends StatelessWidget {
                         color: Colors.black.withValues(alpha: 0.5),
                         alignment: Alignment.center,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: compact ? 8 : 14,
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
@@ -95,12 +101,13 @@ class MarketplaceListingCard extends StatelessWidget {
                               color: Colors.white,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 1.2,
+                              fontSize: compact ? 10 : 14,
                             ),
                           ),
                         ),
                       ),
                     ),
-                  if (deal != null && !sold)
+                  if (deal != null && !sold && !compact)
                     Positioned(
                       left: 10,
                       top: 10,
@@ -123,7 +130,9 @@ class MarketplaceListingCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (showLike)
+                  if (trailing != null)
+                    Positioned(top: 4, right: 4, child: trailing!)
+                  else if (showLike)
                     Positioned(
                       top: 8,
                       right: 8,
@@ -133,7 +142,9 @@ class MarketplaceListingCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              padding: compact
+                  ? const EdgeInsets.all(8)
+                  : const EdgeInsets.fromLTRB(14, 12, 14, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -143,7 +154,7 @@ class MarketplaceListingCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      fontSize: 15,
+                      fontSize: compact ? 12 : 15,
                       height: 1.15,
                       color: context.khidma.ink,
                     ),
@@ -153,25 +164,30 @@ class MarketplaceListingCard extends StatelessWidget {
                     'RM ${listing.price.toStringAsFixed(2)}',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      fontSize: 18,
+                      fontSize: compact ? 14 : 18,
                       color: context.khidma.accent,
                     ),
                   ),
-                  const SizedBox(height: 5),
-                  Text(
-                    [
-                      if (listing.conditionLabel != null)
-                        listing.conditionLabel!,
-                      listingAge(listing.createdAt),
-                    ].join(' · '),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      color: context.khidma.mutedInk,
+                  if (!compact) ...[
+                    const SizedBox(height: 5),
+                    Text(
+                      [
+                        if (listing.conditionLabel != null)
+                          listing.conditionLabel!,
+                        listingAge(listing.createdAt),
+                      ].join(' · '),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: context.khidma.mutedInk,
+                      ),
                     ),
-                  ),
-                  if (CampusService.enabled || listing.sellerReputation != null)
+                  ],
+                  if (!compact &&
+                      showSeller &&
+                      (CampusService.enabled ||
+                          listing.sellerReputation != null))
                     RatedProfileName(
                       userId: listing.sellerId,
                       role: 'seller',
@@ -182,7 +198,8 @@ class MarketplaceListingCard extends StatelessWidget {
                           ? null
                           : () => onProfile!(listing.sellerId),
                     ),
-                  if (listing.location != null &&
+                  if (!compact &&
+                      listing.location != null &&
                       listing.location!.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Row(

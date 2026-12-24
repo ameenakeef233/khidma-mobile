@@ -19,13 +19,15 @@ import '../widgets/khidma_design.dart';
 import '../widgets/attention_badge.dart';
 import '../services/campus_service.dart';
 import '../services/navigation_attention_service.dart';
+import '../services/profile_service.dart';
+import '../widgets/navigation_attention_panel.dart';
 
 enum MainTab { home, transport, marketplace, community, profile }
 
 enum DriverTab { dashboard, jobs, earnings, community, profile }
 
 /// Community and Profile share their positions across both personalities.
-class MainNavigationBar extends StatelessWidget {
+class MainNavigationBar extends StatefulWidget {
   const MainNavigationBar({
     super.key,
     required this.isDriver,
@@ -33,21 +35,52 @@ class MainNavigationBar extends StatelessWidget {
     required this.onSelected,
     this.onProfileLongPress,
     this.attentionStream,
+    this.attention,
+    this.profileStream,
   });
   final bool isDriver;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   final VoidCallback? onProfileLongPress;
   final Stream<NavigationAttention>? attentionStream;
+  final NavigationAttention? attention;
+  final Stream<ProfileInfo?>? profileStream;
 
   @override
-  Widget build(BuildContext context) => NavigationAttentionBuilder(
-    stream: attentionStream,
-    enabled: CampusService.enabled,
-    builder: _bar,
+  State<MainNavigationBar> createState() => _MainNavigationBarState();
+}
+
+class _MainNavigationBarState extends State<MainNavigationBar> {
+  late final _profile = widget.profileStream ?? _watchProfile();
+
+  Stream<ProfileInfo?> _watchProfile() async* {
+    try {
+      yield* ProfileService().watchCurrentProfile();
+    } catch (_) {
+      yield null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<ProfileInfo?>(
+    stream: _profile,
+    builder: (context, profile) => widget.attention != null
+        ? _bar(context, widget.attention!, profile.data)
+        : NavigationAttentionBuilder(
+            stream: widget.attentionStream,
+            enabled: CampusService.enabled,
+            builder: (context, attention) =>
+                _bar(context, attention, profile.data),
+          ),
   );
 
-  Widget _bar(BuildContext context, NavigationAttention attention) {
+  Widget _bar(
+    BuildContext context,
+    NavigationAttention attention,
+    ProfileInfo? profile,
+  ) {
+    final isDriver = widget.isDriver;
+    final onSelected = widget.onSelected;
     Widget pending(int tab, Widget icon) => Badge(
       isLabelVisible: attention.at(tab, driver: isDriver) > 0,
       backgroundColor: Colors.red.shade700,
@@ -55,7 +88,7 @@ class MainNavigationBar extends StatelessWidget {
     );
     final account = AccountModeScope.maybeOf(context);
     final holdProfile =
-        onProfileLongPress ??
+        widget.onProfileLongPress ??
         (account?.service.canDrive == true && !account!.service.switching
             ? () => account.open(
                 onProfile: () => onSelected(MainTab.profile.index),
@@ -65,7 +98,7 @@ class MainNavigationBar extends StatelessWidget {
       height: 68,
       backgroundColor: context.khidma.card,
       indicatorColor: context.khidma.softGreen,
-      selectedIndex: selectedIndex,
+      selectedIndex: widget.selectedIndex,
       onDestinationSelected: onSelected,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
@@ -122,11 +155,19 @@ class MainNavigationBar extends StatelessWidget {
           key: const ValueKey('profile-navigation'),
           icon: pending(
             4,
-            _ProfileNavigationIcon(selected: false, onLongPress: holdProfile),
+            _ProfileNavigationIcon(
+              selected: false,
+              onLongPress: holdProfile,
+              profile: profile,
+            ),
           ),
           selectedIcon: pending(
             4,
-            _ProfileNavigationIcon(selected: true, onLongPress: holdProfile),
+            _ProfileNavigationIcon(
+              selected: true,
+              onLongPress: holdProfile,
+              profile: profile,
+            ),
           ),
           label: 'Profile',
         ),
@@ -136,9 +177,14 @@ class MainNavigationBar extends StatelessWidget {
 }
 
 class _ProfileNavigationIcon extends StatelessWidget {
-  const _ProfileNavigationIcon({required this.selected, this.onLongPress});
+  const _ProfileNavigationIcon({
+    required this.selected,
+    this.onLongPress,
+    this.profile,
+  });
   final bool selected;
   final VoidCallback? onLongPress;
+  final ProfileInfo? profile;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -158,7 +204,33 @@ class _ProfileNavigationIcon extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              Icon(selected ? Icons.person : Icons.person_outline),
+              if (profile?.avatarUrl?.trim().isNotEmpty == true)
+                Container(
+                  width: 28,
+                  height: 28,
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: selected
+                          ? context.khidma.primary
+                          : context.khidma.softGreen,
+                      width: selected ? 1.8 : 1,
+                    ),
+                  ),
+                  child: ClipOval(
+                    child: Image.network(
+                      profile!.avatarUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Icon(
+                        selected ? Icons.person : Icons.person_outline,
+                        size: 22,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Icon(selected ? Icons.person : Icons.person_outline),
               if (onLongPress != null)
                 Positioned(
                   right: -8,
@@ -322,23 +394,37 @@ class _MainNavigationState extends State<MainNavigation> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final pages = _pages;
-    return Scaffold(
-      bottomNavigationBar: MainNavigationBar(
-        isDriver: _isDriver,
-        selectedIndex: _selectedIndex,
-        onSelected: _selectIndex,
-      ),
-      body: AppBannerHost(
-        key: ValueKey(_isDriver),
-        isDriver: _isDriver,
-        child: IndexedStack(
-          index: _selectedIndex,
+    return NavigationAttentionBuilder(
+      enabled: CampusService.enabled,
+      builder: (context, attention) => Scaffold(
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            for (var i = 0; i < pages.length; i++)
-              _visited.contains(i)
-                  ? TickerMode(enabled: i == _selectedIndex, child: pages[i])
-                  : const SizedBox.shrink(),
+            NavigationAttentionPanel(
+              attention: attention,
+              tab: _selectedIndex,
+              driver: _isDriver,
+            ),
+            MainNavigationBar(
+              isDriver: _isDriver,
+              selectedIndex: _selectedIndex,
+              onSelected: _selectIndex,
+              attention: attention,
+            ),
           ],
+        ),
+        body: AppBannerHost(
+          key: ValueKey(_isDriver),
+          isDriver: _isDriver,
+          child: IndexedStack(
+            index: _selectedIndex,
+            children: [
+              for (var i = 0; i < pages.length; i++)
+                _visited.contains(i)
+                    ? TickerMode(enabled: i == _selectedIndex, child: pages[i])
+                    : const SizedBox.shrink(),
+            ],
+          ),
         ),
       ),
     );

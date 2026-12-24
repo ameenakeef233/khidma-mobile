@@ -130,6 +130,7 @@ void main() {
     expect(activeDriverCarpool(rides, 'd', now).map((r) => r.id), [
       'full',
       'ongoing',
+      'past',
     ]);
   });
 
@@ -154,7 +155,7 @@ void main() {
     ]);
   });
 
-  test('carpool booking remains active when full but not after expiry', () {
+  test('carpool booking remains active after departure until completion', () {
     final booking = CarpoolBooking(
       id: 'b',
       rideId: 'r',
@@ -180,7 +181,7 @@ void main() {
         ),
         now: now,
       ),
-      isFalse,
+      isTrue,
     );
     expect(
       isActiveCarpoolBooking(

@@ -14,6 +14,7 @@ abstract final class AppOverlay {
   static OverlayEntry? _alert;
   static Completer<void>? _alertCompleter;
   static int _loadingDepth = 0;
+  static Timer? _alertTimer;
 
   static OverlayState? get _overlay => appNavigatorKey.currentState?.overlay;
 
@@ -52,6 +53,8 @@ abstract final class AppOverlay {
 
   // ---------- ALERT ----------
   static void hideAlert() {
+    _alertTimer?.cancel();
+    _alertTimer = null;
     final entry = _alert;
     _alert = null;
     entry?.remove();
@@ -64,7 +67,6 @@ abstract final class AppOverlay {
     required AlertKind kind,
     required String title,
     String? message,
-    String buttonLabel = 'OK',
   }) {
     final o = _overlay;
     if (o == null) return Future.value();
@@ -74,6 +76,8 @@ abstract final class AppOverlay {
     late OverlayEntry entry;
     void close() {
       if (_alert == entry) {
+        _alertTimer?.cancel();
+        _alertTimer = null;
         _alert = null;
         _alertCompleter = null;
         entry.remove();
@@ -85,17 +89,18 @@ abstract final class AppOverlay {
       builder: (_) => _Backdrop(
         dismissible: true,
         onTap: close,
-        child: _AlertCard(
-          kind: kind,
-          title: title,
-          message: message,
-          buttonLabel: buttonLabel,
-          onClose: close,
-        ),
+        child: _AlertCard(kind: kind, title: title, message: message),
       ),
     );
     _alert = entry;
     o.insert(entry);
+    final words = '$title ${message ?? ''}'.split(RegExp(r'\s+')).length;
+    _alertTimer = Timer(
+      kind == AlertKind.success
+          ? const Duration(seconds: 1)
+          : Duration(milliseconds: (4000 + words * 70).clamp(5000, 8000)),
+      close,
+    );
     return done.future;
   }
 
@@ -214,15 +219,11 @@ class _AlertCard extends StatelessWidget {
     required this.kind,
     required this.title,
     required this.message,
-    required this.buttonLabel,
-    required this.onClose,
   });
 
   final AlertKind kind;
   final String title;
   final String? message;
-  final String buttonLabel;
-  final VoidCallback onClose;
 
   (IconData, Color) get _style {
     switch (kind) {
@@ -288,23 +289,6 @@ class _AlertCard extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 18),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: onClose,
-              style: FilledButton.styleFrom(
-                backgroundColor: color,
-                minimumSize: const Size.fromHeight(46),
-              ),
-              child: Text(buttonLabel),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Tap outside or press OK to close',
-            style: TextStyle(fontSize: 11, color: context.khidma.mutedInk),
-          ),
         ],
       ),
     );

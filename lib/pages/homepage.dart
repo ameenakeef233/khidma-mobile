@@ -1,3 +1,6 @@
+import '../widgets/transport_popular_places.dart';
+import 'transportpage.dart';
+import '../widgets/campus_recent_places.dart';
 import '../widgets/page_refresh.dart';
 import '../widgets/home_destination_search.dart';
 import '../widgets/home_marketplace_section.dart';
@@ -5,6 +8,7 @@ import 'explore_page.dart';
 import 'community_page.dart';
 import '../widgets/driver_work_panel.dart';
 import '../widgets/driver_job_hint.dart';
+import '../widgets/dashboard_earnings_snapshot.dart';
 import '../services/campus_service.dart';
 import '../widgets/campus_home_context.dart';
 
@@ -130,21 +134,39 @@ class _HomePageState extends State<HomePage> {
                 ),
               if (widget.isDriverMode) ...[
                 DriverWorkPanel(
+                  showEarnings: false,
                   onJobs: widget.onOpenJobs ?? () {},
                   onEarnings: widget.onOpenEarnings ?? () => _tab(4),
                 ),
                 const SizedBox(height: 16),
                 const DriverAvailabilityCard(),
+                const SizedBox(height: 24),
+                DashboardEarningsSnapshot(
+                  onOpen: widget.onOpenEarnings ?? () => _tab(4),
+                ),
               ] else ...[
                 if (_role == 2) ...[
                   DriverJobHint(onOpenJobs: widget.onOpenJobs ?? () {}),
-                  const SizedBox(height: 12),
                 ],
                 if (!_hasActiveTransport) ...[
                   const HomeDestinationSearch(),
                   const SizedBox(height: 20),
                 ],
                 _HomeServices(onSelect: _tab),
+                if (CampusService.enabled && !_hasActiveTransport) ...[
+                  const CampusRecentPlaces(compact: true),
+                  TransportPopularPlaces(
+                    onSelect: (place) => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => TransportPage(
+                          initialDestination: place,
+                          reviewOnReady: true,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: KhidmaLayout.itemGap),
                 _QuickLink(
                   icon: Icons.receipt_long_outlined,
@@ -366,11 +388,7 @@ class _HomeServices extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final columns =
-          constraints.maxWidth < 350 ||
-              MediaQuery.textScalerOf(context).scale(12) > 17
-          ? 2
-          : 4;
+      final columns = constraints.maxWidth >= 700 ? 4 : 2;
       final width =
           (constraints.maxWidth - (columns - 1) * KhidmaLayout.itemGap) /
           columns;
@@ -379,10 +397,25 @@ class _HomeServices extends StatelessWidget {
         runSpacing: KhidmaLayout.itemGap,
         children: [
           for (final item in const [
-            (Icons.person_outline, 'Solo', 1),
-            (Icons.groups_outlined, 'Carpool', 5),
-            (Icons.delivery_dining_outlined, 'Delivery', 3),
-            (Icons.storefront_outlined, 'Market', 2),
+            (
+              Icons.directions_car_outlined,
+              'Private Ride',
+              1,
+              'A ride just for you',
+            ),
+            (Icons.groups_outlined, 'Carpool', 5, 'Share the journey'),
+            (
+              Icons.delivery_dining_outlined,
+              'Delivery',
+              3,
+              'Food, parcels & more',
+            ),
+            (
+              Icons.storefront_outlined,
+              'Marketplace',
+              2,
+              'Buy & sell on campus',
+            ),
           ])
             SizedBox(
               width: width,
@@ -393,20 +426,37 @@ class _HomeServices extends StatelessWidget {
                 child: InkWell(
                   onTap: () => onSelect(item.$3),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 16,
-                    ),
+                    padding: const EdgeInsets.all(16),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(item.$1, color: context.khidma.accent, size: 27),
-                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: context.khidma.softGreen,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Icon(
+                            item.$1,
+                            color: context.khidma.accent,
+                            size: 26,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
                         Text(
                           item.$2,
-                          textAlign: TextAlign.center,
                           style: const TextStyle(
-                            fontSize: 12,
+                            fontSize: 15,
                             fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          item.$4,
+                          style: TextStyle(
+                            fontSize: 12,
+                            height: 1.4,
+                            color: context.khidma.mutedInk,
                           ),
                         ),
                       ],

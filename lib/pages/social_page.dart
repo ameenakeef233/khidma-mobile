@@ -4,16 +4,13 @@ import '../widgets/page_refresh.dart';
 
 import 'package:flutter/material.dart';
 
-import '../models/shared_resource.dart';
 import '../services/social_service.dart';
 import '../services/campus_service.dart';
 import '../widgets/campus_ui.dart';
 import '../widgets/khidma_design.dart';
 import '../widgets/transaction_review.dart';
-import '../widgets/rated_profile_name.dart';
 import '../widgets/community_identity.dart';
 import 'public_profile_page.dart';
-import 'campus_resource_page.dart';
 
 void openSocialProfile(
   BuildContext context,
@@ -94,7 +91,7 @@ class SocialNetworkCard extends StatelessWidget {
                   ),
                 ),
                 icon: const Icon(Icons.people_outline_rounded),
-                label: const Text('Following & reviews'),
+                label: const Text('Reviews & feedback'),
               ),
             ],
           ),
@@ -117,8 +114,7 @@ void _people(
 );
 
 class SocialPage extends StatefulWidget {
-  const SocialPage({super.key, this.service, this.initialReviews = false});
-  final bool initialReviews;
+  const SocialPage({super.key, this.service});
   final SocialService? service;
   @override
   State<SocialPage> createState() => _SocialPageState();
@@ -126,218 +122,212 @@ class SocialPage extends StatefulWidget {
 
 class _SocialPageState extends State<SocialPage> {
   late final s = widget.service ?? SocialService();
-  late bool reviews = widget.initialReviews;
+  bool aboutYou = false;
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      centerTitle: true,
-      title: Text(reviews ? 'Reviews & feedback' : 'Following'),
-      actions: [
-        IconButton(
-          tooltip: 'Discover people',
-          onPressed: () => _people(context, s, 'all', s.userId),
-          icon: const Icon(Icons.person_add_alt_1_outlined),
-        ),
-      ],
-    ),
+    appBar: AppBar(centerTitle: true, title: const Text('Reviews & feedback')),
     body: PageRefresh(
-      child: CampusFeed<Map<String, dynamic>>(
-        service: s.updates,
-        load: s.dashboard,
-        builder: (context, data) {
-          final eligible = socialRows(data['pending']);
-          final receipts = socialRows(data['receipts']);
-          final activity = socialRows(data['activity']);
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-            children: [
-              const SizedBox(height: 20),
-              SegmentedButton<bool>(
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<bool>(
                 showSelectedIcon: false,
                 segments: const [
-                  ButtonSegment(
-                    value: false,
-                    label: Text('Following'),
-                    icon: Icon(Icons.people_outline),
-                  ),
-                  ButtonSegment(
-                    value: true,
-                    label: Text('Reviews'),
-                    icon: Icon(Icons.star_outline_rounded),
-                  ),
+                  ButtonSegment(value: false, label: Text('To review')),
+                  ButtonSegment(value: true, label: Text('About you')),
                 ],
-                selected: {reviews},
-                onSelectionChanged: (v) => setState(() => reviews = v.single),
+                selected: {aboutYou},
+                onSelectionChanged: (value) =>
+                    setState(() => aboutYou = value.single),
               ),
-              const SizedBox(height: 22),
-              if (!reviews) ...[
-                const Text(
-                  'From people you follow',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 14),
-                if (activity.isEmpty)
-                  _Surface(
-                    child: Column(
-                      children: [
-                        const CampusEmpty(
-                          Icons.people_outline,
-                          'Your people, in one place',
-                          'Follow drivers and sellers to see their available rides and latest listings.',
-                        ),
-                        FilledButton.icon(
-                          onPressed: () => _people(context, s, 'all', s.userId),
-                          icon: const Icon(Icons.person_add_alt_1_outlined),
-                          label: const Text('Discover people'),
-                        ),
-                      ],
-                    ),
-                  ),
-                for (final a in activity)
-                  _Surface(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        RatedProfileName(
-                          userId: a['user_id'],
-                          role: a['kind'] == 'carpool' ? 'driver' : 'seller',
-                          name: a['name'],
-                          reputation: a['reputation'] == null
-                              ? null
-                              : Map<String, dynamic>.from(a['reputation']),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          a['title'],
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            height: 1.3,
+            ),
+          ),
+          Expanded(
+            child: aboutYou
+                ? _ReceivedReviews(service: s)
+                : CampusFeed<Map<String, dynamic>>(
+                    service: s.updates,
+                    load: s.reviewDashboard,
+                    builder: (context, data) {
+                      final eligible = socialRows(data['pending'])
+                          .where((row) => row['review'] == null)
+                          .toList();
+                      final receipts = socialRows(data['receipts']);
+                      return ListView(
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                        children: [
+                          const Text(
+                            'To review',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 8,
-                          alignment: WrapAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'RM ${(a['price'] as num).toStringAsFixed(2)}${a['kind'] == 'carpool' ? ' / seat' : ''}',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: context.khidma.accent,
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Reviews are optional. Leave a few stars or a short note whenever you like.',
+                            style: campusCaption,
+                          ),
+                          const SizedBox(height: 18),
+                          if (receipts.isNotEmpty)
+                            ExpansionTile(
+                              tilePadding: EdgeInsets.zero,
+                              shape: const Border(),
+                              collapsedShape: const Border(),
+                              title: const Text(
+                                'Received a purchase?',
+                                style: campusTitle,
+                              ),
+                              subtitle: const Text(
+                                'Confirm a handover to leave a review.',
+                                style: campusCaption,
+                              ),
+                              children: [
+                                for (final receipt in receipts)
+                                  _Surface(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        Text(
+                                          receipt['title'],
+                                          style: campusTitle,
+                                        ),
+                                        const SizedBox(height: 10),
+                                        OutlinedButton(
+                                          onPressed: () async {
+                                            if (await campusConfirm(
+                                              context,
+                                              'Confirm item received?',
+                                              'Confirm that this paid purchase has been handed over to you.',
+                                            )) {
+                                              await campusRun(
+                                                'Confirming receipt…',
+                                                () => s.confirmReceipt(
+                                                  receipt['id'],
+                                                ),
+                                              );
+                                            }
+                                          },
+                                          child: const Text(
+                                            'I received this item',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          if (eligible.isEmpty)
+                            const _Surface(
+                              child: CampusEmpty(
+                                Icons.star_outline_rounded,
+                                'Experiences worth sharing',
+                                'After a completed ride, delivery or purchase, you can leave a review here.',
                               ),
                             ),
-                            Text(
-                              a['kind'] == 'carpool'
-                                  ? campusDate(context, a['departure_at'])
-                                  : 'Marketplace',
-                              style: campusCaption.copyWith(fontSize: 12),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        OutlinedButton.icon(
-                          onPressed: () => openCampusResource(
-                            context,
-                            SharedResource(a['kind'], a['id']),
-                          ),
-                          icon: Icon(
-                            a['kind'] == 'carpool'
-                                ? Icons.directions_car_outlined
-                                : Icons.shopping_bag_outlined,
-                          ),
-                          label: const Text('View details'),
-                        ),
-                      ],
-                    ),
-                  ),
-              ] else ...[
-                const Text(
-                  'Share an experience',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Reviews are optional. Leave a few stars or a short note whenever you like.',
-                  style: campusCaption,
-                ),
-                const SizedBox(height: 18),
-                if (receipts.isNotEmpty)
-                  ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    shape: const Border(),
-                    collapsedShape: const Border(),
-                    title: const Text(
-                      'Received a purchase?',
-                      style: campusTitle,
-                    ),
-                    subtitle: const Text(
-                      'Confirm a handover to leave a review.',
-                      style: campusCaption,
-                    ),
-                    children: [
-                      for (final receipt in receipts)
-                        _Surface(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(receipt['title'], style: campusTitle),
-                              const SizedBox(height: 10),
-                              OutlinedButton(
-                                onPressed: () async {
-                                  if (await campusConfirm(
-                                    context,
-                                    'Confirm item received?',
-                                    'Confirm that this paid purchase has been handed over to you.',
-                                  )) {
-                                    await campusRun(
-                                      'Confirming receipt…',
-                                      () => s.confirmReceipt(receipt['id']),
-                                    );
-                                  }
-                                },
-                                child: const Text('I received this item'),
+                          for (final t in eligible)
+                            _Surface(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _PersonHeader(
+                                    person: t,
+                                    onTap: () =>
+                                        openSocialProfile(context, t['id']),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(t['title'], style: campusCaption),
+                                  const SizedBox(height: 14),
+                                  OutlinedButton.icon(
+                                    onPressed: () =>
+                                        showTransactionReview(context, t, s),
+                                    icon: const Icon(
+                                      Icons.star_outline_rounded,
+                                    ),
+                                    label: const Text('Rate & give feedback'),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                        ),
-                    ],
+                            ),
+                        ],
+                      );
+                    },
                   ),
-                if (eligible.isEmpty)
-                  const _Surface(
-                    child: CampusEmpty(
-                      Icons.star_outline_rounded,
-                      'Experiences worth sharing',
-                      'After a completed ride, delivery or purchase, you can leave a review here.',
-                    ),
-                  ),
-                for (final t in eligible)
-                  _Surface(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _PersonHeader(
-                          person: t,
-                          onTap: () => openSocialProfile(context, t['id']),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(t['title'], style: campusCaption),
-                        const SizedBox(height: 14),
-                        OutlinedButton.icon(
-                          onPressed: () => showTransactionReview(context, t, s),
-                          icon: const Icon(Icons.star_outline_rounded),
-                          label: const Text('Rate & give feedback'),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ],
-          );
-        },
+          ),
+        ],
       ),
     ),
+  );
+}
+
+class _ReceivedReviews extends StatefulWidget {
+  const _ReceivedReviews({required this.service});
+  final SocialService service;
+  @override
+  State<_ReceivedReviews> createState() => _ReceivedReviewsState();
+}
+
+class _ReceivedReviewsState extends State<_ReceivedReviews> {
+  int page = 0;
+  @override
+  Widget build(BuildContext context) => CampusFeed<Map<String, dynamic>>(
+    key: ValueKey(page),
+    service: widget.service.updates,
+    load: () async {
+      final profile = await widget.service.profile(
+        widget.service.userId,
+        offset: page * 20,
+      );
+      if (profile == null) throw StateError('Profile unavailable');
+      return profile;
+    },
+    builder: (context, data) {
+      final reviews = socialRows(data['reviews']);
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        children: [
+          const Text('Reviews about you', style: KhidmaLayout.sectionTitle),
+          const SizedBox(height: 8),
+          const Text(
+            'Feedback others have shared after a completed experience with you.',
+            style: campusCaption,
+          ),
+          const SizedBox(height: 20),
+          if (reviews.isEmpty)
+            const CampusEmpty(
+              Icons.star_outline_rounded,
+              'No reviews yet',
+              'Reviews you receive will appear here.',
+            ),
+          for (final review in reviews)
+            _ProfileReview(review: review, service: widget.service),
+          if (page > 0 || reviews.length == 20)
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: page == 0 ? null : () => setState(() => page--),
+                    child: const Text('Previous'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: reviews.length < 20
+                        ? null
+                        : () => setState(() => page++),
+                    child: const Text('Next'),
+                  ),
+                ),
+              ],
+            ),
+        ],
+      );
+    },
   );
 }
 
@@ -495,7 +485,7 @@ class _SocialPeoplePageState extends State<SocialPeoplePage> {
                       const Padding(
                         padding: EdgeInsets.only(bottom: 16),
                         child: Text(
-                          'Chat with anyone. Follow each other to invite them to groups.',
+                          'Chat with anyone. Follow each other to add them to groups.',
                           style: campusCaption,
                         ),
                       ),
@@ -628,6 +618,10 @@ class _FollowButtonState extends State<FollowButton> {
   bool busy = false;
   @override
   Widget build(BuildContext context) => OutlinedButton.icon(
+    style: OutlinedButton.styleFrom(
+      textStyle: Theme.of(context).textTheme.labelLarge
+          ?.copyWith(fontWeight: FontWeight.w700),
+    ),
     onPressed: busy
         ? null
         : () async {
@@ -660,10 +654,11 @@ class SocialProfilePanel extends StatefulWidget {
     this.feedbackPreview = false,
     this.expandReviews = false,
     this.showFollow = true,
+    this.showNetwork = true,
   });
   final String userId;
   final SocialService? service;
-  final bool feedbackPreview, expandReviews, showFollow;
+  final bool feedbackPreview, expandReviews, showFollow, showNetwork;
   @override
   State<SocialProfilePanel> createState() => _SocialProfilePanelState();
 }
@@ -737,32 +732,34 @@ class _SocialProfilePanelState extends State<SocialProfilePanel> {
                 ),
                 const SizedBox(height: 12),
                 CommunityRating(rating: rating, count: count),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _NetworkCount(
-                        value: '${profile['followers'] ?? 0}',
-                        label: 'Followers',
-                        onTap: () =>
-                            _people(context, s, 'followers', widget.userId),
+                if (widget.showNetwork) ...[
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _NetworkCount(
+                          value: '${profile['followers'] ?? 0}',
+                          label: 'Followers',
+                          onTap: () =>
+                              _people(context, s, 'followers', widget.userId),
+                        ),
                       ),
-                    ),
-                    Container(
-                      width: 1,
-                      height: 36,
-                      color: context.khidma.softGreen,
-                    ),
-                    Expanded(
-                      child: _NetworkCount(
-                        value: '${profile['following'] ?? 0}',
-                        label: 'Following',
-                        onTap: () =>
-                            _people(context, s, 'following', widget.userId),
+                      Container(
+                        width: 1,
+                        height: 36,
+                        color: context.khidma.softGreen,
                       ),
-                    ),
-                  ],
-                ),
+                      Expanded(
+                        child: _NetworkCount(
+                          value: '${profile['following'] ?? 0}',
+                          label: 'Following',
+                          onTap: () =>
+                              _people(context, s, 'following', widget.userId),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
                 if (widget.showFollow && widget.userId != s.userId) ...[
                   const SizedBox(height: 16),
                   FollowButton(
@@ -772,7 +769,7 @@ class _SocialProfilePanelState extends State<SocialProfilePanel> {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Follow for their latest rides and listings. Follow each other for group invitations.',
+                    'Follow for their latest rides and listings. Follow each other to add one another to groups.',
                     textAlign: TextAlign.center,
                     style: campusCaption,
                   ),

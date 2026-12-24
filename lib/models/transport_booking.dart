@@ -1,6 +1,7 @@
 class TransportBooking {
   const TransportBooking({
     this.riderReputation,
+    this.createdAt,
     required this.id,
     this.driverChangedAt,
     this.paymentMethod,
@@ -11,6 +12,7 @@ class TransportBooking {
     required this.pickupLat,
     required this.pickupLng,
     required this.destinationName,
+    this.destinationRemark,
     this.destinationLat,
     this.destinationLng,
     required this.distanceKm,
@@ -21,6 +23,7 @@ class TransportBooking {
   });
 
   final String id;
+  final DateTime? createdAt;
   final Map<String, dynamic>? riderReputation;
   final DateTime? driverChangedAt;
   final String? paymentMethod;
@@ -30,6 +33,7 @@ class TransportBooking {
   final double pickupLat;
   final double pickupLng;
   final String destinationName;
+  final String? destinationRemark;
   final double? destinationLat;
   final double? destinationLng;
   final double distanceKm;
@@ -69,6 +73,7 @@ class TransportBooking {
           ? null
           : Map<String, dynamic>.from(map['rider_reputation']),
       id: map['id'] as String,
+      createdAt: DateTime.tryParse(map['created_at'] as String? ?? ''),
       paymentMethod: map['payment_method'] as String?,
       driverChangedAt: DateTime.tryParse(
         map['driver_changed_at'] as String? ?? '',
@@ -79,6 +84,7 @@ class TransportBooking {
       pickupLat: (map['pickup_lat'] as num?)?.toDouble() ?? 0,
       pickupLng: (map['pickup_lng'] as num?)?.toDouble() ?? 0,
       destinationName: map['destination_name'] as String? ?? '',
+      destinationRemark: map['destination_remark'] as String?,
       destinationLat: (map['destination_lat'] as num?)?.toDouble(),
       destinationLng: (map['destination_lng'] as num?)?.toDouble(),
       distanceKm: (map['distance_km'] as num?)?.toDouble() ?? 0,

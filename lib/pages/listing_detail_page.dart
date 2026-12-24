@@ -1,3 +1,4 @@
+import '../widgets/destination_remark.dart';
 import '../widgets/listing_photos.dart';
 import '../widgets/page_refresh.dart';
 import 'payment_review_page.dart';
@@ -47,6 +48,7 @@ class ListingDetailPage extends StatefulWidget {
 }
 
 class _ListingDetailPageState extends State<ListingDetailPage> {
+  final _destinationRemarkController = TextEditingController();
   late final _marketplaceService = widget.service ?? MarketplaceService();
   final _profileService = ProfileService();
   final _paymentService = PaymentService();
@@ -120,8 +122,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
           ],
           details: {'Shipping': 'Seller arranges delivery'},
           method: 'Pay directly to the seller',
-          note:
-              'The seller chooses the courier or delivers the item. Agree on any shipping charge and payment in chat. This request stays unpaid until the seller confirms payment.',
+          note: 'The seller chooses the courier or delivers the item. Agree on any shipping charge and payment in chat. This request stays unpaid until the seller confirms payment.',
         ),
         onConfirm: (_) async {
           orderId = await _marketplaceService.confirmPurchase(
@@ -185,39 +186,55 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (context) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 20,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Where should it be delivered?',
-                style: Theme.of(context).textTheme.titleLarge,
+      builder: (context) => StatefulBuilder(
+        builder: (context, update) {
+          return SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 20,
+                bottom: MediaQuery.of(context).viewInsets.bottom + 20,
               ),
-              const SizedBox(height: 16),
-              LocationAutocompleteField(
-                label: 'Destination',
-                icon: Icons.location_on_outlined,
-                selectedLocation: null,
-                currentLatitude: lat,
-                currentLongitude: lng,
-                onSelected: (location) {
-                  selected = location;
-                  Navigator.pop(context);
-                },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Where should it be delivered?',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 16),
+                  LocationAutocompleteField(
+                    label: 'Destination',
+                    icon: Icons.location_on_outlined,
+                    selectedLocation: selected,
+                    currentLatitude: lat,
+                    currentLongitude: lng,
+                    onSelected: (location) {
+                      update(() => selected = location);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  DestinationRemarkField(
+                    controller: _destinationRemarkController,
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: selected == null
+                          ? null
+                          : () => Navigator.pop(context),
+                      child: const Text('Use this destination'),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 20),
-            ],
-          ),
-        );
-      },
+            ),
+          );
+        },
+      ),
     );
     return selected;
   }
@@ -302,14 +319,14 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
             'Pickup': listing.pickupName ?? 'Seller location',
             'Destination': destination.name,
           },
-          note:
-              'After payment is confirmed, your delivery becomes available to runners. You can reopen an unpaid order from My Activity.',
+          note: 'After payment is confirmed, your delivery becomes available to runners. You can resume payment from this listing.',
         ),
         onConfirm: (quote) async {
           // Retain the persisted order if opening the bank fails and the buyer retries.
           ids ??= await _marketplaceService.createDeliveryOrder(
             listing: listing,
             destinationName: destination.name,
+            destinationRemark: _destinationRemarkController.text,
             destinationLat: destination.latitude,
             destinationLng: destination.longitude,
             distanceKm: route.distanceKm,
@@ -360,6 +377,26 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
 
   Future<void> _markAsSold() async {
     if (_isBusy) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Payment received?'),
+        content: const Text(
+          'Only mark this item sold after you have received the buyer’s payment.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Payment received'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
     setState(() => _isBusy = true);
     try {
       await AppOverlay.run(
@@ -381,6 +418,12 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
+  }
+
+  @override
+  void dispose() {
+    _destinationRemarkController.dispose();
+    super.dispose();
   }
 
   @override
@@ -670,10 +713,15 @@ class _SellerOrdersSection extends StatelessWidget {
       createStream: () => marketplaceService.watchOrdersForListing(listingId),
       builder: (context, snapshot) {
         if (!snapshot.hasData) return const SizedBox.shrink();
-        final orders = snapshot.data!;
+        final orders = snapshot.data!
+            .where(
+              (order) =>
+                  order.dealMethod != null || order.paymentStatus == 'paid',
+            )
+            .toList();
         if (orders.isEmpty) {
           return Text(
-            'No interested buyers yet.',
+            'No purchases yet. Messages stay in Community.',
             style: TextStyle(color: context.khidma.mutedInk),
           );
         }
@@ -681,10 +729,9 @@ class _SellerOrdersSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Orders & enquiries',
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              'Buyers',
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 10),
             ...orders.map(
@@ -720,6 +767,26 @@ class _BuyerOrderTileState extends State<_BuyerOrderTile> {
   bool _isMarking = false;
 
   Future<void> _markPaid() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirm buyer payment'),
+        content: const Text(
+          'Confirm only after you have received the agreed payment. The item will be marked Sold.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Payment received'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
     setState(() => _isMarking = true);
     try {
       await AppOverlay.run(
@@ -805,7 +872,7 @@ class _BuyerOrderTileState extends State<_BuyerOrderTile> {
                           width: 14,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Mark Paid'),
+                      : const Text('Confirm payment'),
                 ),
             ],
           ),

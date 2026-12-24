@@ -33,6 +33,7 @@ class DeliveryService {
     required double pickupLat,
     required double pickupLng,
     required String destinationName,
+    String? destinationRemark,
     required double destinationLat,
     required double destinationLng,
     required String category,
@@ -51,6 +52,11 @@ class DeliveryService {
     if (userId == null) {
       throw const DeliveryException('Please log in again.');
     }
+    if ((destinationRemark?.trim().length ?? 0) > 300) {
+      throw const DeliveryException(
+        'Keep the destination remark within 300 characters.',
+      );
+    }
     try {
       final response = await _client
           .from('delivery_requests')
@@ -60,6 +66,8 @@ class DeliveryService {
             'pickup_lat': pickupLat,
             'pickup_lng': pickupLng,
             'destination_name': destinationName,
+            if (destinationRemark?.trim().isNotEmpty == true)
+              'destination_remark': destinationRemark!.trim(),
             'destination_lat': destinationLat,
             'destination_lng': destinationLng,
             'category': category,

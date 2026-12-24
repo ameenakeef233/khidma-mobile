@@ -1,3 +1,6 @@
+import 'account_settings_page.dart';
+import '../services/marketplace_service.dart';
+import '../widgets/profile_listings.dart';
 import '../services/theme_service.dart';
 import '../widgets/page_refresh.dart';
 import '../widgets/attention_badge.dart';
@@ -5,7 +8,6 @@ import '../widgets/app_mode_host.dart';
 import '../services/app_mode_service.dart';
 import '../widgets/driver_work_panel.dart';
 import '../services/campus_service.dart';
-import 'campus_private_share_page.dart';
 import 'campus_resource_page.dart';
 import '../models/shared_resource.dart';
 
@@ -16,6 +18,7 @@ import '../services/auth_service.dart';
 import '../services/earnings_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/khidma_design.dart';
+import '../widgets/profile_identity_header.dart';
 import '../widgets/service_state.dart';
 import '../widgets/campus_ui.dart';
 import '../services/social_service.dart';
@@ -43,8 +46,14 @@ import 'my_activity_page.dart';
 import 'chatbot_page.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key, this.socialService, this.profileService});
+  const ProfilePage({
+    super.key,
+    this.socialService,
+    this.profileService,
+    this.marketplaceService,
+  });
   final ProfileService? profileService;
+  final MarketplaceService? marketplaceService;
   final SocialService? socialService;
 
   @override
@@ -157,7 +166,8 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
     try {
       final file = File(picked.path);
       final ext = picked.path.split('.').last;
-      final path = '$userId/avatar.$ext';
+      final path =
+          '$userId/avatar_${DateTime.now().millisecondsSinceEpoch}.$ext';
       await Supabase.instance.client.storage
           .from('avatars')
           .upload(path, file, fileOptions: const FileOptions(upsert: true));
@@ -168,6 +178,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
           .from('profiles')
           .update({'avatar_url': publicUrl})
           .eq('id', userId);
+      CampusService().notifyChanges();
       if (mounted) setState(() => _avatarUrl = publicUrl);
     } catch (error) {
       if (mounted)
@@ -198,7 +209,17 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
       barrierDismissible: false,
       builder: (_) => EditProfileDialog(
         name: _name,
-        email: _pendingEmail ?? _email,
+        email:
+            AuthService.googleEmail(
+              Supabase.instance.client.auth.currentUser,
+            ) ??
+            _pendingEmail ??
+            _email,
+        emailManagedByGoogle:
+            AuthService.googleEmail(
+              Supabase.instance.client.auth.currentUser,
+            ) !=
+            null,
         service: _profileService,
       ),
     );
@@ -288,6 +309,9 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final mode =
+        AccountModeScope.maybeOf(context)?.service.mode ??
+        AppModeService.currentMode;
     if (_isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -315,17 +339,15 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
       appBar: AppBar(
         centerTitle: true,
         title: const Text('My profile'),
-        actions: const [ThemeToggleButton(), SizedBox(width: 8)],
+        actions: const [ThemeToggleButton()],
       ),
       body: ListTileTheme.merge(
         textColor: context.khidma.ink,
         iconColor: context.khidma.primary,
-        titleTextStyle: Theme.of(
-          context,
-        ).textTheme.titleMedium?.copyWith(color: context.khidma.ink),
-        subtitleTextStyle: Theme.of(
-          context,
-        ).textTheme.bodyMedium?.copyWith(color: context.khidma.mutedInk),
+        titleTextStyle: Theme.of(context).textTheme.titleMedium
+            ?.copyWith(color: context.khidma.ink),
+        subtitleTextStyle: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(color: context.khidma.mutedInk),
         child: PageRefresh(
           onRefresh: () async {
             await _loadProfile(refreshing: true);
@@ -356,6 +378,15 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                       ),
                       const SizedBox(height: 16),
                       const AccountModeCard(),
+                      if (mode == AppMode.normal) ...[
+                        const SizedBox(height: KhidmaLayout.sectionGap),
+                        ProfileListings(
+                          userId:
+                              Supabase.instance.client.auth.currentUser?.id ??
+                              '',
+                          service: widget.marketplaceService,
+                        ),
+                      ],
                       if (_driverMode) ...[
                         const SizedBox(height: 24),
                         const DriverAvailabilityCard(),
@@ -381,10 +412,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                               onTap: () => Navigator.push(
                                 context,
                                 MaterialPageRoute<void>(
-                                  builder: (_) => SocialPage(
-                                    service: _social,
-                                    initialReviews: true,
-                                  ),
+                                  builder: (_) => SocialPage(service: _social),
                                 ),
                               ),
                             ),
@@ -420,7 +448,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                               ListTile(
                                 leading: PendingPaymentsBuilder(
                                   builder: (context, pending) => AttentionBadge(
-                                    count: pending.total,
+                                    count: _driverMode ? 0 : pending.total,
                                     child: Icon(
                                       Icons.receipt_long_outlined,
                                       color: context.khidma.primary,
@@ -533,9 +561,9 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                           children: [
                             ListTile(
                               leading: const Icon(Icons.storefront_outlined),
-                              title: const Text('My Listings'),
+                              title: const Text('My Items'),
                               subtitle: const Text(
-                                'Items for sale and incoming orders',
+                                'Your available and sold items',
                               ),
                               trailing: const Icon(Icons.chevron_right),
                               onTap: () => Navigator.push(
@@ -603,10 +631,8 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       title,
-      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-        color: context.khidma.ink,
-        fontWeight: FontWeight.w800,
-      ),
+      style: Theme.of(context).textTheme.titleMedium
+          ?.copyWith(color: context.khidma.ink, fontWeight: FontWeight.w800),
     );
   }
 }
@@ -628,206 +654,51 @@ class ProfileIdentityCard extends StatelessWidget {
   final String? avatarUrl, pendingEmail, userId;
   final VoidCallback onTapAvatar, onEdit;
   final SocialService? social;
-  @override
-  Widget build(BuildContext context) => Material(
-    color: context.khidma.card,
-    textStyle: Theme.of(
-      context,
-    ).textTheme.bodyMedium?.copyWith(color: context.khidma.ink),
-    borderRadius: BorderRadius.circular(24),
-    clipBehavior: Clip.antiAlias,
-    child: Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                button: true,
-                label: 'Change profile photo',
-                child: GestureDetector(
-                  onTap: onTapAvatar,
-                  child: Stack(
-                    children: [
-                      CircleAvatar(
-                        radius: 32,
-                        backgroundColor: context.khidma.softGreen,
-                        backgroundImage: avatarUrl?.isNotEmpty == true
-                            ? NetworkImage(avatarUrl!)
-                            : null,
-                        onBackgroundImageError: avatarUrl?.isNotEmpty == true
-                            ? (_, _) {}
-                            : null,
-                        child: avatarUrl?.isNotEmpty != true
-                            ? Icon(
-                                Icons.person_outline,
-                                size: 32,
-                                color: context.khidma.primary,
-                              )
-                            : null,
-                      ),
-                      Positioned(
-                        bottom: 0,
-                        right: 0,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: context.khidma.actionSurface,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.camera_alt_outlined,
-                            size: 12,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      style: TextStyle(
-                        color: context.khidma.ink,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        height: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      email,
-                      style: campusCaption.copyWith(
-                        fontSize: 12,
-                        color: context.khidma.mutedInk,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      roleLabel,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: context.khidma.mutedInk,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: 'Edit profile',
-                onPressed: onEdit,
-                icon: const Icon(Icons.edit_outlined, size: 20),
-              ),
-            ],
-          ),
-          if (pendingEmail?.isNotEmpty == true) ...[
-            const SizedBox(height: 14),
-            Text(
-              'Confirm $pendingEmail using the verification email.',
-              style: campusCaption.copyWith(
-                fontSize: 12,
-                color: context.khidma.mutedInk,
-              ),
-            ),
-          ],
-          if (social != null && userId != null) ...[
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Divider(height: 1),
-            ),
-            CampusFeed<Map<String, dynamic>?>(
-              service: social!.updates,
-              load: () => social!.profile(userId!),
-              builder: (context, data) {
-                if (data == null) return const SizedBox.shrink();
-                return Row(
-                  children: [
-                    Expanded(
-                      child: _ProfileCount(
-                        value: '${data['followers']}',
-                        label: 'Followers',
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (_) => SocialPeoplePage(
-                              service: social,
-                              scope: 'followers',
-                              owner: userId,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: _ProfileCount(
-                        value: '${data['following']}',
-                        label: 'Following',
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (_) => SocialPeoplePage(
-                              service: social,
-                              scope: 'following',
-                              owner: userId,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ],
-      ),
+  void _people(BuildContext context, String scope) => Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          SocialPeoplePage(service: social, scope: scope, owner: userId),
     ),
   );
-}
 
-class _ProfileCount extends StatelessWidget {
-  const _ProfileCount({
-    required this.value,
-    required this.label,
-    required this.onTap,
-  });
-  final String value, label;
-  final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(12),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: context.khidma.ink,
-            ),
+  Widget build(BuildContext context) => ProfileIdentityHeader(
+    name: name,
+    avatarUrl: avatarUrl,
+    details: [email, roleLabel],
+    onAvatarTap: onTapAvatar,
+    network: social == null || userId == null
+        ? null
+        : CampusFeed<Map<String, dynamic>?>(
+            service: social!.updates,
+            load: () => social!.profile(userId!),
+            builder: (context, data) => data == null
+                ? const SizedBox.shrink()
+                : ProfileNetworkCounts(
+                    followers: (data['followers'] as num?)?.toInt() ?? 0,
+                    following: (data['following'] as num?)?.toInt() ?? 0,
+                    onFollowers: () => _people(context, 'followers'),
+                    onFollowing: () => _people(context, 'following'),
+                  ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: campusCaption.copyWith(
-              fontSize: 12,
-              color: context.khidma.mutedInk,
-            ),
+    actions: [
+      Tooltip(
+        message: 'Edit profile',
+        child: OutlinedButton.icon(
+          onPressed: onEdit,
+          style: OutlinedButton.styleFrom(
+            textStyle: Theme.of(context).textTheme.labelLarge
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
-        ],
+          icon: const Icon(Icons.edit_outlined, size: 18),
+          label: const Text('Edit profile'),
+        ),
       ),
-    ),
+    ],
+    notice: pendingEmail?.isNotEmpty == true
+        ? 'Confirm $pendingEmail using the verification email.'
+        : null,
   );
 }
 
@@ -911,6 +782,15 @@ class _AccountMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     return CampusGroup(
       children: [
+        ListTile(
+          leading: const Icon(Icons.manage_accounts_outlined),
+          title: const Text('Account & notifications'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const AccountSettingsPage()),
+          ),
+        ),
         if (CampusService.enabled) ...[
           ListTile(
             leading: const Icon(Icons.person_outline),
@@ -921,17 +801,6 @@ class _AccountMenu extends StatelessWidget {
               if (id != null)
                 openCampusResource(context, SharedResource('profile', id));
             },
-          ),
-          ListTile(
-            leading: const Icon(Icons.lock_outline),
-            title: const Text('Private shares'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const CampusPrivateSharesPage(),
-              ),
-            ),
           ),
         ],
         if (isDriverEligible) ...[

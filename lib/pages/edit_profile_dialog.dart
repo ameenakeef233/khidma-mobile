@@ -9,9 +9,11 @@ class EditProfileDialog extends StatefulWidget {
     required this.name,
     required this.email,
     required this.service,
+    this.emailManagedByGoogle = false,
   });
   final String name, email;
   final ProfileService service;
+  final bool emailManagedByGoogle;
   @override
   State<EditProfileDialog> createState() => _EditProfileDialogState();
 }
@@ -74,13 +76,16 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
             TextField(
               controller: email,
               enabled: !busy,
+              readOnly: widget.emailManagedByGoogle,
               keyboardType: TextInputType.emailAddress,
               autocorrect: false,
               decoration: const InputDecoration(labelText: 'Email'),
             ),
             const SizedBox(height: 12),
             Text(
-              'A changed email may need confirmation before you can use it to sign in.',
+              widget.emailManagedByGoogle
+                  ? 'Your email is managed by your linked Google account.'
+                  : 'A changed email may need confirmation before you can use it to sign in.',
               style: TextStyle(
                 fontSize: 12,
                 height: 1.4,

@@ -24,7 +24,6 @@ class _DriverJobHintState extends State<DriverJobHint>
     with PageRefreshParticipant<DriverJobHint> {
   final List<StreamSubscription<int>> _subscriptions = [];
   final Map<int, int> _counts = {};
-  final Set<int> _errors = {};
   final _firstResponses = <Completer<void>>[];
 
   @override
@@ -47,13 +46,12 @@ class _DriverJobHintState extends State<DriverJobHint>
             if (mounted) {
               setState(() {
                 _counts[index] = value;
-                _errors.remove(index);
               });
             }
           },
           onError: (Object _) {
             if (!first.isCompleted) first.complete();
-            if (mounted) setState(() => _errors.add(index));
+            if (mounted) setState(() => _counts.remove(index));
           },
           onDone: () {
             if (!first.isCompleted) first.complete();
@@ -63,12 +61,7 @@ class _DriverJobHintState extends State<DriverJobHint>
     }
     await Future.wait(ready.map((r) => r.future))
         .then<void>((_) {})
-        .timeout(
-          const Duration(seconds: 20),
-          onTimeout: () {
-            if (mounted) setState(() => _errors.add(-1));
-          },
-        );
+        .timeout(const Duration(seconds: 20), onTimeout: () {});
     _firstResponses.removeWhere(ready.contains);
   }
 
@@ -80,7 +73,7 @@ class _DriverJobHintState extends State<DriverJobHint>
     await Future.wait(_subscriptions.map((s) => s.cancel()));
     _subscriptions.clear();
     if (!mounted) return;
-    _errors.clear();
+    setState(_counts.clear);
     await _subscribe();
   }
 
@@ -126,48 +119,47 @@ class _DriverJobHintState extends State<DriverJobHint>
 
     final requests = [
       if ((_counts[0] ?? 0) > 0)
-        quantity(0, 'solo ride request', 'solo ride requests'),
+        quantity(0, 'private ride request', 'private ride requests'),
       if ((_counts[1] ?? 0) > 0)
         quantity(1, 'delivery request', 'delivery requests'),
     ].join(' · ');
     final ongoing = [
-      if ((_counts[2] ?? 0) > 0) quantity(2, 'solo ride', 'solo rides'),
+      if ((_counts[2] ?? 0) > 0) quantity(2, 'private ride', 'private rides'),
       if ((_counts[3] ?? 0) > 0) quantity(3, 'delivery', 'deliveries'),
       if ((_counts[4] ?? 0) > 0) quantity(4, 'carpool ride', 'carpool rides'),
     ].join(' · ');
-    final title = _errors.isNotEmpty
-        ? 'Job updates unavailable'
-        : _counts.isEmpty
-        ? 'Checking job requests…'
-        : available > 0
-        ? 'New job requests'
-        : 'No new job requests';
+    if (available == 0 && active == 0) return const SizedBox.shrink();
+    final title = available > 0 ? 'New job requests' : 'Your ongoing jobs';
 
-    return Material(
-      color: context.khidma.softGreen,
-      borderRadius: KhidmaLayout.smallRadius,
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(16),
-        leading: const Icon(Icons.work_outline, size: 24),
-        title: Text(
-          title,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: context.khidma.softGreen,
+        borderRadius: KhidmaLayout.smallRadius,
+        child: ListTile(
+          contentPadding: const EdgeInsets.all(16),
+          leading: const Icon(Icons.work_outline, size: 24),
+          title: Text(
+            title,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+          subtitle: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (requests.isNotEmpty) Text(requests),
+              if (active > 0)
+                Text(available > 0 ? 'Your ongoing jobs: $ongoing' : ongoing),
+              const SizedBox(height: 4),
+              Text(
+                'Tap to switch to Job mode and view jobs.',
+                style: TextStyle(fontSize: 12, color: context.khidma.mutedInk),
+              ),
+            ],
+          ),
+          trailing: const Icon(Icons.chevron_right, size: 18),
+          onTap: widget.onOpenJobs,
         ),
-        subtitle: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (requests.isNotEmpty) Text(requests),
-            if (active > 0) Text('Your ongoing jobs: $ongoing'),
-            const SizedBox(height: 4),
-            Text(
-              'Tap to switch to Job mode and view jobs.',
-              style: TextStyle(fontSize: 12, color: context.khidma.mutedInk),
-            ),
-          ],
-        ),
-        trailing: const Icon(Icons.chevron_right, size: 18),
-        onTap: widget.onOpenJobs,
       ),
     );
   }

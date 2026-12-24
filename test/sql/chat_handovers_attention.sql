@@ -52,7 +52,7 @@ set qa.uid='fa210000-0000-0000-0000-000000000002';
 select qa_chat_handoff_assert(respond_job_handoff(:'accepted_offer','accept')->>'status'='accepted','named recipient accepts within chat');
 select qa_chat_handoff_assert((select driver_id=auth.uid() and fare=8 and status='accepted' from transport_bookings where id='fb210000-0000-0000-0000-000000000004'),'accepted chat request transfers only assignment');
 select qa_chat_handoff_assert(exists(select from jsonb_array_elements(campus_person_thread('fa210000-0000-0000-0000-000000000001')) m where m->'handoff' is not null),'handover history remains in same person thread');
-select qa_chat_handoff_assert((campus_navigation_attention()->>'jobs')::int=1,'Driver Jobs dot includes assigned unpaid job');
+select qa_chat_handoff_assert((campus_navigation_attention()->>'jobs')::int=0,'waiting for customer payment does not flag a driver action');
 set qa.uid='fa210000-0000-0000-0000-000000000004';
 select qa_chat_handoff_assert((campus_navigation_attention()->>'transport')::int=1 and (campus_navigation_attention()->>'profile')::int>=1,'Normal Transport and Profile reflect unpaid activity');
 select campus_mark_attention_seen('receipt',array['fb210000-0000-0000-0000-000000000001'::uuid]);
@@ -67,11 +67,13 @@ set qa.uid='fa210000-0000-0000-0000-000000000004';
 select get_or_create_marketplace_order('fc210000-0000-0000-0000-000000000001') as enquiry \gset
 select qa_chat_handoff_assert((campus_navigation_attention()->>'marketplace')::int=0,'empty item enquiry does not create false payment dot');
 select confirm_marketplace_purchase('fc210000-0000-0000-0000-000000000001',10) as purchase \gset
-select qa_chat_handoff_assert((campus_navigation_attention()->>'marketplace')::int=1,'confirmed purchase creates Marketplace dot');
+select qa_chat_handoff_assert((campus_navigation_attention()->>'marketplace')::int=0,'unpaid checkout is not shown as a hidden purchase alert');
 set qa.uid='fa210000-0000-0000-0000-000000000001';
 update marketplace_orders set payment_status='paid',payment_method='cash' where id=:'purchase';
 set qa.uid='fa210000-0000-0000-0000-000000000004';
-select qa_chat_handoff_assert((campus_navigation_attention()->>'marketplace')::int=0,'settled purchase clears Marketplace payment dot');
+select qa_chat_handoff_assert((campus_navigation_attention()->>'marketplace')::int=1,'paid purchase creates a visible purchase update');
+select campus_mark_attention_seen('receipt',array[:'purchase'::uuid]);
+select qa_chat_handoff_assert((campus_navigation_attention()->>'marketplace')::int=0,'viewing the paid purchase clears its update');
 reset role;
 set qa.uid='';
 insert into withdrawal_requests(driver_id,amount,bank_name,account_number,account_holder_name) values ('fa210000-0000-0000-0000-000000000002',5,'QA Bank','0000','QA Driver');

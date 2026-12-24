@@ -229,7 +229,7 @@ void main() {
         });
       }
       await mount(tester, service);
-      expect(find.text('Solo ride · Booking'), findsOneWidget);
+      expect(find.text('Private ride · Booking'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'My draft');
       service.changes.add(null);
       await tester.pumpAndSettle();

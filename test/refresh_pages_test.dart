@@ -108,7 +108,8 @@ void main() {
       await pull(tester);
       expect(service.reads, 2);
       expect(find.text('Campus friends'), findsOneWidget);
-      expect(find.text('Find people'), findsOneWidget);
+      expect(find.text('Find people'), findsNothing);
+      expect(find.byTooltip('New group'), findsOneWidget);
     },
   );
   polishWidgets(

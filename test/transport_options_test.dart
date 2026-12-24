@@ -44,7 +44,7 @@ void main() {
           if (scale == 1 && width >= 390) {
             expect(sizes.map((size) => size.height).toSet(), hasLength(1));
           }
-          for (final title in ['Solo ride', 'Carpool', 'Delivery']) {
+          for (final title in ['Private Ride', 'Carpool', 'Delivery']) {
             await tester.ensureVisible(find.text(title));
             await tester.pumpAndSettle();
             await tester.tap(find.text(title));

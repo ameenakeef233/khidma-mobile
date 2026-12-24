@@ -29,15 +29,16 @@ CarpoolRide ride(String status) => CarpoolRide(
   status: status,
   createdAt: now,
 );
-CarpoolBooking booking(String status) => CarpoolBooking(
-  id: 'booking',
-  rideId: 'ride',
-  riderId: 'rider',
-  seatsRequested: 1,
-  status: status,
-  paymentStatus: 'unpaid',
-  createdAt: now,
-);
+CarpoolBooking booking(String status, {String payment = 'unpaid'}) =>
+    CarpoolBooking(
+      id: 'booking',
+      rideId: 'ride',
+      riderId: 'rider',
+      seatsRequested: 1,
+      status: status,
+      paymentStatus: payment,
+      createdAt: now,
+    );
 
 class FixtureService extends CarpoolService {
   FixtureService(this.current, {this.passenger, this.owned = false});
@@ -258,24 +259,26 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Edit ride'), findsNothing);
-      await tester.tap(find.text('Start Trip'));
+      await tester.tap(find.text('Start trip'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Start Trip').last);
       await tester.pumpAndSettle();
       expect(service.starts, 1);
-      expect(find.text('Complete Trip'), findsOneWidget);
-      expect(find.text('Start Trip'), findsNothing);
+      expect(find.text('Complete trip'), findsOneWidget);
+      expect(find.text('Start trip'), findsNothing);
       expect(find.text('Cancel ride'), findsNothing);
-      await tester.tap(find.text('Complete Trip'));
+      await tester.tap(find.text('Complete trip'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Complete Trip').last);
       await tester.pumpAndSettle();
       expect(service.completions, 1);
-      expect(find.text('completed'), findsOneWidget);
-      expect(find.text('Complete Trip'), findsNothing);
+      expect(find.text('Completed'), findsWidgets);
+      expect(find.text('Complete trip'), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
       await service.changes.close();
-      await tester.runAsync(() => Supabase.instance.client.auth.signOut(scope: SignOutScope.local));
+      await tester.runAsync(
+        () => Supabase.instance.client.auth.signOut(scope: SignOutScope.local),
+      );
     },
   );
   testWidgets(
@@ -301,7 +304,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Journey completed'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Completed'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Completed'), findsOneWidget);
       expect(find.text('Pay now'), findsOneWidget);
       expect(find.text('Chat with driver'), findsOneWidget);
       expect(find.text('Join 1 seat'), findsNothing);
@@ -311,7 +319,7 @@ void main() {
     },
   );
   testWidgets(
-    'history updates from active accepted booking to completed unpaid journey',
+    'completed unpaid journey stays visible under Payment needed until paid',
     (tester) async {
       final service = FixtureService(
         ride('in_progress'),
@@ -323,17 +331,22 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Passenger · in progress'), findsOneWidget);
+      expect(find.text('Passenger · In progress'), findsOneWidget);
       expect(find.text('Past'), findsNothing);
       service.current = ride('completed');
       service.passenger = booking('completed');
       service.changes.add(service.current);
       service.bookingChanges.add([service.passenger!]);
       await tester.pumpAndSettle();
-      expect(find.text('Past'), findsOneWidget);
-      expect(find.text('Passenger · completed'), findsOneWidget);
+      expect(find.text('Payment needed'), findsOneWidget);
+      expect(find.text('Passenger · Completed'), findsOneWidget);
       expect(find.textContaining('Unpaid'), findsOneWidget);
       expect(find.text('RM 6.32'), findsOneWidget);
+      service.passenger = booking('completed', payment: 'paid');
+      service.bookingChanges.add([service.passenger!]);
+      await tester.pumpAndSettle();
+      expect(find.text('Payment needed'), findsNothing);
+      expect(find.text('Past'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await service.changes.close();
       await service.bookingChanges.close();
@@ -350,7 +363,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Past'), findsOneWidget);
-      expect(find.text('Driver ride · completed'), findsOneWidget);
+      expect(find.text('Driver ride · Completed'), findsOneWidget);
       expect(find.textContaining('seats'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await service.changes.close();
@@ -371,7 +384,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Past'), findsOneWidget);
-    expect(find.text('Passenger · cancelled'), findsOneWidget);
+    expect(find.text('Passenger · Cancelled'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await service.changes.close();
     await service.bookingChanges.close();

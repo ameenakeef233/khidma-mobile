@@ -1,3 +1,4 @@
+import '../widgets/destination_remark.dart';
 import 'carpool_page.dart';
 import '../widgets/passenger_journey_gate.dart';
 import '../widgets/job_handoff_widgets.dart';
@@ -41,8 +42,10 @@ class TransportPage extends StatelessWidget {
     super.key,
     this.initialMode = 0,
     this.initialDestination,
+    this.reviewOnReady = false,
   });
   final SelectedLocation? initialDestination;
+  final bool reviewOnReady;
   final int initialMode;
   @override
   Widget build(BuildContext context) {
@@ -53,10 +56,11 @@ class TransportPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: context.khidma.background,
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: const Text('Solo ride'), actions: const []),
+      appBar: AppBar(title: const Text('Private Ride'), actions: const []),
       body: PassengerJourneyGate(
         builder: (context, activeBooking) => _SoloMode(
           initialDestination: initialDestination,
+          reviewOnReady: reviewOnReady,
           activeBooking: activeBooking,
         ),
       ),
@@ -362,6 +366,7 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
                     label: 'Destination',
                     location: b.destinationName,
                   ),
+                  DestinationRemark(remark: b.destinationRemark),
                 ],
               ),
             ),
@@ -479,8 +484,10 @@ class _SoloMode extends StatefulWidget {
     this.activeBooking,
     this.activeBookingIsDriver = false,
     this.initialDestination,
+    this.reviewOnReady = false,
   });
   final SelectedLocation? initialDestination;
+  final bool reviewOnReady;
 
   final TransportBooking? activeBooking;
   final bool activeBookingIsDriver;
@@ -490,6 +497,9 @@ class _SoloMode extends StatefulWidget {
 }
 
 class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
+  final _destinationRemarkController = TextEditingController();
+  bool _quickReviewOpened = false;
+  final _availableDriverCount = ValueNotifier<int>(0);
   static const _sheetDefault = 0.6;
   static const _collapsedPx = 220.0;
   int? _pinTarget; // 0 = pickup, 1 = destination
@@ -542,7 +552,10 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     _loadCurrentLocationOnce();
     _activeCountSub = _driverStatusService.watchActiveDriverCount().listen(
       (count) {
-        if (mounted) setState(() => _activeDriverCount = count);
+        if (mounted) {
+          _availableDriverCount.value = count;
+          setState(() => _activeDriverCount = count);
+        }
       },
       onError: (Object error) {
         // Driver availability is supplemental UI; a transient realtime channel
@@ -723,6 +736,8 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _destinationRemarkController.dispose();
+    _availableDriverCount.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _sheetController.removeListener(_handleSheetExtentChanged);
     _driverLocationSub?.cancel();
@@ -923,6 +938,17 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
       if (mounted && generation == _routeGeneration)
         setState(() => _isRouteLoading = false);
     }
+    if (mounted &&
+        widget.reviewOnReady &&
+        !_quickReviewOpened &&
+        widget.activeBooking == null &&
+        _pickup?.placeId == 'current_location' &&
+        _route != null) {
+      _quickReviewOpened = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _confirmBooking();
+      });
+    }
   }
 
   Future<void> _confirmBooking() async {
@@ -950,15 +976,27 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
         isScrollControlled: true,
         showDragHandle: true,
         backgroundColor: context.khidma.background,
-        builder: (_) => SoloRideReview(
-          pickup: pickup,
-          destination: destination,
-          distanceKm: route.distanceKm,
-          fare: fare,
-          pickupTime: _timeChipIndex == 0 ? 'ASAP' : _formattedDate,
+        builder: (_) => ValueListenableBuilder<int>(
+          valueListenable: _availableDriverCount,
+          builder: (context, count, _) => SoloRideReview(
+            canConfirm: count > 0,
+            pickup: pickup,
+            destination: destination,
+            remarkController: _destinationRemarkController,
+            distanceKm: route.distanceKm,
+            fare: fare,
+            pickupTime: _timeChipIndex == 0 ? 'ASAP' : _formattedDate,
+          ),
         ),
       );
       if (!mounted || confirmed != true || widget.activeBooking != null) return;
+      if (_activeDriverCount <= 0) {
+        AppOverlay.error(
+          'No drivers online',
+          'Try again when a driver is available.',
+        );
+        return;
+      }
       final scheduledAt = _timeChipIndex == 0 ? DateTime.now() : _selectedDate;
       if (_timeChipIndex != 0 && !scheduledAt.isAfter(DateTime.now())) {
         AppOverlay.error(
@@ -974,6 +1012,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
           pickupLat: pickup.latitude,
           pickupLng: pickup.longitude,
           destinationName: destination.name,
+          destinationRemark: _destinationRemarkController.text,
           destinationLat: destination.latitude,
           destinationLng: destination.longitude,
           distanceKm: route.distanceKm,
@@ -1151,6 +1190,10 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                   currentLongitude: _currentLng,
                   enabled: _pickup != null,
                   onPinTap: () => _startPin(1),
+                ),
+                const SizedBox(height: 12),
+                DestinationRemarkField(
+                  controller: _destinationRemarkController,
                 ),
               ],
             ),
@@ -1692,8 +1735,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                                       )
                                     else
                                       const _RouteMessage(
-                                        message:
-                                            'Select pickup and destination to see an estimate.',
+                                        message: 'Select pickup and destination to see an estimate.',
                                       ),
                                     const SizedBox(height: 10),
                                     SizedBox(
@@ -1785,9 +1827,8 @@ class _RouteMessage extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: color),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: color),
             ),
           ),
         ],
@@ -2263,9 +2304,8 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
         const SizedBox(height: 16),
         Text(
           'Category',
-          style: Theme.of(
-            context,
-          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         Row(
@@ -2319,8 +2359,7 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
           maxLines: 4,
           decoration: const InputDecoration(
             labelText: 'Instructions for the runner',
-            hintText:
-                'Example: Buy one chicken nasi lemak from the shop near the main gate, estimated RM6. No sambal.',
+            hintText: 'Example: Buy one chicken nasi lemak from the shop near the main gate, estimated RM6. No sambal.',
             border: OutlineInputBorder(),
             alignLabelWithHint: true,
           ),

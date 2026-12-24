@@ -16,10 +16,11 @@ class SocialService {
   final CampusService updates;
   String get userId => client.auth.currentUser!.id;
 
+  Future<Map<String, dynamic>> reviewDashboard() async =>
+      Map<String, dynamic>.from(await client.rpc('social_dashboard'));
+
   Future<Map<String, dynamic>> dashboard() async {
-    final data = Map<String, dynamic>.from(
-      await client.rpc('social_dashboard'),
-    );
+    final data = await reviewDashboard();
     final activity = socialRows(data['activity']);
     if (activity.isEmpty) return data;
     final driverRanks = await ranks(

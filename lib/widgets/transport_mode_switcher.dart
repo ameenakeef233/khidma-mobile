@@ -33,7 +33,7 @@ class TransportModeSwitcher extends StatelessWidget {
           ),
           Expanded(
             child: _ModeOption(
-              label: 'SOLO',
+              label: 'PRIVATE RIDE',
               isSelected: selectedMode == TransportMode.solo,
               onTap: () => onSelected(TransportMode.solo),
             ),
@@ -68,6 +68,7 @@ class _ModeOption extends StatelessWidget {
           alignment: Alignment.center,
           child: Text(
             label,
+            textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
               color: isSelected
                   ? context.khidma.primary

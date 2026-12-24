@@ -166,7 +166,7 @@ class _JobHandoffChatCardState extends State<JobHandoffChatCard> {
                 Expanded(
                   child: Text(
                     '${switch (offer.kind) {
-                      'transport' => 'Solo ride',
+                      'transport' => 'Private ride',
                       'delivery' => 'Delivery',
                       _ => 'Carpool',
                     }} handover',

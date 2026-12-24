@@ -1,14 +1,18 @@
 import 'services/theme_service.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+
+import 'widgets/keyboard_dismiss.dart';
+
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // import 'package:google_fonts/google_fonts.dart';
 import 'pages/loginpage.dart';
-import 'navigation/main_navigation.dart';
+import 'pages/session_bootstrap_page.dart';
 import 'widgets/khidma_theme.dart';
 import 'widgets/app_overlay.dart';
 import 'widgets/app_mode_host.dart';
@@ -81,14 +85,13 @@ class KhidmaApp extends StatelessWidget {
         theme: KhidmaTheme.light(),
         darkTheme: KhidmaTheme.dark(),
         themeMode: ThemeService.instance.mode,
-        home:
-            Supabase.instance.client.auth.currentSession != null &&
-                !Supabase.instance.client.auth.currentSession!.isExpired
-            ? const MainNavigation()
+        home: Supabase.instance.client.auth.currentSession != null
+            ? const SessionBootstrapPage()
             : const LoginPage(),
         navigatorKey: appNavigatorKey,
-        builder: (context, child) =>
-            AppModeHost(child: child ?? const SizedBox.shrink()),
+        builder: (context, child) => KeyboardDismiss(
+          child: AppModeHost(child: child ?? const SizedBox.shrink()),
+        ),
       ),
     );
   }

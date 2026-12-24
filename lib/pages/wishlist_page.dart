@@ -1,10 +1,11 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/marketplace_listing.dart';
 import '../services/marketplace_service.dart';
 import '../widgets/marketplace_ui.dart';
 import '../widgets/campus_ui.dart';
+import '../widgets/khidma_design.dart';
+import '../widgets/marketplace_listing_card.dart';
 import '../widgets/service_state.dart';
 import 'listing_detail_page.dart';
 
@@ -19,6 +20,7 @@ class WishlistPage extends StatefulWidget {
 class _WishlistPageState extends State<WishlistPage> {
   late final _marketplaceService = widget.service ?? MarketplaceService();
   late Future<List<MarketplaceListing>> _future;
+  String status = 'all';
 
   @override
   void initState() {
@@ -40,20 +42,26 @@ class _WishlistPageState extends State<WishlistPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      centerTitle: true,
-      title: const Text('Wishlist'),
-    ),
+    backgroundColor: context.khidma.background,
+    appBar: AppBar(centerTitle: true, title: const Text('Wishlist')),
     body: RefreshIndicator(
       onRefresh: _refresh,
       child: FutureBuilder<List<MarketplaceListing>>(
         future: _future,
         builder: (context, snapshot) {
+          final items = snapshot.data ?? <MarketplaceListing>[];
+          final visible = items
+              .where((item) => status == 'all' || item.status == status)
+              .toList();
           return ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+            padding: KhidmaLayout.pagePadding,
             children: [
-              const SizedBox(height: 20),
+              MarketStatusTabs(
+                selected: status,
+                onChanged: (value) => setState(() => status = value),
+              ),
+              const SizedBox(height: KhidmaLayout.itemGap),
               if (snapshot.connectionState == ConnectionState.waiting)
                 const Padding(
                   padding: EdgeInsets.all(40),
@@ -75,12 +83,22 @@ class _WishlistPageState extends State<WishlistPage> {
                     'Tap the heart on a listing to keep it here.',
                   ),
                 )
+              else if (visible.isEmpty)
+                const ServiceState(
+                  icon: Icons.favorite_border_rounded,
+                  title: 'No saved items in this view',
+                  message: 'Choose All to see your other saved items.',
+                )
               else
-                for (final listing in snapshot.data!)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: ListingRowCard(
+                MarketGrid(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  itemCount: visible.length,
+                  itemBuilder: (context, index) {
+                    final listing = visible[index];
+                    return MarketplaceListingCard(
                       listing: listing,
+                      showLike: false,
                       onTap: () async {
                         await Navigator.push(
                           context,
@@ -90,8 +108,9 @@ class _WishlistPageState extends State<WishlistPage> {
                         );
                         if (mounted) await _refresh();
                       },
-                    ),
-                  ),
+                    );
+                  },
+                ),
             ],
           );
         },

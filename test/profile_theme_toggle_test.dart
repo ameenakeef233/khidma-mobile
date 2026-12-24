@@ -121,7 +121,10 @@ void main() {
           expect(find.byType(PopupMenuButton<ThemeMode>), findsNothing);
           final appBar = tester.getRect(find.byType(AppBar));
           final icon = tester.getRect(find.byType(ThemeToggleButton));
-          expect(appBar.right - icon.right, inInclusiveRange(0, 16));
+          expect(
+            appBar.right - icon.right,
+            KhidmaLayout.pageInset,
+          );
 
           for (final dark in [true, false]) {
             await tester.tap(
@@ -136,6 +139,12 @@ void main() {
               dark ? ThemeMode.dark : ThemeMode.light,
             );
             expect(find.text('Amir'), findsOneWidget);
+            await tester.scrollUntilVisible(
+              find.text('My Activity'),
+              200,
+              scrollable: find.byType(Scrollable).first,
+            );
+            await tester.pumpAndSettle();
             final menus = find.byType(CampusGroup);
             expect(menus, findsWidgets);
             for (final element in menus.evaluate()) {
@@ -160,6 +169,11 @@ void main() {
               dark ? 'dark' : 'light',
             );
             expect(tester.takeException(), isNull);
+            tester
+                .state<ScrollableState>(find.byType(Scrollable).first)
+                .position
+                .jumpTo(0);
+            await tester.pumpAndSettle();
           }
         },
       );

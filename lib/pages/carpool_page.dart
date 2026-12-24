@@ -198,7 +198,7 @@ class _CarpoolPageState extends State<CarpoolPage> {
                         icon: Icons.wifi_off_outlined,
                         title: 'Couldn’t load carpools',
                         message:
-                            'Your destination is saved. Retry or choose a solo ride.',
+                            'Your destination is saved. Retry or choose a private ride.',
                         actionLabel: 'Retry',
                         onAction: () => setState(() => _ridesGeneration++),
                       )
@@ -257,7 +257,7 @@ class _CarpoolPageState extends State<CarpoolPage> {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  'Try another time window or book a solo ride with the same destination.',
+                                  'Try another time window or book a private ride with the same destination.',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     color: context.khidma.mutedInk,
@@ -287,7 +287,7 @@ class _CarpoolPageState extends State<CarpoolPage> {
                     OutlinedButton.icon(
                       onPressed: _solo,
                       icon: const Icon(Icons.person_outline),
-                      label: const Text('Prefer your own ride? Book solo'),
+                      label: const Text('Prefer your own ride? Book a private ride'),
                     ),
                   ],
                 );

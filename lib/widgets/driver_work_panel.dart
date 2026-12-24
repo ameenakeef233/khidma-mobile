@@ -13,8 +13,10 @@ class DriverWorkPanel extends StatelessWidget {
     super.key,
     required this.onJobs,
     required this.onEarnings,
+    this.showEarnings = true,
   });
   final VoidCallback onJobs, onEarnings;
+  final bool showEarnings;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -69,19 +71,20 @@ class DriverWorkPanel extends StatelessWidget {
           icon: const Icon(Icons.swap_horiz_rounded),
           label: const Text('Job handovers'),
         ),
-        TextButton(
-          onPressed: onEarnings,
-          style: TextButton.styleFrom(foregroundColor: Colors.white),
-          child: const Row(
-            children: [
-              Icon(Icons.account_balance_wallet_outlined),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text('View earnings', textAlign: TextAlign.center),
-              ),
-            ],
+        if (showEarnings)
+          TextButton(
+            onPressed: onEarnings,
+            style: TextButton.styleFrom(foregroundColor: Colors.white),
+            child: const Row(
+              children: [
+                Icon(Icons.account_balance_wallet_outlined),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text('View earnings', textAlign: TextAlign.center),
+                ),
+              ],
+            ),
           ),
-        ),
       ],
     ),
   );

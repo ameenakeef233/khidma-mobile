@@ -40,7 +40,14 @@ class MarketplaceService {
         .from('marketplace_orders')
         .stream(primaryKey: ['id'])
         .eq('buyer_id', userId ?? '')
-        .order('created_at', ascending: false);
+        .order('created_at', ascending: false)
+        .map(
+          (rows) => rows
+              .where(
+                (row) => {'paid', 'refunded'}.contains(row['payment_status']),
+              )
+              .toList(),
+        );
   }
 
   Stream<List<Map<String, dynamic>>> watchMySalesRaw() {
@@ -49,7 +56,14 @@ class MarketplaceService {
         .from('marketplace_orders')
         .stream(primaryKey: ['id'])
         .eq('seller_id', userId ?? '')
-        .order('created_at', ascending: false);
+        .order('created_at', ascending: false)
+        .map(
+          (rows) => rows
+              .where(
+                (row) => {'paid', 'refunded'}.contains(row['payment_status']),
+              )
+              .toList(),
+        );
   }
 
   Future<MarketplaceListing?> getListing(String listingId) async {
@@ -102,6 +116,20 @@ class MarketplaceService {
         .stream(primaryKey: ['id'])
         .order('created_at', ascending: false)
         .map((rows) => rows.map(MarketplaceListing.fromMap).toList());
+  }
+
+  /// Public seller inventory uses the same access rules as Marketplace.
+  Stream<List<MarketplaceListing>> watchSellerListings(String sellerId) {
+    if (sellerId.trim().isEmpty) return Stream.value([]);
+    return CampusService(client: _client).watch(() async {
+      final rows = await _client
+          .from('marketplace_listings')
+          .select()
+          .eq('seller_id', sellerId)
+          .inFilter('status', ['available', 'sold'])
+          .order('created_at', ascending: false);
+      return rows.map(MarketplaceListing.fromMap).toList();
+    });
   }
 
   Stream<List<MarketplaceListing>> watchMyListings() {
@@ -242,10 +270,9 @@ class MarketplaceService {
     }
     try {
       return await _client.rpc(
-            'get_or_create_marketplace_order',
-            params: {'p_listing_id': listingId},
-          )
-          as String;
+        'get_or_create_marketplace_order',
+        params: {'p_listing_id': listingId},
+      ) as String;
     } on PostgrestException catch (error) {
       throw MarketplaceException(error.message);
     }
@@ -304,13 +331,12 @@ class MarketplaceService {
     }
     try {
       return await _client.rpc(
-            'confirm_marketplace_purchase',
-            params: {
-              'p_listing_id': listingId,
-              'p_expected_total': double.parse(total.toStringAsFixed(2)),
-            },
-          )
-          as String;
+        'confirm_marketplace_purchase',
+        params: {
+          'p_listing_id': listingId,
+          'p_expected_total': double.parse(total.toStringAsFixed(2)),
+        },
+      ) as String;
     } on PostgrestException catch (error) {
       throw MarketplaceException(error.message);
     }
@@ -500,6 +526,7 @@ class MarketplaceService {
   Future<Map<String, String>> createDeliveryOrder({
     required MarketplaceListing listing,
     required String destinationName,
+    String? destinationRemark,
     required double destinationLat,
     required double destinationLng,
     required double distanceKm,
@@ -531,21 +558,28 @@ class MarketplaceService {
         deliveryFare != DeliveryFareService.deliveryFee(distanceKm)) {
       throw const MarketplaceException('Invalid delivery order or location.');
     }
+    if ((destinationRemark?.trim().length ?? 0) > 300) {
+      throw const MarketplaceException(
+        'Keep the destination remark within 300 characters.',
+      );
+    }
     try {
-      final result =
-          await _client.rpc(
-                'create_marketplace_delivery_order',
-                params: {
-                  'p_listing_id': listing.id,
-                  'p_destination_name': destinationName,
-                  'p_destination_lat': destinationLat,
-                  'p_destination_lng': destinationLng,
-                  'p_distance_km': distanceKm,
-                  'p_fare': deliveryFare,
-                  'p_expected_price': listing.price,
-                },
-              )
-              as Map<String, dynamic>;
+      final result = await _client.rpc(
+        destinationRemark?.trim().isNotEmpty == true
+            ? 'create_marketplace_delivery_order_with_remark'
+            : 'create_marketplace_delivery_order',
+        params: {
+          'p_listing_id': listing.id,
+          'p_destination_name': destinationName,
+          'p_destination_lat': destinationLat,
+          'p_destination_lng': destinationLng,
+          'p_distance_km': distanceKm,
+          'p_fare': deliveryFare,
+          'p_expected_price': listing.price,
+          if (destinationRemark?.trim().isNotEmpty == true)
+            'p_destination_remark': destinationRemark!.trim(),
+        },
+      ) as Map<String, dynamic>;
       return {
         'orderId': result['orderId'] as String,
         'deliveryRequestId': result['deliveryRequestId'] as String,

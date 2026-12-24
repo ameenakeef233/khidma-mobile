@@ -1,3 +1,5 @@
+import 'destination_remark.dart';
+
 import 'package:flutter/material.dart';
 
 import '../models/selected_location.dart';
@@ -11,10 +13,14 @@ class SoloRideReview extends StatelessWidget {
     required this.distanceKm,
     required this.fare,
     required this.pickupTime,
+    this.remarkController,
+    this.canConfirm = true,
   });
   final SelectedLocation pickup, destination;
   final double distanceKm, fare;
   final String pickupTime;
+  final TextEditingController? remarkController;
+  final bool canConfirm;
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -27,7 +33,7 @@ class SoloRideReview extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
-            'Review your solo ride',
+            'Review your private ride',
             style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
@@ -43,6 +49,10 @@ class SoloRideReview extends StatelessWidget {
             label: 'Destination',
             location: destination,
           ),
+          if (remarkController != null) ...[
+            const SizedBox(height: 12),
+            DestinationRemarkField(controller: remarkController!),
+          ],
           const SizedBox(height: 24),
           Text(
             'Pickup time · $pickupTime',
@@ -63,9 +73,11 @@ class SoloRideReview extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           FilledButton.icon(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: canConfirm ? () => Navigator.pop(context, true) : null,
             icon: const Icon(Icons.local_taxi_outlined),
-            label: const Text('Confirm & find driver'),
+            label: Text(
+              canConfirm ? 'Confirm & find driver' : 'No drivers online',
+            ),
           ),
           const SizedBox(height: 8),
           TextButton(

@@ -38,6 +38,7 @@ abstract final class KhidmaTheme {
         },
       ),
       appBarTheme: const AppBarTheme(
+        actionsPadding: KhidmaLayout.toolbarActionsPadding,
         centerTitle: true,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -210,6 +211,7 @@ abstract final class KhidmaTheme {
       ),
       pageTransitionsTheme: light().pageTransitionsTheme,
       appBarTheme: AppBarTheme(
+        actionsPadding: KhidmaLayout.toolbarActionsPadding,
         centerTitle: true,
         elevation: 0,
         scrolledUnderElevation: 0,

@@ -109,10 +109,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('New job requests'), findsOneWidget);
     expect(
-      find.text('2 solo ride requests · 1 delivery request'),
+      find.text('2 private ride requests · 1 delivery request'),
       findsOneWidget,
     );
-    expect(find.text('Your ongoing jobs: 2 solo rides'), findsOneWidget);
+    expect(find.text('Your ongoing jobs: 2 private rides'), findsOneWidget);
     expect(
       find.text('Tap to switch to Job mode and view jobs.'),
       findsOneWidget,

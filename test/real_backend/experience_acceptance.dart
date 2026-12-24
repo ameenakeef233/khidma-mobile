@@ -18,7 +18,6 @@ import 'package:fyptest/pages/transportpage.dart';
 import 'package:fyptest/pages/post_carpool_ride_page.dart';
 import 'package:fyptest/pages/edit_carpool_ride_page.dart';
 import 'package:fyptest/pages/carpool_ride_detail_page.dart';
-import 'package:fyptest/pages/carpool_slot_passengers_page.dart';
 import 'package:fyptest/pages/delivery_page.dart';
 import 'package:fyptest/pages/delivery_detail_page.dart';
 import 'package:fyptest/pages/delivery_finding_runner_page.dart';
@@ -133,7 +132,7 @@ void main() {
         );
         expect(tester.takeException(), isNull);
       }
-      for (final label in ['Solo ride', 'Carpool', 'Delivery', 'Marketplace']) {
+      for (final label in ['Private ride', 'Carpool', 'Delivery', 'Marketplace']) {
         await page(tester, const ExplorePage());
         await tester.scrollUntilVisible(find.text(label), 180);
         await tester.pump(const Duration(milliseconds: 500));
@@ -168,12 +167,11 @@ void main() {
         'Listing detail': ListingDetailPage(listing: listing),
         'My listings': const MyListingsPage(),
         'Wishlist': const WishlistPage(),
-        'Solo ride': const TransportPage(),
+        'Private ride': const TransportPage(),
         'Carpool': const TransportPage(initialMode: 1),
         'Create carpool': const PostCarpoolRidePage(),
         'Edit carpool': EditCarpoolRidePage(ride: ride),
         'Carpool details': CarpoolRideDetailPage(rideId: ride.id),
-        'Passengers': CarpoolSlotPassengersPage(rideId: ride.id),
         'Delivery': const DeliveryPage(),
         'Delivery details': DeliveryDetailPage(requestId: deliveryId),
         'Delivery status': DeliveryFindingRunnerPage(requestId: deliveryId),

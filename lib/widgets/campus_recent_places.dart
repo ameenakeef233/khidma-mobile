@@ -10,12 +10,14 @@ class CampusRecentPlaces extends StatelessWidget {
   const CampusRecentPlaces({
     super.key,
     this.compact = false,
+    this.transportStyle = false,
     this.service,
     this.onSelected,
   });
   final CampusService? service;
   final ValueChanged<SelectedLocation>? onSelected;
   final bool compact;
+  final bool transportStyle;
   @override
   Widget build(BuildContext context) {
     final service = this.service ?? CampusService();
@@ -110,7 +112,8 @@ class CampusRecentPlaces extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => TransportPage(initialDestination: destination),
+        builder: (_) =>
+            TransportPage(initialDestination: destination, reviewOnReady: true),
       ),
     );
   }
@@ -126,10 +129,7 @@ class CampusRecentPlaces extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Ride again',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-          ),
+          const Text('Saved & recent places', style: KhidmaLayout.sectionTitle),
           const SizedBox(height: 10),
           SizedBox(
             height: 42 + scaler.scale(14) * 2.8 + scaler.scale(11) * 1.4,
@@ -140,10 +140,12 @@ class CampusRecentPlaces extends StatelessWidget {
               itemBuilder: (context, index) {
                 final place = places[index];
                 return SizedBox(
-                  width: 230,
+                  width: transportStyle ? 196 : 230,
                   child: Material(
                     color: context.khidma.card,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: transportStyle
+                        ? KhidmaLayout.cardRadius
+                        : BorderRadius.circular(18),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: () => _open(context, place),
@@ -192,8 +194,8 @@ class CampusRecentPlaces extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               place['id'] == null
-                                  ? 'Recent solo destination'
-                                  : 'Saved solo destination',
+                                  ? 'Current pickup · Leave now'
+                                  : 'Saved · Current pickup · Leave now',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

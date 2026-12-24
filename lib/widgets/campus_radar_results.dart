@@ -20,7 +20,7 @@ const radarCategories = {
     color: Color(0xFFB46C24),
   ),
   'solo': (
-    label: 'Solo Ride Destinations',
+    label: 'Private Ride Destinations',
     icon: Icons.local_taxi_outlined,
     color: Color(0xFF8B56A3),
   ),
@@ -134,7 +134,7 @@ class CampusRadarResults extends StatelessWidget {
       lines.add('Item location · ${d['item_location']}');
     } else {
       lines.add(
-        '${d['completed_requests']} completed ${row['kind'] == 'delivery' ? 'delivery requests' : 'solo rides'} · Last 30 days',
+        '${d['completed_requests']} completed ${row['kind'] == 'delivery' ? 'delivery requests' : 'private rides'} · Last 30 days',
       );
       lines.add(
         row['kind'] == 'delivery'

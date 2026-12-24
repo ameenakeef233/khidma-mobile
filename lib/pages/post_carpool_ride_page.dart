@@ -1,3 +1,4 @@
+import '../widgets/destination_remark.dart';
 import '../services/app_mode_service.dart';
 import '../widgets/app_mode_host.dart';
 
@@ -255,6 +256,8 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
               },
             ),
             const SizedBox(height: 12),
+            DestinationRemarkField(controller: _notesController),
+            const SizedBox(height: 12),
             InkWell(
               onTap: _pickDateTime,
               child: Container(
@@ -295,14 +298,7 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
               error: _routeError,
             ),
             const SizedBox(height: 15),
-            TextField(
-              controller: _notesController,
-              maxLines: 2,
-              decoration: const InputDecoration(
-                labelText: 'Notes (optional)',
-                border: OutlineInputBorder(),
-              ),
-            ),
+
             if (_error != null) ...[
               const SizedBox(height: 12),
               Text(_error!, style: const TextStyle(color: Colors.red)),

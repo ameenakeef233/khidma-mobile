@@ -1,6 +1,10 @@
+import '../widgets/destination_remark.dart';
+import '../widgets/navigate_button.dart';
+import '../widgets/activity_location_card.dart';
+import '../widgets/khidma_design.dart';
+import '../widgets/activity_details.dart';
 import 'payment_review_page.dart';
 import '../widgets/transaction_review.dart';
-import '../widgets/rated_profile_name.dart';
 import '../widgets/job_handoff_widgets.dart';
 import '../services/app_mode_service.dart';
 import '../widgets/app_mode_host.dart';
@@ -12,7 +16,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/delivery_request.dart';
 import '../services/delivery_service.dart';
-import '../services/delivery_fare_service.dart';
 import '../services/payment_service.dart';
 import '../services/profile_service.dart';
 import 'delivery_chat_page.dart';
@@ -22,16 +25,17 @@ import '../widgets/delivery_flow_panel.dart';
 import '../widgets/app_overlay.dart';
 
 class DeliveryDetailPage extends StatefulWidget {
-  const DeliveryDetailPage({super.key, required this.requestId});
+  const DeliveryDetailPage({super.key, required this.requestId, this.service});
 
   final String requestId;
+  final DeliveryService? service;
 
   @override
   State<DeliveryDetailPage> createState() => _DeliveryDetailPageState();
 }
 
 class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
-  final _deliveryService = DeliveryService();
+  late final _deliveryService = widget.service ?? DeliveryService();
   late Stream<DeliveryRequest?> _requestStream = _deliveryService.watchRequest(
     widget.requestId,
   );
@@ -99,7 +103,9 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: context.khidma.background,
       appBar: AppBar(
+        centerTitle: true,
         title: const Text('Delivery details'),
         actions: [
           if (CampusService.enabled)
@@ -135,322 +141,294 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
           }
           final otherPartyId = isDriver ? request.riderId : request.driverId;
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (request.status == 'completed' && CampusService.enabled)
-                  TransactionReviewCard(kind: 'delivery', sourceId: request.id),
-                if (request.driverChangedAt != null && !isDriver)
-                  const DriverChangedNotice(),
-                if (isDriver &&
-                    request.status == 'accepted' &&
-                    (request.paymentStatus == 'unpaid' ||
-                        request.paymentMethod == 'toyyibpay') &&
-                    request.itemCost == null) ...[
-                  JobHandoffButton(kind: 'delivery', jobId: request.id),
-                  const SizedBox(height: 12),
+          return ActivityDetailBody(
+            children: [
+              ActivitySummaryCard(
+                service: 'Delivery',
+                id: request.id,
+                status: request.status,
+                date: request.createdAt,
+              ),
+              ActivityPersonHeader(
+                key: const ValueKey('delivery-person'),
+                userId: otherPartyId,
+                subtitle: isDriver ? 'Customer' : 'Runner',
+                reputationRole: isDriver ? 'passenger' : 'driver',
+                emptyLabel: 'Finding a runner…',
+              ),
+              if (request.driverChangedAt != null && !isDriver)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 16),
+                  child: DriverChangedNotice(),
+                ),
+              ActivityLocationCard(
+                pickupName: request.pickupName,
+                destinationName: request.destinationName,
+                pickup: activityLocation(
+                  request.pickupName,
+                  request.pickupLat,
+                  request.pickupLng,
+                ),
+                destination: activityLocation(
+                  request.destinationName,
+                  request.destinationLat,
+                  request.destinationLng,
+                ),
+              ),
+              if (request.destinationRemark?.trim().isNotEmpty == true)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 20),
+                  child: DestinationRemark(remark: request.destinationRemark),
+                ),
+              ActivityFacts(
+                rows: [
+                  (label: 'Service', value: _categoryLabel(request.category)),
+                  (
+                    label: 'Distance',
+                    value: '${request.distanceKm.toStringAsFixed(1)} km',
+                  ),
+                  if (request.foodItems.isNotEmpty)
+                    (label: 'Items', value: request.foodItems.join('\n')),
+                  if (request.instructions.isNotEmpty)
+                    (label: 'Instructions', value: request.instructions),
                 ],
-                if (otherPartyId != null)
-                  FutureBuilder<ProfileInfo?>(
-                    future: _profileService.getProfile(otherPartyId),
-                    builder: (context, profileSnapshot) {
-                      return Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Row(
-                            children: [
-                              const CircleAvatar(
-                                radius: 32,
-                                child: Icon(Icons.person, size: 32),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (CampusService.enabled)
-                                      RatedProfileName(
-                                        userId: otherPartyId,
-                                        role: isDriver ? 'customer' : 'runner',
-                                        name: profileSnapshot.data?.name,
-                                      )
-                                    else
-                                      Text(
-                                        profileSnapshot.data?.name ??
-                                            'Loading...',
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 18,
-                                        ),
-                                      ),
-                                    Text(isDriver ? 'Customer' : 'Runner'),
-                                  ],
+              ),
+              const Divider(height: 40),
+              ActivityPaymentCard(
+                flat: true,
+                amount: request.fare + (request.itemCost ?? 0),
+                label: 'Total',
+                status: request.paymentStatus,
+                method: request.paymentMethod == 'toyyibpay'
+                    ? 'ToyyibPay'
+                    : request.paymentMethod == 'cash'
+                    ? 'Cash'
+                    : 'Not recorded',
+                breakdown: [
+                  if (request.itemBudget != null)
+                    (
+                      label: 'Item budget (max)',
+                      value: 'RM ${request.itemBudget!.toStringAsFixed(2)}',
+                    ),
+                  if (request.itemCost != null)
+                    (
+                      label: 'Actual item cost',
+                      value: 'RM ${request.itemCost!.toStringAsFixed(2)}',
+                    ),
+                  (
+                    label: 'Delivery charge',
+                    value: 'RM ${request.fare.toStringAsFixed(2)}',
+                  ),
+                ],
+                attachment: request.receiptUrl == null
+                    ? null
+                    : ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Image.network(
+                          request.receiptUrl!,
+                          height: 160,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) =>
+                              const Text('Receipt image unavailable.'),
+                        ),
+                      ),
+                note: request.itemBudget != null
+                    ? 'You pay the actual item cost and delivery charge. Your budget is a spending limit, not an extra charge.'
+                    : null,
+              ),
+              const Divider(height: 40),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (isDriver &&
+                      request.status == 'accepted' &&
+                      (request.paymentStatus == 'unpaid' ||
+                          request.paymentMethod == 'toyyibpay') &&
+                      request.itemCost == null) ...[
+                    JobHandoffButton(kind: 'delivery', jobId: request.id),
+                    const SizedBox(height: 12),
+                  ],
+                  if (isDriver &&
+                      JobNavigationTarget.delivery(request) != null) ...[
+                    JobNavigateButton(
+                      target: JobNavigationTarget.delivery(request),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  DeliveryFlowPanel(
+                    request: request,
+                    isDriver: isDriver,
+                    embedded: true,
+                  ),
+                  if (['accepted', 'in_progress'].contains(request.status) &&
+                      otherPartyId != null) ...[
+                    if (!isDriver)
+                      LiveDriverDistanceCard(
+                        driverId: otherPartyId,
+                        targetLat: request.status == 'in_progress'
+                            ? request.destinationLat
+                            : request.pickupLat,
+                        targetLng: request.status == 'in_progress'
+                            ? request.destinationLng
+                            : request.pickupLng,
+                      ),
+                    const SizedBox(height: 12),
+                    SosButton(
+                      referenceType: 'delivery_request',
+                      referenceId: request.id,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (otherPartyId != null)
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.chat_bubble_outline),
+                        label: Text(
+                          isDriver ? 'Chat with Customer' : 'Chat with Runner',
+                        ),
+                        onPressed: () async {
+                          final profile = await _profileService.getProfile(
+                            otherPartyId,
+                          );
+                          if (context.mounted) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => DeliveryChatPage(
+                                  requestId: request.id,
+                                  otherPartyName: profile?.name ?? 'User',
+                                  otherPartyId: otherPartyId,
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  )
-                else
-                  const Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Text('Looking for a runner...'),
-                    ),
-                  ),
-                const SizedBox(height: 20),
-                _DetailRow(
-                  label: 'Category',
-                  value: _categoryLabel(request.category),
-                ),
-                _DetailRow(label: 'Pickup', value: request.pickupName),
-                _DetailRow(
-                  label: 'Destination',
-                  value: request.destinationName,
-                ),
-                if (request.foodItems.isNotEmpty)
-                  _DetailRow(
-                    label: 'Food items',
-                    value: request.foodItems.join('\n'),
-                  ),
-                if (request.instructions.isNotEmpty)
-                  _DetailRow(
-                    label: 'Instructions',
-                    value: request.instructions,
-                  ),
-                _DetailRow(
-                  label: 'Distance',
-                  value: '${request.distanceKm.toStringAsFixed(1)} km',
-                ),
-                _DetailRow(
-                  label: 'Delivery fee',
-                  value:
-                      'RM ${DeliveryFareService.deliveryFee(request.distanceKm).toStringAsFixed(2)}',
-                ),
-                if (DeliveryFareService.assistanceFee(request.category) > 0)
-                  _DetailRow(
-                    label: 'Shopping assistance',
-                    value:
-                        'RM ${DeliveryFareService.assistanceFee(request.category).toStringAsFixed(2)}',
-                  ),
-                _DetailRow(
-                  label: 'Service fee',
-                  value: 'RM ${request.fare.toStringAsFixed(2)}',
-                ),
-                if (request.itemBudget != null)
-                  _DetailRow(
-                    label: 'Item budget (max)',
-                    value: 'RM ${request.itemBudget!.toStringAsFixed(2)}',
-                  ),
-                if (request.itemCost != null)
-                  _DetailRow(
-                    label: 'Actual item cost',
-                    value: 'RM ${request.itemCost!.toStringAsFixed(2)}',
-                  ),
-                _DetailRow(label: 'Status', value: request.status),
-                _DetailRow(
-                  label: 'Payment',
-                  value: request.paymentStatus == 'paid' ? 'Paid ✓' : 'Unpaid',
-                ),
-                const SizedBox(height: 24),
-                DeliveryFlowPanel(request: request, isDriver: isDriver),
-                if (['accepted', 'in_progress'].contains(request.status) &&
-                    otherPartyId != null) ...[
-                  if (!isDriver)
-                    LiveDriverDistanceCard(
-                      driverId: otherPartyId,
-                      targetLat: request.status == 'in_progress'
-                          ? request.destinationLat
-                          : request.pickupLat,
-                      targetLng: request.status == 'in_progress'
-                          ? request.destinationLng
-                          : request.pickupLng,
-                    ),
-                  const SizedBox(height: 12),
-                  SosButton(
-                    referenceType: 'delivery_request',
-                    referenceId: request.id,
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                if (otherPartyId != null)
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.chat_bubble_outline),
-                      label: Text(
-                        isDriver ? 'Chat with Customer' : 'Chat with Runner',
+                            );
+                          }
+                        },
                       ),
-                      onPressed: () async {
-                        final profile = await _profileService.getProfile(
-                          otherPartyId,
-                        );
-                        if (context.mounted) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => DeliveryChatPage(
-                                requestId: request.id,
-                                otherPartyName: profile?.name ?? 'User',
-                                otherPartyId: otherPartyId,
+                    ),
+                  if (!isDriver && request.status == 'finding_driver') ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: () async {
+                          final confirm = await showDialog<bool>(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              title: const Text('Cancel request'),
+                              content: const Text(
+                                'Cancel this delivery request?',
                               ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.pop(context, false),
+                                  child: const Text('No'),
+                                ),
+                                FilledButton(
+                                  onPressed: () => Navigator.pop(context, true),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: Colors.red,
+                                  ),
+                                  child: const Text('Cancel'),
+                                ),
+                              ],
                             ),
                           );
-                        }
-                      },
-                    ),
-                  ),
-                if (!isDriver && request.status == 'finding_driver') ...[
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed: () async {
-                        final confirm = await showDialog<bool>(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            title: const Text('Cancel Request'),
-                            content: const Text(
-                              'Cancel this delivery request?',
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context, false),
-                                child: const Text('No'),
-                              ),
-                              FilledButton(
-                                onPressed: () => Navigator.pop(context, true),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: Colors.red,
-                                ),
-                                child: const Text('Cancel'),
-                              ),
-                            ],
-                          ),
-                        );
-                        if (confirm == true) {
-                          try {
-                            await AppOverlay.run(
-                              'Cancelling delivery request...',
-                              () {
-                                return _deliveryService.cancelRequest(
-                                  request.id,
+                          if (confirm == true) {
+                            try {
+                              await AppOverlay.run(
+                                'Cancelling delivery request...',
+                                () {
+                                  return _deliveryService.cancelRequest(
+                                    request.id,
+                                  );
+                                },
+                              );
+                              if (context.mounted) {
+                                await AppOverlay.success(
+                                  'Request cancelled',
+                                  'Delivery request cancelled successfully.',
                                 );
-                              },
-                            );
-                            if (context.mounted) {
-                              await AppOverlay.success(
-                                'Request cancelled',
-                                'Delivery request cancelled successfully.',
-                              );
-                              if (context.mounted) Navigator.pop(context);
-                            }
-                          } on DeliveryException catch (error) {
-                            if (context.mounted) {
-                              await AppOverlay.error(
-                                'Cancellation failed',
-                                error.message,
-                              );
+                                if (context.mounted) Navigator.pop(context);
+                              }
+                            } on DeliveryException catch (error) {
+                              if (context.mounted) {
+                                await AppOverlay.error(
+                                  'Cancellation failed',
+                                  error.message,
+                                );
+                              }
                             }
                           }
-                        }
-                      },
-                      child: const Text(
-                        'Cancel Request',
-                        style: TextStyle(color: Colors.red),
+                        },
+                        child: const Text(
+                          'Cancel request',
+                          style: TextStyle(color: Colors.red),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                if (_myId == request.riderId &&
-                    (otherPartyId != null ||
-                        request.status == 'pending_payment') &&
-                    request.status != 'cancelled' &&
-                    request.paymentStatus != 'paid') ...[
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      icon: _isPaying
-                          ? const SizedBox(
-                              height: 16,
-                              width: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(Icons.payment),
-                      label: Text(_isPaying ? 'Opening...' : 'Pay Now'),
-                      onPressed: _isPaying ? null : () => _payNow(request),
+                    const SizedBox(height: 12),
+                  ],
+                  if (_myId == request.riderId &&
+                      (otherPartyId != null ||
+                          request.status == 'pending_payment') &&
+                      request.status != 'cancelled' &&
+                      request.paymentStatus != 'paid') ...[
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        icon: _isPaying
+                            ? const SizedBox(
+                                height: 16,
+                                width: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(Icons.payment),
+                        label: Text(_isPaying ? 'Opening...' : 'Pay now'),
+                        onPressed: _isPaying ? null : () => _payNow(request),
+                      ),
                     ),
-                  ),
-                ],
-                if (isDriver &&
-                    request.paymentStatus != 'paid' &&
-                    [
-                      'accepted',
-                      'purchased',
-                      'in_progress',
-                      'completed',
-                    ].contains(request.status)) ...[
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      icon: _isMarkingPaid
-                          ? const SizedBox(
-                              height: 16,
-                              width: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(Icons.check_circle_outline),
-                      label: const Text('Mark as Paid (cash)'),
-                      onPressed: _isMarkingPaid
-                          ? null
-                          : () => _markAsPaid(request.id),
+                  ],
+                  if (isDriver &&
+                      request.paymentStatus != 'paid' &&
+                      [
+                        'accepted',
+                        'purchased',
+                        'in_progress',
+                        'completed',
+                      ].contains(request.status)) ...[
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        icon: _isMarkingPaid
+                            ? const SizedBox(
+                                height: 16,
+                                width: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(Icons.check_circle_outline),
+                        label: const Text('Mark as paid (cash)'),
+                        onPressed: _isMarkingPaid
+                            ? null
+                            : () => _markAsPaid(request.id),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
-            ),
+              ),
+              if (request.status == 'completed' && CampusService.enabled)
+                TransactionReviewCard(kind: 'delivery', sourceId: request.id),
+            ],
           );
         },
-      ),
-    );
-  }
-}
-
-class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.label, required this.value});
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 110,
-            child: Text(label, style: const TextStyle(color: Colors.grey)),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-          ),
-        ],
       ),
     );
   }

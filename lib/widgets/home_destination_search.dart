@@ -20,10 +20,12 @@ class HomeDestinationSearch extends StatefulWidget {
     this.onSolo,
     this.onCarpool,
     this.compact = false,
+    this.flat = false,
   });
   final DestinationCarpoolService? matchService;
   final PlacesService? placesService;
   final bool compact;
+  final bool flat;
   final ValueChanged<SelectedLocation>? onSolo;
   final void Function(SelectedLocation, List<DestinationCarpoolMatch>)?
   onCarpool;
@@ -98,15 +100,15 @@ class _HomeDestinationSearchState extends State<HomeDestinationSearch> {
         setState(() {
           _checking = false;
           _error =
-              'Couldn’t check carpools. Retry or continue with a solo ride.';
+              'Couldn’t check carpools. Retry or continue with a private ride.';
         });
       }
     }
   }
 
   @override
-  Widget build(BuildContext context) => KhidmaMenuCard(
-    child: Padding(
+  Widget build(BuildContext context) {
+    final content = Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -119,10 +121,10 @@ class _HomeDestinationSearchState extends State<HomeDestinationSearch> {
               letterSpacing: -.6,
             ),
           ),
-          if (!widget.compact) ...[
+          if (!widget.compact || widget.flat) ...[
             const SizedBox(height: 6),
             Text(
-              'Choose a destination. We’ll check for a carpool going your way.',
+              widget.flat ? 'Find a private ride or a carpool.' : 'Choose a destination. We’ll check for a carpool going your way.',
               style: TextStyle(color: context.khidma.mutedInk, height: 1.5),
             ),
           ],
@@ -169,7 +171,7 @@ class _HomeDestinationSearchState extends State<HomeDestinationSearch> {
                 ),
                 TextButton(
                   onPressed: () => _openSolo(_destination!),
-                  child: const Text('Continue with solo'),
+                  child: const Text('Continue with private ride'),
                 ),
               ],
             ),
@@ -184,8 +186,20 @@ class _HomeDestinationSearchState extends State<HomeDestinationSearch> {
             ),
         ],
       ),
-    ),
-  );
+    );
+    if (widget.flat) {
+      return Material(
+        color: context.khidma.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: KhidmaLayout.cardRadius,
+          side: BorderSide(color: context.khidma.softGreen),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: content,
+      );
+    }
+    return KhidmaMenuCard(child: content);
+  }
 }
 
 class DestinationRideSuggestions extends StatelessWidget {
@@ -272,7 +286,7 @@ class DestinationRideSuggestions extends StatelessWidget {
           const SizedBox(height: 8),
           OutlinedButton(
             onPressed: () => Navigator.pop(context, DestinationRideChoice.solo),
-            child: const Text('Continue with solo'),
+            child: const Text('Continue with private ride'),
           ),
           const SizedBox(height: 8),
           Text(

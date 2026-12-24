@@ -135,7 +135,7 @@ void main() {
     expect(find.text('Delivery'), findsOneWidget);
     expect(find.text('Anything,\ndelivered.'), findsNothing);
     expect(
-      tester.getTopLeft(find.text('From where to where?')).dy,
+      tester.getTopLeft(find.text('Delivery route')).dy,
       lessThan(tester.getTopLeft(find.text('What do you need?')).dy),
     );
     expect(tester.takeException(), isNull);
@@ -181,9 +181,7 @@ void main() {
     },
   );
 
-  testWidgets('Empty job hint gives a clear next step without zero counters', (
-    tester,
-  ) async {
+  testWidgets('Empty job hint takes no space on Home', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -195,11 +193,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('No new job requests'), findsOneWidget);
-    expect(
-      find.text('Tap to switch to Job mode and view jobs.'),
-      findsOneWidget,
-    );
+    expect(find.byType(ListTile), findsNothing);
+    expect(tester.getSize(find.byType(DriverJobHint)).height, 0);
+    expect(find.text('Tap to switch to Job mode and view jobs.'), findsNothing);
     expect(find.textContaining('0 active'), findsNothing);
     expect(tester.takeException(), isNull);
   });

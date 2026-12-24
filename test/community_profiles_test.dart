@@ -1,3 +1,8 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'profile_marketplace_polish_test.dart'
+    show initializePolishBackend, polishWidgets;
+
 import 'dart:async';
 import 'dart:io';
 
@@ -15,6 +20,7 @@ import 'package:fyptest/pages/delivery_chat_page.dart';
 import 'package:fyptest/pages/marketplace_chat_page.dart';
 import 'package:fyptest/widgets/chat_thread.dart';
 import 'package:fyptest/widgets/khidma_theme.dart';
+import 'package:fyptest/widgets/profile_identity_header.dart';
 import 'package:fyptest/widgets/notifications_button.dart';
 
 import 'community_polish_test.dart' show CommunityFixture;
@@ -121,6 +127,9 @@ class PeopleFixture extends SocialFixture {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(initializePolishBackend);
+  tearDownAll(() => Supabase.instance.dispose());
   Future<void> mount(
     WidgetTester tester,
     Widget page, {
@@ -175,7 +184,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets(
+  polishWidgets(
     'Direct chat name opens the correct public profile and returns to the draft',
     (tester) async {
       final campus = ProfileCampus();
@@ -207,7 +216,7 @@ void main() {
     },
   );
 
-  testWidgets('Group sender name opens the sender account', (tester) async {
+  polishWidgets('Group sender name opens the sender account', (tester) async {
     String? opened;
     await mount(
       tester,
@@ -230,7 +239,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Service chat header exposes the person profile', (tester) async {
+  polishWidgets('Service chat header exposes the person profile', (
+    tester,
+  ) async {
     await mount(
       tester,
       ChatThread(
@@ -246,8 +257,8 @@ void main() {
   });
 
   for (final narrow in [false, true]) {
-    testWidgets(
-      'Message is available without following and invitations require mutual follows ($narrow)',
+    polishWidgets(
+      'Profile combines identity, counts and messaging without invitations ($narrow)',
       (tester) async {
         final campus = ProfileCampus()
           ..status = 'pending'
@@ -282,14 +293,14 @@ void main() {
         expect(campus.actions, isEmpty);
         await reveal(tester, 'Message');
         expect(find.text('Message'), findsOneWidget);
-        await reveal(tester, 'Invite to group');
+        expect(find.text('Invite to group'), findsNothing);
+        expect(find.text('Followers'), findsOneWidget);
         expect(
-          tester
-              .widget<OutlinedButton>(
-                find.widgetWithText(OutlinedButton, 'Invite to group'),
-              )
-              .onPressed,
-          isNull,
+          find.descendant(
+            of: find.byType(ProfileIdentityHeader),
+            matching: find.text('Message'),
+          ),
+          findsOneWidget,
         );
         await reveal(tester, 'Friendly and punctual');
         expect(find.text('Reviews & feedback'), findsOneWidget);
@@ -297,8 +308,8 @@ void main() {
       },
     );
   }
-  testWidgets(
-    'Losing a mutual follow disables invites while chat and reviews remain',
+  polishWidgets(
+    'Unfollowing keeps messaging and feedback without group invitations',
     (tester) async {
       final campus = ProfileCampus()..mutual = true;
       final social = SocialFixture()..following = true;
@@ -311,7 +322,7 @@ void main() {
           socialService: social,
         ),
       );
-      await reveal(tester, 'Invite to group');
+      expect(find.text('Invite to group'), findsNothing);
       final action = find.widgetWithText(OutlinedButton, 'Following');
       await tester.ensureVisible(action);
       await tester.pumpAndSettle();
@@ -321,22 +332,14 @@ void main() {
       expect(social.followActions, [false]);
       expect(campus.actions, isEmpty);
       await reveal(tester, 'Follow');
-      await reveal(tester, 'Invite to group');
-      expect(
-        tester
-            .widget<OutlinedButton>(
-              find.widgetWithText(OutlinedButton, 'Invite to group'),
-            )
-            .onPressed,
-        isNull,
-      );
+      expect(find.text('Invite to group'), findsNothing);
       await reveal(tester, 'Message');
       expect(find.text('Message'), findsOneWidget);
       await reveal(tester, 'Friendly and punctual');
       expect(tester.takeException(), isNull);
     },
   );
-  testWidgets('An unfollowed profile opens chat directly with no approval', (
+  polishWidgets('An unfollowed profile opens chat directly with no approval', (
     tester,
   ) async {
     final campus = ProfileCampus()
@@ -366,7 +369,7 @@ void main() {
     expect(campus.actions, isEmpty);
     expect(tester.takeException(), isNull);
   });
-  testWidgets('Group invite picker starts from mutual followers only', (
+  polishWidgets('Group invite picker starts from mutual followers only', (
     tester,
   ) async {
     final campus = ProfileCampus();
@@ -402,18 +405,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Unavailable profiles do not show connection or follow actions', (
-    tester,
-  ) async {
-    final campus = ProfileCampus()..unavailable = true;
-    clean(tester, campus);
-    await mount(tester, PublicProfilePage(userId: 'friend', service: campus));
-    expect(find.text('Profile unavailable'), findsOneWidget);
-    expect(find.text('Connect'), findsNothing);
-    expect(find.text('Follow'), findsNothing);
-  });
+  polishWidgets(
+    'Unavailable profiles do not show connection or follow actions',
+    (tester) async {
+      final campus = ProfileCampus()..unavailable = true;
+      clean(tester, campus);
+      await mount(tester, PublicProfilePage(userId: 'friend', service: campus));
+      expect(find.text('Profile unavailable'), findsOneWidget);
+      expect(find.text('Connect'), findsNothing);
+      expect(find.text('Follow'), findsNothing);
+    },
+  );
 
-  testWidgets(
+  polishWidgets(
     'Discover searches after typing, resets pagination, and clears empty results',
     (tester) async {
       final social = PeopleFixture();
@@ -437,7 +441,7 @@ void main() {
     },
   );
 
-  testWidgets(
+  polishWidgets(
     'Discover people cards fit large text and open the detailed profile',
     (tester) async {
       final campus = ProfileCampus();
@@ -457,7 +461,7 @@ void main() {
     },
   );
 
-  testWidgets(
+  polishWidgets(
     'Community shows one person row and empty groups, with a separate notification button',
     (tester) async {
       final campus = ProfileCampus();
@@ -466,7 +470,7 @@ void main() {
       expect(find.text('Aina'), findsOneWidget);
       expect(find.text('Latest delivery update'), findsOneWidget);
       expect(find.text('Campus friends'), findsOneWidget);
-      expect(find.text('Solo ride'), findsNothing);
+      expect(find.text('Private ride'), findsNothing);
       expect(find.byType(NotificationsButton), findsOneWidget);
       expect(find.text('Inbox'), findsNothing);
       await tester.enterText(find.byType(TextField), 'Aina');
@@ -483,7 +487,7 @@ void main() {
     },
   );
 
-  testWidgets(
+  polishWidgets(
     'A failed unified chat feed keeps groups and recovers via retry',
     (tester) async {
       final campus = ProfileCampus()..failServices = true;

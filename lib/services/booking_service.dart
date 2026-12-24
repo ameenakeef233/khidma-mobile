@@ -21,6 +21,7 @@ class BookingService {
     required double pickupLat,
     required double pickupLng,
     required String destinationName,
+    String? destinationRemark,
     required double destinationLat,
     required double destinationLng,
     required double distanceKm,
@@ -34,6 +35,11 @@ class BookingService {
     if (userId == null) {
       throw const BookingException('Please log in again.');
     }
+    if ((destinationRemark?.trim().length ?? 0) > 300) {
+      throw const BookingException(
+        'Keep the destination remark within 300 characters.',
+      );
+    }
     try {
       final response = await _client
           .from('transport_bookings')
@@ -43,6 +49,8 @@ class BookingService {
             'pickup_lat': pickupLat,
             'pickup_lng': pickupLng,
             'destination_name': destinationName,
+            if (destinationRemark?.trim().isNotEmpty == true)
+              'destination_remark': destinationRemark!.trim(),
             'destination_lat': destinationLat,
             'destination_lng': destinationLng,
             'distance_km': distanceKm,

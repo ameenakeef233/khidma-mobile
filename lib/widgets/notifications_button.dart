@@ -6,12 +6,16 @@ import 'khidma_design.dart';
 import 'attention_badge.dart';
 import '../services/notification_service.dart';
 
-void openNotifications(BuildContext context, {bool? isDriver}) {
+void openNotifications(
+  BuildContext context, {
+  bool? isDriver,
+  NotificationService? service,
+}) {
   final driver = isDriver ?? AppModeService.currentMode == AppMode.driver;
   Navigator.push(
     context,
     MaterialPageRoute<void>(
-      builder: (_) => NotificationsPage(isDriver: driver),
+      builder: (_) => NotificationsPage(isDriver: driver, service: service),
     ),
   );
 }
@@ -23,10 +27,12 @@ class NotificationsButton extends StatefulWidget {
     this.isDriver,
     this.filled = false,
     this.unreadCount,
+    this.service,
   });
   final bool? isDriver;
   final bool filled;
   final int? unreadCount;
+  final NotificationService? service;
   @override
   State<NotificationsButton> createState() => _NotificationsButtonState();
 }
@@ -35,7 +41,9 @@ class _NotificationsButtonState extends State<NotificationsButton> {
   late final _stream = widget.unreadCount == null ? _watchUnread() : null;
 
   Stream<int> _watchUnread() async* {
-    yield* NotificationService().watchUnreadCount(includeMessages: false);
+    yield* (widget.service ?? NotificationService()).watchUnreadCount(
+      includeMessages: false,
+    );
   }
 
   @override
@@ -52,7 +60,11 @@ class _NotificationsButtonState extends State<NotificationsButton> {
     );
     return IconButton(
       tooltip: 'Notifications',
-      onPressed: () => openNotifications(context, isDriver: widget.isDriver),
+      onPressed: () => openNotifications(
+        context,
+        isDriver: widget.isDriver,
+        service: widget.service,
+      ),
       style: widget.filled
           ? IconButton.styleFrom(
               backgroundColor: context.khidma.card,

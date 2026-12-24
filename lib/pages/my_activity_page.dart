@@ -1,3 +1,5 @@
+import '../widgets/activity_details.dart';
+import 'marketplace_order_detail_page.dart';
 import '../widgets/attention_viewed.dart';
 import '../widgets/page_refresh.dart';
 import '../services/app_mode_service.dart';
@@ -28,7 +30,6 @@ import 'booking_detail_page.dart';
 import 'carpool_ride_detail_page.dart';
 import 'delivery_detail_page.dart';
 import 'finding_driver_page.dart';
-import 'marketplace_chat_page.dart';
 
 const _pastStatuses = {'completed', 'cancelled', 'rejected', 'expired'};
 bool _isPast(String status) => _pastStatuses.contains(status);
@@ -75,7 +76,8 @@ Color _statusColor(String status) {
 }
 
 class MyActivityPage extends StatelessWidget {
-  const MyActivityPage({super.key});
+  const MyActivityPage({super.key, this.initialTab = 0});
+  final int initialTab;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +87,7 @@ class MyActivityPage extends StatelessWidget {
     return PendingPaymentsBuilder(
       builder: (context, pending) => DefaultTabController(
         length: 4,
+        initialIndex: initialTab,
         child: Scaffold(
           backgroundColor: context.khidma.background,
           appBar: AppBar(
@@ -146,12 +149,13 @@ class MarketplacePurchasesPage extends StatelessWidget {
   final MarketplaceService? service;
   @override
   Widget build(BuildContext context) => Scaffold(
+    backgroundColor: context.khidma.background,
     appBar: AppBar(centerTitle: true, title: const Text('My Purchases')),
     body: PageRefresh(
       child: MarketplaceOrdersList(
         selling: false,
         service: service,
-        showIntro: true,
+        grid: true,
       ),
     ),
   );
@@ -169,6 +173,7 @@ class _RidesTab extends StatelessWidget {
         if (!snapshot.hasData) return const _Loading();
         return _SplitList<TransportBooking>(
           items: snapshot.data!,
+          needsAttention: (b) => hasPendingPayment(b.status, b.paymentStatus),
           isPast: (b) => _isPast(b.status),
           emptyText: 'No rides yet.',
           emptyIcon: Icons.local_taxi_outlined,
@@ -176,7 +181,7 @@ class _RidesTab extends StatelessWidget {
             paymentPending: hasPendingPayment(b.status, b.paymentStatus),
             pickup: b.pickupName,
             destination: b.destinationName,
-            statusLabel: b.status.replaceAll('_', ' '),
+            statusLabel: activityStatusLabel(b.status),
             statusColor: _statusColor(b.status),
             price: 'RM ${b.fare.toStringAsFixed(2)}',
             meta:
@@ -208,7 +213,6 @@ String carpoolActivityStatus(
       ride.status == 'expired') {
     return ride.status;
   }
-  if (ride.isPreStart && !ride.departureAt.isAfter(now)) return 'expired';
   return ride.status == 'in_progress' ? 'in_progress' : booking.status;
 }
 
@@ -289,6 +293,16 @@ class _CarpoolActivityTabState extends State<CarpoolActivityTab> {
               ];
               return _SplitList<Object>(
                 items: entries,
+                needsAttention: (entry) =>
+                    entry is CarpoolBooking &&
+                    hasPendingPayment(
+                      carpoolActivityStatus(
+                        entry,
+                        _rideValues[entry.rideId],
+                        DateTime.now(),
+                      ),
+                      entry.paymentStatus,
+                    ),
                 isPast: (entry) => entry is CarpoolRide
                     ? !entry.isManageable(DateTime.now())
                     : _isPast(
@@ -303,16 +317,12 @@ class _CarpoolActivityTabState extends State<CarpoolActivityTab> {
                 emptyIcon: Icons.groups_outlined,
                 builder: (entry) {
                   if (entry is CarpoolRide) {
-                    final status =
-                        !entry.isManageable(DateTime.now()) &&
-                            (entry.status == 'open' || entry.status == 'full')
-                        ? 'expired'
-                        : entry.status;
+                    final status = entry.status;
                     return _ActivityCard(
                       pickup: entry.pickupName,
                       destination: entry.destinationName,
                       statusLabel:
-                          'Driver ride · ${status.replaceAll('_', ' ')}',
+                          'Driver ride · ${activityStatusLabel(status)}',
                       statusColor: _statusColor(status),
                       price: 'RM ${entry.pricePerSeat.toStringAsFixed(2)}',
                       meta:
@@ -340,7 +350,7 @@ class _CarpoolActivityTabState extends State<CarpoolActivityTab> {
                     ),
                     pickup: ride?.pickupName ?? '...',
                     destination: ride?.destinationName ?? '...',
-                    statusLabel: 'Passenger · ${status.replaceAll('_', ' ')}',
+                    statusLabel: 'Passenger · ${activityStatusLabel(status)}',
                     statusColor: _statusColor(status),
                     price: ride == null
                         ? null
@@ -376,6 +386,7 @@ class _DeliveryTab extends StatelessWidget {
         if (!snapshot.hasData) return const _Loading();
         return _SplitList<DeliveryRequest>(
           items: snapshot.data!,
+          needsAttention: (d) => hasPendingPayment(d.status, d.paymentStatus),
           isPast: (d) => _isPast(d.status),
           emptyText: 'No deliveries yet.',
           emptyIcon: Icons.delivery_dining_outlined,
@@ -383,7 +394,7 @@ class _DeliveryTab extends StatelessWidget {
             paymentPending: hasPendingPayment(d.status, d.paymentStatus),
             pickup: d.pickupName,
             destination: d.destinationName,
-            statusLabel: d.status.replaceAll('_', ' '),
+            statusLabel: activityStatusLabel(d.status),
             statusColor: _statusColor(d.status),
             price: 'RM ${d.fare.toStringAsFixed(2)}',
             meta:
@@ -402,38 +413,11 @@ class _DeliveryTab extends StatelessWidget {
 }
 
 // ---------------- MARKETPLACE ----------------
-class _MarketTab extends StatefulWidget {
+class _MarketTab extends StatelessWidget {
   const _MarketTab();
-
   @override
-  State<_MarketTab> createState() => _MarketTabState();
-}
-
-class _MarketTabState extends State<_MarketTab> {
-  bool _selling = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: false, label: Text('Buying')),
-                ButtonSegment(value: true, label: Text('Selling')),
-              ],
-              selected: {_selling},
-              onSelectionChanged: (s) => setState(() => _selling = s.first),
-            ),
-          ),
-        ),
-        Expanded(child: MarketplaceOrdersList(selling: _selling)),
-      ],
-    );
-  }
+  Widget build(BuildContext context) =>
+      const MarketplaceOrdersList(selling: false, grid: true);
 }
 
 /// Dikongsi dengan Driver Hub (selling = true).
@@ -443,17 +427,20 @@ class MarketplaceOrdersList extends StatefulWidget {
     required this.selling,
     this.service,
     this.showIntro = false,
+    this.grid = false,
   });
 
   final bool selling;
   final MarketplaceService? service;
   final bool showIntro;
+  final bool grid;
 
   @override
   State<MarketplaceOrdersList> createState() => _MarketplaceOrdersListState();
 }
 
 class _MarketplaceOrdersListState extends State<MarketplaceOrdersList> {
+  String filter = 'all';
   late final service = widget.service ?? MarketplaceService();
   int generation = 0;
   Stream<List<Map<String, dynamic>>> _load() => widget.selling
@@ -496,7 +483,68 @@ class _MarketplaceOrdersListState extends State<MarketplaceOrdersList> {
             );
           }
           if (!snapshot.hasData) return const _Loading();
-          final rows = snapshot.data!;
+          final all = snapshot.data!
+              .where(
+                (row) => {'paid', 'refunded'}.contains(row['payment_status']),
+              )
+              .toList();
+          final rows = all.where((row) {
+            final past = _isPast(row['status'] as String? ?? 'pending');
+            return filter == 'all' || (filter == 'past' ? past : !past);
+          }).toList();
+          if (widget.grid) {
+            return ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(20, selling ? 0 : 20, 20, 32),
+              children: [
+                MarketTabs<String>(
+                  selected: filter,
+                  onChanged: (value) => setState(() => filter = value),
+                  segments: const [
+                    ButtonSegment(value: 'all', label: Text('All')),
+                    ButtonSegment(value: 'ongoing', label: Text('Ongoing')),
+                    ButtonSegment(value: 'past', label: Text('Past')),
+                  ],
+                ),
+                const SizedBox(height: KhidmaLayout.itemGap),
+                if (rows.isEmpty)
+                  ServiceState(
+                    icon: Icons.shopping_bag_outlined,
+                    title: filter != 'all'
+                        ? 'No ${filter == 'past' ? 'past' : 'ongoing'} orders'
+                        : selling
+                        ? 'No incoming orders yet'
+                        : 'No purchases yet',
+                    message: filter != 'all'
+                        ? 'Choose All to see your other orders.'
+                        : selling
+                        ? 'New orders will appear here.'
+                        : 'Your purchases will appear here after you buy an item.',
+                  )
+                else
+                  MarketGrid(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.zero,
+                    extraHeight: 56,
+                    itemCount: rows.length,
+                    itemBuilder: (context, index) {
+                      final row = rows[index];
+                      return AttentionViewed(
+                        kind: selling ? '' : 'receipt',
+                        id: row['id'] as String,
+                        child: _OrderCard(
+                          key: ValueKey(row['id']),
+                          row: row,
+                          selling: selling,
+                          service: service,
+                          grid: true,
+                        ),
+                      );
+                    },
+                  ),
+              ],
+            );
+          }
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
             children: [
@@ -505,9 +553,7 @@ class _MarketplaceOrdersListState extends State<MarketplaceOrdersList> {
                   child: CampusEmpty(
                     Icons.shopping_bag_outlined,
                     selling ? 'No incoming orders yet' : 'No purchases yet',
-                    selling
-                        ? 'New orders and enquiries will appear here.'
-                        : 'Your purchases will be kept here when you find something you love.',
+                    selling ? 'New orders and enquiries will appear here.' : 'Your purchases will be kept here when you find something you love.',
                   ),
                 ),
               for (final r in rows)
@@ -535,8 +581,10 @@ class _OrderCard extends StatefulWidget {
     required this.row,
     required this.selling,
     required this.service,
+    this.grid = false,
   });
   final MarketplaceService service;
+  final bool grid;
 
   final Map<String, dynamic> row;
   final bool selling;
@@ -583,16 +631,101 @@ class _OrderCardState extends State<_OrderCard> {
           context,
           MaterialPageRoute<void>(
             builder: (_) =>
-                !widget.selling && widget.row['delivery_request_id'] != null
-                ? DeliveryDetailPage(
-                    requestId: widget.row['delivery_request_id'] as String,
-                  )
-                : MarketplaceChatPage(
-                    orderId: widget.row['id'] as String,
-                    otherPartyName: widget.selling ? 'Buyer' : 'Seller',
-                  ),
+                MarketplaceOrderDetailPage(orderId: widget.row['id'] as String),
           ),
         );
+        if (widget.grid) {
+          return Material(
+            color: context.khidma.card,
+            borderRadius: KhidmaLayout.cardRadius,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: open,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: MarketImage(url: listing?.imageUrl)),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          listing?.name ??
+                              (snapshot.connectionState ==
+                                      ConnectionState.waiting
+                                  ? 'Loading…'
+                                  : 'Listing unavailable'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            height: 1.15,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          'RM ${amount.toStringAsFixed(2)}',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: context.khidma.accent,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            if (pending) ...[
+                              const PaymentDueIndicator(),
+                              const SizedBox(width: 6),
+                            ],
+                            Expanded(
+                              child: Text(
+                                activityStatusLabel(
+                                  status,
+                                  marketplace: true,
+                                  dealMethod: deal,
+                                  paymentStatus: payment,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: context.khidma.primary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          metaParts.join(' · '),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: context.khidma.mutedInk,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: open,
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            alignment: Alignment.centerLeft,
+                          ),
+                          child: const Text('View order'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
         return Padding(
           padding: const EdgeInsets.only(bottom: 14),
           child: Material(
@@ -647,15 +780,12 @@ class _OrderCardState extends State<_OrderCard> {
                           ),
                         ),
                         MarketTag(
-                          deal == null
-                              ? 'Enquiry'
-                              : status == 'cancelled'
-                              ? 'Cancelled'
-                              : status == 'completed'
-                              ? 'Completed'
-                              : payment == 'paid'
-                              ? 'Paid'
-                              : 'Payment due',
+                          activityStatusLabel(
+                            status,
+                            marketplace: true,
+                            dealMethod: deal,
+                            paymentStatus: payment,
+                          ),
                           active: payment == 'paid' && status != 'cancelled',
                         ),
                       ],
@@ -726,6 +856,7 @@ class _SplitList<T> extends StatelessWidget {
     required this.emptyText,
     required this.emptyIcon,
     this.ongoingEmptyText = 'No activity in progress.',
+    this.needsAttention,
   });
 
   final List<T> items;
@@ -734,6 +865,7 @@ class _SplitList<T> extends StatelessWidget {
   final String emptyText;
   final IconData emptyIcon;
   final String ongoingEmptyText;
+  final bool Function(T)? needsAttention;
 
   @override
   Widget build(BuildContext context) {
@@ -743,11 +875,20 @@ class _SplitList<T> extends StatelessWidget {
         children: [_Empty(emptyText, icon: emptyIcon)],
       );
     }
-    final ongoing = items.where((i) => !isPast(i)).toList();
-    final past = items.where(isPast).toList();
+    final attention = items
+        .where((i) => needsAttention?.call(i) == true)
+        .toList();
+    final rest = items.where((i) => needsAttention?.call(i) != true);
+    final ongoing = rest.where((i) => !isPast(i)).toList();
+    final past = rest.where(isPast).toList();
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
+        if (attention.isNotEmpty) ...[
+          _SectionLabel('Payment needed', count: attention.length),
+          ...attention.map(builder),
+          const SizedBox(height: 16),
+        ],
         _SectionLabel('Ongoing', count: ongoing.length),
         if (ongoing.isEmpty)
           _Empty(ongoingEmptyText, icon: Icons.hourglass_empty)

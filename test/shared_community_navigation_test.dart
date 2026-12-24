@@ -19,13 +19,13 @@ import 'package:fyptest/pages/explore_page.dart';
 import 'package:fyptest/pages/marketplacepage.dart';
 import 'package:fyptest/pages/notifications_page.dart';
 import 'package:fyptest/pages/profilepage.dart';
-import 'package:fyptest/pages/job_handoffs_page.dart';
 import 'package:fyptest/services/app_mode_service.dart';
 import 'package:fyptest/widgets/khidma_theme.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(useFakeGoogleMaps);
+  bool showAvailableJob = false;
   setUpAll(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
@@ -45,6 +45,18 @@ void main() {
             'user_metadata': jsonDecode(request.body)['data'],
             'created_at': '2026-01-01T00:00:00Z',
           };
+        }
+        if (showAvailableJob &&
+            request.url.path == '/rest/v1/transport_bookings' &&
+            request.url.queryParameters['status'] == 'eq.finding_driver') {
+          data = [
+            {
+              'id': 'new-job',
+              'rider_id': 'another-student',
+              'status': 'finding_driver',
+              'scheduled_at': '2026-12-21T14:30:00Z',
+            },
+          ];
         }
         if (request.url.path == '/rest/v1/profiles') {
           data = {
@@ -134,12 +146,12 @@ void main() {
       expect(find.text('Chats'), findsOneWidget);
       expect(find.text('No chats yet'), findsOneWidget);
       expect(find.text('Change your mode'), findsNothing);
-      await tester.tap(find.text('Find people'));
+      expect(find.text('Find people'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'Aina');
+      await tester.pump(const Duration(milliseconds: 350));
       await settle(tester);
-      expect(find.byType(CampusPeoplePage), findsOneWidget);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.byType(CommunityPage), findsOneWidget);
+      expect(find.text('Start a new chat'), findsOneWidget);
+      expect(find.byType(CampusPeoplePage), findsNothing);
       await closeView(tester);
     });
   }
@@ -201,11 +213,7 @@ void main() {
       await tester.tap(find.widgetWithText(NavigationDestination, 'Jobs'));
       await settle(tester);
       expect(find.text('Available'), findsOneWidget);
-      await tester.tap(find.byTooltip('Job handovers'));
-      await settle(tester);
-      expect(find.byType(JobHandoffsPage), findsOneWidget);
-      await tester.pageBack();
-      await settle(tester);
+      expect(find.byTooltip('Job handovers'), findsNothing);
       expect(find.text('Available'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await closeView(tester);
@@ -214,6 +222,8 @@ void main() {
   testWidgets('Normal Home job hint switches the account and opens Jobs', (
     tester,
   ) async {
+    showAvailableJob = true;
+    addTearDown(() => showAvailableJob = false);
     await tester.runAsync(() => session('normal'));
     final mode = AppModeService(client: Supabase.instance.client);
     addTearDown(mode.dispose);
@@ -281,7 +291,7 @@ void main() {
       expect(find.byType(TransportHubPage), findsOneWidget);
       expect(find.text('Every move,\nmade simple.'), findsNothing);
       expect(find.text('Transport'), findsWidgets);
-      expect(find.text('Solo ride'), findsOneWidget);
+      expect(find.text('Private Ride'), findsOneWidget);
       expect(find.text('Delivery'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Carpool'),

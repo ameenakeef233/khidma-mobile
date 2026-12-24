@@ -1,3 +1,4 @@
+import '../widgets/destination_remark.dart';
 import '../services/app_mode_service.dart';
 import '../widgets/app_mode_host.dart';
 import '../widgets/radar_public_place_fields.dart';
@@ -127,8 +128,7 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
       setState(() {
         _distanceKm = null;
         _routeLoading = false;
-        _routeError =
-            'Please select both pickup and destination again to recalculate the fare.';
+        _routeError = 'Please select both pickup and destination again to recalculate the fare.';
       });
       return;
     }
@@ -388,6 +388,8 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
                 },
               ),
               const SizedBox(height: 12),
+              DestinationRemarkField(controller: _notesController),
+              const SizedBox(height: 12),
               InkWell(
                 onTap: _pickDateTime,
                 child: Container(
@@ -429,14 +431,9 @@ class _EditCarpoolRidePageState extends State<EditCarpoolRidePage> {
               ),
               const SizedBox(height: 15),
             ],
-            TextField(
-              controller: _notesController,
-              maxLines: 2,
-              decoration: const InputDecoration(
-                labelText: 'Notes (optional)',
-                border: OutlineInputBorder(),
-              ),
-            ),
+            if (_notesOnly)
+              DestinationRemarkField(controller: _notesController),
+
             if (_error != null) ...[
               const SizedBox(height: 12),
               Text(_error!, style: const TextStyle(color: Colors.red)),

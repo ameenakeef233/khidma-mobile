@@ -116,7 +116,7 @@ class PaymentService {
       }
       return PaymentQuote(
         reference: bookingId,
-        title: 'Solo ride',
+        title: 'Private ride',
         lines: [PaymentLine('Ride fare', fare)],
         details: _routeDetails(booking),
       );

@@ -329,7 +329,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(const MaterialApp(home: ExplorePage()));
       for (final label in [
-        'Solo ride',
+        'Private ride',
         'Carpool',
         'Delivery',
         'Marketplace',

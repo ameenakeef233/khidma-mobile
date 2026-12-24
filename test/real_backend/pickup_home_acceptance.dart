@@ -47,7 +47,7 @@ void main() {
       }
       expect(find.byType(ExplorePage), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Marketplace'), 180);
-      expect(find.text('Solo ride'), findsOneWidget);
+      expect(find.text('Private ride'), findsOneWidget);
       expect(find.text('Carpool'), findsOneWidget);
       expect(find.text('Delivery'), findsOneWidget);
       expect(find.text('Marketplace'), findsOneWidget);

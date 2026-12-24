@@ -28,6 +28,8 @@ class CampusService {
   final SupabaseClient client;
   final Stream<void>? invalidations;
   final _photoUrls = <String, ({String url, DateTime expires})>{};
+  static const groupPhotoBucket = 'campus-group-avatars';
+  static const groupPhotoPrefix = 'campus-group:';
   static const chatPhotoBucket = 'campus-chat-images';
   static const chatPhotoPrefix = 'campus-chat:';
   static final _hubs = Expando<_CampusEvents>();
@@ -112,9 +114,36 @@ class CampusService {
           .order('created_at', ascending: false)
           .limit(100),
     ]);
+    final members = List<Map<String, dynamic>>.from(rows[0]);
+    final profiles = <String, Map<String, dynamic>>{};
+    bool namesUnavailable = false;
+    if (members.isNotEmpty) {
+      try {
+        final people = await client
+            .from('profiles')
+            .select('id,name,avatar_url')
+            .inFilter(
+              'id',
+              members.map((member) => member['user_id'] as String).toList(),
+            );
+        for (final person in people) {
+          profiles[person['id'] as String] = person;
+        }
+      } catch (_) {
+        namesUnavailable = true;
+      }
+    }
     return {
       ...circle,
-      'members': rows[0],
+      'members': [
+        for (final member in members)
+          {
+            ...member,
+            'name': profiles[member['user_id']]?['name'],
+            'avatar_url': profiles[member['user_id']]?['avatar_url'],
+          },
+      ],
+      'member_profiles_error': namesUnavailable,
       'plans': rows[1],
       'invites': rows[2],
     };
@@ -146,6 +175,156 @@ class CampusService {
     return people.values.toList()
       ..sort((a, b) => '${a['name']}'.compareTo('${b['name']}'));
   }
+
+  Future<void> saveGroup({
+    required String id,
+    required String name,
+    required String description,
+    required List<String> members,
+    required bool create,
+    String? imageUrl,
+  }) async {
+    try {
+      await client.rpc(
+        create && imageUrl != null
+            ? 'campus_save_group_with_photo'
+            : 'campus_save_group',
+        params: {
+          'p_id': id,
+          'p_name': name,
+          'p_description': description,
+          'p_members': members,
+          if (create && imageUrl != null)
+            'p_image_url': imageUrl
+          else
+            'p_create': create,
+        },
+      );
+      notifyChanges();
+    } on PostgrestException catch (error) {
+      throw GroupException(groupErrorMessage(error));
+    } on SocketException {
+      throw const GroupException(
+        'Couldn’t connect. Your group details are kept. Check your connection and try again.',
+      );
+    }
+  }
+
+  Future<String> uploadGroupPhoto({
+    required File file,
+    required String groupId,
+    required String clientId,
+  }) async {
+    final length = await file.length();
+    if (length == 0 || length > 5 * 1024 * 1024)
+      throw const GroupException('Choose a group photo smaller than 5 MB.');
+    final reader = await file.open();
+    late List<int> header;
+    try {
+      header = await reader.read(12);
+    } finally {
+      await reader.close();
+    }
+    final (extension, mime) = switch (header) {
+      [0xff, 0xd8, 0xff, ...] => ('jpg', 'image/jpeg'),
+      [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...] => (
+        'png',
+        'image/png',
+      ),
+      [0x52, 0x49, 0x46, 0x46, _, _, _, _, 0x57, 0x45, 0x42, 0x50] => (
+        'webp',
+        'image/webp',
+      ),
+      _ => throw const GroupException('Choose a JPG, PNG or WebP group photo.'),
+    };
+    final path = '$userId/$groupId/$clientId.$extension';
+    final bucket = client.storage.from(groupPhotoBucket);
+    try {
+      await bucket.upload(
+        path,
+        file,
+        fileOptions: FileOptions(contentType: mime, upsert: false),
+      );
+    } on StorageException catch (error) {
+      if (error.statusCode == '409' || error.error == 'Duplicate') {
+        await bucket.createSignedUrl(path, 60);
+      } else {
+        throw const GroupException(
+          'Couldn’t upload the group photo. Try again or choose another photo.',
+        );
+      }
+    }
+    return '$groupPhotoPrefix$path';
+  }
+
+  Future<String?> groupPhotoUrl(String? reference) async {
+    if (reference == null || reference.isEmpty) return null;
+    if (Uri.tryParse(reference)?.scheme == 'https') return reference;
+    if (!reference.startsWith(groupPhotoPrefix)) return null;
+    final path = reference.substring(groupPhotoPrefix.length);
+    final key = 'group:$userId:$path';
+    final cached = _photoUrls[key];
+    if (cached?.expires.isAfter(DateTime.now()) == true) return cached!.url;
+    final url = await client.storage
+        .from(groupPhotoBucket)
+        .createSignedUrl(path, 300);
+    _photoUrls[key] = (
+      url: url,
+      expires: DateTime.now().add(const Duration(minutes: 3)),
+    );
+    return url;
+  }
+
+  Future<void> setGroupPhoto(String id, String? imageUrl) async {
+    try {
+      await client.rpc(
+        'campus_set_group_photo',
+        params: {'p_id': id, 'p_image_url': imageUrl},
+      );
+      notifyChanges();
+    } on PostgrestException catch (error) {
+      throw GroupException(groupErrorMessage(error));
+    }
+  }
+
+  Future<void> updateGroupField(String id, String field, String value) async {
+    if (!{'name', 'description'}.contains(field)) {
+      throw const GroupException('Choose the group name or description.');
+    }
+    try {
+      await client.rpc(
+        'campus_update_group_info',
+        params: {'p_id': id, 'p_field': field, 'p_value': value},
+      );
+      notifyChanges();
+    } on PostgrestException catch (error) {
+      throw GroupException(groupErrorMessage(error));
+    }
+  }
+
+  Future<void> groupAction(String actionName, Map<String, dynamic> data) async {
+    if (!{
+      'set_role',
+      'transfer',
+      'remove_member',
+      'leave',
+      'delete_circle',
+      'revoke_invite',
+    }.contains(actionName)) {
+      throw const GroupException('This group action is unavailable.');
+    }
+    try {
+      await action(actionName, data);
+    } on PostgrestException catch (error) {
+      throw GroupException(groupErrorMessage(error));
+    }
+  }
+
+  Future<Map<String, dynamic>?> groupIdentity(String id) => client
+      .from('campus_circles')
+      .select('name,image_url')
+      .eq('id', id)
+      .maybeSingle();
 
   Future<ServiceChatContext> chatContext(String kind, String id) async =>
       ServiceChatContext.fromMap(
@@ -504,6 +683,7 @@ class _CampusEvents {
   void _start() {
     channel = client.channel('campus-${campusRequestId()}');
     for (final table in [
+      'profiles',
       'campus_circles',
       'community_follows',
       'community_reviews',
@@ -574,4 +754,41 @@ class CampusRadarSetupException implements Exception {
   const CampusRadarSetupException();
   String get message =>
       'Live Radar needs a server update before rides, listings and food spots can appear. Your saved bookings and listings are unchanged.';
+}
+
+class GroupException implements Exception {
+  const GroupException(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}
+
+String groupErrorMessage(PostgrestException error) {
+  final message = error.message.toLowerCase();
+  if (message.contains('only friends'))
+    return 'A selected person no longer follows you back, or you no longer follow them. Refresh your friends and try again.';
+  if (message.contains('owner required') ||
+      message.contains('only the owner can remove'))
+    return 'Only the group owner can make this change.';
+  if (message.contains('transfer ownership'))
+    return 'Transfer group ownership to another member first.';
+  if (message.contains('member unavailable'))
+    return 'This person is no longer a member. Refresh the group and try again.';
+  if (message.contains('description within'))
+    return 'Keep the group description within 1000 characters.';
+  if (message.contains('administrator required'))
+    return 'Only the group owner or an administrator can make this change.';
+  if (message.contains('conflicting group retry'))
+    return 'This group was already created with different details. Reopen it from Community.';
+  if (message.contains('choose up to 100'))
+    return 'You can add up to 100 friends at a time.';
+  if (message.contains('enter a group name'))
+    return 'Enter a group name of up to 80 characters and a description of up to 1000 characters.';
+  if (message.contains('sign in'))
+    return 'Please sign in again before creating a group.';
+  if (message.contains('group photo'))
+    return 'Choose and upload a new group photo, then try again.';
+  if (error.code == 'PGRST202')
+    return 'Group creation is temporarily unavailable. Please try again shortly.';
+  return 'Couldn’t save the group right now. Your group details and selected friends are kept. Please try again.';
 }

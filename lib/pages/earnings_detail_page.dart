@@ -21,7 +21,7 @@ import 'marketplace_chat_page.dart';
 
 String _money(double amount) => 'RM ${amount.toStringAsFixed(2)}';
 const _sources = {
-  'transport': 'Solo',
+  'transport': 'Private Ride',
   'carpool': 'Carpool',
   'delivery': 'Delivery',
   'marketplace': 'Market',
@@ -39,10 +39,12 @@ class EarningsDetailPage extends StatefulWidget {
     this.onOpenProfile,
     this.service,
     this.attentionService,
+    this.initialTab = 0,
   });
   final VoidCallback? onOpenProfile;
   final EarningsService? service;
   final NavigationAttentionService? attentionService;
+  final int initialTab;
   @override
   State<EarningsDetailPage> createState() => _EarningsDetailPageState();
 }
@@ -134,9 +136,8 @@ class _EarningsDetailPageState extends State<EarningsDetailPage> {
       }
     } on EarningsException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
       }
     } finally {
       if (mounted) setState(() => _loadingMore = false);
@@ -167,7 +168,7 @@ class _EarningsDetailPageState extends State<EarningsDetailPage> {
           child: Column(
             children: [
               _DetailRow(
-                'Online received',
+                'ToyyibPay received',
                 _money(data.amount('online_received')),
               ),
               _DetailRow(
@@ -190,7 +191,7 @@ class _EarningsDetailPageState extends State<EarningsDetailPage> {
               ),
               if (data.amount('unverified_received') > 0)
                 _DetailRow(
-                  'Historical payments',
+                  'Payments with no method recorded',
                   _money(data.amount('unverified_received')),
                 ),
             ],
@@ -199,12 +200,12 @@ class _EarningsDetailPageState extends State<EarningsDetailPage> {
       ),
       const SizedBox(height: 14),
       const _Note(
-        'Cash is already with you. Reimbursements repay item purchases and are separate from earnings.',
+        'ToyyibPay means payments received through KHIDMA. Cash is already with you. Reimbursements repay item purchases and are separate from earnings.',
       ),
       if (data.amount('unverified_received') > 0) ...[
         const SizedBox(height: 10),
         const _Note(
-          'Historical payments without a verified payment method are excluded from available withdrawals.',
+          'Some older payments have no recorded payment method. They are shown for reference and are not included in the amount you can withdraw.',
         ),
       ],
       const SizedBox(height: 28),
@@ -238,10 +239,10 @@ class _EarningsDetailPageState extends State<EarningsDetailPage> {
           alignment: Alignment.centerLeft,
           child: _Pill(
             entry.paymentMethod == 'toyyibpay'
-                ? 'Online payment'
+                ? 'ToyyibPay payment'
                 : entry.paymentMethod == 'cash'
                 ? 'Cash received'
-                : 'Historical payment',
+                : 'Payment method not recorded',
           ),
         ),
         const SizedBox(height: 24),
@@ -378,15 +379,13 @@ class _EarningsDetailPageState extends State<EarningsDetailPage> {
   @override
   Widget build(BuildContext context) => DefaultTabController(
     length: 2,
+    initialIndex: widget.initialTab,
     child: Scaffold(
       backgroundColor: context.khidma.background,
       appBar: AppBar(
         centerTitle: true,
         title: const Text('Earnings'),
-        actions: const [
-          NotificationsButton(isDriver: true),
-          SizedBox(width: 8),
-        ],
+        actions: const [NotificationsButton(isDriver: true)],
         bottom: TabBar(
           indicatorColor: context.khidma.accent,
           dividerColor: Colors.transparent,
@@ -1012,10 +1011,10 @@ class _TransactionRow extends StatelessWidget {
                     const SizedBox(height: 8),
                     _Pill(
                       entry.paymentMethod == 'toyyibpay'
-                          ? 'Online'
+                          ? 'ToyyibPay'
                           : entry.paymentMethod == 'cash'
                           ? 'Cash'
-                          : 'Historical',
+                          : 'Method unknown',
                     ),
                   ],
                 ),

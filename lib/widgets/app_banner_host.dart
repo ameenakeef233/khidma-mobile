@@ -1,3 +1,5 @@
+import '../pages/profilepage.dart';
+import '../pages/marketplace_order_detail_page.dart';
 import '../widgets/job_handoff_chat_card.dart';
 import '../pages/earnings_detail_page.dart';
 import '../pages/campus_resource_page.dart';
@@ -35,6 +37,12 @@ Future<void> openNotificationTarget(
   if (id == null) return;
   Widget? page;
   switch (n.referenceType) {
+    case 'profile':
+      page = const ProfilePage();
+      break;
+    case 'marketplace_order':
+      page = MarketplaceOrderDetailPage(orderId: id);
+      break;
     case 'community_profile':
       if (CampusService.enabled)
         page = CampusResourcePage(resource: SharedResource('profile', id));
@@ -149,6 +157,7 @@ class _AppBannerHostState extends State<AppBannerHost> {
 
   // info
   Set<String> _knownNotif = {};
+  Set<String> _unreadNotif = {};
   bool _firstNotif = true;
   final Map<String, DateTime> _keyShownAt = {};
   DateTime? _lastLike;
@@ -299,6 +308,13 @@ class _AppBannerHostState extends State<AppBannerHost> {
 
   // ---------- INFO ----------
   void _onNotifs(List<AppNotification> items) {
+    _unreadNotif = items.where((n) => !n.isRead).map((n) => n.id).toSet();
+    _infos.removeWhere((n) => !_unreadNotif.contains(n.id));
+    final current = _current;
+    if ((current?.info != null && !_unreadNotif.contains(current!.info!.id)) ||
+        (current?.summaryCount != null && _unreadNotif.isEmpty)) {
+      _dismiss();
+    }
     final ids = items.map((n) => n.id).toSet();
     if (_firstNotif) {
       _knownNotif = ids;
@@ -316,7 +332,7 @@ class _AppBannerHostState extends State<AppBannerHost> {
   }
 
   void _enqueueInfo(AppNotification n) {
-    if (!mounted) return;
+    if (!mounted || !_unreadNotif.contains(n.id)) return;
     // Work offers use the live job feed in Job mode. In Normal mode the
     // compact Home hint replaces these role-wide notification banners.
     if (n.type == 'transport_booking_new' || n.type == 'delivery_request_new') {
@@ -481,8 +497,8 @@ class _AppBannerHostState extends State<AppBannerHost> {
         card = _InfoCard(
           icon: Icons.notifications_rounded,
           color: context.khidma.primary,
-          title: '${item.summaryCount} notifikasi baru',
-          body: 'Ketuk untuk lihat notifikasi',
+          title: '${item.summaryCount} new notifications',
+          body: 'Tap to view notifications',
           seconds: _infoSeconds,
           onTap: _openNotifications,
           onClose: _dismiss,
@@ -493,8 +509,8 @@ class _AppBannerHostState extends State<AppBannerHost> {
         card = _InfoCard(
           icon: style.$1,
           color: style.$2,
-          title: n.title,
-          body: n.body,
+          title: n.englishTitle,
+          body: n.englishBody,
           seconds: _infoSeconds,
           onTap: () => _openInfo(n),
           onClose: _dismiss,
@@ -679,7 +695,7 @@ class _OfferCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isRide = offer.kind == 'ride';
-    final title = isRide ? 'Booking baru' : 'Delivery baru';
+    final title = isRide ? 'New private ride request' : 'New delivery request';
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       child: Material(

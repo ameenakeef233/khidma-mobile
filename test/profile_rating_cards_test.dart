@@ -177,7 +177,7 @@ void main() {
     expect(find.text('No reviews yet'), findsOneWidget);
     expect(find.text('0.0'), findsNothing);
   });
-  testWidgets('optional reviews do not add attention or appear on Following', (
+  testWidgets('reviews remain optional and separate from received feedback', (
     tester,
   ) async {
     final s = SocialFixture();
@@ -188,11 +188,9 @@ void main() {
     await mount(tester, ListView(children: [SocialNetworkCard(service: s)]));
     expect(find.textContaining('pending'), findsNothing);
     expect(find.byType(AttentionBadge), findsNothing);
-    await tester.tap(find.text('Following & reviews'));
+    await tester.tap(find.text('Reviews & feedback'));
     await tester.pumpAndSettle();
-    expect(find.text('Rate & give feedback'), findsNothing);
-    await tester.tap(find.text('Reviews'));
-    await tester.pumpAndSettle();
+    expect(find.text('Following'), findsNothing);
     expect(find.textContaining('Reviews are optional'), findsOneWidget);
     expect(find.textContaining('pending'), findsNothing);
     await tester.ensureVisible(find.text('Rate & give feedback'));
@@ -205,7 +203,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(s.reviews, isEmpty);
   });
-  testWidgets('Circle controls remain available in the new narrow layout', (
+  testWidgets('group editing is directly available in the narrow layout', (
     tester,
   ) async {
     final s = CircleFixture();
@@ -216,20 +214,15 @@ void main() {
     await mount(tester, CirclePage(id: 'circle', service: s), narrow: true);
     expect(find.text('Campus friends'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    expect(find.byTooltip('Edit group name'), findsOneWidget);
+    expect(find.byTooltip('Edit group photo'), findsOneWidget);
+    expect(find.text('Add members'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Manage Circle'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Manage Circle'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Edit Circle'),
+      find.byTooltip('Edit group description'),
       150,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Edit Circle'), findsOneWidget);
+    expect(find.byTooltip('Edit group description'), findsOneWidget);
     expect(s.actions, isEmpty);
     expect(tester.takeException(), isNull);
   });

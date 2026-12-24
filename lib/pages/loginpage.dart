@@ -1,238 +1,242 @@
-import '../widgets/khidma_design.dart';
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../navigation/main_navigation.dart';
 import '../services/auth_service.dart';
+import '../services/google_auth_service.dart';
 import '../services/quick_login_config.dart';
-import '../widgets/app_overlay.dart';
+import '../widgets/auth_ui.dart';
+import '../widgets/khidma_design.dart';
+import 'quick_login_page.dart';
 import 'registerpage.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
-
+  const LoginPage({
+    super.key,
+    this.authService,
+    this.googleService,
+    this.onAuthenticated,
+  });
+  final AuthService? authService;
+  final GoogleAuthService? googleService;
+  final VoidCallback? onAuthenticated;
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final _authService = AuthService();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  bool _isLoading = false;
-  bool _showPassword = false;
-  bool _quickMode = false;
-  String? _error;
+  late final _auth = widget.authService ?? AuthService();
+  late final _google = widget.googleService ?? GoogleAuthService();
+  final _form = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _emailBusy = false,
+      _googleBusy = false,
+      _showPassword = false,
+      _submitted = false;
+  bool get _busy => _emailBusy || _googleBusy;
+  String? _error, _notice;
 
-  Future<void> _login({QuickLoginAccount? account}) async {
-    if (_isLoading) return;
-    final email = account?.email ?? _emailController.text.trim();
-    final password = account?.password ?? _passwordController.text;
-
-    if (email.isEmpty || password.isEmpty) {
-      setState(() => _error = 'Please enter your email and password.');
+  void _goHome() {
+    if (widget.onAuthenticated != null) {
+      widget.onAuthenticated!();
       return;
     }
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      setState(() => _error = 'Enter a valid email address.');
-      return;
-    }
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const MainNavigation()),
+      (_) => false,
+    );
+  }
 
+  Future<void> _signIn() async {
+    if (_busy) return;
     setState(() {
-      _isLoading = true;
+      _submitted = true;
       _error = null;
+      _notice = null;
     });
-
+    if (!_form.currentState!.validate()) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _emailBusy = true);
     try {
-      await _authService.login(email: email, password: password);
+      await _auth.login(email: _email.text.trim(), password: _password.text);
       if (!mounted) return;
-      await AppOverlay.success('Signed in', 'Welcome back to KHIDMA.');
-      if (!mounted) return;
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const MainNavigation()),
-        (_) => false,
-      );
-    } on AuthServiceException catch (error) {
-      if (mounted) {
-        setState(() => _error = error.message);
-        await AppOverlay.error('Unable to sign in', error.message);
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(
-          () => _error = 'An unexpected error occurred. Please try again.',
-        );
-        await AppOverlay.error(
-          'Unable to sign in',
-          'An unexpected error occurred. Please try again.',
-        );
-      }
+      TextInput.finishAutofillContext();
+      _goHome();
+    } catch (error) {
+      if (mounted) setState(() => _error = authErrorMessage(error));
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) setState(() => _emailBusy = false);
+    }
+  }
+
+  Future<void> _register() async {
+    final verifiedEmail = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => RegisterPage(
+          authService: _auth,
+          googleService: _google,
+          onAuthenticated: widget.onAuthenticated,
+        ),
+      ),
+    );
+    if (mounted && verifiedEmail != null) {
+      setState(() {
+        _email.text = verifiedEmail;
+        _password.clear();
+        _notice = 'Once your email is verified, sign in to continue.';
+        _error = null;
+      });
     }
   }
 
   @override
   void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
+    _email.dispose();
+    _password.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(actions: const [], title: const Text('KHIDMA Login')),
-      body: LayoutBuilder(
-        builder: (context, constraints) => SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: (constraints.maxHeight - 48).clamp(0, double.infinity),
-            ),
+  Widget build(BuildContext context) => AuthLayout(
+    title: 'Welcome back.',
+    subtitle: 'Your next ride, delivery or campus find starts here.',
+    children: [
+      AuthPanel(
+        child: AutofillGroup(
+          child: Form(
+            key: _form,
+            autovalidateMode: _submitted
+                ? AutovalidateMode.onUserInteraction
+                : AutovalidateMode.disabled,
+            onChanged: () {
+              if (_error != null) setState(() => _error = null);
+            },
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CircleAvatar(
-                  radius: 32,
-                  backgroundColor: context.khidma.softGreen,
-                  child: Icon(
-                    Icons.school_outlined,
-                    size: 32,
-                    color: context.khidma.primary,
-                  ),
+                GoogleAuthButton(
+                  auth: _auth,
+                  google: _google,
+                  disabled: _emailBusy,
+                  isEmailBusy: () => _emailBusy,
+                  onAuthenticated: _goHome,
+                  onBusyChanged: (v) {
+                    if (mounted) setState(() => _googleBusy = v);
+                  },
+                  onError: (v) {
+                    if (mounted) setState(() => _error = v);
+                  },
                 ),
-                const SizedBox(height: 18),
-                const Text(
-                  'Welcome to KHIDMA',
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Your campus, connected.',
-                  style: TextStyle(color: context.khidma.mutedInk),
-                ),
-                const SizedBox(height: 28),
-                if (QuickLoginConfig.enabled) ...[
-                  SegmentedButton<bool>(
-                    segments: const [
-                      ButtonSegment(value: false, label: Text('Normal Login')),
-                      ButtonSegment(value: true, label: Text('Quick Login')),
-                    ],
-                    selected: {_quickMode},
-                    onSelectionChanged: _isLoading
-                        ? null
-                        : (choice) => setState(() {
-                            _quickMode = choice.first;
-                            _error = null;
-                          }),
+                const AuthDivider(),
+                if (_notice != null) AuthMessage(_notice!, isError: false),
+                TextFormField(
+                  controller: _email,
+                  enabled: !_busy,
+                  keyboardType: TextInputType.emailAddress,
+                  autocorrect: false,
+                  textCapitalization: TextCapitalization.none,
+                  autofillHints: const [
+                    AutofillHints.username,
+                    AutofillHints.email,
+                  ],
+                  textInputAction: TextInputAction.next,
+                  decoration: authInput(
+                    context,
+                    'Email',
+                    Icons.mail_outline_rounded,
                   ),
-                  const SizedBox(height: 24),
-                ],
-                if (!_quickMode) ...[
-                  TextField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    autocorrect: false,
-                    textCapitalization: TextCapitalization.none,
-                    autofillHints: const [AutofillHints.email],
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 15),
-                  TextField(
-                    controller: _passwordController,
-                    obscureText: !_showPassword,
-                    autofillHints: const [AutofillHints.password],
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => _login(),
-                    decoration: InputDecoration(
-                      labelText: 'Password',
-                      border: const OutlineInputBorder(),
-                      suffixIcon: IconButton(
-                        tooltip: _showPassword
-                            ? 'Hide password'
-                            : 'Show password',
-                        icon: Icon(
-                          _showPassword
-                              ? Icons.visibility_off
-                              : Icons.visibility,
-                        ),
-                        onPressed: () =>
-                            setState(() => _showPassword = !_showPassword),
+                  validator: (value) {
+                    final email = value?.trim() ?? '';
+                    if (email.isEmpty) return 'Enter your email address.';
+                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                        .hasMatch(email)) {
+                      return 'Enter a valid email address.';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: KhidmaLayout.itemGap),
+                TextFormField(
+                  controller: _password,
+                  enabled: !_busy,
+                  obscureText: !_showPassword,
+                  autofillHints: const [AutofillHints.password],
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _signIn(),
+                  decoration: authInput(
+                    context,
+                    'Password',
+                    Icons.lock_outline_rounded,
+                    suffix: IconButton(
+                      tooltip: _showPassword
+                          ? 'Hide password'
+                          : 'Show password',
+                      onPressed: _busy
+                          ? null
+                          : () =>
+                                setState(() => _showPassword = !_showPassword),
+                      icon: Icon(
+                        _showPassword
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        size: 21,
                       ),
                     ),
                   ),
-                ],
-                if (_error != null) ...[
-                  const SizedBox(height: 12),
-                  Text(_error!, style: const TextStyle(color: Colors.red)),
-                ],
-                const SizedBox(height: 20),
-                if (!_quickMode)
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _isLoading ? null : () => _login(),
-                      child: _isLoading
-                          ? const SizedBox(
-                              height: 18,
-                              width: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Sign In'),
-                    ),
-                  ),
-                if (!_quickMode)
-                  TextButton(
-                    onPressed: _isLoading
-                        ? null
-                        : () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const RegisterPage(),
-                              ),
-                            );
-                          },
-                    child: const Text('Create Account'),
-                  ),
-                if (_quickMode)
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: QuickLoginConfig.accounts
-                        .map(
-                          (account) => _QuickLoginChip(
-                            label: account.label,
-                            onTap: _isLoading || !account.configured
-                                ? null
-                                : () => _login(account: account),
-                          ),
-                        )
-                        .toList(),
-                  ),
+                  validator: (value) =>
+                      value?.isEmpty != false ? 'Enter your password.' : null,
+                ),
+                const SizedBox(height: 24),
+                if (_error != null) AuthMessage(_error!),
+                AuthSubmit(
+                  label: _emailBusy ? 'Signing in…' : 'Sign in',
+                  busy: _emailBusy,
+                  onPressed: _busy ? null : _signIn,
+                ),
               ],
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _QuickLoginChip extends StatelessWidget {
-  const _QuickLoginChip({required this.label, required this.onTap});
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ActionChip(label: Text(label), onPressed: onTap);
-  }
+      const SizedBox(height: 20),
+      Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            'New to KHIDMA?',
+            style: TextStyle(color: context.khidma.mutedInk),
+          ),
+          TextButton(
+            onPressed: _busy ? null : _register,
+            child: const Text('Create account'),
+          ),
+        ],
+      ),
+      if (QuickLoginConfig.enabled) ...[
+        const SizedBox(height: 24),
+        Center(
+          child: TextButton.icon(
+            style: TextButton.styleFrom(
+              foregroundColor: context.khidma.mutedInk,
+            ),
+            onPressed: _busy
+                ? null
+                : () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => QuickLoginPage(
+                        authService: _auth,
+                        onAuthenticated: _goHome,
+                      ),
+                    ),
+                  ),
+            icon: const Icon(Icons.science_outlined, size: 17),
+            label: const Text('Testing access'),
+          ),
+        ),
+      ],
+    ],
+  );
 }

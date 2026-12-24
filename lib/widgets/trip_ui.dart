@@ -1,3 +1,5 @@
+import 'activity_status.dart' show activityStatusLabel;
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -66,7 +68,7 @@ class StatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        label.replaceAll('_', ' '),
+        activityStatusLabel(label),
         style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: 11),
       ),
     );
@@ -479,6 +481,7 @@ class TripCardShell extends StatelessWidget {
     this.serviceIcon,
     this.serviceLabel,
     this.onTap,
+    this.navigationAction,
   });
 
   final String title;
@@ -492,6 +495,7 @@ class TripCardShell extends StatelessWidget {
   final IconData? serviceIcon;
   final String? serviceLabel;
   final VoidCallback? onTap;
+  final Widget? navigationAction;
 
   @override
   Widget build(BuildContext context) {
@@ -571,6 +575,10 @@ class TripCardShell extends StatelessWidget {
               ],
               const SizedBox(height: 14),
               RouteBlock(pickup: pickup, destination: destination),
+              if (navigationAction != null) ...[
+                const SizedBox(height: 14),
+                SizedBox(width: double.infinity, child: navigationAction!),
+              ],
               if (onTap != null) ...[
                 const SizedBox(height: 14),
                 OutlinedButton.icon(

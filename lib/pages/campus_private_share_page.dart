@@ -16,7 +16,7 @@ class CampusPrivateShareButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: 'Share privately',
-    icon: const Icon(Icons.send_outlined),
+    icon: const Icon(Icons.ios_share_rounded),
     onPressed: () => Navigator.push(
       context,
       MaterialPageRoute(

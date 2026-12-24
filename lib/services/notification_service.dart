@@ -12,15 +12,17 @@ class NotificationService {
   final SupabaseClient _client;
   final CampusService _updates;
 
-  Stream<List<AppNotification>> watchNotifications() {
-    final userId = _client.auth.currentUser?.id;
-    return _client
-        .from('notifications')
-        .stream(primaryKey: ['id'])
-        .eq('user_id', userId ?? '')
-        .order('created_at', ascending: false)
-        .map((rows) => rows.map(AppNotification.fromMap).toList());
-  }
+  Stream<List<AppNotification>> watchNotifications() =>
+      _updates.watch(() async {
+        final userId = _client.auth.currentUser?.id;
+        if (userId == null) return <AppNotification>[];
+        final rows = await _client
+            .from('notifications')
+            .select()
+            .eq('user_id', userId)
+            .order('created_at', ascending: false);
+        return rows.map(AppNotification.fromMap).toList();
+      });
 
   Stream<int> watchUnreadCount({bool includeMessages = true}) =>
       _updates.watch(() async {
@@ -42,6 +44,22 @@ class NotificationService {
         return count;
       });
 
+  Future<void> markManyAsRead(Iterable<String> ids) async {
+    final userId = _client.auth.currentUser?.id;
+    final values = ids.where((id) => id.isNotEmpty).toSet().toList();
+    if (userId == null || values.isEmpty) return;
+    for (var start = 0; start < values.length; start += 100) {
+      final end = start + 100 < values.length ? start + 100 : values.length;
+      await _client
+          .from('notifications')
+          .update({'is_read': true})
+          .eq('user_id', userId)
+          .eq('is_read', false)
+          .inFilter('id', values.sublist(start, end));
+    }
+    _updates.notifyChanges();
+  }
+
   Future<void> deleteNotification(String id) async {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) return;
@@ -50,6 +68,7 @@ class NotificationService {
         .delete()
         .eq('id', id)
         .eq('user_id', userId);
+    _updates.notifyChanges();
   }
 
   Future<void> markAsRead(String id) async {
@@ -60,6 +79,7 @@ class NotificationService {
         .update({'is_read': true})
         .eq('id', id)
         .eq('user_id', userId);
+    _updates.notifyChanges();
   }
 
   Future<void> markAllAsRead() async {
@@ -70,5 +90,6 @@ class NotificationService {
         .update({'is_read': true})
         .eq('user_id', userId)
         .eq('is_read', false);
+    _updates.notifyChanges();
   }
 }

@@ -11,7 +11,7 @@ String serviceChatLabel(String type) => switch (type) {
   'marketplace' => 'Marketplace',
   'carpool' => 'Carpool',
   'delivery' => 'Delivery',
-  _ => 'Solo ride',
+  _ => 'Private ride',
 };
 
 IconData serviceChatIcon(String type) => switch (type) {

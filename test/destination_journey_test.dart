@@ -81,6 +81,7 @@ CarpoolRide upcoming(
   String status = 'open',
   String driver = 'other',
   int minutes = 120,
+  DateTime? clock,
 }) => CarpoolRide(
   id: id,
   driverId: driver,
@@ -90,7 +91,7 @@ CarpoolRide upcoming(
   destinationName: id,
   destinationLat: 2.22,
   destinationLng: 102.45,
-  departureAt: DateTime.now().add(Duration(minutes: minutes)),
+  departureAt: (clock ?? DateTime.now()).add(Duration(minutes: minutes)),
   totalSeats: 3,
   seatsRemaining: seats,
   pricePerSeat: 3,
@@ -376,7 +377,9 @@ void main() {
         expect(pool, isNull);
         expect(find.text('A seat going your way'), findsOneWidget);
         await tester.tap(
-          find.text(choice ? 'View matching carpools' : 'Continue with solo'),
+          find.text(
+            choice ? 'View matching carpools' : 'Continue with private ride',
+          ),
         );
         await tester.pumpAndSettle();
         expect(choice ? pool : solo, same(destination));
@@ -554,8 +557,10 @@ void main() {
       changes.add([upcoming('Nearby', seats: 0)]);
       await tester.pumpAndSettle();
       expect(find.text('No matching seats right now.'), findsOneWidget);
-      await tester.ensureVisible(find.text('Prefer your own ride? Book solo'));
-      await tester.tap(find.text('Prefer your own ride? Book solo'));
+      await tester.ensureVisible(
+        find.text('Prefer your own ride? Book a private ride'),
+      );
+      await tester.tap(find.text('Prefer your own ride? Book a private ride'));
       expect(solo, same(destination));
       await tester.pumpWidget(const SizedBox());
       await changes.close();
@@ -698,7 +703,7 @@ void main() {
     },
   );
   testWidgets(
-    'Delivery stays available from the shared hub during an active solo ride',
+    'Delivery stays available from the shared hub during an active private ride',
     (tester) async {
       final active = TransportBooking(
         id: 'existing-solo',
@@ -726,7 +731,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Solo ride'), findsOneWidget);
+      expect(find.text('Private Ride'), findsOneWidget);
       expect(find.text('Carpool'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Delivery').hitTestable(),
@@ -781,12 +786,12 @@ void main() {
         expect(find.text('Where to?'), findsOneWidget);
         expect(find.byTooltip('Notifications'), findsOneWidget);
         await tester.scrollUntilVisible(
-          find.text('Solo ride').hitTestable(),
-          -180,
+          find.text('Private Ride').hitTestable(),
+          180,
           scrollable: find.byType(Scrollable).first,
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Solo ride'));
+        await tester.tap(find.text('Private Ride'));
         expect(solo, 1);
         await tester.scrollUntilVisible(
           find.text('Carpool').hitTestable(),
@@ -804,16 +809,13 @@ void main() {
         await tester.tap(find.text('Delivery'));
         expect(delivery, 1);
         await tester.scrollUntilVisible(
-          find.text('Departing soon').hitTestable(),
+          find.text('Carpool board').hitTestable(),
           180,
           scrollable: find.byType(Scrollable).first,
         );
         await tester.pumpAndSettle();
         await tester.pumpAndSettle();
-        expect(
-          find.text('Your next shared ride is on its way.'),
-          findsOneWidget,
-        );
+        expect(find.text('No upcoming carpools'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 12));
@@ -862,7 +864,7 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 30)),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Ride again'), findsOneWidget);
+      expect(find.text('Saved & recent places'), findsOneWidget);
       expect(find.text('Duplicate'), findsNothing);
       expect(find.byTooltip('Save destination'), findsOneWidget);
       await tester.tap(
@@ -877,6 +879,7 @@ void main() {
   testWidgets(
     'Departure discovery filters stale, full, own and later rides and opens the actual ride',
     (tester) async {
+      final clock = DateTime(2026, 12, 25, 10);
       final changes = StreamController<List<CarpoolRide>>.broadcast();
       final service = Pool()..source = () => changes.stream;
       CarpoolRide? opened;
@@ -886,6 +889,7 @@ void main() {
           SingleChildScrollView(
             child: TransportDepartures(
               service: service,
+              now: () => clock,
               onBrowse: () => browsed++,
               onRide: (r) => opened = r,
             ),
@@ -894,13 +898,13 @@ void main() {
       );
       await tester.pump();
       changes.add([
-        upcoming('Later', minutes: 90),
-        upcoming('Earliest', minutes: 30),
-        upcoming('Full', seats: 0),
-        upcoming('Too soon', minutes: 5),
-        upcoming('Own', driver: 'me'),
-        upcoming('Tomorrow', minutes: 1500),
-        upcoming('Cancelled', status: 'cancelled'),
+        upcoming('Later', clock: clock, minutes: 90),
+        upcoming('Earliest', clock: clock, minutes: 30),
+        upcoming('Full', clock: clock, seats: 0),
+        upcoming('Too soon', clock: clock, minutes: 5),
+        upcoming('Own', clock: clock, driver: 'me'),
+        upcoming('Tomorrow', clock: clock, minutes: 1500),
+        upcoming('Cancelled', clock: clock, status: 'cancelled'),
       ]);
       await tester.pumpAndSettle();
       expect(find.text('Earliest'), findsOneWidget);
@@ -916,10 +920,10 @@ void main() {
       expect(opened?.id, 'Earliest');
       await tester.tap(find.text('View all'));
       expect(browsed, 1);
-      changes.add([upcoming('Earliest', seats: 0)]);
+      changes.add([upcoming('Earliest', clock: clock, seats: 0)]);
       await tester.pumpAndSettle();
       expect(find.text('Earliest'), findsNothing);
-      expect(find.text('Your next shared ride is on its way.'), findsOneWidget);
+      expect(find.text('No upcoming carpools'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await changes.close();
     },
@@ -941,7 +945,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Couldn’t check departures'), findsOneWidget);
-      expect(find.text('Your next shared ride is on its way.'), findsNothing);
+      expect(find.text('No upcoming carpools'), findsNothing);
       service.source = () => Stream.value([upcoming('Recovered')]);
       await tester.tap(find.text('Retry departures'));
       await tester.pumpAndSettle();
@@ -949,7 +953,7 @@ void main() {
     },
   );
   testWidgets(
-    'Solo review carries route and fare, edit does not confirm and confirm is explicit',
+    'Private Ride review carries route and fare, edit does not confirm and confirm is explicit',
     (tester) async {
       bool? result;
       await tester.pumpWidget(

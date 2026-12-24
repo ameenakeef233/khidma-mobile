@@ -1,9 +1,13 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'auth_service.dart';
+import 'campus_service.dart';
+
 class ProfileInfo {
-  const ProfileInfo({required this.name, required this.email});
+  const ProfileInfo({required this.name, required this.email, this.avatarUrl});
   final String name;
   final String email;
+  final String? avatarUrl;
 }
 
 class ProfileService {
@@ -11,6 +15,12 @@ class ProfileService {
     : _client = client ?? Supabase.instance.client;
 
   final SupabaseClient _client;
+
+  Stream<ProfileInfo?> watchCurrentProfile() =>
+      CampusService(client: _client).watch(() async {
+        final id = _client.auth.currentUser?.id;
+        return id == null ? null : await getProfile(id);
+      });
 
   Future<ProfileUpdate> updateDetails({
     required String name,
@@ -42,6 +52,19 @@ class ProfileService {
         );
       }
       current = verified;
+      final googleEmail = AuthService.googleEmail(current);
+      if (googleEmail != null && requested != googleEmail) {
+        throw const ProfileUpdateException(
+          'Your email is managed by your linked Google account.',
+        );
+      }
+      if (googleEmail != null &&
+          (current.email != googleEmail ||
+              current.newEmail?.isNotEmpty == true)) {
+        throw const ProfileUpdateException(
+          'Your Google email is being updated. Reopen your profile and try again.',
+        );
+      }
       if (requested != (current.email ?? '').toLowerCase() &&
           requested != (current.newEmail ?? '').toLowerCase()) {
         current =
@@ -81,12 +104,13 @@ class ProfileService {
     try {
       final response = await _client
           .from('profiles')
-          .select('name, email')
+          .select('name, email, avatar_url')
           .eq('id', userId)
           .single();
       return ProfileInfo(
         name: response['name'] as String? ?? 'Unknown',
         email: response['email'] as String? ?? '',
+        avatarUrl: response['avatar_url'] as String?,
       );
     } catch (_) {
       return null;

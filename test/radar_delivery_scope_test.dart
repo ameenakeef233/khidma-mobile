@@ -291,7 +291,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Food items'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('From where to where?')).dy,
+      tester.getTopLeft(find.text('Delivery route')).dy,
       lessThan(tester.getTopLeft(find.text('What do you need?')).dy),
     );
     expect(find.text('Additional instructions (optional)'), findsOneWidget);

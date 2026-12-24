@@ -14,10 +14,10 @@ class ServiceChatContext {
   final bool isProvider;
 
   String get label => switch (kind) {
-    'transport' => 'Solo ride · Booking',
+    'transport' => 'Private ride · Booking',
     'carpool' => 'Carpool · Booking',
     'delivery' => 'Delivery · Order',
-    'marketplace' => 'Marketplace · Purchase',
+    'marketplace' => 'Marketplace · Item',
     _ => 'Service',
   };
   String get reference => id.replaceAll('-', '').substring(0, 8).toUpperCase();

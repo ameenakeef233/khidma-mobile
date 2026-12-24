@@ -9,6 +9,7 @@ class MarketplaceOrder {
     required this.paymentStatus,
     this.dealMethod,
     this.fulfillmentMethod,
+    this.deliveryRequestId,
     required this.createdAt,
   });
 
@@ -19,7 +20,7 @@ class MarketplaceOrder {
   final double amount;
   final String status;
   final String paymentStatus;
-  final String? dealMethod, fulfillmentMethod;
+  final String? dealMethod, fulfillmentMethod, deliveryRequestId;
   bool get sellerShips => dealMethod == 'cod' || fulfillmentMethod == 'seller';
   final DateTime createdAt;
 
@@ -34,6 +35,7 @@ class MarketplaceOrder {
       paymentStatus: map['payment_status'] as String? ?? 'unpaid',
       dealMethod: map['deal_method'] as String?,
       fulfillmentMethod: map['fulfillment_method'] as String?,
+      deliveryRequestId: map['delivery_request_id'] as String?,
       createdAt: DateTime.parse(map['created_at'] as String),
     );
   }

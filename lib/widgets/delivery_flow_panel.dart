@@ -15,10 +15,12 @@ class DeliveryFlowPanel extends StatefulWidget {
     super.key,
     required this.request,
     required this.isDriver,
+    this.embedded = false,
   });
 
   final DeliveryRequest request;
   final bool isDriver;
+  final bool embedded;
 
   @override
   State<DeliveryFlowPanel> createState() => _DeliveryFlowPanelState();
@@ -131,11 +133,13 @@ class _DeliveryFlowPanelState extends State<DeliveryFlowPanel> {
   Widget _box({required Widget child, Color? color}) => Container(
     width: double.infinity,
     margin: const EdgeInsets.only(bottom: 12),
-    padding: const EdgeInsets.all(16),
+    padding: widget.embedded && color == null
+        ? EdgeInsets.zero
+        : const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: color ?? context.khidma.card,
       borderRadius: BorderRadius.circular(20),
-      boxShadow: KhidmaLayout.cardShadow,
+      boxShadow: widget.embedded ? null : KhidmaLayout.cardShadow,
     ),
     child: child,
   );
@@ -209,19 +213,17 @@ class _DeliveryFlowPanelState extends State<DeliveryFlowPanel> {
               ),
             )
           : Icon(icon),
-      label: Text(label.toUpperCase()),
+      label: Text(label),
       style: FilledButton.styleFrom(
         backgroundColor: color ?? context.khidma.actionSurface,
         minimumSize: const Size.fromHeight(50),
-        textStyle: const TextStyle(
-          fontWeight: FontWeight.w900,
-          letterSpacing: 0.8,
-        ),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700),
       ),
     );
   }
 
   Widget _summary() {
+    if (widget.embedded) return const SizedBox.shrink();
     final cost = r.itemCost;
     return _box(
       child: Column(
@@ -347,7 +349,6 @@ class _DeliveryFlowPanelState extends State<DeliveryFlowPanel> {
             'Start delivery',
             Icons.play_arrow_rounded,
             () => _run(() => _service.startDelivery(r.id, r.category)),
-            color: const Color(0xFF2F6BFF),
           ),
         );
       } else if (s == 'in_progress') {
@@ -357,7 +358,6 @@ class _DeliveryFlowPanelState extends State<DeliveryFlowPanel> {
             'Complete delivery',
             Icons.flag_rounded,
             () => _run(() => _service.completeDelivery(r.id)),
-            color: const Color(0xFF2FB36D),
           ),
         );
       } else if (s == 'completed') {
@@ -438,7 +438,9 @@ class _DeliveryFlowPanelState extends State<DeliveryFlowPanel> {
                   : s == 'in_progress'
                   ? 'Runner is on the way to you'
                   : 'Delivered',
-              s == 'completed' ? 'Please pay the total below.' : null,
+              s == 'completed' && r.paymentStatus != 'paid'
+                  ? 'Review your payment total.'
+                  : null,
             ),
           ),
         );
@@ -447,6 +449,9 @@ class _DeliveryFlowPanelState extends State<DeliveryFlowPanel> {
     }
 
     if (children.isEmpty) return const SizedBox.shrink();
-    return Column(children: children);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
   }
 }

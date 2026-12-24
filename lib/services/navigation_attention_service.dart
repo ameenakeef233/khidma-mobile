@@ -8,9 +8,55 @@ class NavigationAttention {
   int count(String key) => (counts[key] as num?)?.toInt() ?? 0;
   int at(int index, {required bool driver}) => count(
     (driver
-        ? ['dashboard', 'jobs', 'earnings', 'community', 'profile']
+        ? [
+            'dashboard',
+            'jobs',
+            'earnings',
+            'community',
+            counts.containsKey('driver_profile') ? 'driver_profile' : 'profile',
+          ]
         : ['home', 'transport', 'marketplace', 'community', 'profile'])[index],
   );
+
+  List<AttentionReason> reasonsAt(int index, {required bool driver}) {
+    if (count('version') < 2) return const [];
+    final keys = driver
+        ? [
+            <String>[],
+            <String>[],
+            ['withdrawals'],
+            ['conversations', 'handovers', 'invites'],
+            ['notices'],
+          ]
+        : [
+            ['delivery'],
+            ['rides', 'carpool'],
+            ['receipts'],
+            ['conversations', 'handovers', 'invites'],
+            ['rides', 'carpool', 'delivery', 'receipts', 'notices'],
+          ];
+    return [
+      for (final key in keys[index])
+        if (count(key) > 0) AttentionReason(key, count(key)),
+    ];
+  }
+}
+
+class AttentionReason {
+  const AttentionReason(this.kind, this.count);
+  final String kind;
+  final int count;
+  String get label => switch (kind) {
+    'rides' => 'Private Ride payment${count == 1 ? '' : 's'} needed',
+    'carpool' => 'Carpool payment${count == 1 ? '' : 's'} needed',
+    'delivery' => 'Delivery payment${count == 1 ? '' : 's'} needed',
+    'receipts' => 'Purchase update${count == 1 ? '' : 's'}',
+    'notices' => 'Unread notification${count == 1 ? '' : 's'}',
+    'withdrawals' => 'Withdrawal update${count == 1 ? '' : 's'}',
+    'handovers' => 'Job handover${count == 1 ? '' : 's'} to review',
+    'invites' => 'Group invitation${count == 1 ? '' : 's'}',
+    _ => 'Unread message${count == 1 ? '' : 's'}',
+  };
 }
 
 class NavigationAttentionService {

@@ -1,45 +1,29 @@
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { withSupabase } from "jsr:@supabase/server@^1";
+import { createEmailWorker } from './worker.ts';
+import { createGmailSender } from './smtp.ts';
+import nodemailer from 'nodemailer';
 
-interface ReqPayload {
-  to: string;
-  subject: string;
-  html: string;
-}
-
-const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
-
-export default {
-  fetch: withSupabase({ auth: ["publishable", "secret"] }, async (req, _ctx) => {
-    const { to, subject, html }: ReqPayload = await req.json();
-
-    if (!to || !subject || !html) {
-      return Response.json(
-        { error: "to, subject, html diperlukan." },
-        { status: 400 },
-      );
-    }
-
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: "Khidma <onboarding@resend.dev>",
-        to: [to],
-        subject,
-        html,
-      }),
+const url = Deno.env.get('SUPABASE_URL') ?? '';
+const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+const provider = Deno.env.get('KHIDMA_EMAIL_PROVIDER') ?? 'resend';
+const gmail = provider === 'gmail' ? createGmailSender({
+  user: Deno.env.get('KHIDMA_SMTP_USER') ?? '',
+  password: Deno.env.get('KHIDMA_SMTP_PASSWORD') ?? '',
+  createTransport: (options) => nodemailer.createTransport(options),
+}) : undefined;
+const handler = createEmailWorker({
+  provider, gmail,
+  workerKey: Deno.env.get('KHIDMA_EMAIL_WORKER_KEY') ?? '',
+  apiKey: Deno.env.get('RESEND_API_KEY') ?? '',
+  from: gmail?.from ?? Deno.env.get('KHIDMA_EMAIL_FROM') ?? '',
+  fetch,
+  rpc: async (name, params = {}) => {
+    const response = await fetch(`${url}/rest/v1/rpc/${name}`, {
+      method: 'POST', headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(params), signal: AbortSignal.timeout(15000),
     });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Resend error:", errorText);
-      return Response.json({ error: "Gagal hantar email." }, { status: 502 });
-    }
-
-    return Response.json({ success: true });
-  }),
-};
+    if (!response.ok) throw new Error('Email queue unavailable');
+    const text = await response.text();
+    return text ? JSON.parse(text) : null;
+  },
+});
+Deno.serve(handler);
