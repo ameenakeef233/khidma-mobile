@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/transport_booking.dart';
@@ -8,7 +7,8 @@ import '../models/delivery_request.dart';
 import '../services/job_navigation_service.dart';
 import 'khidma_design.dart';
 import 'app_overlay.dart';
-import 'trip_ui.dart';
+import 'activity_location_card.dart' show activityLocation;
+import 'route_map.dart';
 
 /// The next physical stop for an assigned, unfinished job.
 class JobNavigationTarget {
@@ -248,86 +248,24 @@ class NavigateButton extends StatelessWidget {
       JobNavigateButton(target: JobNavigationTarget.transport(booking));
 }
 
-/// Peta kecil: pin pickup dan destination
+/// Compact road-route preview for existing transport entry points.
 class TripMiniMap extends StatelessWidget {
   const TripMiniMap({super.key, required this.booking});
   final TransportBooking booking;
 
   @override
-  Widget build(BuildContext context) {
-    final p = LatLng(booking.pickupLat, booking.pickupLng);
-    final dLat = booking.destinationLat;
-    final dLng = booking.destinationLng;
-    final d = (dLat != null && dLng != null && !(dLat == 0 && dLng == 0))
-        ? LatLng(dLat, dLng)
-        : null;
-
-    return ClipRRect(
-      borderRadius: KhidmaLayout.cardRadius,
-      child: SizedBox(
-        height: 160,
-        child: GoogleMap(
-          style: context.khidma.mapStyle,
-          initialCameraPosition: CameraPosition(target: p, zoom: 14),
-          markers: {
-            Marker(
-              markerId: const MarkerId('p'),
-              position: p,
-              icon: BitmapDescriptor.defaultMarkerWithHue(
-                BitmapDescriptor.hueAzure,
-              ),
-            ),
-            if (d != null)
-              Marker(
-                markerId: const MarkerId('d'),
-                position: d,
-                icon: BitmapDescriptor.defaultMarkerWithHue(
-                  BitmapDescriptor.hueGreen,
-                ),
-              ),
-          },
-          polylines: d == null
-              ? {}
-              : {
-                  Polyline(
-                    polylineId: const PolylineId('line'),
-                    points: [p, d],
-                    color: kBlue,
-                    width: 4,
-                    patterns: [PatternItem.dash(18), PatternItem.gap(10)],
-                  ),
-                },
-          onMapCreated: (c) async {
-            if (d == null) return;
-            await Future.delayed(const Duration(milliseconds: 300));
-            try {
-              await c.animateCamera(
-                CameraUpdate.newLatLngBounds(
-                  LatLngBounds(
-                    southwest: LatLng(
-                      p.latitude < d.latitude ? p.latitude : d.latitude,
-                      p.longitude < d.longitude ? p.longitude : d.longitude,
-                    ),
-                    northeast: LatLng(
-                      p.latitude > d.latitude ? p.latitude : d.latitude,
-                      p.longitude > d.longitude ? p.longitude : d.longitude,
-                    ),
-                  ),
-                  40,
-                ),
-              );
-            } catch (_) {}
-          },
-          scrollGesturesEnabled: false,
-          zoomGesturesEnabled: false,
-          rotateGesturesEnabled: false,
-          tiltGesturesEnabled: false,
-          zoomControlsEnabled: false,
-          myLocationButtonEnabled: false,
-          mapToolbarEnabled: false,
-          compassEnabled: false,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => RouteMap(
+    height: 160,
+    interactive: false,
+    pickup: activityLocation(
+      booking.pickupName,
+      booking.pickupLat,
+      booking.pickupLng,
+    ),
+    destination: activityLocation(
+      booking.destinationName,
+      booking.destinationLat,
+      booking.destinationLng,
+    ),
+  );
 }

@@ -14,6 +14,7 @@ import '../models/selected_location.dart';
 import '../services/booking_service.dart';
 import '../services/fare_service.dart';
 import '../services/routes_service.dart';
+import '../services/route_preview_service.dart';
 import '../widgets/khidma_design.dart';
 import '../widgets/location_autocomplete_field.dart';
 import '../widgets/section_header.dart';
@@ -514,6 +515,9 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
   LatLng? _liveDriverLocation;
   LatLng? _displayDriverLocation;
   RouteResult? _activeRoute;
+  List<LatLng> _bookedRoute = [];
+  bool _bookedRouteLoading = false, _bookedRouteFailed = false;
+  int _bookedRouteGeneration = 0;
   DateTime? _lastActiveRouteFetch;
   bool _activeRouteFetching = false;
   int _activeRouteGeneration = 0;
@@ -574,6 +578,8 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     }
     if (oldWidget.activeBooking?.id != widget.activeBooking?.id ||
         oldWidget.activeBooking?.status != widget.activeBooking?.status ||
+        oldWidget.activeBooking?.pickupPhase !=
+            widget.activeBooking?.pickupPhase ||
         oldWidget.activeBooking?.driverId != widget.activeBooking?.driverId) {
       _activeRouteGeneration++;
       _activeRoute = null;
@@ -586,6 +592,10 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
   }
 
   void _syncActiveBooking(TransportBooking? booking) {
+    _bookedRouteGeneration++;
+    _bookedRoute = [];
+    _bookedRouteLoading = false;
+    _bookedRouteFailed = false;
     _routeGeneration++;
     _route = null;
     _routeError = null;
@@ -652,6 +662,39 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
       }
     }
     if (booking.driverId == null) _activeRoute = null;
+    _loadBookedRoute();
+  }
+
+  Future<void> _loadBookedRoute() async {
+    final pickup = _pickup, destination = _destination;
+    final generation = ++_bookedRouteGeneration;
+    if (pickup == null ||
+        destination == null ||
+        (pickup.latitude == destination.latitude &&
+            pickup.longitude == destination.longitude)) {
+      return;
+    }
+    setState(() {
+      _bookedRouteLoading = true;
+      _bookedRouteFailed = false;
+    });
+    try {
+      final points = await RoutePreviewService.shared.load(
+        pickup: pickup,
+        destination: destination,
+      );
+      if (!mounted || generation != _bookedRouteGeneration) return;
+      setState(() {
+        _bookedRoute = points;
+        _bookedRouteLoading = false;
+      });
+    } catch (_) {
+      if (!mounted || generation != _bookedRouteGeneration) return;
+      setState(() {
+        _bookedRouteLoading = false;
+        _bookedRouteFailed = true;
+      });
+    }
   }
 
   void _clearLiveDriverLocation() {
@@ -697,7 +740,10 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     TransportBooking booking,
     LatLng driver,
   ) async {
-    final target = booking.status == 'in_progress' ? _destination : _pickup;
+    final target =
+        booking.status == 'in_progress' || booking.pickupPhase == 'picked_up'
+        ? _destination
+        : _pickup;
     if (target == null || _activeRouteFetching) return;
     final last = _lastActiveRouteFetch;
     if (last != null && DateTime.now().difference(last).inSeconds < 25) return;
@@ -720,7 +766,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
           widget.activeBooking?.id == booking.id)
         setState(() => _activeRoute = route);
     } catch (_) {
-      /* keep last route / direct fallback */
+      // Keep the last road route or the booked journey preview.
     } finally {
       _activeRouteFetching = false;
       final current = widget.activeBooking;
@@ -1208,7 +1254,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
   // Auto-fit kamera bila pickup/destination/route berubah (tanpa ubah function sedia ada)
   void _syncCamera(List<LatLng> routePoints) {
     final key =
-        '${_pickup?.latitude},${_pickup?.longitude}|${_destination?.latitude},${_destination?.longitude}|${routePoints.length}|$_currentLat';
+        '${_pickup?.latitude},${_pickup?.longitude}|${_destination?.latitude},${_destination?.longitude}|${_activeRoute?.encodedPolyline.hashCode}|${_route?.encodedPolyline.hashCode}|${_bookedRoute.hashCode}|$_currentLat';
     if (key == _lastCameraKey) return;
     _lastCameraKey = key;
     WidgetsBinding.instance.addPostFrameCallback((_) => _fitAll(routePoints));
@@ -1220,6 +1266,8 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
 
     final pts = <LatLng>[
       ...routePoints,
+      if (widget.activeBooking != null && _displayDriverLocation != null)
+        _displayDriverLocation!,
       if (_pickup != null) _ll(_pickup!),
       if (_destination != null) _ll(_destination!),
     ];
@@ -1326,9 +1374,10 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final livePoints = decodeRoutePolyline(_activeRoute?.encodedPolyline ?? '');
     final routePoints = widget.activeBooking != null
-        ? _decodeEncodedPolyline(_activeRoute?.encodedPolyline ?? '')
-        : _decodeEncodedPolyline(_route?.encodedPolyline ?? '');
+        ? (livePoints.length >= 2 ? livePoints : _bookedRoute)
+        : decodeRoutePolyline(_route?.encodedPolyline ?? '');
     _syncCamera(routePoints);
 
     final buttonLabel = _activeDriverCount == 0
@@ -1441,28 +1490,7 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                           ),
                       },
                 polylines: routePoints.isEmpty
-                    ? (widget.activeBooking != null &&
-                              _displayDriverLocation != null &&
-                              (_destination != null || _pickup != null)
-                          ? {
-                              Polyline(
-                                polylineId: const PolylineId('active_fallback'),
-                                points: [
-                                  _displayDriverLocation!,
-                                  _ll(
-                                    widget.activeBooking!.status ==
-                                            'in_progress'
-                                        ? (_destination ?? _pickup!)
-                                        : _pickup!,
-                                  ),
-                                ],
-                                color: context.khidma.primary,
-                                width: 5,
-                                startCap: Cap.roundCap,
-                                endCap: Cap.roundCap,
-                              ),
-                            }
-                          : {})
+                    ? {}
                     : {
                         Polyline(
                           polylineId: const PolylineId('route'),
@@ -1481,6 +1509,45 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
                 compassEnabled: false,
               ),
             ),
+
+            if (widget.activeBooking != null &&
+                routePoints.isEmpty &&
+                (_bookedRouteLoading || _bookedRouteFailed))
+              Positioned(
+                top: topInset + 12,
+                left: 16,
+                right: 16,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Material(
+                    color: context.khidma.card,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              _bookedRouteLoading
+                                  ? 'Loading route…'
+                                  : 'Route unavailable',
+                            ),
+                          ),
+                          if (_bookedRouteFailed)
+                            TextButton(
+                              onPressed: _loadBookedRoute,
+                              child: const Text('Retry'),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
 
             // BANNER MOD PIN
             if (_pinTarget != null)
@@ -2037,34 +2104,6 @@ class _TripLocationRow extends StatelessWidget {
       ),
     );
   }
-}
-
-// Decode encoded polyline (Google format) -> list LatLng
-List<LatLng> _decodeEncodedPolyline(String encoded) {
-  final points = <LatLng>[];
-  int index = 0, lat = 0, lng = 0;
-
-  while (index < encoded.length) {
-    int shift = 0, result = 0, b;
-    do {
-      b = encoded.codeUnitAt(index++) - 63;
-      result |= (b & 0x1f) << shift;
-      shift += 5;
-    } while (b >= 0x20 && index < encoded.length);
-    lat += (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
-
-    shift = 0;
-    result = 0;
-    do {
-      b = encoded.codeUnitAt(index++) - 63;
-      result |= (b & 0x1f) << shift;
-      shift += 5;
-    } while (b >= 0x20 && index < encoded.length);
-    lng += (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
-
-    points.add(LatLng(lat / 1e5, lng / 1e5));
-  }
-  return points;
 }
 
 String formatDuration(String? raw) {

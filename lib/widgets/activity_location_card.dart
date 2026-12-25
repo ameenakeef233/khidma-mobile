@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../models/selected_location.dart';
+import '../services/route_preview_service.dart';
 import 'activity_details.dart' show ActivitySection;
 import 'khidma_design.dart';
+import 'route_map.dart';
 
 SelectedLocation? activityLocation(String name, double? lat, double? lng) =>
     lat == null ||
@@ -32,10 +33,12 @@ class ActivityLocationCard extends StatelessWidget {
     this.pickupLabel = 'Pickup',
     this.destinationLabel = 'Destination',
     this.unavailableMessage = 'No location was recorded for this activity.',
+    this.previewService,
   });
   final SelectedLocation? pickup, destination;
   final String? pickupName, destinationName;
   final String pickupLabel, destinationLabel, unavailableMessage;
+  final RoutePreviewService? previewService;
   @override
   Widget build(BuildContext context) => ActivitySection(
     title: 'Location',
@@ -75,9 +78,13 @@ class ActivityLocationCard extends StatelessWidget {
               : Stack(
                   children: [
                     Positioned.fill(
-                      child: _ActivityMap(
+                      child: RouteMap(
                         pickup: pickup,
                         destination: destination,
+                        height: null,
+                        interactive: false,
+                        borderRadius: BorderRadius.zero,
+                        previewService: previewService,
                       ),
                     ),
                     Positioned(
@@ -100,10 +107,13 @@ class ActivityLocationCard extends StatelessWidget {
                                   centerTitle: true,
                                   title: const Text('Location'),
                                 ),
-                                body: _ActivityMap(
+                                body: RouteMap(
                                   pickup: pickup,
                                   destination: destination,
+                                  height: null,
                                   interactive: true,
+                                  borderRadius: BorderRadius.zero,
+                                  previewService: previewService,
                                 ),
                               ),
                             ),
@@ -184,100 +194,5 @@ class _Place extends StatelessWidget {
         ),
       ),
     ],
-  );
-}
-
-class _ActivityMap extends StatefulWidget {
-  const _ActivityMap({this.pickup, this.destination, this.interactive = false});
-  final SelectedLocation? pickup, destination;
-  final bool interactive;
-  @override
-  State<_ActivityMap> createState() => _ActivityMapState();
-}
-
-class _ActivityMapState extends State<_ActivityMap> {
-  GoogleMapController? controller;
-  List<LatLng> get points => [
-    for (final p in [widget.pickup, widget.destination])
-      if (p != null) LatLng(p.latitude, p.longitude),
-  ];
-  void fit() {
-    if (controller == null || points.isEmpty) return;
-    final a = points.first, b = points.last;
-    if (a == b) {
-      controller!.moveCamera(CameraUpdate.newLatLngZoom(a, 15));
-      return;
-    }
-    controller!.moveCamera(
-      CameraUpdate.newLatLngBounds(
-        LatLngBounds(
-          southwest: LatLng(
-            a.latitude < b.latitude ? a.latitude : b.latitude,
-            a.longitude < b.longitude ? a.longitude : b.longitude,
-          ),
-          northeast: LatLng(
-            a.latitude > b.latitude ? a.latitude : b.latitude,
-            a.longitude > b.longitude ? a.longitude : b.longitude,
-          ),
-        ),
-        44,
-      ),
-    );
-  }
-
-  @override
-  void didUpdateWidget(covariant _ActivityMap oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.pickup != widget.pickup ||
-        oldWidget.destination != widget.destination) {
-      fit();
-    }
-  }
-
-  @override
-  void dispose() {
-    controller?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => GoogleMap(
-    initialCameraPosition: CameraPosition(target: points.first, zoom: 14),
-    style: context.khidma.mapStyle,
-    onMapCreated: (c) {
-      controller = c;
-      fit();
-    },
-    mapToolbarEnabled: false,
-    myLocationButtonEnabled: false,
-    zoomControlsEnabled: false,
-    compassEnabled: widget.interactive,
-    scrollGesturesEnabled: widget.interactive,
-    zoomGesturesEnabled: widget.interactive,
-    rotateGesturesEnabled: widget.interactive,
-    tiltGesturesEnabled: false,
-    markers: {
-      if (widget.pickup != null)
-        Marker(
-          markerId: const MarkerId('pickup'),
-          position: points.first,
-          icon: BitmapDescriptor.defaultMarkerWithHue(
-            BitmapDescriptor.hueAzure,
-          ),
-          infoWindow: InfoWindow(title: widget.pickup!.name),
-        ),
-      if (widget.destination != null)
-        Marker(
-          markerId: const MarkerId('destination'),
-          position: LatLng(
-            widget.destination!.latitude,
-            widget.destination!.longitude,
-          ),
-          icon: BitmapDescriptor.defaultMarkerWithHue(
-            BitmapDescriptor.hueOrange,
-          ),
-          infoWindow: InfoWindow(title: widget.destination!.name),
-        ),
-    },
   );
 }
