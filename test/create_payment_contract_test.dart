@@ -6,8 +6,10 @@ void main() {
   test(
     'create-payment validates the server-side amount before bill creation',
     () {
-      final source = File('supabase/functions/create-payment/index.ts')
-          .readAsStringSync();
+      final source =
+          File('supabase/functions/create-payment/index.ts')
+              .readAsStringSync() +
+          File('supabase/functions/create-payment/quote.ts').readAsStringSync();
 
       expect(source, contains('ctx.supabase'));
       expect(source, contains('withSupabase({ auth: "user" }'));

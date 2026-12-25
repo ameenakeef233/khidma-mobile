@@ -10,6 +10,8 @@ class MarketplaceOrder {
     this.dealMethod,
     this.fulfillmentMethod,
     this.deliveryRequestId,
+    this.shippingFee,
+    this.deliveryAddress,
     required this.createdAt,
   });
 
@@ -18,6 +20,15 @@ class MarketplaceOrder {
   final String buyerId;
   final String sellerId;
   final double amount;
+  final double? shippingFee;
+  final Map<String, dynamic>? deliveryAddress;
+  double get total => amount + (shippingFee ?? 0);
+  bool get deferredShipping => shippingFee != null;
+  bool get needsShippingChoice =>
+      deferredShipping &&
+      paymentStatus == 'paid' &&
+      status == 'pending' &&
+      fulfillmentMethod == null;
   final String status;
   final String paymentStatus;
   final String? dealMethod, fulfillmentMethod, deliveryRequestId;
@@ -36,6 +47,10 @@ class MarketplaceOrder {
       dealMethod: map['deal_method'] as String?,
       fulfillmentMethod: map['fulfillment_method'] as String?,
       deliveryRequestId: map['delivery_request_id'] as String?,
+      shippingFee: (map['shipping_fee'] as num?)?.toDouble(),
+      deliveryAddress: map['delivery_address'] == null
+          ? null
+          : Map<String, dynamic>.from(map['delivery_address']),
       createdAt: DateTime.parse(map['created_at'] as String),
     );
   }

@@ -10,6 +10,7 @@ class AuthService {
   final SupabaseClient _client;
 
   bool get hasSession => _client.auth.currentSession != null;
+  Stream<AuthState> get authEvents => _client.auth.onAuthStateChange;
 
   /// Expired access tokens are renewed using the persisted session. A temporary
   /// connection failure leaves that session available for the next retry.
@@ -33,7 +34,12 @@ class AuthService {
   }
 
   Future<void> prepareSession() async {
-    await synchronizeGoogleEmail();
+    try {
+      await synchronizeGoogleEmail();
+    } on GoogleEmailSyncException {
+      // Email reconciliation is optional after successful authentication. Keep
+      // the valid session; Account & notifications exposes the retry action.
+    }
     await _ensureProfile();
   }
 
@@ -60,7 +66,7 @@ class AuthService {
       }
       final email = data['email'];
       if (data['linked'] != true || email is! String) {
-        throw const AuthServiceException(
+        throw const GoogleEmailSyncException(
           'Couldn’t update your Google email. Please try again.',
         );
       }
@@ -68,8 +74,13 @@ class AuthService {
           user.email != email ||
           user.newEmail?.isNotEmpty == true) {
         final refreshed = (await _client.auth.refreshSession()).user;
-        if (refreshed?.id != user.id || refreshed?.email != email) {
+        if (refreshed != null && refreshed.id != user.id) {
           throw const AuthServiceException(
+            'Your account changed. Please sign in again.',
+          );
+        }
+        if (refreshed?.id != user.id || refreshed?.email != email) {
+          throw const GoogleEmailSyncException(
             'Couldn’t refresh your account email. Please try again.',
           );
         }
@@ -77,14 +88,20 @@ class AuthService {
       await QuickLoginConfig.rememberEmail(user.id, email);
     } on FunctionException catch (error) {
       final details = error.details;
-      throw AuthServiceException(
+      throw GoogleEmailSyncException(
         error.status == 409 && details is Map && details['error'] is String
             ? details['error'] as String
             : 'Google is linked, but your account email could not be updated. Please try again.',
       );
     } on AuthException {
-      throw const AuthServiceException(
+      throw const GoogleEmailSyncException(
         'Couldn’t refresh your account email. Please try again.',
+      );
+    } on AuthServiceException {
+      rethrow;
+    } catch (_) {
+      throw const GoogleEmailSyncException(
+        'Google is linked, but your account email could not be updated. Please try again.',
       );
     }
   }
@@ -213,4 +230,8 @@ class AuthService {
 class AuthServiceException implements Exception {
   const AuthServiceException(this.message);
   final String message;
+}
+
+class GoogleEmailSyncException extends AuthServiceException {
+  const GoogleEmailSyncException(super.message);
 }

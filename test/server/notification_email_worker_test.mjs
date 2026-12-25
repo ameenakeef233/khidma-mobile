@@ -10,6 +10,15 @@ function fixture(overrides={}) {
  return {handler:createEmailWorker(deps), calls,requests};
 }
 const request=(method='POST',auth='Bearer worker-key',body)=>new Request('https://qa.invalid/email',{method,headers:{Authorization:auth,'Content-Type':'application/json'},body});
+test('demo sign-in aliases never reach an email provider even from a stale lease',async()=>{
+ for(const email of ['user3@khidma.com',' DRIVER1@KHIDMA.COM ']) {
+  const f=fixture({rpc:async(name,params)=>{f.calls.push({name,params});return name==='khidma_claim_email_jobs'?[{...job,email}]:null}});
+  const response=await f.handler(request());
+  assert.equal(response.status,200);
+  assert.equal(f.requests.length,0);
+  assert.equal(f.calls.at(-1).params.p_result,'failed');
+ }
+});
 test('public callers cannot turn the worker into an email relay',async()=>{
  const f=fixture();const response=await f.handler(request('POST','Bearer public-key',JSON.stringify({to:'attacker@example.invalid',html:'anything'})));
  assert.equal(response.status,401);assert.equal(f.calls.length,0);assert.equal(f.requests.length,0);

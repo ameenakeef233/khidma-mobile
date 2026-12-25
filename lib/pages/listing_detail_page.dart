@@ -31,11 +31,11 @@ import '../pages/marketplace_chat_page.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../models/selected_location.dart';
-import '../services/driver_status_service.dart';
+import '../services/delivery_service.dart';
 import '../services/delivery_fare_service.dart';
 import '../services/routes_service.dart';
 import '../widgets/location_autocomplete_field.dart';
-import 'delivery_finding_runner_page.dart';
+import 'marketplace_order_detail_page.dart';
 
 class ListingDetailPage extends StatefulWidget {
   const ListingDetailPage({super.key, required this.listing, this.service});
@@ -239,73 +239,86 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
     return selected;
   }
 
+  void _openOrder(String id) {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => MarketplaceOrderDetailPage(orderId: id),
+      ),
+    );
+  }
+
   Future<void> _buyWithDelivery(MarketplaceListing listing) async {
     if (_isBusy || listing.status != 'available') return;
     setState(() => _isBusy = true);
     try {
-      // Recover the stored quote before asking for a new destination or creating
-      // another order. Network errors must not fall through to another checkout.
-      final existing = await _marketplaceService.getDeliveryCheckout(
+      final existing = await _marketplaceService.getMarketplaceCheckout(
         listing.id,
       );
       if (!mounted) return;
       if (existing != null) {
-        if (existing.awaitingPayment) {
-          final opened = await reviewPayment(
-            context,
-            loadQuote: () =>
-                _paymentService.getDeliveryQuote(existing.deliveryRequestId),
-            onConfirm: (quote) async => openPaymentUrl(
-              await _paymentService.createDeliveryPaymentUrl(
-                existing.deliveryRequestId,
-                reviewedTotal: quote.total,
+        if (existing.paymentStatus == 'unpaid' &&
+            existing.status == 'pending') {
+          if (existing.deferredShipping) {
+            if (!await reviewPayment(
+              context,
+              loadQuote: () => _paymentService.getMarketplaceQuote(existing.id),
+              onConfirm: (quote) async => openPaymentUrl(
+                await _paymentService.createMarketplacePaymentUrl(
+                  existing.id,
+                  reviewedTotal: quote.total,
+                ),
               ),
-            ),
-          );
-          if (!opened) return;
+            ))
+              return;
+          } else if (existing.deliveryRequestId != null) {
+            if (!await reviewPayment(
+              context,
+              loadQuote: () =>
+                  _paymentService.getDeliveryQuote(existing.deliveryRequestId!),
+              onConfirm: (quote) async => openPaymentUrl(
+                await _paymentService.createDeliveryPaymentUrl(
+                  existing.deliveryRequestId!,
+                  reviewedTotal: quote.total,
+                ),
+              ),
+            ))
+              return;
+          }
         }
-        if (!mounted) return;
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => DeliveryFindingRunnerPage(
-              requestId: existing.deliveryRequestId,
-            ),
-          ),
-        );
+        if (mounted) _openOrder(existing.id);
         return;
       }
       if (listing.pickupLat == null || listing.pickupLng == null) {
         throw const MarketplaceException(
-          'The seller has not set a pickup location for delivery.',
+          'The seller has not set an item location.',
         );
       }
-
+      final pickup = SelectedLocation(
+        placeId: 'seller_pickup',
+        name: listing.pickupName ?? 'Seller location',
+        address: '',
+        latitude: listing.pickupLat!,
+        longitude: listing.pickupLng!,
+      );
+      final area = await DeliveryService().pickupArea();
+      if (area == null)
+        throw const MarketplaceException(
+          'Campus delivery area is not configured yet.',
+        );
+      final scope = area.contains(pickup) ? 'inside' : 'outside';
       final destination = await _pickDestination();
       if (destination == null || !mounted) return;
-
       final route = await RoutesService().computeRoute(
-        pickup: SelectedLocation(
-          placeId: 'seller_pickup',
-          name: listing.pickupName ?? 'Seller location',
-          address: '',
-          latitude: listing.pickupLat!,
-          longitude: listing.pickupLng!,
-        ),
+        pickup: pickup,
         destination: destination,
       );
-      final deliveryFare = DeliveryFareService.deliveryFee(route.distanceKm);
-
-      final activeCount = await DriverStatusService().getActiveDriverCount();
-      if (activeCount == 0 && mounted) {
-        await AppOverlay.warning(
-          'No drivers online',
-          'You can continue with the delivery request, but it may take longer to be accepted.',
-        );
-      }
-
+      final fee = DeliveryFareService.deliveryFee(
+        route.distanceKm,
+        pickupScope: scope,
+      );
       if (!mounted) return;
-      Map<String, String>? ids;
+      String? orderId;
       final opened = await reviewPayment(
         context,
         loadQuote: () async => PaymentQuote(
@@ -313,63 +326,46 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
           title: listing.name,
           lines: [
             PaymentLine('Item price', listing.price),
-            PaymentLine('Delivery fee', deliveryFare),
+            PaymentLine('Delivery fee', fee),
           ],
           details: {
-            'Pickup': listing.pickupName ?? 'Seller location',
+            'Pickup': pickup.name,
             'Destination': destination.name,
+            'Pickup area': scope == 'inside'
+                ? 'Inside campus'
+                : 'Outside campus',
           },
-          note: 'After payment is confirmed, your delivery becomes available to runners. You can resume payment from this listing.',
+          note: 'After payment, the seller chooses KHIDMA delivery or sends the item themselves. This delivery fee is included in your total. No extra delivery payment.',
         ),
         onConfirm: (quote) async {
-          // Retain the persisted order if opening the bank fails and the buyer retries.
-          ids ??= await _marketplaceService.createDeliveryOrder(
+          orderId ??= await _marketplaceService.createCheckout(
             listing: listing,
             destinationName: destination.name,
-            destinationRemark: _destinationRemarkController.text,
             destinationLat: destination.latitude,
             destinationLng: destination.longitude,
+            destinationRemark: _destinationRemarkController.text,
             distanceKm: route.distanceKm,
-            deliveryFare: deliveryFare,
+            shippingFee: fee,
           );
           await openPaymentUrl(
-            await _paymentService.createDeliveryPaymentUrl(
-              ids!['deliveryRequestId']!,
+            await _paymentService.createMarketplacePaymentUrl(
+              orderId!,
               reviewedTotal: quote.total,
             ),
           );
         },
       );
-      if (!opened || !mounted || ids == null) return;
-      if (mounted) {
-        await AppOverlay.info(
-          'Payment page opened',
-          'Complete payment to continue with delivery.',
-        );
-      }
-
-      if (mounted) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => DeliveryFindingRunnerPage(
-              requestId: ids!['deliveryRequestId']!,
-            ),
-          ),
-        );
-      }
-    } on MarketplaceException catch (error) {
-      if (mounted)
-        await AppOverlay.error(
-          'Unable to create delivery order',
-          error.message,
-        );
-    } on PaymentException catch (error) {
-      if (mounted)
-        await AppOverlay.error('Unable to open payment', error.message);
+      if (opened && mounted && orderId != null) _openOrder(orderId!);
     } catch (error) {
       if (mounted)
-        await AppOverlay.error('Something went wrong', 'Error: $error');
+        await AppOverlay.error(
+          'Unable to continue checkout',
+          error is MarketplaceException
+              ? error.message
+              : error is PaymentException
+              ? error.message
+              : 'Check your connection and try again.',
+        );
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -654,9 +650,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                     FilledButton.icon(
                       onPressed: _isBusy
                           ? null
-                          : () =>
-                                listing.dealMethod == 'delivery' &&
-                                    !listing.sellerShips
+                          : () => listing.dealMethod == 'delivery'
                                 ? _buyWithDelivery(listing)
                                 : _buyFromSeller(listing),
                       icon: Icon(
@@ -861,6 +855,24 @@ class _BuyerOrderTileState extends State<_BuyerOrderTile> {
                   );
                 },
               ),
+              if (widget.order.paymentStatus == 'paid')
+                Flexible(
+                  child: TextButton(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => MarketplaceOrderDetailPage(
+                          orderId: widget.order.id,
+                        ),
+                      ),
+                    ),
+                    child: Text(
+                      widget.order.needsShippingChoice
+                          ? 'Arrange delivery'
+                          : 'View order',
+                    ),
+                  ),
+                ),
               if (widget.order.paymentStatus != 'paid' &&
                   (['cod', 'meetup'].contains(widget.order.dealMethod) ||
                       widget.order.sellerShips))
@@ -894,12 +906,8 @@ class _DealMethodInfo extends StatelessWidget {
 
     switch (listing.dealMethod) {
       case 'delivery':
-        title = listing.sellerShips
-            ? 'Seller arranges delivery'
-            : 'KHIDMA Delivery';
-        subtitle = listing.sellerShips
-            ? 'The seller chooses the courier or delivers the item. Agree on shipping charges and payment in chat.'
-            : 'Pay online for the item and quoted delivery fee. A KHIDMA runner collects and delivers it.';
+        title = 'Delivery';
+        subtitle = 'Pay for the item and delivery together. After payment, the seller chooses KHIDMA delivery or sends it themselves.';
         icon = Icons.delivery_dining_outlined;
         break;
       case 'cod':

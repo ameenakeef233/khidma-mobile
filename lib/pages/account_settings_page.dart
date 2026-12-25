@@ -189,7 +189,9 @@ class _AccountSettingsPageState extends State<AccountSettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  settings.email == null
+                  settings.demoAddress
+                      ? 'This demo address cannot receive email. Link Google to receive important updates at your real email.'
+                      : settings.email == null
                       ? 'Verify your account email to receive notifications.'
                       : 'Send important updates to ${settings.email}',
                 ),

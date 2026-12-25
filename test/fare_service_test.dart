@@ -21,10 +21,23 @@ void main() {
     expect(DeliveryFareService.deliveryFee(10), 7);
     expect(DeliveryFareService.deliveryFee(3.333), 3.67);
   });
-  test('shopping assistance is separate from transport and item budget', () {
-    expect(DeliveryFareService.serviceFee(10, 'food'), 9);
-    expect(DeliveryFareService.serviceFee(10, 'essentials'), 9);
+  test('delivery uses campus minima without any extra work fee', () {
+    expect(DeliveryFareService.deliveryFee(1, pickupScope: 'inside'), 3);
+    expect(DeliveryFareService.deliveryFee(1, pickupScope: 'outside'), 5);
+    expect(DeliveryFareService.deliveryFee(3.35, pickupScope: 'inside'), 3.68);
+    expect(DeliveryFareService.serviceFee(10, 'food'), 7);
+    expect(DeliveryFareService.serviceFee(10, 'essentials'), 7);
     expect(DeliveryFareService.serviceFee(10, 'parcel'), 7);
+    expect(
+      DeliveryFareService.serviceFee(1, 'food', pickupScope: 'outside'),
+      5,
+    );
+    expect(DeliveryFareService.assistanceFee('food'), 0);
     expect(DeliveryFareService.assistanceFee('parcel'), 0);
+    expect(
+      () => DeliveryFareService.deliveryFee(double.nan),
+      throwsArgumentError,
+    );
+    expect(() => DeliveryFareService.deliveryFee(-1), throwsArgumentError);
   });
 }

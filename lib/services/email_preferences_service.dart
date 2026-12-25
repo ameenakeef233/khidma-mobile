@@ -9,9 +9,11 @@ class EmailPreferences {
     required this.account,
     required this.deliveryReady,
     this.email,
+    this.demoAddress = false,
   });
   final bool enabled, bookings, payments, reminders, account, deliveryReady;
   final String? email;
+  final bool demoAddress;
   factory EmailPreferences.fromMap(Map<String, dynamic> data) =>
       EmailPreferences(
         enabled: data['enabled'] == true,
@@ -21,6 +23,7 @@ class EmailPreferences {
         account: data['account'] == true,
         deliveryReady: data['delivery_ready'] == true,
         email: data['email'] as String?,
+        demoAddress: data['demo_address'] == true,
       );
   Map<String, dynamic> parameters({
     bool? enabled,

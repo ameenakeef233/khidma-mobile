@@ -53,7 +53,6 @@ void main() {
           price: 5,
           condition: 'like_new',
           dealMethod: method,
-          fulfillmentMethod: method == 'delivery' ? 'seller' : null,
           pickupName: 'Library',
           pickupLat: 2.22,
           pickupLng: 102.45,
@@ -63,7 +62,7 @@ void main() {
       expect(writes[0]['pickup_name'], 'Library');
       expect(writes[0]['pickup_lat'], 2.22);
       expect(writes[0]['fulfillment_method'], isNull);
-      expect(writes[1]['fulfillment_method'], 'seller');
+      expect(writes[1]['fulfillment_method'], isNull);
       expect(writes[1]['condition'], 'like_new');
       expect(writes[1]['radar_location_public'], true);
       await expectLater(
@@ -81,18 +80,6 @@ void main() {
           price: 5,
           condition: 'invented',
           dealMethod: 'meetup',
-          pickupName: 'Library',
-          pickupLat: 2,
-          pickupLng: 102,
-        ),
-        throwsA(isA<MarketplaceException>()),
-      );
-      await expectLater(
-        service.createListing(
-          name: 'Book',
-          price: 5,
-          condition: 'like_new',
-          dealMethod: 'delivery',
           pickupName: 'Library',
           pickupLat: 2,
           pickupLng: 102,

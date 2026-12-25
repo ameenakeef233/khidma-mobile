@@ -64,11 +64,23 @@ class QuickLoginConfig {
   static Future<String> emailFor(QuickLoginAccount account) async {
     if (!enabled || account.userId.isEmpty) return account.email;
     try {
-      final cached = (await SharedPreferences.getInstance()).getString(
+      final preferences = await SharedPreferences.getInstance();
+      final cached = preferences.getString(
         'khidma.demo.email.${account.userId}',
       );
       if (cached != null &&
           RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(cached)) {
+        final demoAlias = RegExp(
+          r'^(user|driver)[0-9]+@khidma\.com$',
+          caseSensitive: false,
+        );
+        if (demoAlias.hasMatch(cached) && !demoAlias.hasMatch(account.email)) {
+          await preferences.setString(
+            'khidma.demo.email.${account.userId}',
+            account.email,
+          );
+          return account.email;
+        }
         return cached;
       }
     } catch (_) {

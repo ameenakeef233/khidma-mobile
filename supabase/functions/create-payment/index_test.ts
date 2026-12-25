@@ -1,4 +1,4 @@
-import { expectedFare } from "./index.ts";
+import { expectedFare } from "./quote.ts";
 
 function context(order: Record<string, unknown>) {
   const query = {

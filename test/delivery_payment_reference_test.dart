@@ -7,6 +7,41 @@ import 'package:fyptest/services/payment_service.dart';
 import 'carpool_service_test.dart' show clientFor;
 
 void main() {
+  test(
+    'normal delivery payment combines actual item cost and agreed fee once',
+    () async {
+      Map<String, dynamic>? bill;
+      final client = await clientFor((request) async {
+        if (request.url.path.endsWith('/delivery_requests'))
+          return _json(request, {
+            'id': 'delivery-id',
+            'rider_id': 'qa-rider',
+            'status': 'purchased',
+            'payment_status': 'unpaid',
+            'category': 'food',
+            'fare': 3,
+            'item_cost': 8.5,
+          });
+        if (request.url.path.endsWith('/marketplace_orders'))
+          return _json(request, []);
+        bill = jsonDecode(request.body);
+        return _json(request, {'paymentUrl': 'https://qa.invalid/bill'});
+      });
+      addTearDown(client.dispose);
+      final payment = PaymentService(client: client);
+      final quote = await payment.getDeliveryQuote('delivery-id');
+      expect(quote.lines.map((line) => line.label), [
+        'Item price',
+        'Delivery fee',
+      ]);
+      expect(quote.total, 11.5);
+      await payment.createDeliveryPaymentUrl(
+        'delivery-id',
+        reviewedTotal: 11.5,
+      );
+      expect(bill, {'bookingId': 'delivery:delivery-id', 'fare': 11.5});
+    },
+  );
   for (final linked in [true, false]) {
     test(
       'delivery payment uses ${linked ? 'market order and combined quote' : 'delivery and purchase cost'}',

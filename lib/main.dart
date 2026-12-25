@@ -1,4 +1,5 @@
 import 'services/theme_service.dart';
+import 'services/session_storage.dart';
 
 import 'dart:convert';
 
@@ -23,6 +24,15 @@ Future<void> main() async {
   await Supabase.initialize(
     url: 'https://hxrhegbxpigijevoxydj.supabase.co',
     publishableKey: 'sb_publishable_scp8Gx-6hZ6TtGwRd-Otww_pC1z7EKw',
+    authOptions: FlutterAuthClientOptions(
+      autoRefreshToken: true,
+      persistSession: true,
+      localStorage: SessionStorage(
+        SharedPreferencesLocalStorage(
+          persistSessionKey: 'sb-hxrhegbxpigijevoxydj-auth-token',
+        ),
+      ),
+    ),
   );
   // #region agent log
   khidmaAgentLog(

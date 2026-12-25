@@ -596,7 +596,9 @@ class _OrderCard extends StatefulWidget {
 class _OrderCardState extends State<_OrderCard> {
   @override
   Widget build(BuildContext context) {
-    final amount = (widget.row['amount'] as num?)?.toDouble() ?? 0;
+    final amount =
+        ((widget.row['amount'] as num?)?.toDouble() ?? 0) +
+        ((widget.row['shipping_fee'] as num?)?.toDouble() ?? 0);
     final payment = widget.row['payment_status'] as String? ?? 'unpaid';
     final deal = widget.row['deal_method'] as String?;
     final created = DateTime.tryParse(
@@ -612,7 +614,10 @@ class _OrderCardState extends State<_OrderCard> {
           if (deal != null)
             switch (deal) {
               'delivery' =>
-                widget.row['fulfillment_method'] == 'seller'
+                widget.row['shipping_fee'] != null &&
+                        widget.row['fulfillment_method'] == null
+                    ? 'Seller arranging delivery'
+                    : widget.row['fulfillment_method'] == 'seller'
                     ? 'Seller arranges delivery'
                     : 'KHIDMA Delivery',
               'cod' => 'Seller arranges delivery',

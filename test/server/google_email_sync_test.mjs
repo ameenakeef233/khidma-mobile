@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGoogleEmailHandler, EmailConflict} from '../../supabase/functions/sync-google-email/handler.ts';
+import {googleEmailBackend} from '../../supabase/functions/sync-google-email/backend.ts';
 
 const google = {provider:'google',identity_data:{email:'linked@example.invalid',email_verified:true}};
 const account = {id:'existing-user',email:'legacy@example.invalid',email_confirmed_at:'2026-01-01',identities:[google]};
@@ -45,4 +46,13 @@ test('repeat synchronization repairs a profile copy without changing the primary
 test('profile repair failures are retryable without inventing a successful synchronization',async()=>{
  const f=fixture(account,{updateProfileEmail:async()=>{throw new Error('offline')}});
  assert.equal((await f.handler(request())).status,503);
+});
+test('Auth conflict codes in either response shape produce a clear conflict without leaking details',async()=>{
+ for(const body of [{code:'email_exists'},{error_code:'email_exists'}]) {
+  const backend=googleEmailBackend('https://qa.invalid','server-key','public-key',async()=>Response.json(body,{status:422}));
+  const handler=createGoogleEmailHandler({...backend,authenticate:async()=>account});
+  const response=await handler(request());
+  assert.equal(response.status,409);
+  assert.match((await response.json()).error,/another KHIDMA account/);
+ }
 });

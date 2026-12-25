@@ -5,7 +5,6 @@ import 'package:image_picker/image_picker.dart';
 
 import '../models/delivery_request.dart';
 import '../services/delivery_service.dart';
-import '../services/delivery_fare_service.dart';
 import 'adaptive_amount_row.dart';
 import 'khidma_design.dart';
 import 'app_overlay.dart';
@@ -232,16 +231,7 @@ class _DeliveryFlowPanelState extends State<DeliveryFlowPanel> {
             _row('Item budget (max)', 'RM ${r.itemBudget!.toStringAsFixed(2)}'),
           if (cost != null)
             _row('Actual item cost', 'RM ${cost.toStringAsFixed(2)}'),
-          _row(
-            'Delivery fee',
-            'RM ${DeliveryFareService.deliveryFee(r.distanceKm).toStringAsFixed(2)}',
-          ),
-          if (DeliveryFareService.assistanceFee(r.category) > 0)
-            _row(
-              'Shopping assistance',
-              'RM ${DeliveryFareService.assistanceFee(r.category).toStringAsFixed(2)}',
-            ),
-          _row('Service fee', 'RM ${r.fare.toStringAsFixed(2)}'),
+          _row('Delivery fee', 'RM ${r.fare.toStringAsFixed(2)}'),
           const Divider(height: 18),
           _row(
             'Total to pay',

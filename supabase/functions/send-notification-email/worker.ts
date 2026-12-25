@@ -9,6 +9,7 @@ export type WorkerDeps = {
 };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]!));
+export const isDemoRecipient = (email: string) => /^(user|driver)[0-9]+@khidma\.com$/i.test(email.trim());
 export function createEmailWorker(deps: WorkerDeps) {
   return async (request: Request): Promise<Response> => {
     if (!deps.workerKey || request.headers.get('Authorization') !== `Bearer ${deps.workerKey}`) return json({ error: 'Unauthorized' }, 401);
@@ -40,6 +41,12 @@ export function createEmailWorker(deps: WorkerDeps) {
       let sent = 0, failed = 0;
       for (const job of jobs) {
         let result = 'retry', providerId: string | null = null;
+        if (isDemoRecipient(job.email)) {
+          // A stale lease must not send to a seeded sign-in alias either.
+          await deps.rpc('khidma_finish_email_job', { p_id: job.id, p_lease: job.lease, p_result: 'failed', p_provider_id: null });
+          failed++;
+          continue;
+        }
         try {
           const message = {
             subject: `KHIDMA · ${job.subject}`,

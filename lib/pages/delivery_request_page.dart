@@ -16,7 +16,6 @@ import '../services/routes_service.dart';
 import '../services/places_service.dart';
 import '../widgets/khidma_design.dart';
 import '../widgets/location_autocomplete_field.dart';
-import '../widgets/trip_ui.dart';
 import '../widgets/app_overlay.dart';
 import 'delivery_finding_runner_page.dart';
 
@@ -303,6 +302,7 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
       final fare = DeliveryFareService.serviceFee(
         _route!.distanceKm,
         _category,
+        pickupScope: _pickupScope,
       );
       final requestId = await AppOverlay.run('Sending delivery request...', () {
         return _deliveryService.createRequest(
@@ -618,11 +618,10 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
   }
 
   Widget _receipt() {
-    final deliveryFee = DeliveryFareService.deliveryFee(_route!.distanceKm);
-    final assistanceFee = DeliveryFareService.assistanceFee(_category);
     final serviceFee = DeliveryFareService.serviceFee(
       _route!.distanceKm,
       _category,
+      pickupScope: _pickupScope,
     );
     final budget = _needsBudget ? _budget : null;
     final estimatedMaximum = serviceFee + (budget ?? 0);
@@ -639,17 +638,15 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
             'Distance',
             '${_route!.distanceKm.toStringAsFixed(1)} km',
           ),
-          _receiptRow('Delivery fee', 'RM ${deliveryFee.toStringAsFixed(2)}'),
-          if (assistanceFee > 0)
-            _receiptRow(
-              'Shopping assistance',
-              'RM ${assistanceFee.toStringAsFixed(2)}',
-            ),
+          _receiptRow(
+            'Pickup area',
+            _pickupScope == 'inside' ? 'Inside campus' : 'Outside campus',
+          ),
           const SizedBox(height: 6),
           _dashedDivider(),
           const SizedBox(height: 6),
           _receiptRow(
-            'Service fee',
+            'Delivery fee',
             'RM ${serviceFee.toStringAsFixed(2)}',
             bold: true,
           ),
@@ -666,7 +663,7 @@ class _DeliveryRequestPageState extends State<DeliveryRequestPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              'The item budget is not charged upfront. You will pay for the actual items based on the runner\'s receipt.',
+              'Your final payment includes the actual item price plus this delivery fee. The budget is a spending limit, not an extra charge. No additional runner fee.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 11.5, color: context.khidma.mutedInk),
             ),

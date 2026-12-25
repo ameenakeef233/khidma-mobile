@@ -15,6 +15,10 @@ import '../widgets/khidma_design.dart';
 import '../widgets/trip_ui.dart' show PersonChip;
 import '../widgets/transaction_review.dart';
 import '../widgets/marketplace_ui.dart' show MarketImage;
+import '../widgets/seller_delivery_choice.dart';
+import '../services/payment_service.dart';
+import '../widgets/app_overlay.dart';
+import 'payment_review_page.dart';
 import 'marketplace_chat_page.dart';
 import 'listing_detail_page.dart';
 import 'delivery_detail_page.dart';
@@ -45,6 +49,31 @@ class _MarketplaceOrderDetailPageState
     extends State<MarketplaceOrderDetailPage> {
   late final market = widget.service ?? MarketplaceService();
   late final updates = widget.updates ?? CampusService();
+  bool paying = false;
+
+  Future<void> pay(MarketplaceOrder order) async {
+    if (paying) return;
+    setState(() => paying = true);
+    try {
+      final payment = PaymentService(client: updates.client);
+      await reviewPayment(
+        context,
+        loadQuote: () => payment.getMarketplaceQuote(order.id),
+        onConfirm: (quote) async => openPaymentUrl(
+          await payment.createMarketplacePaymentUrl(
+            order.id,
+            reviewedTotal: quote.total,
+          ),
+        ),
+      );
+      updates.notifyChanges();
+    } on PaymentException catch (error) {
+      await AppOverlay.error('Unable to open payment', error.message);
+    } finally {
+      if (mounted) setState(() => paying = false);
+    }
+  }
+
   Future<_OrderDetails> load() async {
     final order = await market.getOrder(widget.orderId);
     MarketplaceListing? listing;
@@ -87,14 +116,21 @@ class _MarketplaceOrderDetailPageState
             listing = data.listing,
             delivery = data.delivery;
         final selling = updates.userId == order.sellerId;
-        final chatOnly = !{'paid', 'refunded'}.contains(order.paymentStatus);
-        final deliveryPickup = delivery == null
-            ? null
-            : activityLocation(
-                delivery.pickupName,
-                delivery.pickupLat,
-                delivery.pickupLng,
-              );
+        final chatOnly =
+            order.dealMethod == null &&
+            !{'paid', 'refunded'}.contains(order.paymentStatus);
+        final address = order.deliveryAddress;
+        final destinationName =
+            delivery?.destinationName ??
+            address?['destination_name'] as String?;
+        final shippingFee = order.shippingFee ?? delivery?.fare ?? 0;
+        final pickupName =
+            delivery?.pickupName ?? address?['pickup_name'] as String?;
+        final deliveryPickup = activityLocation(
+          pickupName ?? 'Item location',
+          delivery?.pickupLat ?? (address?['pickup_lat'] as num?)?.toDouble(),
+          delivery?.pickupLng ?? (address?['pickup_lng'] as num?)?.toDouble(),
+        );
         final itemLocation = listing == null
             ? null
             : activityLocation(
@@ -107,7 +143,7 @@ class _MarketplaceOrderDetailPageState
           id: order.id,
           child: ActivityDetailBody(
             children: [
-              if ({'paid', 'refunded'}.contains(order.paymentStatus))
+              if (!chatOnly)
                 ActivitySummaryCard(
                   service: 'Marketplace',
                   id: order.id,
@@ -118,18 +154,16 @@ class _MarketplaceOrderDetailPageState
                 ),
               ActivityLocationCard(
                 pickupName:
-                    delivery?.pickupName ??
-                    listing?.pickupName ??
-                    listing?.location,
-                destinationName: delivery?.destinationName,
+                    pickupName ?? listing?.pickupName ?? listing?.location,
+                destinationName: destinationName,
                 pickup: deliveryPickup ?? itemLocation,
-                destination: delivery == null
-                    ? null
-                    : activityLocation(
-                        delivery.destinationName,
-                        delivery.destinationLat,
-                        delivery.destinationLng,
-                      ),
+                destination: activityLocation(
+                  destinationName ?? 'Delivery address',
+                  delivery?.destinationLat ??
+                      (address?['destination_lat'] as num?)?.toDouble(),
+                  delivery?.destinationLng ??
+                      (address?['destination_lng'] as num?)?.toDouble(),
+                ),
                 pickupLabel: deliveryPickup == null
                     ? 'Item location'
                     : 'Pickup',
@@ -137,7 +171,25 @@ class _MarketplaceOrderDetailPageState
                     ? 'The item location could not be loaded. Retry below.'
                     : 'No item location was recorded. Ask the seller in chat.',
               ),
-              DestinationRemark(remark: delivery?.destinationRemark),
+              DestinationRemark(
+                remark:
+                    delivery?.destinationRemark ??
+                    address?['destination_remark'] as String?,
+              ),
+              if (order.needsShippingChoice)
+                selling
+                    ? SellerDeliveryChoice(
+                        order: order,
+                        service: market,
+                        onChanged: updates.notifyChanges,
+                      )
+                    : const ActivitySection(
+                        title: 'Waiting for the seller',
+                        icon: Icons.local_shipping_outlined,
+                        child: Text(
+                          'Payment received. The seller will arrange delivery. Your delivery fee is already included.',
+                        ),
+                      ),
               ActivitySection(
                 title: 'Details',
                 icon: Icons.info_outline,
@@ -172,6 +224,9 @@ class _MarketplaceOrderDetailPageState
                               ? 'Meetup'
                               : order.dealMethod == null
                               ? 'Discuss with seller'
+                              : order.deferredShipping &&
+                                    order.fulfillmentMethod == null
+                              ? 'Seller arranges delivery after payment'
                               : order.sellerShips
                               ? 'Seller arranges delivery'
                               : 'KHIDMA delivery',
@@ -198,13 +253,28 @@ class _MarketplaceOrderDetailPageState
               ActivityPaymentCard(
                 amount: chatOnly
                     ? listing?.price ?? order.amount
-                    : order.amount,
+                    : order.amount + shippingFee,
                 label: chatOnly ? 'Item price' : 'Total',
                 status: chatOnly ? null : order.paymentStatus,
+                breakdown: chatOnly
+                    ? const []
+                    : [
+                        (
+                          label: 'Item price',
+                          value: 'RM ${order.amount.toStringAsFixed(2)}',
+                        ),
+                        if (order.dealMethod == 'delivery')
+                          (
+                            label: 'Delivery fee',
+                            value: 'RM ${shippingFee.toStringAsFixed(2)}',
+                          ),
+                      ],
                 note: chatOnly
                     ? 'No purchase has been made. Discuss the item with the seller first.'
                     : order.dealMethod == 'meetup'
                     ? 'Arrange payment directly with the seller when you meet.'
+                    : order.deferredShipping
+                    ? 'The item price and delivery fee are included. No additional delivery payment is required.'
                     : order.sellerShips
                     ? 'Confirm delivery and payment arrangements with the seller in chat.'
                     : 'Item and KHIDMA delivery charges are included in your order total.',
@@ -215,6 +285,17 @@ class _MarketplaceOrderDetailPageState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (!selling &&
+                        order.deferredShipping &&
+                        order.status == 'pending' &&
+                        order.paymentStatus == 'unpaid') ...[
+                      FilledButton.icon(
+                        onPressed: paying ? null : () => pay(order),
+                        icon: const Icon(Icons.payments_outlined),
+                        label: Text(paying ? 'Opening payment…' : 'Pay now'),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     FilledButton.icon(
                       onPressed: () => Navigator.push(
                         context,

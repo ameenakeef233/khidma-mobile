@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -27,8 +28,8 @@ Map<String, dynamic> savedSession({required bool expired}) {
       'id': 'saved-user',
       'email': 'student@example.invalid',
       'aud': 'authenticated',
-      'app_metadata': {},
-      'user_metadata': {},
+      'app_metadata': <String, dynamic>{},
+      'user_metadata': <String, dynamic>{},
       'created_at': '2026-01-01T00:00:00Z',
     },
   };
@@ -115,6 +116,80 @@ void main() {
     expect(find.text('Sign in required'), findsOneWidget);
   });
 
+  testWidgets(
+    'connection recovery retries automatically without asking for a password',
+    (tester) async {
+      final auth = BootstrapAuth();
+      await tester.pumpWidget(bootstrap(auth));
+      await tester.pumpAndSettle();
+      expect(find.text('Switch account'), findsOneWidget);
+      expect(find.text('Back to sign in'), findsNothing);
+      auth.connected = true;
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('Saved account home'), findsOneWidget);
+      expect(auth.calls, 2);
+    },
+  );
+
+  testWidgets(
+    'returning to the app recovers automatically and does not retry in the background',
+    (tester) async {
+      final auth = BootstrapAuth();
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      await tester.pumpWidget(bootstrap(auth));
+      await tester.pumpAndSettle();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump(const Duration(seconds: 20));
+      expect(auth.calls, 1);
+      auth.connected = true;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.text('Saved account home'), findsOneWidget);
+      expect(auth.calls, 2);
+    },
+  );
+
+  testWidgets('SDK token recovery clears a stale Retry screen immediately', (
+    tester,
+  ) async {
+    final auth = BootstrapAuth();
+    await tester.pumpWidget(bootstrap(auth));
+    await tester.pumpAndSettle();
+    auth.connected = true;
+    auth.events.add(
+      AuthState(
+        AuthChangeEvent.tokenRefreshed,
+        Session.fromJson(savedSession(expired: false)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Saved account home'), findsOneWidget);
+    expect(auth.calls, 2);
+  });
+
+  testWidgets(
+    'an outage backs off instead of repeatedly refreshing in a loop',
+    (tester) async {
+      final auth = BootstrapAuth();
+      await tester.pumpWidget(bootstrap(auth));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(auth.calls, 2);
+      await tester.pump(const Duration(seconds: 2));
+      expect(auth.calls, 2);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(auth.calls, 3);
+      expect(auth.saved, true);
+    },
+  );
+
   test('invalid refresh token is removed by the SDK', () async {
     final client = await restoredClient(
       (_) async => reply({
@@ -157,6 +232,13 @@ void main() {
 }
 
 class BootstrapAuth implements AuthService {
+  BootstrapAuth() {
+    addTearDown(events.close);
+  }
+  final events = StreamController<AuthState>.broadcast();
+  int calls = 0;
+  @override
+  Stream<AuthState> get authEvents => events.stream;
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
   bool connected = false, saved = true;
@@ -164,6 +246,7 @@ class BootstrapAuth implements AuthService {
   bool get hasSession => saved;
   @override
   Future<bool> restoreSession() async {
+    calls++;
     if (!saved) throw const AuthException('Session revoked');
     if (!connected) throw const AuthServiceException('Offline');
     return true;

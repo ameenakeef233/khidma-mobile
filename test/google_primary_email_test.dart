@@ -50,6 +50,99 @@ http.Response reply(Object? value, [int status = 200]) => http.Response(
 );
 
 void main() {
+  for (final status in [409, 503]) {
+    test(
+      'email sync $status does not block an authenticated account from entering the app',
+      () async {
+        late SupabaseClient client;
+        final calls = <http.Request>[];
+        client = await clientFor((request) async {
+          calls.add(request);
+          if (request.url.path.endsWith('/sync-google-email')) {
+            return reply({
+              'error': 'That Google email belongs to another KHIDMA account.',
+            }, status);
+          }
+          if (request.url.path.endsWith('/token')) {
+            return reply({
+              ...client.auth.currentSession!.toJson(),
+              'user': linkedUser(client, 'legacy@example.invalid'),
+            });
+          }
+          if (request.url.path.endsWith('/profiles')) {
+            return http.Response(
+              '{"id":"qa-rider"}',
+              200,
+              request: request,
+              headers: {'content-type': 'application/json'},
+            );
+          }
+          if (request.url.path.endsWith('/logout')) return reply({});
+          throw StateError(
+            'Unexpected auth request ${request.method} ${request.url.path}',
+          );
+        });
+        addTearDown(client.dispose);
+        await recoverLinked(client);
+        try {
+          await AuthService(client: client)
+              .login(email: 'legacy@example.invalid', password: 'synthetic');
+        } on AuthServiceException catch (error) {
+          fail(error.message);
+        }
+        expect(client.auth.currentUser!.id, 'qa-rider');
+        expect(client.auth.currentUser!.email, 'legacy@example.invalid');
+        expect(calls.where((r) => r.url.path.endsWith('/logout')), isEmpty);
+        expect(calls.last.url.path, endsWith('/profiles'));
+        await expectLater(
+          AuthService(client: client).synchronizeGoogleEmail(),
+          throwsA(isA<GoogleEmailSyncException>()),
+        );
+      },
+    );
+  }
+
+  test(
+    'an account change during refresh remains a fatal identity mismatch',
+    () async {
+      late SupabaseClient client;
+      var profiles = 0;
+      client = await clientFor((request) async {
+        if (request.url.path.endsWith('/sync-google-email')) {
+          return reply({
+            'linked': true,
+            'changed': true,
+            'email': 'google@example.invalid',
+          });
+        }
+        if (request.url.path.endsWith('/token')) {
+          return reply({
+            ...client.auth.currentSession!.toJson(),
+            'user': {
+              ...linkedUser(client, 'google@example.invalid'),
+              'id': 'different-user',
+            },
+          });
+        }
+        profiles++;
+        return reply({});
+      });
+      addTearDown(client.dispose);
+      await recoverLinked(client);
+      await expectLater(
+        AuthService(client: client).prepareSession(),
+        throwsA(
+          isA<AuthServiceException>().having(
+            (e) => e.message,
+            'message',
+            contains('account changed'),
+          ),
+        ),
+      );
+      expect(profiles, 0);
+    },
+  );
+
   test(
     'legacy accounts without a Google identity do not change email',
     () async {

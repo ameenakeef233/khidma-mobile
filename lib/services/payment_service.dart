@@ -81,11 +81,11 @@ class PaymentService {
         reference: 'delivery:$requestId',
         title: 'Delivery',
         lines: [
+          if (request['item_cost'] != null) PaymentLine('Item price', itemCost),
           PaymentLine('Delivery fee', fare),
-          if (request['item_cost'] != null)
-            PaymentLine('Items purchased', itemCost),
         ],
         details: _routeDetails(request),
+        note: 'Your total includes the item price and delivery fee. The item budget is a spending limit, not an extra charge.',
       );
     } on PostgrestException catch (error) {
       throw PaymentException(error.message);
@@ -200,6 +200,55 @@ class PaymentService {
     String id, {
     double? reviewedTotal,
   }) async => _payQuote(await getDeliveryQuote(id), reviewedTotal);
+
+  Future<PaymentQuote> getMarketplaceQuote(String orderId) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) throw const PaymentException('Please log in again.');
+    try {
+      final row = await _client
+          .from('marketplace_orders')
+          .select(
+            'id,amount,shipping_fee,delivery_address,deal_method,status,payment_status',
+          )
+          .eq('id', orderId)
+          .eq('buyer_id', userId)
+          .single();
+      final item = (row['amount'] as num?)?.toDouble();
+      final shipping = (row['shipping_fee'] as num?)?.toDouble();
+      if (row['deal_method'] != 'delivery' ||
+          row['status'] != 'pending' ||
+          row['payment_status'] != 'unpaid' ||
+          item == null ||
+          !item.isFinite ||
+          item < 0 ||
+          shipping == null ||
+          !shipping.isFinite ||
+          shipping < 0) {
+        throw const PaymentException(
+          'This order is not awaiting online payment.',
+        );
+      }
+      return PaymentQuote(
+        reference: 'market:$orderId',
+        title: 'Marketplace purchase',
+        lines: [
+          PaymentLine('Item price', item),
+          PaymentLine('Delivery fee', shipping),
+        ],
+        details: _routeDetails(
+          Map<String, dynamic>.from(row['delivery_address'] as Map? ?? {}),
+        ),
+        note: 'The seller arranges delivery after payment. Your delivery fee is included; no additional delivery payment is required.',
+      );
+    } on PostgrestException catch (error) {
+      throw PaymentException(error.message);
+    }
+  }
+
+  Future<String> createMarketplacePaymentUrl(
+    String id, {
+    double? reviewedTotal,
+  }) async => _payQuote(await getMarketplaceQuote(id), reviewedTotal);
   Future<String> createTransportPaymentUrl(
     String id, {
     double? reviewedTotal,
@@ -224,13 +273,14 @@ class PaymentService {
         }
         final order = await _client
             .from('marketplace_orders')
-            .select('deal_method,fulfillment_method')
+            .select('deal_method,fulfillment_method,shipping_fee')
             .eq('id', bookingId.substring('market:'.length))
             .eq('buyer_id', buyerId)
             .maybeSingle();
         if (order == null ||
             order['deal_method'] == 'meetup' ||
-            order['fulfillment_method'] == 'seller') {
+            (order['fulfillment_method'] == 'seller' &&
+                order['shipping_fee'] == null)) {
           throw const PaymentException(
             'Arrange payment directly with the seller for this order.',
           );

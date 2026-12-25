@@ -47,6 +47,9 @@ class AppNotification {
   }
 
   String get englishTitle {
+    if (type == 'marketplace_shipping_ready')
+      return 'Payment received · arrange delivery';
+    if (type == 'marketplace_shipping_arranged') return 'Delivery arranged';
     if (type == 'admin_driver_application_approved')
       return 'Driver application approved';
     if (type == 'admin_driver_application_rejected')
@@ -121,6 +124,10 @@ class AppNotification {
   }
 
   String get englishBody {
+    if (type == 'marketplace_shipping_ready')
+      return 'Payment received. Open this order to choose KHIDMA delivery or send the item yourself. The delivery fee is already paid.';
+    if (type == 'marketplace_shipping_arranged')
+      return 'Your seller has arranged delivery. Open the order to check the details. No additional delivery payment is needed.';
     if (type.startsWith('admin_') && body?.trim().isNotEmpty == true)
       return body!.trim();
     if (type == 'carpool_passenger_cancelled')

@@ -4,7 +4,9 @@ import '../widgets/app_mode_host.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+
 import '../widgets/listing_photos.dart';
+
 import 'package:flutter/services.dart';
 
 import '../services/marketplace_service.dart';
@@ -36,7 +38,6 @@ class _AddListingPageState extends State<AddListingPage> {
   String? _category;
   bool _showOnRadar = CampusService.enabled;
   String? _condition;
-  String _fulfillmentMethod = 'khidma';
   String _dealMethod = 'meetup';
   final _meetupInfoController = TextEditingController();
   SelectedLocation? _pickupLocation;
@@ -108,9 +109,6 @@ class _AddListingPageState extends State<AddListingPage> {
       await _marketplaceService.createListing(
         radarLocationPublic: _showOnRadar,
         condition: _condition!,
-        fulfillmentMethod: _dealMethod == 'delivery'
-            ? _fulfillmentMethod
-            : null,
         name: name,
         description: _descriptionController.text.trim().isEmpty
             ? null
@@ -245,9 +243,9 @@ class _AddListingPageState extends State<AddListingPage> {
                 ListingDealSelector(
                   value: _dealMethod,
                   onChanged: (v) => setState(() => _dealMethod = v),
-                  deliveryDetails: ListingFulfillmentField(
-                    value: _fulfillmentMethod,
-                    onChanged: (v) => setState(() => _fulfillmentMethod = v),
+                  deliveryDetails: const Text(
+                    'After the buyer pays, choose KHIDMA delivery or send it yourself. The buyer pays the item and quoted delivery fee together.',
+                    style: TextStyle(fontSize: 12, height: 1.5),
                   ),
                   meetupDetails: TextField(
                     controller: _meetupInfoController,

@@ -229,7 +229,7 @@ class ListingDealSelector extends StatelessWidget {
         (
           'delivery',
           'Delivery',
-          'Choose KHIDMA Delivery or arrange shipping yourself.',
+          'Choose how to send the item after the buyer pays.',
         ),
         ('meetup', 'Meetup', 'Buyers chat with you to arrange a meetup.'),
       ])
@@ -449,46 +449,5 @@ class ListingConditionField extends StatelessWidget {
         DropdownMenuItem(value: entry.key, child: Text(entry.value)),
     ],
     onChanged: onChanged,
-  );
-}
-
-class ListingFulfillmentField extends StatelessWidget {
-  const ListingFulfillmentField({
-    super.key,
-    required this.value,
-    required this.onChanged,
-  });
-  final String value;
-  final ValueChanged<String> onChanged;
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      const Text(
-        'Who handles delivery?',
-        style: TextStyle(fontWeight: FontWeight.w700),
-      ),
-      const SizedBox(height: 8),
-      for (final choice in const [
-        (
-          'khidma',
-          'KHIDMA Delivery',
-          'A KHIDMA runner collects and delivers. The buyer pays the quoted delivery fee.',
-        ),
-        (
-          'seller',
-          'Seller arranges delivery',
-          'You choose the courier or deliver it yourself. Agree on any shipping charge and payment in chat.',
-        ),
-      ])
-        RadioListTile<String>(
-          contentPadding: EdgeInsets.zero,
-          value: choice.$1,
-          groupValue: value,
-          title: Text(choice.$2, style: const TextStyle(fontSize: 14)),
-          subtitle: Text(choice.$3, style: campusCaption),
-          onChanged: (v) => onChanged(v!),
-        ),
-    ],
   );
 }

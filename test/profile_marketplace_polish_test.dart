@@ -452,8 +452,9 @@ void main() {
       await reveal(tester, 'Delivery');
       await tester.tap(find.text('Delivery'));
       await settle(tester);
-      expect(find.text('KHIDMA Delivery'), findsOneWidget);
-      expect(find.text('Seller arranges delivery'), findsOneWidget);
+      expect(find.text('KHIDMA Delivery'), findsNothing);
+      expect(find.text('Seller arranges delivery'), findsNothing);
+      expect(find.textContaining('After the buyer pays'), findsOneWidget);
       expect(find.text('Cash on Delivery'), findsNothing);
       expect(find.text('Item location *'), findsOneWidget);
       await reveal(tester, 'Post listing');
@@ -571,7 +572,7 @@ void main() {
   );
   for (final fulfillment in ['seller', 'khidma']) {
     polishWidgets(
-      'Delivery listing offers Chat and Buy using seller choice: $fulfillment',
+      'Delivery listing defers shipping and offers Chat and Buy for legacy listing: $fulfillment',
       (tester) async {
         final item = MarketplaceListing(
           id: 'delivery-item',
@@ -594,11 +595,7 @@ void main() {
         expect(find.text('Buy Now'), findsOneWidget);
         expect(find.text('Chat with Seller'), findsOneWidget);
         expect(
-          find.text(
-            fulfillment == 'seller'
-                ? 'Seller arranges delivery'
-                : 'KHIDMA Delivery',
-          ),
+          find.textContaining('After payment, the seller chooses'),
           findsOneWidget,
         );
         expect(tester.takeException(), isNull);

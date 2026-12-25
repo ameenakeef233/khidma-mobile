@@ -173,8 +173,6 @@ class MarketplaceService {
     _validateListing(name, price, null);
     if (!MarketplaceListing.conditions.containsKey(condition) ||
         !['meetup', 'delivery'].contains(dealMethod) ||
-        (dealMethod == 'delivery' &&
-            !['khidma', 'seller'].contains(fulfillmentMethod)) ||
         pickupName?.trim().isNotEmpty != true ||
         pickupLat == null ||
         pickupLng == null ||
@@ -392,8 +390,6 @@ class MarketplaceService {
     _validateListing(name, price, null);
     if (!MarketplaceListing.conditions.containsKey(condition) ||
         !['meetup', 'delivery'].contains(dealMethod) ||
-        (dealMethod == 'delivery' &&
-            !['khidma', 'seller'].contains(fulfillmentMethod)) ||
         pickupName?.trim().isNotEmpty != true ||
         pickupLat == null ||
         pickupLng == null ||
@@ -518,6 +514,77 @@ class MarketplaceService {
             row['payment_status'] == 'unpaid' &&
             delivery['status'] == 'pending_payment',
       );
+    } on PostgrestException catch (error) {
+      throw MarketplaceException(error.message);
+    }
+  }
+
+  Future<MarketplaceOrder?> getMarketplaceCheckout(String listingId) async {
+    try {
+      final row = await _client
+          .from('marketplace_orders')
+          .select()
+          .eq('listing_id', listingId)
+          .eq('buyer_id', _requireUser())
+          .eq('deal_method', 'delivery')
+          .order('created_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      return row == null ? null : MarketplaceOrder.fromMap(row);
+    } on PostgrestException catch (error) {
+      throw MarketplaceException(error.message);
+    }
+  }
+
+  Future<String> createCheckout({
+    required MarketplaceListing listing,
+    required String destinationName,
+    required double destinationLat,
+    required double destinationLng,
+    required double distanceKm,
+    required double shippingFee,
+    String? destinationRemark,
+  }) async {
+    _requireUser();
+    if (!shippingFee.isFinite ||
+        shippingFee < 0 ||
+        !distanceKm.isFinite ||
+        distanceKm < 0) {
+      throw const MarketplaceException('Invalid delivery quote.');
+    }
+    try {
+      return await _client.rpc(
+        'create_marketplace_checkout',
+        params: {
+          'p_listing_id': listing.id,
+          'p_destination_name': destinationName,
+          'p_destination_lat': destinationLat,
+          'p_destination_lng': destinationLng,
+          'p_distance_km': distanceKm,
+          'p_expected_price': listing.price,
+          'p_expected_shipping_fee': shippingFee,
+          'p_destination_remark': destinationRemark?.trim(),
+        },
+      ) as String;
+    } on PostgrestException catch (error) {
+      throw MarketplaceException(error.message);
+    }
+  }
+
+  Future<void> chooseShipping(String orderId, String method) async {
+    if (AppModeService.modeFor(_client) == AppMode.driver) {
+      throw const MarketplaceException(AppModeService.normalMessage);
+    }
+    _requireUser();
+    if (!['khidma', 'seller'].contains(method)) {
+      throw const MarketplaceException('Choose a delivery method.');
+    }
+    try {
+      await _client.rpc(
+        'marketplace_choose_shipping',
+        params: {'p_order_id': orderId, 'p_method': method},
+      );
+      CampusService(client: _client).notifyChanges();
     } on PostgrestException catch (error) {
       throw MarketplaceException(error.message);
     }

@@ -19,6 +19,7 @@ import '../services/delivery_service.dart';
 import '../services/payment_service.dart';
 import '../services/profile_service.dart';
 import 'delivery_chat_page.dart';
+import 'community_page.dart' show CampusConversationPage;
 import '../widgets/live_driver_distance_card.dart';
 import '../widgets/sos_button.dart';
 import '../widgets/delivery_flow_panel.dart';
@@ -136,6 +137,7 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
           }
 
           final isDriver = _myId != null && request.driverId == _myId;
+          final isCustomer = _myId == request.riderId;
           if (isDriver && AppModeService.currentMode != AppMode.driver) {
             return const ModeRestrictedPage(requiredMode: AppMode.driver);
           }
@@ -255,11 +257,12 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                     ),
                     const SizedBox(height: 12),
                   ],
-                  DeliveryFlowPanel(
-                    request: request,
-                    isDriver: isDriver,
-                    embedded: true,
-                  ),
+                  if (isDriver || isCustomer)
+                    DeliveryFlowPanel(
+                      request: request,
+                      isDriver: isDriver,
+                      embedded: true,
+                    ),
                   if (['accepted', 'in_progress'].contains(request.status) &&
                       otherPartyId != null) ...[
                     if (!isDriver)
@@ -295,18 +298,23 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => DeliveryChatPage(
-                                  requestId: request.id,
-                                  otherPartyName: profile?.name ?? 'User',
-                                  otherPartyId: otherPartyId,
-                                ),
+                                builder: (_) => !isDriver && !isCustomer
+                                    ? CampusConversationPage(
+                                        peerId: otherPartyId,
+                                        title: profile?.name ?? 'Runner',
+                                      )
+                                    : DeliveryChatPage(
+                                        requestId: request.id,
+                                        otherPartyName: profile?.name ?? 'User',
+                                        otherPartyId: otherPartyId,
+                                      ),
                               ),
                             );
                           }
                         },
                       ),
                     ),
-                  if (!isDriver && request.status == 'finding_driver') ...[
+                  if (isCustomer && request.status == 'finding_driver') ...[
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton(
@@ -395,6 +403,8 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                   ],
                   if (isDriver &&
                       request.paymentStatus != 'paid' &&
+                      (!DeliveryService.requiresPurchase(request.category) ||
+                          request.itemCost != null) &&
                       [
                         'accepted',
                         'purchased',

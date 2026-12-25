@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import '../widgets/listing_photos.dart';
 import '../services/app_mode_service.dart';
 import '../widgets/app_mode_host.dart';
@@ -37,7 +38,6 @@ class _EditListingPageState extends State<EditListingPage> {
 
   String _dealMethod = 'meetup';
   String? _condition;
-  String _fulfillmentMethod = 'khidma';
   bool _showOnRadar = false;
   late final TextEditingController _meetupInfoController;
 
@@ -56,7 +56,6 @@ class _EditListingPageState extends State<EditListingPage> {
         ? 'delivery'
         : widget.listing.dealMethod;
     _condition = widget.listing.condition;
-    _fulfillmentMethod = widget.listing.sellerShips ? 'seller' : 'khidma';
     _showOnRadar = widget.listing.radarLocationPublic;
     if (widget.listing.pickupLat != null && widget.listing.pickupLng != null) {
       _pickup = SelectedLocation(
@@ -98,9 +97,6 @@ class _EditListingPageState extends State<EditListingPage> {
         imageFiles: _imageFiles,
         condition: _condition!,
         radarLocationPublic: _showOnRadar,
-        fulfillmentMethod: _dealMethod == 'delivery'
-            ? _fulfillmentMethod
-            : null,
         name: name,
         description: _descriptionController.text.trim().isEmpty
             ? null
@@ -215,9 +211,9 @@ class _EditListingPageState extends State<EditListingPage> {
                 ListingDealSelector(
                   value: _dealMethod,
                   onChanged: (v) => setState(() => _dealMethod = v),
-                  deliveryDetails: ListingFulfillmentField(
-                    value: _fulfillmentMethod,
-                    onChanged: (v) => setState(() => _fulfillmentMethod = v),
+                  deliveryDetails: const Text(
+                    'After the buyer pays, choose KHIDMA delivery or send it yourself. The buyer pays the item and quoted delivery fee together.',
+                    style: TextStyle(fontSize: 12, height: 1.5),
                   ),
                   meetupDetails: TextField(
                     controller: _meetupInfoController,
