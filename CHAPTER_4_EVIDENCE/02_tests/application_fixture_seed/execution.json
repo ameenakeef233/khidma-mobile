@@ -1,0 +1,24 @@
+{
+  "id": "application_fixture_seed",
+  "command": [
+    "/opt/homebrew/opt/postgresql@17/bin/psql",
+    "-X",
+    "-h",
+    "/private/tmp/khidma-chapter4/socket",
+    "-p",
+    "55460",
+    "-U",
+    "postgres",
+    "-d",
+    "khidma_chapter4_app",
+    "-f",
+    "CHAPTER_4_EVIDENCE/06_reproduction/seed_app.sql"
+  ],
+  "cwd": "/Users/macbook/Developer/fyptest",
+  "started_utc": "2026-12-25T21:00:03.855281+00:00",
+  "ended_utc": "2026-12-25T21:00:03.873259+00:00",
+  "duration_seconds": 0.018,
+  "exit_code": 3,
+  "log": "02_tests/application_fixture_seed/output.log",
+  "log_sha256": "ed3c8809d3f088e0d7df44bd025242ec96d83738a8a6ffc2a3b7aeef43fdb98c"
+}

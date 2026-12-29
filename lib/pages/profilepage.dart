@@ -192,17 +192,6 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
   bool get _driverMode =>
       _role == 2 && AppModeService.currentMode == AppMode.driver;
 
-  String get _roleLabel {
-    switch (_role) {
-      case 2:
-        return _driverMode ? 'Driver mode' : 'Student · Driver approved';
-      case 3:
-        return 'Admin';
-      default:
-        return 'Student';
-    }
-  }
-
   Future<void> _editProfile() async {
     final result = await showDialog<ProfileUpdate>(
       context: context,
@@ -364,7 +353,7 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                       ProfileIdentityCard(
                         name: _name,
                         email: _email,
-                        roleLabel: _roleLabel,
+                        isDriver: _role == 2,
                         avatarUrl: _avatarUrl,
                         onTapAvatar: _uploadAvatar,
                         onEdit: _editProfile,
@@ -433,7 +422,6 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                                     color: context.khidma.primary,
                                   ),
                                   title: const Text('Help & Support'),
-                                  subtitle: const Text('Ask the assistant'),
                                   trailing: const Icon(Icons.chevron_right),
                                   onTap: () => Navigator.push(
                                     context,
@@ -456,9 +444,6 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                                   ),
                                 ),
                                 title: const Text('My Activity'),
-                                subtitle: const Text(
-                                  'Activity and purchases on this account',
-                                ),
                                 trailing: const Icon(Icons.chevron_right),
                                 onTap: () => Navigator.push(
                                   context,
@@ -474,9 +459,6 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                                   color: context.khidma.primary,
                                 ),
                                 title: const Text('Notifications'),
-                                subtitle: const Text(
-                                  'Booking updates and campus alerts',
-                                ),
                                 trailing: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -562,9 +544,6 @@ class _ProfilePageState extends State<ProfilePage> with WidgetsBindingObserver {
                             ListTile(
                               leading: const Icon(Icons.storefront_outlined),
                               title: const Text('My Items'),
-                              subtitle: const Text(
-                                'Your available and sold items',
-                              ),
                               trailing: const Icon(Icons.chevron_right),
                               onTap: () => Navigator.push(
                                 context,
@@ -642,7 +621,7 @@ class ProfileIdentityCard extends StatelessWidget {
     super.key,
     required this.name,
     required this.email,
-    required this.roleLabel,
+    this.isDriver = false,
     required this.avatarUrl,
     required this.onTapAvatar,
     required this.onEdit,
@@ -650,7 +629,8 @@ class ProfileIdentityCard extends StatelessWidget {
     this.userId,
     this.social,
   });
-  final String name, email, roleLabel;
+  final String name, email;
+  final bool isDriver;
   final String? avatarUrl, pendingEmail, userId;
   final VoidCallback onTapAvatar, onEdit;
   final SocialService? social;
@@ -666,7 +646,8 @@ class ProfileIdentityCard extends StatelessWidget {
   Widget build(BuildContext context) => ProfileIdentityHeader(
     name: name,
     avatarUrl: avatarUrl,
-    details: [email, roleLabel],
+    details: [email],
+    isDriver: isDriver,
     onAvatarTap: onTapAvatar,
     network: social == null || userId == null
         ? null
@@ -735,35 +716,11 @@ class _DriverEarningsCardState extends State<_DriverEarningsCard> {
               ? 'Available: RM ${snapshot.data!.available.toStringAsFixed(2)}'
               : 'Earnings & withdrawals',
         ),
-        subtitle: const Text(
-          'View income, request a withdrawal and track admin review',
-        ),
+        subtitle: const Text('Request or track a withdrawal'),
         trailing: const Icon(Icons.chevron_right),
       ),
     ),
   );
-}
-
-class _EmptyHint extends StatelessWidget {
-  const _EmptyHint({required this.text});
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: context.khidma.card,
-        borderRadius: KhidmaLayout.smallRadius,
-      ),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: TextStyle(color: context.khidma.mutedInk),
-      ),
-    );
-  }
 }
 
 class _AccountMenu extends StatelessWidget {

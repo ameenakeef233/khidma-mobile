@@ -1,0 +1,6 @@
+PASS: 8 simultaneous starts and 8 completions produce only 2 ride updates and 1 booking update
+PASS: concurrent leave waits for start then rejects without losing the seat or deadlocking
+PASS: paid restriction, late leave, closed join, single seat release and driver notice
+PASS: unauthorized leave denied; full ride reopens and accepts one new passenger before cutoff
+PASS: unpaid passenger can leave expired unstarted ride; joining remains closed
+PASS: concurrent leave/join serializes on ride lock with exactly one occupied seat

@@ -1,0 +1,34 @@
+digraph Core {
+graph [rankdir=LR,bgcolor="white",pad=.3,ranksep=.7,nodesep=.4,fontname="Helvetica",fontsize=17,label="Figure 4.39 | Current core relationship overview\nDeclared foreign keys only. Expanded column-level and full ERDs supplied separately.",labelloc=t];
+node [shape=box,style="rounded,filled",fillcolor="#eaf4f1",fontname="Helvetica",fontsize=15,margin=.15,color="#607989"];
+edge [fontname="Helvetica",fontsize=11,color="#607989"];
+"khidma_private.payment_intents" [label="khidma_private.payment_intents\nid, actor_id\ntransaction_id"];
+"public.carpool_bookings" [label="public.carpool_bookings\nid, ride_id\nrider_id"];
+"public.carpool_rides" [label="public.carpool_rides\nid, driver_id\nradar_pickup_place_id, radar_destination_place_id\nprevious_driver_id"];
+"public.delivery_requests" [label="public.delivery_requests\nid, rider_id\ndriver_id, pickup_place_id\npublic_food_spot_id, previous_driver_id"];
+"public.earnings_ledger" [label="public.earnings_ledger\nid, beneficiary_id\nsource_id, reference_id\nrelated_order_id"];
+"public.marketplace_listings" [label="public.marketplace_listings\nid, seller_id\nradar_meetup_place_id"];
+"public.marketplace_orders" [label="public.marketplace_orders\nid, listing_id\nbuyer_id, seller_id\ndelivery_request_id"];
+"public.profiles" [label="public.profiles\nid"];
+"public.transport_bookings" [label="public.transport_bookings\nid, rider_id\ndriver_id, previous_driver_id"];
+"public.withdrawal_requests" [label="public.withdrawal_requests\nid, driver_id"];
+"auth.users" [label="auth.users\nExternal identity boundary",fillcolor="#eeeeee"];
+"khidma_private.payment_intents" -> "auth.users" [label="actor_id"];
+"public.carpool_bookings" -> "public.carpool_rides" [label="ride_id"];
+"public.carpool_bookings" -> "public.profiles" [label="rider_id"];
+"public.carpool_rides" -> "public.profiles" [label="driver_id"];
+"public.carpool_rides" -> "public.profiles" [label="previous_driver_id"];
+"public.delivery_requests" -> "public.profiles" [label="driver_id"];
+"public.delivery_requests" -> "public.profiles" [label="previous_driver_id"];
+"public.delivery_requests" -> "public.profiles" [label="rider_id"];
+"public.marketplace_listings" -> "public.profiles" [label="seller_id"];
+"public.marketplace_orders" -> "public.profiles" [label="buyer_id"];
+"public.marketplace_orders" -> "public.delivery_requests" [label="delivery_request_id"];
+"public.marketplace_orders" -> "public.marketplace_listings" [label="listing_id"];
+"public.marketplace_orders" -> "public.profiles" [label="seller_id"];
+"public.profiles" -> "auth.users" [label="id"];
+"public.transport_bookings" -> "public.profiles" [label="driver_id"];
+"public.transport_bookings" -> "public.profiles" [label="previous_driver_id"];
+"public.transport_bookings" -> "public.profiles" [label="rider_id"];
+"public.withdrawal_requests" -> "public.profiles" [label="driver_id"];
+}

@@ -1,0 +1,333 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 7
+INSERT 0 7
+INSERT 0 4
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:13: NOTICE:  PASS: empty bookings do not create chats
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:14: NOTICE:  PASS: no chat or request has no Community dot
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:17: NOTICE:  PASS: retry uses same handover message
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:18: NOTICE:  PASS: send does not transfer responsibility
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:19: NOTICE:  PASS: one handover card appears in sender chat
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:21: NOTICE:  PASS: unrelated driver cannot see another handover
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:22: NOTICE:  PASS: unrelated driver cannot accept through chat
+ qa_chat_handoff_reject 
+------------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:24: NOTICE:  PASS: recipient receives real actionable handover payload
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:25: NOTICE:  PASS: handover shares the same one-person conversation
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:27: NOTICE:  PASS: reading chat does not clear a still-pending handover
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+ campus_mark_attention_seen 
+----------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:29: NOTICE:  PASS: viewing the handover clears its non-payment alert while it is pending
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+ campus_mark_attention_seen 
+----------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:31: NOTICE:  PASS: reopening the same handover keeps it acknowledged
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:33: NOTICE:  PASS: Reject in chat preserves original assignment
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:34: NOTICE:  PASS: chat card updates after rejection
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:35: NOTICE:  PASS: resolved read handover clears Community dot
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:38: NOTICE:  PASS: sender can cancel request within chat
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:39: NOTICE:  PASS: cancel leaves job assigned to sender
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+RESET
+SET
+UPDATE 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:46: NOTICE:  PASS: expired request cannot transfer job
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:48: NOTICE:  PASS: expired and read requests clear Community dot
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:52: NOTICE:  PASS: named recipient accepts within chat
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:53: NOTICE:  PASS: accepted chat request transfers only assignment
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:54: NOTICE:  PASS: handover history remains in same person thread
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:55: NOTICE:  PASS: waiting for customer payment does not flag a driver action
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:57: NOTICE:  PASS: Normal Transport and Profile reflect unpaid activity
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+ campus_mark_attention_seen 
+----------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:59: NOTICE:  PASS: acknowledging content never clears an unpaid ride
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+RESET
+SET
+INSERT 0 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:68: NOTICE:  PASS: empty item enquiry does not create false payment dot
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:70: NOTICE:  PASS: unpaid checkout is not shown as a hidden purchase alert
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+SET
+UPDATE 1
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:74: NOTICE:  PASS: paid purchase creates a visible purchase update
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+ campus_mark_attention_seen 
+----------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:76: NOTICE:  PASS: viewing the paid purchase clears its update
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+RESET
+SET
+INSERT 0 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:82: NOTICE:  PASS: pending withdrawal marks Earnings
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+ campus_mark_attention_seen 
+----------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:84: NOTICE:  PASS: viewing a withdrawal clears its alert before admin processing
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:85: NOTICE:  PASS: viewing does not change withdrawal lifecycle
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:88: NOTICE:  PASS: another account cannot inherit someone else pending indicators
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:89: NOTICE:  PASS: RLS hides another account viewed-alert history
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:90: NOTICE:  PASS: clients cannot forge viewed-alert rows directly
+ qa_chat_handoff_reject 
+------------------------
+ 
+(1 row)
+
+RESET
+SET
+ALTER TABLE
+INSERT 0 1
+ALTER TABLE
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:100: NOTICE:  PASS: incomplete legacy listing requires its condition before publishing
+ qa_chat_handoff_reject 
+------------------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:102: NOTICE:  PASS: legacy correction preserves name and price and supplies required condition
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:103: NOTICE:  PASS: legacy item gains a real Radar pin after location is supplied
+ qa_chat_handoff_assert 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:104: NOTICE:  PASS: new listing still requires condition
+ qa_chat_handoff_reject 
+------------------------
+ 
+(1 row)
+
+RESET
+SET
+INSERT 0 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:110: NOTICE:  PASS: blocked driver cannot be sent a handover chat
+ qa_chat_handoff_reject 
+------------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/chat_handovers_attention.sql:112: NOTICE:  PASS: anonymous navigation counts denied
+ qa_chat_handoff_reject 
+------------------------
+ 
+(1 row)
+
+RESET
+ROLLBACK

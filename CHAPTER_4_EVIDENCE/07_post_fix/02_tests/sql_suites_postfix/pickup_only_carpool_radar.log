@@ -1,0 +1,72 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/pickup_only_carpool_radar.sql:13: NOTICE:  PASS: current destination Radar capability explicit
+ qa_radar_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/pickup_only_carpool_radar.sql:14: NOTICE:  PASS: destination hidden until opt-in
+ qa_radar_assert 
+-----------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/pickup_only_carpool_radar.sql:16: NOTICE:  PASS: pin uses destination coordinates
+ qa_radar_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/pickup_only_carpool_radar.sql:17: NOTICE:  PASS: private pickup is never exposed
+ qa_radar_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/pickup_only_carpool_radar.sql:18: NOTICE:  PASS: drivers cannot invent verified public places
+ qa_radar_deny 
+---------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/pickup_only_carpool_radar.sql:19: NOTICE:  PASS: drivers cannot move verified public places
+ qa_radar_deny 
+---------------
+ 
+(1 row)
+
+RESET
+UPDATE 1
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/pickup_only_carpool_radar.sql:23: NOTICE:  PASS: full rides disappear
+ qa_radar_assert 
+-----------------
+ 
+(1 row)
+
+RESET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/pickup_only_carpool_radar.sql:25: NOTICE:  PASS: anonymous capability denied
+ qa_radar_deny 
+---------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/pickup_only_carpool_radar.sql:26: NOTICE:  PASS: anonymous Radar denied
+ qa_radar_deny 
+---------------
+ 
+(1 row)
+
+RESET
+ROLLBACK

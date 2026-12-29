@@ -1,0 +1,360 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 4
+INSERT 0 3
+INSERT 0 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:11: NOTICE:  PASS: anonymous profile read denied
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:12: NOTICE:  PASS: anonymous directory denied
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:13: NOTICE:  PASS: anonymous role write denied
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:14: NOTICE:  PASS: anonymous bootstrap denied
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:15: NOTICE:  PASS: anonymous GPS denied
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:17: NOTICE:  PASS: private profile RLS only returns self
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:18: NOTICE:  PASS: owner retains email
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:19: NOTICE:  PASS: unrelated raw profile hidden
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:20: NOTICE:  PASS: signed-in directory preserves community identity
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:21: NOTICE:  PASS: directory has no email
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:22: NOTICE:  PASS: directory has no GPS
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:23: NOTICE:  PASS: directory is read-only to client
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:24: NOTICE:  PASS: self promotion denied by privileges
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:25: NOTICE:  PASS: email mutation denied
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:26: NOTICE:  PASS: unapproved online state denied
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:27: NOTICE:  PASS: unapproved GPS broadcast denied
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:28: NOTICE:  PASS: direct profile insert denied
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:29: NOTICE:  PASS: applicant cannot approve application
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:30: NOTICE:  PASS: applicant cannot insert approved status
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:32: NOTICE:  PASS: owner can edit name
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:33: NOTICE:  PASS: cross-user name update changes no rows
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:35: NOTICE:  PASS: vehicle edit preserves pending review
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:36: NOTICE:  PASS: unrelated driver GPS RPC hides location
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+SET
+ ensure_student_profile 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:39: NOTICE:  PASS: bootstrap ignores forged role metadata and uses Auth email
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+ ensure_student_profile 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:41: NOTICE:  PASS: bootstrap retry does not rewrite existing account
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+SET
+ ensure_student_profile 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:44: NOTICE:  PASS: bootstrap preserves approved driver
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:46: NOTICE:  PASS: driver can read own valid broadcast
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:47: NOTICE:  PASS: out-of-range GPS rejected
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:48: NOTICE:  PASS: non-finite GPS rejected
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+RESET
+SET
+INSERT 0 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:52: NOTICE:  PASS: assigned passenger gets driver GPS
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:54: NOTICE:  PASS: other passenger still cannot track
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+SET
+UPDATE 1
+UPDATE 1
+UPDATE 1
+UPDATE 1
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:61: NOTICE:  PASS: GPS access ends with completed service
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+RESET
+SET
+GRANT
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:66: NOTICE:  PASS: trigger still refuses promotion if grants regress
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+RESET
+UPDATE 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:70: NOTICE:  PASS: trusted admin approval remains available
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+ deactivate_driver_role 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:72: NOTICE:  PASS: self deactivation only demotes and clears GPS
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:73: NOTICE:  PASS: self deactivation cannot be reversed by client
+ qa_profile_deny 
+-----------------
+ 
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:79: NOTICE:  PASS: legacy table inaccessible: buyings
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:79: NOTICE:  PASS: legacy table inaccessible: carpool
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:79: NOTICE:  PASS: legacy table inaccessible: deliverybooks
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:79: NOTICE:  PASS: legacy table inaccessible: drivers
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:79: NOTICE:  PASS: legacy table inaccessible: item_interactions
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:79: NOTICE:  PASS: legacy table inaccessible: items
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:79: NOTICE:  PASS: legacy table inaccessible: likes
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:79: NOTICE:  PASS: legacy table inaccessible: market_orders
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:79: NOTICE:  PASS: legacy table inaccessible: payments
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:79: NOTICE:  PASS: legacy table inaccessible: transportbooks
+DO
+CREATE TABLE
+CREATE FUNCTION
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:82: NOTICE:  PASS: future tables default private
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:83: NOTICE:  PASS: future functions default private
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:89: NOTICE:  PASS: accepted carpool passenger can track
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:91: NOTICE:  PASS: unrelated carpool user cannot track
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+RESET
+SET
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:101: NOTICE:  PASS: delivery customer and buyer can track
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:103: NOTICE:  PASS: linked marketplace seller can track assigned runner
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:105: NOTICE:  PASS: unrelated marketplace user cannot track runner
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+RESET
+SET
+UPDATE 1
+UPDATE 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/profile_access_security.sql:110: NOTICE:  PASS: seller tracking ends at delivery completion
+ qa_profile_assert 
+-------------------
+ 
+(1 row)
+
+RESET
+SET
+ROLLBACK

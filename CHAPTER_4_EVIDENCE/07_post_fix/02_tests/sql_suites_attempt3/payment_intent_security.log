@@ -1,0 +1,57 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 4
+INSERT 0 4
+INSERT 0 3
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/payment_intent_security.sql:12: NOTICE:  PASS: anonymous intent read denied
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/payment_intent_security.sql:13: NOTICE:  PASS: anonymous reservation denied
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/payment_intent_security.sql:15: NOTICE:  PASS: client cannot reserve with privileged actor override
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/payment_intent_security.sql:16: NOTICE:  PASS: payer cannot forge provider payment
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/payment_intent_security.sql:18: NOTICE:  PASS: server quote rejects unrelated payer
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/payment_intent_security.sql:19: NOTICE:  PASS: server quote rejects underpayment
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/payment_intent_security.sql:20: NOTICE:  PASS: provider origin is restricted
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/payment_intent_security.sql:21: ERROR:  Server authorization required
+CONTEXT:  PL/pgSQL function reserve_payment_intent(uuid,text,bigint,text) line 4 at RAISE

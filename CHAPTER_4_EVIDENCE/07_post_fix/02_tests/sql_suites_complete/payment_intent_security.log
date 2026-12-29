@@ -1,0 +1,156 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 4
+INSERT 0 4
+INSERT 0 3
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:12: NOTICE:  PASS: anonymous intent read denied
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:13: NOTICE:  PASS: anonymous reservation denied
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:15: NOTICE:  PASS: client cannot reserve with privileged actor override
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:16: NOTICE:  PASS: payer cannot forge provider payment
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+SET
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:18: NOTICE:  PASS: server quote rejects unrelated payer
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:19: NOTICE:  PASS: server quote rejects underpayment
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:20: NOTICE:  PASS: provider origin is restricted
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:22: NOTICE:  PASS: reservation retries reuse intent
+ qa_pay_assert 
+---------------
+ 
+(1 row)
+
+ bind_payment_bill 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:24: NOTICE:  PASS: wrong bill is not bound
+ qa_pay_assert 
+---------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:25: NOTICE:  PASS: bill cannot be redirected to another order
+ qa_pay_assert 
+---------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:26: NOTICE:  PASS: sandbox bill cannot settle live origin
+ qa_pay_assert 
+---------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:27: NOTICE:  PASS: wrong bill settlement denied
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:28: NOTICE:  PASS: wrong amount settlement denied
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:29: NOTICE:  PASS: bound exact payment settles
+ qa_pay_assert 
+---------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:30: NOTICE:  PASS: same invoice replay is idempotent
+ qa_pay_assert 
+---------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:31: NOTICE:  PASS: second invoice cannot replace settled payment
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+ bind_payment_bill 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:34: NOTICE:  PASS: provider invoice cannot pay two orders
+ qa_pay_deny 
+-------------
+ 
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:36: NOTICE:  PASS: invoice reuse rolls back payment mutation
+ qa_pay_assert 
+---------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:37: NOTICE:  PASS: settlement credits driver exactly once
+ qa_pay_assert 
+---------------
+ 
+(1 row)
+
+UPDATE 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:40: NOTICE:  PASS: cancelled order payment requires manual review
+ qa_pay_assert 
+---------------
+ 
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/payment_intent_security.sql:42: NOTICE:  PASS: cancelled order is not silently marked paid
+ qa_pay_assert 
+---------------
+ 
+(1 row)
+
+ROLLBACK

@@ -1,0 +1,102 @@
+[
+  {
+    "id": "REST-ANON-profiles",
+    "status": "P",
+    "detail": "Anonymous read denied"
+  },
+  {
+    "id": "REST-ANON-profile_directory",
+    "status": "P",
+    "detail": "Anonymous read denied"
+  },
+  {
+    "id": "REST-ANON-payments",
+    "status": "P",
+    "detail": "Anonymous read denied"
+  },
+  {
+    "id": "REST-ANON-drivers",
+    "status": "P",
+    "detail": "Anonymous read denied"
+  },
+  {
+    "id": "REST-ANON-items",
+    "status": "P",
+    "detail": "Anonymous read denied"
+  },
+  {
+    "id": "REST-PRIVATE-SELF",
+    "status": "P",
+    "detail": "Own private email remains available"
+  },
+  {
+    "id": "REST-CROSS-PROFILE",
+    "status": "P",
+    "detail": "Other private row hidden by RLS"
+  },
+  {
+    "id": "REST-DIRECTORY",
+    "status": "P",
+    "detail": "Community identities remain readable"
+  },
+  {
+    "id": "REST-DIRECTORY-EMAIL",
+    "status": "P",
+    "detail": "Directory does not expose email column"
+  },
+  {
+    "id": "REST-DIRECTORY-GPS",
+    "status": "P",
+    "detail": "Directory does not expose GPS column"
+  },
+  {
+    "id": "REST-ROLE-ESCALATION",
+    "status": "P",
+    "detail": "Self-promotion rejected by database privilege"
+  },
+  {
+    "id": "REST-EMAIL-CHANGE",
+    "status": "P",
+    "detail": "Direct email rewrite rejected"
+  },
+  {
+    "id": "REST-APPLICANT-APPROVAL",
+    "status": "P",
+    "detail": "Client approval rejected"
+  },
+  {
+    "id": "REST-ONLINE-UNAPPROVED",
+    "status": "P",
+    "detail": "Unapproved driver cannot go online"
+  },
+  {
+    "id": "REST-APPROVED-GPS-WRITE",
+    "status": "P",
+    "detail": "Approved driver can broadcast"
+  },
+  {
+    "id": "REST-ASSIGNED-GPS",
+    "status": "P",
+    "detail": "Assigned private-ride passenger gets scoped coordinates"
+  },
+  {
+    "id": "REST-UNRELATED-GPS",
+    "status": "P",
+    "detail": "Unrelated user cannot track driver"
+  },
+  {
+    "id": "REST-CARPOOL-GPS",
+    "status": "P",
+    "detail": "Accepted carpool passenger gets assigned driver coordinates"
+  },
+  {
+    "id": "REST-DIRECTORY-FK",
+    "status": "P",
+    "detail": "PostgREST infers both identity view relationships"
+  },
+  {
+    "id": "REST-OWNER-NAME",
+    "status": "P",
+    "detail": "Own name update still succeeds"
+  }
+]

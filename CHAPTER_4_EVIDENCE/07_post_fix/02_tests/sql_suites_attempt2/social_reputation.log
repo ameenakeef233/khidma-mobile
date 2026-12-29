@@ -1,0 +1,254 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 4
+INSERT 0 4
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 1
+INSERT 0 2
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:26: NOTICE:  PASS: outsider cannot read transaction context
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:27: NOTICE:  PASS: outsider cannot review
+ qa_social_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:28: NOTICE:  PASS: cancelled carpool participant cannot review
+ qa_social_reject 
+------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:30: NOTICE:  PASS: unfinished trip has no review
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:31: NOTICE:  PASS: unfinished trip cannot be reviewed
+ qa_social_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:32: NOTICE:  PASS: stars outside 1–5 rejected
+ qa_social_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:33: NOTICE:  PASS: overlong feedback rejected
+ qa_social_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:35: NOTICE:  PASS: retry is idempotent
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:36: NOTICE:  PASS: second conflicting review cannot inflate or alter reputation
+ qa_social_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:37: NOTICE:  PASS: own submitted review is shown
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+         social_submit_review         
+--------------------------------------
+ cddbe26c-e7dc-44f5-8526-0c3bf44559fb
+(1 row)
+
+         social_submit_review         
+--------------------------------------
+ 9322ee27-a5b2-49a6-abb0-097e60f8d690
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:40: NOTICE:  PASS: payment alone is not purchase completion
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+ social_confirm_receipt 
+------------------------
+ 
+(1 row)
+
+         social_submit_review         
+--------------------------------------
+ a72ac6c6-43b1-4c3a-8bd4-3ccbaa275958
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:43: NOTICE:  PASS: unpaid or other buyer receipt denied
+ qa_social_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:44: NOTICE:  PASS: driver rating is contextual
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:45: NOTICE:  PASS: seller rating does not change driver rating
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:46: NOTICE:  PASS: public profile aggregates verified transactions
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:47: NOTICE:  PASS: public reviews omit private order and trip IDs
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:48: NOTICE:  PASS: submitted reviews leave pending queue
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+SET
+         social_submit_review         
+--------------------------------------
+ 68cdeec4-14e4-4d54-be19-15cc2c2033cf
+(1 row)
+
+         social_submit_review         
+--------------------------------------
+ 031883c6-dec1-48ff-b591-017e5a9c2add
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:52: NOTICE:  PASS: provider can rate passenger and buyer
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:53: NOTICE:  PASS: seller cannot confirm buyer receipt
+ qa_social_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:54: NOTICE:  PASS: direct forged reviews denied
+ qa_social_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:55: NOTICE:  PASS: self-follow denied
+ qa_social_reject 
+------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:57: NOTICE:  PASS: raw transaction references private to participants
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+ social_follow 
+---------------
+ 
+(1 row)
+
+ social_follow 
+---------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:60: NOTICE:  PASS: repeat follow does not double count
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:61: NOTICE:  PASS: following list includes followed account
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:62: NOTICE:  PASS: reputation prioritizes stronger verified scores
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:63: NOTICE:  PASS: past rides and sold goods excluded from following feed
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:65: NOTICE:  PASS: blocked profile hidden
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:66: NOTICE:  PASS: blocked follow rejected
+ qa_social_reject 
+------------------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:68: NOTICE:  PASS: unblock does not restore removed follows
+ qa_social_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:69: NOTICE:  PASS: internal aggregate helper is private
+ qa_social_reject 
+------------------
+ 
+(1 row)
+
+RESET
+SET
+INSERT 0 1
+INSERT 0 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/social_reputation.sql:76: ERROR:  The seller has changed the handover method. Refresh this item.
+CONTEXT:  PL/pgSQL function marketplace_capture_fulfillment() line 31 at RAISE

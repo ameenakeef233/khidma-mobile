@@ -1,0 +1,18 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+INSERT 0 1
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/pickup_only_carpool_radar.sql:14: NOTICE:  PASS: public pickup saves without a public destination
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/pickup_only_carpool_radar.sql:15: ERROR:  FAIL: pickup-only source appears automatically
+CONTEXT:  PL/pgSQL function pg_temp_4.qa_assert(boolean,text) line 1 at RAISE

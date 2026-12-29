@@ -1,0 +1,25 @@
+--- test/sql/carpool_concurrency.py
++++ isolated/carpool_concurrency.py
+@@ -5,8 +5,8 @@
+ from concurrent.futures import ThreadPoolExecutor
+ 
+ PSQL = ['/opt/homebrew/opt/postgresql@17/bin/psql', '-X', '-qAt', '-v', 'ON_ERROR_STOP=1',
+-        '-h', '/private/tmp/khidma-07b-pg-socket', '-p', '55437', '-d',
+-        os.environ.get('KHIDMA_QA_DB', 'khidma_07b_disposable_carpool_policy')]
++        '-h', '/private/tmp/khidma-chapter4/socket', '-p', '55460', '-d',
++        os.environ.get('KHIDMA_QA_DB', 'khidma_chapter4_fixsql3_05')]
+ DRIVER = '00000000-0000-0000-0000-000000000001'
+ RIDER = '00000000-0000-0000-0000-000000000002'
+ RIDE = '00000000-0000-0000-0000-000000000030'
+@@ -18,9 +18,9 @@
+         raise AssertionError(result.stderr)
+     return result
+ 
+-assert sql('show data_directory').stdout.strip() == '/private/tmp/khidma-07b-pg-data', 'Refusing non-disposable database'
++assert sql('show data_directory').stdout.strip() == '/private/tmp/khidma-chapter4/pgdata', 'Refusing non-disposable database'
+ assert sql('show listen_addresses').stdout.strip() == '', 'TCP must be disabled'
+-assert sql('select current_database()').stdout.strip().startswith('khidma_07b_disposable'), 'Refusing non-disposable database name'
++assert sql('select current_database()').stdout.strip().startswith('khidma_chapter4_fixsql3_05'), 'Refusing non-disposable database name'
+ sql(f"insert into carpool_rides values ('{RIDE}','{DRIVER}','open',now()+interval '3 hours',2,1,6.32); insert into carpool_bookings(id,ride_id,rider_id,status) values ('{BOOKING}','{RIDE}','{RIDER}','accepted');")
+ # Record actual row updates to ensure repeated concurrent requests have no extra effects.
+ sql("create table qa_updates(kind text); create function qa_log_update() returns trigger language plpgsql as $$ begin insert into qa_updates values (TG_TABLE_NAME); return new; end $$; create trigger qa_log_ride after update on carpool_rides for each row execute function qa_log_update(); create trigger qa_log_booking after update on carpool_bookings for each row execute function qa_log_update();")

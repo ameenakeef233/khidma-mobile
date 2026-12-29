@@ -1,0 +1,29 @@
+digraph ERD {
+graph [bgcolor="white",pad="0.3",ranksep="0.7",nodesep="0.4",fontname="Helvetica",labeljust="l",labelloc="t"]; node [shape=box,style="rounded,filled",fillcolor="#f3f7f8",color="#607989",fontname="Helvetica",fontsize=11,margin="0.15"]; edge [fontname="Helvetica",fontsize=9,color="#607989",arrowsize=.7];
+rankdir=LR;
+label="KHIDMA — current core data model\nArrows: child FK → parent. Green: RLS enabled; peach: disabled; ?: nullable. Declared FKs only.";
+"public.campus_circles" [label="public.campus_circles\nid: uuid\nowner_id: uuid",fillcolor="#eaf4f1"];
+"public.campus_members" [label="public.campus_members\ncircle_id: uuid\nuser_id: uuid\nrole: text",fillcolor="#eaf4f1"];
+"public.campus_messages" [label="public.campus_messages\nid: uuid\nsender_id: uuid ?\nrecipient_id: uuid ?\ncircle_id: uuid ?\ncontent_id: uuid ?\nclient_id: uuid",fillcolor="#eaf4f1"];
+"public.campus_plans" [label="public.campus_plans\nid: uuid\ncircle_id: uuid\ncreator_id: uuid ?\ncarpool_id: uuid ?",fillcolor="#eaf4f1"];
+"public.campus_private_shares" [label="public.campus_private_shares\nid: uuid\nowner_id: uuid\nbooking_id: uuid",fillcolor="#eaf4f1"];
+"public.community_follows" [label="public.community_follows\nfollower_id: uuid\nfollowed_id: uuid",fillcolor="#eaf4f1"];
+"public.community_reviews" [label="public.community_reviews\nid: uuid\nsource_id: uuid\nreviewer_id: uuid\nsubject_id: uuid",fillcolor="#eaf4f1"];
+"public.profiles" [label="public.profiles\nid: uuid\nrole: smallint",fillcolor="#eaf4f1"];
+"public.campus_circles" -> "public.profiles" [label="owner_id → id"];
+"public.campus_members" -> "public.campus_circles" [label="circle_id → id"];
+"public.campus_members" -> "public.profiles" [label="user_id → id"];
+"public.campus_messages" -> "public.campus_circles" [label="circle_id → id"];
+"public.campus_messages" -> "public.profiles" [label="recipient_id → id"];
+"public.campus_messages" -> "public.profiles" [label="sender_id → id"];
+"public.campus_plans" -> "public.campus_circles" [label="circle_id → id"];
+"public.campus_plans" -> "public.profiles" [label="creator_id → id"];
+"public.campus_private_shares" -> "public.profiles" [label="owner_id → id"];
+"public.campus_private_shares" -> "public.profiles" [label="recipient → id"];
+"public.community_follows" -> "public.profiles" [label="followed_id → id"];
+"public.community_follows" -> "public.profiles" [label="follower_id → id"];
+"public.community_reviews" -> "public.profiles" [label="reviewer_id → id"];
+"public.community_reviews" -> "public.profiles" [label="subject_id → id"];
+"auth.users" [label="auth.users\nexternal schema boundary",fillcolor="#eeeeee"];
+"public.profiles" -> "auth.users" [label="id → id"];
+}

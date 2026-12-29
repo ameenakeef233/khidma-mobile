@@ -1,0 +1,18 @@
+{
+  "id": "server_tests",
+  "command": [
+    "node",
+    "--test",
+    "test/server/gmail_email_transport_test.mjs",
+    "test/server/google_email_sync_test.mjs",
+    "test/server/notification_email_worker_test.mjs",
+    "test/server/payment_quote_test.mjs"
+  ],
+  "cwd": "/Users/macbook/Developer/fyptest",
+  "started_utc": "2026-12-25T16:45:22.820442+00:00",
+  "ended_utc": "2026-12-25T16:45:23.447334+00:00",
+  "duration_seconds": 0.627,
+  "exit_code": 0,
+  "log": "02_tests/server_tests/output.log",
+  "log_sha256": "8505606e92d27a895e84c8c2332cb4ec0d279adf98b582393b221dae16c3a3ed"
+}

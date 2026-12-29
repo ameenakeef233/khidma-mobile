@@ -1,0 +1,59 @@
+DO
+BEGIN
+CREATE FUNCTION
+INSERT 0 2
+INSERT 0 2
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/confirmed_profile_email.sql:17: NOTICE:  PASS: pending Auth email does not replace active profile email
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/confirmed_profile_email.sql:19: NOTICE:  PASS: name update preserves active email
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/confirmed_profile_email.sql:21: NOTICE:  PASS: active Auth email synchronizes without changing name or privileges
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/confirmed_profile_email.sql:22: NOTICE:  PASS: other accounts unchanged
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/confirmed_profile_email.sql:24: NOTICE:  PASS: unchanged Auth email is safe
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/confirmed_profile_email.sql:26: NOTICE:  PASS: null Auth email cannot erase profile address
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/confirmed_profile_email.sql:27: NOTICE:  PASS: email sync is not a client callable RPC
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/confirmed_profile_email.sql:28: NOTICE:  PASS: trigger uses fixed privileged context
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+ROLLBACK

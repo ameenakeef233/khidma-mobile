@@ -1,0 +1,25 @@
+✔ billable handlers deny publishable without a verified user before SQL or provider calls (19.377333ms)
+✔ billable handlers deny secret without a verified user before SQL or provider calls (0.399708ms)
+✔ billable handlers deny none without a verified user before SQL or provider calls (0.240458ms)
+✔ billable handlers deny user without a verified user before SQL or provider calls (0.221625ms)
+✔ publishable auth cannot use injected claims to reach billable handlers (0.100875ms)
+✔ legacy email relay is retired for every caller and payload (0.212083ms)
+✔ invalid, oversized and non-object JSON requests never consume budget or call a provider (2.457875ms)
+✔ quota actor comes only from verified identity, not request fields (1.0335ms)
+✔ every location action uses its own shared budget and preserves response shape (0.458166ms)
+✔ rate limits and limiter outages fail closed before any billable call (0.280667ms)
+✔ provider errors and configuration errors never expose provider details (0.194458ms)
+✔ routes validate finite coordinates and enforce quota before fetch (0.323042ms)
+✔ smart matching uses user-scoped data and limits queries and provider work (3.220291ms)
+✔ invalid or over-budget smart matching cannot query rides or Gemini (0.107875ms)
+✔ seller shipping cannot create a KHIDMA payment link (0.113583ms)
+✔ meetup cannot create a payment link (0.030875ms)
+✔ KHIDMA shipping quote includes item and runner fee (0.030458ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 134.556042

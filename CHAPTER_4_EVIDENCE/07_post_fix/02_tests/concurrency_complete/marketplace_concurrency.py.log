@@ -1,0 +1,4 @@
+PASS: authenticated chat race: one order; no premature runner; correct prepaid linkage
+PASS: concurrent Meetup purchases both denied; Meetup remains chat only
+PASS: authenticated delivery race: one order; no premature runner; correct prepaid linkage
+PASS: authenticated chat_delivery race: one order; no premature runner; correct prepaid linkage

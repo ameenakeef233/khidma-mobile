@@ -1,0 +1,187 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 4
+INSERT 0 4
+INSERT 0 1
+INSERT 0 2
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+SET
+SET
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+ qa_shipping_reject 
+--------------------
+ 
+(1 row)
+
+ qa_shipping_reject 
+--------------------
+ 
+(1 row)
+
+SET
+ qa_shipping_reject 
+--------------------
+ 
+(1 row)
+
+ qa_shipping_reject 
+--------------------
+ 
+(1 row)
+
+RESET
+SET
+UPDATE 2
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+SET
+SET
+ qa_shipping_reject 
+--------------------
+ 
+(1 row)
+
+ qa_shipping_reject 
+--------------------
+ 
+(1 row)
+
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+ qa_shipping_reject 
+--------------------
+ 
+(1 row)
+
+ marketplace_choose_shipping 
+-----------------------------
+ 
+(1 row)
+
+ marketplace_choose_shipping 
+-----------------------------
+ 
+(1 row)
+
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+SET
+ qa_shipping_reject 
+--------------------
+ 
+(1 row)
+
+ social_confirm_receipt 
+------------------------
+ 
+(1 row)
+
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+SET
+UPDATE 1
+UPDATE 1
+SET
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+SET
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+SET
+UPDATE 1
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+SET
+ qa_shipping_assert 
+--------------------
+ 
+(1 row)
+
+INSERT 0 1
+ qa_shipping_reject 
+--------------------
+ 
+(1 row)
+
+ qa_shipping_reject 
+--------------------
+ 
+(1 row)
+
+ROLLBACK

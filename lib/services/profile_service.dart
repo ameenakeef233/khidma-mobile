@@ -102,9 +102,10 @@ class ProfileService {
 
   Future<ProfileInfo?> getProfile(String userId) async {
     try {
+      final ownsProfile = _client.auth.currentUser?.id == userId;
       final response = await _client
-          .from('profiles')
-          .select('name, email, avatar_url')
+          .from(ownsProfile ? 'profiles' : 'profile_directory')
+          .select(ownsProfile ? 'name, email, avatar_url' : 'name, avatar_url')
           .eq('id', userId)
           .single();
       return ProfileInfo(

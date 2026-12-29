@@ -1,0 +1,44 @@
+[
+  {
+    "id": "ADMIN-CREATE-LISTING",
+    "status": "P",
+    "detail": "Created fictitious listing through actual CSRF-protected form; record f4771718-1252-4fc5-9c9b-f209a71f81eb",
+    "observed_utc": "2026-12-28T15:54:11.677Z"
+  },
+  {
+    "id": "ADMIN-UPDATE-LISTING",
+    "status": "P",
+    "detail": "Actual edit form roundtrip",
+    "observed_utc": "2026-12-28T15:54:12.332Z"
+  },
+  {
+    "id": "ADMIN-MOBILE-SHARED-DATA",
+    "status": "P",
+    "detail": "Admin edit visible through the same authenticated REST table used by mobile; 200",
+    "observed_utc": "2026-12-28T15:54:12.351Z"
+  },
+  {
+    "id": "ADMIN-VALIDATION",
+    "status": "P",
+    "detail": "Invalid server-side listing data returns 422",
+    "observed_utc": "2026-12-28T15:54:12.372Z"
+  },
+  {
+    "id": "ADMIN-DELETE-UNUSED",
+    "status": "P",
+    "detail": "Deletion submitted through application route; HTTP 200",
+    "observed_utc": "2026-12-28T15:54:12.394Z"
+  },
+  {
+    "id": "ADMIN-DELETED-404",
+    "status": "P",
+    "detail": "Deleted unused QA item no longer exists",
+    "observed_utc": "2026-12-28T15:54:12.406Z"
+  },
+  {
+    "id": "ADMIN-ORDINARY-DENIED",
+    "status": "P",
+    "detail": "Authenticated user outside explicit administrator ID allowlist returns 403",
+    "observed_utc": "2026-12-28T15:54:13.203Z"
+  }
+]

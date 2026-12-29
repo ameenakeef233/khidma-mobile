@@ -1,0 +1,244 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 2
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:10: NOTICE:  PASS: Google is not advertised as configured before setup
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+ enqueue_email 
+---------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:12: NOTICE:  PASS: unconfigured email delivery does not enqueue or send
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:14: NOTICE:  PASS: unverified addresses cannot receive email
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:16: NOTICE:  PASS: settings use the verified auth email
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+                                                                           khidma_save_email_settings                                                                           
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"email": "verified@example.invalid", "account": true, "enabled": true, "bookings": true, "payments": false, "reminders": true, "demo_address": false, "delivery_ready": true}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:18: NOTICE:  PASS: category preferences save for the current user
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:19: NOTICE:  PASS: users cannot read queued email addresses
+ qa_email_reject 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:20: NOTICE:  PASS: users cannot dispatch emails
+ qa_email_reject 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:21: NOTICE:  PASS: users cannot edit another user preferences directly
+ qa_email_reject 
+-----------------
+ 
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:23: NOTICE:  PASS: disabled categories are enforced at the server
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+ enqueue_email 
+---------------
+ 
+(1 row)
+
+ enqueue_email 
+---------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:26: NOTICE:  PASS: the same event cannot enqueue duplicate emails
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:27: NOTICE:  PASS: worker reserves one queued job
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:28: NOTICE:  PASS: a reserved job is not claimed concurrently
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+ khidma_finish_email_job 
+-------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:30: NOTICE:  PASS: a stale worker cannot acknowledge another lease
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+ khidma_finish_email_job 
+-------------------------
+ 
+(1 row)
+
+UPDATE 1
+SET
+                                                                           khidma_save_email_settings                                                                           
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"email": "verified@example.invalid", "account": true, "enabled": false, "bookings": true, "payments": true, "reminders": true, "demo_address": false, "delivery_ready": true}
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:36: NOTICE:  PASS: turning email off cancels queued retries before sending
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:37: NOTICE:  PASS: opted-out jobs become skipped
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+SET
+                                                                          khidma_save_email_settings                                                                           
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"email": "verified@example.invalid", "account": true, "enabled": true, "bookings": true, "payments": true, "reminders": true, "demo_address": false, "delivery_ready": true}
+(1 row)
+
+RESET
+ enqueue_email 
+---------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:41: NOTICE:  PASS: old retries expire before provider idempotency expires
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+CREATE TABLE
+CREATE TRIGGER
+INSERT 0 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:46: NOTICE:  PASS: pending requests do not send confirmation emails
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:48: NOTICE:  PASS: accepting a booking queues one confirmation to the verified participant
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+UPDATE 1
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:51: NOTICE:  PASS: payment and completion in one update are both queued exactly once
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+                                                                                                                                                                                                                                                                                                                                                                                 khidma_claim_email_jobs                                                                                                                                                                                                                                                                                                                                                                                 
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ [{"id": "1eea7504-4d9b-4af1-b634-269847f9fc89", "email": "verified@example.invalid", "lease": "ef103d00-5a69-4896-91b6-4534b72b0ad2", "subject": "Private ride confirmed", "summary": "Open KHIDMA to view the latest details of this service."}, {"id": "64d6c762-91d9-4f1f-b98f-15585e45e42d", "email": "verified@example.invalid", "lease": "4b89547b-08a3-417a-9963-3c9c208fd54f", "subject": "Private ride completed", "summary": "Open KHIDMA to view the latest details of this service."}, {"id": "f591dc1f-0e09-4080-aee1-58c31b34fa4e", "email": "verified@example.invalid", "lease": "eabb74e7-dfb7-4d7e-87e0-79c624083ff6", "subject": "Private ride payment recorded", "summary": "Your payment has been recorded. Open KHIDMA to view the payment details and receipt."}]
+(1 row)
+
+UPDATE 1
+ khidma_claim_email_jobs 
+-------------------------
+ []
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:55: NOTICE:  PASS: a crashed final attempt does not remain stuck sending
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+UPDATE 1
+UPDATE 2
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:58: NOTICE:  PASS: changing the verified account email cancels old-address retries
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+ALTER TABLE
+ALTER TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 2
+ khidma_queue_email_reminders 
+------------------------------
+ 
+(1 row)
+
+SET
+ khidma_queue_email_reminders 
+------------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:71: NOTICE:  PASS: reminders include only upcoming rides and deduplicate across timezones
+ qa_email_assert 
+-----------------
+ 
+(1 row)
+
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:73: NOTICE:  PASS: anonymous users cannot read email preferences
+ qa_email_reject 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/email_notification_preferences.sql:74: NOTICE:  PASS: anonymous users cannot enqueue reminders
+ qa_email_reject 
+-----------------
+ 
+(1 row)
+
+RESET
+ROLLBACK

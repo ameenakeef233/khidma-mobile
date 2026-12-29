@@ -1,0 +1,5 @@
+PASS: six authenticated clients concurrently join and retry messages; six memberships, six messages
+PASS: six concurrent response upserts preserve one response per participant
+PASS: concurrent recipient-scoped invitation has exactly one winner and no duplicate memberships
+PASS: all six clients converge on six messages and clear their own unread cursors
+PASS: removed sixth client immediately loses thread and plan response access

@@ -1,0 +1,6 @@
+{
+  "captured_utc_from_file_timestamp": "2026-12-25T23:46:20.617172+00:00",
+  "scope": "Selected synthetic public QA records only; not a production snapshot",
+  "database": "khidma_chapter4_app",
+  "stage": "Point-in-time capture; later admin approval, withdrawal and handover checks have separate result records."
+}

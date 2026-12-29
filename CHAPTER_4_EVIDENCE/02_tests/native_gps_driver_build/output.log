@@ -1,0 +1,30 @@
+Building com.akiff.Khidma for simulator (ios)...
+The following plugins do not support Swift Package Manager for ios:
+  - google_maps_flutter_ios
+This will become an error in a future version of Flutter. Please contact the plugin maintainers to request Swift Package Manager adoption.
+Running Xcode build...                                          
+Xcode build done.                                            9.6s
+Failed to build iOS app
+Error output from Xcode build:
+↳
+    ** BUILD FAILED **
+
+
+Xcode's output:
+↳
+    Writing result bundle at path:
+    	/var/folders/tj/k5jr82p561g9qgh3hfk4_5nc0000gn/T/flutter_tools.Ql3g8q/flutter_ios_build_temp_dirmW2fCd/temporary_xcresult_bundle
+
+    CHAPTER_4_EVIDENCE/06_reproduction/gps_native.dart:15:238: Error: Required named parameter 'isDriver' must be provided.
+     runApp(MaterialApp(debugShowCheckedModeBanner:false,navigatorKey:appNavigatorKey,theme:KhidmaTheme.light(),home:Banner(message:'LOCAL QA GPS',location:BannerLocation.topEnd,child:actor=='1'?const DriverJobsPage():const BookingDetailPage(bookingId:'c4100000-0000-4000-8000-000000000001'))));
+                                                                                          ^
+    lib/pages/booking_detail_page.dart:28:9: Context: Found this candidate, but the arguments don't match.
+      const BookingDetailPage({
+            ^^^^^^^^^^^^^^^^^
+    Target kernel_snapshot_program failed: Exception
+    Failed to package /Users/macbook/Developer/fyptest.
+    Command PhaseScriptExecution failed with a nonzero exit code
+    note: Run script build phase 'Thin Binary' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Runner' from project 'Runner')
+    note: Run script build phase 'Run Script' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Runner' from project 'Runner')
+
+Encountered error while building for simulator.

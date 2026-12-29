@@ -1,0 +1,98 @@
+[
+  {
+    "case": "UI-AUTH-EMPTY",
+    "layer": "native_UI_actions",
+    "status": "P",
+    "validation_messages": 2,
+    "observed_utc": "2026-12-28T15:53:54.392345+00:00"
+  },
+  {
+    "case": "UI-REGISTER-EMAIL",
+    "layer": "native_UI_actions",
+    "status": "P",
+    "backend_write": false,
+    "observed_utc": "2026-12-28T15:53:57.428402+00:00"
+  },
+  {
+    "case": "UI-NAV-TRANSPORT",
+    "layer": "native_UI_actions",
+    "status": "P",
+    "observed_utc": "2026-12-28T15:54:01.008076+00:00"
+  },
+  {
+    "case": "UI-NAV-MARKETPLACE",
+    "layer": "native_UI_actions",
+    "status": "P",
+    "observed_utc": "2026-12-28T15:54:01.962726+00:00"
+  },
+  {
+    "case": "UI-NAV-COMMUNITY",
+    "layer": "native_UI_actions",
+    "status": "P",
+    "observed_utc": "2026-12-28T15:54:02.912450+00:00"
+  },
+  {
+    "case": "UI-NAV-PROFILE",
+    "layer": "native_UI_actions",
+    "status": "P",
+    "observed_utc": "2026-12-28T15:54:03.864881+00:00"
+  },
+  {
+    "case": "UI-NAV-HOME",
+    "layer": "native_UI_actions",
+    "status": "P",
+    "observed_utc": "2026-12-28T15:54:04.832420+00:00"
+  },
+  {
+    "case": "UI-THEME-TOGGLE",
+    "layer": "native_UI_actions",
+    "status": "P",
+    "theme": "dark",
+    "observed_utc": "2026-12-28T15:54:08.033674+00:00"
+  },
+  {
+    "case": "UI-MARKET-SEARCH-CLEAR",
+    "layer": "native_UI_actions",
+    "status": "P",
+    "empty_state": true,
+    "default_restored": true,
+    "observed_utc": "2026-12-28T15:54:12.883740+00:00"
+  },
+  {
+    "case": "UI-KEYBOARD-OUTSIDE",
+    "layer": "native_UI_actions",
+    "status": "P",
+    "editable_focus_removed": true,
+    "observed_utc": "2026-12-28T15:54:16.449925+00:00"
+  },
+  {
+    "case": "UI-GROUP-SEND",
+    "layer": "native_UI_actions",
+    "status": "P",
+    "stored_message_count": 2,
+    "retest": "Wait one frame for enabled send button; assertions unchanged",
+    "observed_utc": "2026-12-28T15:58:51.702074+00:00"
+  },
+  {
+    "case": "UI-PRIVATE-SHARE-RENDER",
+    "layer": "native_UI_actions",
+    "status": "P",
+    "share_sent": false,
+    "observed_utc": "2026-12-28T15:54:23.958782+00:00"
+  },
+  {
+    "case": "UI-HANDOVER-ACCEPT",
+    "layer": "native_UI_actions",
+    "status": "P",
+    "booking_id": "45929ee6-e1d4-42e9-843d-5e392da518ab",
+    "offer_id": "77e55352-a319-4aca-8d4c-501bbdb39e1f",
+    "new_driver": "00000000-0000-0000-0000-000000000004",
+    "observed_utc": "2026-12-28T15:58:58.094758+00:00"
+  },
+  {
+    "case": "UI-MEETUP-CONTEXT-RENDER",
+    "layer": "native_UI_actions",
+    "status": "P",
+    "observed_utc": "2026-12-28T15:59:00.841102+00:00"
+  }
+]

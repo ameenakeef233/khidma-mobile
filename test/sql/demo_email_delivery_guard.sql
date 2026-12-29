@@ -6,6 +6,7 @@ end $$;
 begin;
 create function public.qa_demo_assert(ok boolean,label text) returns void language plpgsql as $$begin
  if ok is distinct from true then raise exception 'FAIL: %',label;end if;end $$;
+grant execute on function qa_demo_assert(boolean,text) to authenticated,anon;
 insert into auth.users(id,email,email_confirmed_at) values
  ('fa030000-0000-0000-0000-000000000001','user3@khidma.com',now()),
  ('fa030000-0000-0000-0000-000000000002','real@example.invalid',now());

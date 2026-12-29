@@ -1,0 +1,12 @@
+{
+  "catalog": "01_environment/database_catalog.json",
+  "payment": [
+    "supabase/functions/create-payment/handler.ts",
+    "supabase/functions/toyyibpay-callback/handler.ts",
+    "supabase/migrations/20270105000000_bound_payment_settlement.sql"
+  ],
+  "profile": [
+    "supabase/migrations/20270104000000_profile_access_boundaries.sql"
+  ],
+  "scope": "Actual local post-fix implementation; no hosted deployment implied"
+}

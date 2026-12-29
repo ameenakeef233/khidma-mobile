@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/private/tmp/khidma-chapter4/postfix_concurrency_verified/carpool_concurrency.py", line 24, in <module>
+    sql(f"insert into carpool_rides values ('{RIDE}','{DRIVER}','open',now()+interval '3 hours',2,1,6.32); insert into carpool_bookings(id,ride_id,rider_id,status) values ('{BOOKING}','{RIDE}','{RIDER}','accepted');")
+  File "/private/tmp/khidma-chapter4/postfix_concurrency_verified/carpool_concurrency.py", line 18, in sql
+    raise AssertionError(result.stderr)
+AssertionError: ERROR:  duplicate key value violates unique constraint "carpool_rides_pkey"
+DETAIL:  Key (id)=(00000000-0000-0000-0000-000000000030) already exists.
+

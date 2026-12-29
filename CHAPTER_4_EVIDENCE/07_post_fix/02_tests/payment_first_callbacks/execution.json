@@ -1,0 +1,22 @@
+{
+  "id": "payment_first_callbacks",
+  "command": [
+    "env",
+    "DENO_DIR=/private/tmp/khidma-chapter4/deno-cache",
+    "/private/tmp/khidma-chapter4/deno-tool/deno",
+    "run",
+    "--no-lock",
+    "--allow-env",
+    "--allow-net=127.0.0.1:55462",
+    "--allow-read=/private/tmp/khidma-chapter4/local_config.json",
+    "--allow-write=CHAPTER_4_EVIDENCE/07_post_fix/02_tests/payment_integration_results.json",
+    "CHAPTER_4_EVIDENCE/07_post_fix/06_reproduction/payment_integration.ts"
+  ],
+  "cwd": "/Users/macbook/Developer/fyptest",
+  "started_utc": "2026-12-28T16:08:35.981021+00:00",
+  "ended_utc": "2026-12-28T16:08:36.223336+00:00",
+  "duration_seconds": 0.242,
+  "exit_code": 0,
+  "log": "02_tests/payment_first_callbacks/output.log",
+  "log_sha256": "e59e5544abaf5506aa678ae5bd57754bb6dd0480003d70c9ab83a881fd87f384"
+}

@@ -1,0 +1,76 @@
+{
+  "generated_utc": "2026-12-28T16:18:10.769829+00:00",
+  "scope": "Local uncommitted remediation, no deployment or production writes",
+  "mobile_base": "38673890e2715cfaea9abdc55d4616ab5040fe08",
+  "admin_base": "c47e9b4cf32cd6bfc24b054e78dbd93d2ffb87ac",
+  "branch": "fix/chapter4-security",
+  "flutter_analysis": {
+    "errors": 0,
+    "warnings": 0,
+    "information": 192,
+    "exit_code": 1
+  },
+  "flutter_tests": {
+    "passed": 593,
+    "skipped": 1,
+    "failed": 0
+  },
+  "laravel": {
+    "passed": 86,
+    "feature": 85,
+    "unit": 1,
+    "assertions": 670,
+    "exit_code": 0
+  },
+  "node_server": {
+    "passed": 27,
+    "exit_code": 0
+  },
+  "deno_runtime": {
+    "passed": 54,
+    "failed": 0,
+    "actual_maps_entrypoint_tests": 19,
+    "provider": "fixtures; no live Google/ToyyibPay requests"
+  },
+  "sql_suites": {
+    "attempted": 34,
+    "passed": 34,
+    "historical": 11,
+    "current_fixed_schema": 23
+  },
+  "concurrency_suites": {
+    "attempted": 10,
+    "passed": 10
+  },
+  "rest_security": {
+    "P": 20
+  },
+  "payment_handler_REST_SQL_integration": {
+    "P": 5
+  },
+  "native_services": {
+    "P": 10
+  },
+  "native_UI_latest": {
+    "P": 14
+  },
+  "native_screens_render_only": {
+    "P": 40,
+    "F": 1
+  },
+  "admin_browser": {
+    "P": 24
+  },
+  "python_tests": {
+    "tests": 7,
+    "exit_code": 0
+  },
+  "physical_GPS_accuracy": "BLOCKED: user confirmed no independent reference measurements",
+  "hosted_deployment": "NOT PERFORMED",
+  "real_payments": "NOT PERFORMED",
+  "form_technical_case_mapping": {
+    "B": 35,
+    "P": 32,
+    "NT": 39
+  }
+}

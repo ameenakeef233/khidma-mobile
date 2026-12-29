@@ -1,0 +1,27 @@
+[
+  {
+    "executed_target": "CHAPTER_4_EVIDENCE/06_reproduction/service_integration.dart",
+    "delivered_copy": "CHAPTER_4_EVIDENCE/07_post_fix/06_reproduction/service_integration.dart.txt",
+    "sha256": "cc2bdd72c7cc17ddaa9f185971cb51fbcb44027e3f1856300be9b2e66d246a59"
+  },
+  {
+    "executed_target": "CHAPTER_4_EVIDENCE/06_reproduction/native_ui_actions.dart",
+    "delivered_copy": "CHAPTER_4_EVIDENCE/07_post_fix/06_reproduction/native_ui_actions.dart.txt",
+    "sha256": "4e3bb7aa864eb3aaf3d44409168620da7e8e59866c347d137d394f462e7b1341"
+  },
+  {
+    "executed_target": "CHAPTER_4_EVIDENCE/06_reproduction/native_acceptance.dart",
+    "delivered_copy": "CHAPTER_4_EVIDENCE/07_post_fix/06_reproduction/native_acceptance.dart.txt",
+    "sha256": "1758b9632a570b2ee8774d2b8f136a3118e6b0ecdfe590b3dd6195bd2819d966"
+  },
+  {
+    "executed_target": "CHAPTER_4_EVIDENCE/06_reproduction/gps_native.dart",
+    "delivered_copy": "CHAPTER_4_EVIDENCE/07_post_fix/06_reproduction/gps_native.dart.txt",
+    "sha256": "30fb9c0b56914462dc04af398a01b302b058888b62dc5edaf01f031ee8753d92"
+  },
+  {
+    "executed_target": "CHAPTER_4_EVIDENCE/06_reproduction/chat_ui_retry.dart",
+    "delivered_copy": "CHAPTER_4_EVIDENCE/07_post_fix/06_reproduction/chat_ui_retry.dart.txt",
+    "sha256": "19a96c1ba95f70dc59b04eb43df43c6254d8afd5af2b568129d3f73e73638835"
+  }
+]

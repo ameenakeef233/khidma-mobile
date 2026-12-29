@@ -36,6 +36,8 @@ import '../widgets/app_overlay.dart';
 import '../widgets/live_driver_distance_card.dart';
 import '../widgets/navigate_button.dart';
 import '../widgets/sos_button.dart';
+import 'register_driver_page.dart';
+import '../widgets/driver_vehicle_card.dart';
 import '../widgets/solo_ride_review.dart';
 
 class TransportPage extends StatelessWidget {
@@ -74,7 +76,6 @@ class _ActiveTripSheet extends StatefulWidget {
     required this.booking,
     this.isDriver = false,
     this.route,
-    super.key,
   });
   final TransportBooking booking;
   final bool isDriver;
@@ -338,6 +339,12 @@ class _ActiveTripSheetState extends State<_ActiveTripSheet> {
                 subtitle: widget.isDriver ? 'Passenger' : 'Driver Khidma',
               ),
               const SizedBox(height: 12),
+              if (!widget.isDriver)
+                TripVehicleCard(
+                  key: ValueKey((b.id, b.driverId)),
+                  kind: 'transport',
+                  tripId: b.id,
+                ),
               LiveDriverDistanceCard(
                 driverId: b.driverId!,
                 targetLat: targetLat,
@@ -481,9 +488,7 @@ class _ActiveTripLocationRow extends StatelessWidget {
 
 class _SoloMode extends StatefulWidget {
   const _SoloMode({
-    super.key,
     this.activeBooking,
-    this.activeBookingIsDriver = false,
     this.initialDestination,
     this.reviewOnReady = false,
   });
@@ -491,7 +496,7 @@ class _SoloMode extends StatefulWidget {
   final bool reviewOnReady;
 
   final TransportBooking? activeBooking;
-  final bool activeBookingIsDriver;
+  final bool activeBookingIsDriver = false;
 
   @override
   State<_SoloMode> createState() => _SoloModeState();
@@ -1307,16 +1312,6 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
     } catch (_) {}
   }
 
-  // Tekan lokasi -> map gerak ke pin exact + tunjuk label
-  Future<void> _focusOn(SelectedLocation loc, MarkerId id) async {
-    final c = _mapController;
-    if (c == null) return;
-    try {
-      await c.animateCamera(CameraUpdate.newLatLngZoom(_ll(loc), 17.5));
-      await c.showMarkerInfoWindow(id);
-    } catch (_) {}
-  }
-
   void _startPin(int target) {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _pinTarget = target);
@@ -2032,80 +2027,6 @@ class _TimeChip extends StatelessWidget {
   }
 }
 
-class _TripLocationRow extends StatelessWidget {
-  const _TripLocationRow({
-    required this.dotColor,
-    required this.subtitle,
-    required this.name,
-    required this.onTap,
-  });
-
-  final Color dotColor;
-  final String subtitle;
-  final String? name;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final hasValue = name != null && name!.isNotEmpty;
-    return Material(
-      color: const Color(0xFFF1F3F6),
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  color: context.khidma.card,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: dotColor, width: 3),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      hasValue ? name! : 'Not selected',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: hasValue
-                            ? context.khidma.ink
-                            : context.khidma.mutedInk,
-                      ),
-                    ),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: context.khidma.mutedInk,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (hasValue) ...[
-                const SizedBox(width: 8),
-                Icon(Icons.my_location_rounded, size: 20, color: dotColor),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 String formatDuration(String? raw) {
   if (raw == null || raw.trim().isEmpty) return '--';
   int? totalMin;
@@ -2127,7 +2048,7 @@ String formatDuration(String? raw) {
 }
 
 class _DeliveryMode extends StatefulWidget {
-  const _DeliveryMode({super.key});
+  const _DeliveryMode();
 
   @override
   State<_DeliveryMode> createState() => _DeliveryModeState();
@@ -2446,75 +2367,6 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
   }
 }
 
-class _DeliveryRunnerView extends StatelessWidget {
-  const _DeliveryRunnerView();
-
-  @override
-  Widget build(BuildContext context) {
-    final deliveryService = DeliveryService();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SectionHeader(title: 'Available deliveries'),
-        const SizedBox(height: 12),
-        StreamBuilder<List<DeliveryRequest>>(
-          stream: deliveryService.watchAvailableRequests(),
-          builder: (context, snapshot) {
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final requests = snapshot.data!;
-            if (requests.isEmpty) {
-              return Text(
-                'No delivery requests right now.',
-                style: TextStyle(color: context.khidma.mutedInk),
-              );
-            }
-            return Column(
-              children: requests
-                  .map(
-                    (request) => _DeliveryRequestCard(
-                      request: request,
-                      showAcceptButton: true,
-                    ),
-                  )
-                  .toList(),
-            );
-          },
-        ),
-        const SizedBox(height: 24),
-        const SectionHeader(title: 'My deliveries'),
-        const SizedBox(height: 12),
-        StreamBuilder<List<DeliveryRequest>>(
-          stream: deliveryService.watchMyAcceptedRequests(),
-          builder: (context, snapshot) {
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final requests = snapshot.data!;
-            if (requests.isEmpty) {
-              return Text(
-                'No deliveries accepted yet.',
-                style: TextStyle(color: context.khidma.mutedInk),
-              );
-            }
-            return Column(
-              children: requests
-                  .map(
-                    (request) => _DeliveryRequestCard(
-                      request: request,
-                      showAcceptButton: false,
-                    ),
-                  )
-                  .toList(),
-            );
-          },
-        ),
-      ],
-    );
-  }
-}
-
 class _DeliveryRequestCard extends StatefulWidget {
   const _DeliveryRequestCard({
     required this.request,
@@ -2534,9 +2386,14 @@ class _DeliveryRequestCardState extends State<_DeliveryRequestCard> {
   Future<void> _accept() async {
     setState(() => _isAccepting = true);
     try {
+      final vehicleId = await activeVehicleForJob(context);
+      if (vehicleId == null || !mounted) return;
       await AppOverlay.run(
         'Accepting delivery...',
-        () => _deliveryService.acceptRequest(widget.request.id),
+        () => _deliveryService.acceptRequest(
+          widget.request.id,
+          vehicleId: vehicleId,
+        ),
       );
       if (mounted)
         AppOverlay.success(

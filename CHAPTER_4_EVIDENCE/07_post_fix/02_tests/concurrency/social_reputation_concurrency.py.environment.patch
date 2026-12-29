@@ -1,0 +1,19 @@
+--- test/sql/social_reputation_concurrency.py
++++ isolated/social_reputation_concurrency.py
+@@ -3,14 +3,14 @@
+ import json
+ import subprocess
+ 
+-PSQL = ['/opt/homebrew/opt/postgresql@17/bin/psql', '-h', '/private/tmp/khidma-job-handoff/socket', '-p', '55442', '-d', 'khidma_social_qa6', '-X', '-qAt', '-v', 'ON_ERROR_STOP=1']
++PSQL = ['/opt/homebrew/opt/postgresql@17/bin/psql', '-h', '/private/tmp/khidma-chapter4/socket', '-p', '55460', '-d', 'khidma_chapter4_fixconcurrent_8', '-X', '-qAt', '-v', 'ON_ERROR_STOP=1']
+ def query(sql):
+     result = subprocess.run(PSQL + ['-c', sql], text=True, capture_output=True, timeout=30)
+     if result.returncode:
+         raise RuntimeError(result.stderr)
+     return result.stdout.strip()
+ 
+-assert query("select current_database() like 'khidma_social_qa%' and current_setting('listen_addresses')=''") == 't'
++assert query("select current_database() like 'khidma_chapter4_fixconcurrent_8%' and current_setting('listen_addresses')=''") == 't'
+ DRIVER='ce000000-0000-0000-0000-000000000001'
+ RIDER='ce000000-0000-0000-0000-000000000002'
+ TRIP='cf000000-0000-0000-0000-000000000001'

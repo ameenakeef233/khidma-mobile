@@ -37,7 +37,11 @@ select qa_trip_reject($q$update transport_bookings set status='completed' where 
 update transport_bookings set status='in_progress' where id='b0000000-0000-0000-0000-000000000001';
 update transport_bookings set status='completed' where id='b0000000-0000-0000-0000-000000000001';
 select qa_trip_assert((select status='completed' and payment_status='unpaid' from transport_bookings where id='b0000000-0000-0000-0000-000000000001'),'drop off completes trip while retaining unpaid balance');
-update transport_bookings set payment_status='paid' where id='b0000000-0000-0000-0000-000000000001';
+select qa_trip_reject($q$update transport_bookings set payment_status='paid' where id='b0000000-0000-0000-0000-000000000001'$q$,'client cannot forge online payment');
+reset role;set qa.uid='';
+-- Trusted local fixture emulates verified provider settlement, never a real charge.
+update transport_bookings set payment_status='paid',payment_method='toyyibpay' where id='b0000000-0000-0000-0000-000000000001';
+set role authenticated;set qa.uid='a0000000-0000-0000-0000-000000000002';
 select qa_trip_assert((select payment_status='paid' from transport_bookings where id='b0000000-0000-0000-0000-000000000001'),'completed trip can still settle payment');
 select qa_trip_reject($q$update transport_bookings set pickup_phase='assigned' where id='b0000000-0000-0000-0000-000000000001'$q$,'cannot reset completed trip');
 rollback;

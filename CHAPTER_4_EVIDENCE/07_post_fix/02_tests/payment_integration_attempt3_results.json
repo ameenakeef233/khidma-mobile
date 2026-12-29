@@ -1,0 +1,27 @@
+[
+  {
+    "id": "PAY-INTEGRATION-transport",
+    "status": "F",
+    "error": "AssertionError [ERR_ASSERTION]: {\"error\":\"Unable to create payment bill. Please retry.\"}\n\n502 !== 200\n"
+  },
+  {
+    "id": "PAY-INTEGRATION-delivery",
+    "status": "F",
+    "error": "AssertionError [ERR_ASSERTION]: {\"error\":\"Unable to create payment bill. Please retry.\"}\n\n502 !== 200\n"
+  },
+  {
+    "id": "PAY-INTEGRATION-carpool",
+    "status": "F",
+    "error": "AssertionError [ERR_ASSERTION]: {\"error\":\"Unable to create payment bill. Please retry.\"}\n\n502 !== 200\n"
+  },
+  {
+    "id": "PAY-INTEGRATION-market",
+    "status": "F",
+    "error": "AssertionError [ERR_ASSERTION]: {\"error\":\"Unable to create payment bill. Please retry.\"}\n\n502 !== 200\n"
+  },
+  {
+    "id": "PAY-INTEGRATION-UNBOUND-CALLBACK",
+    "status": "P",
+    "http": 409
+  }
+]

@@ -1,0 +1,131 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 4
+INSERT 0 4
+INSERT 0 3
+SET
+SET
+INSERT 0 1
+     campus_save_group_with_photo     
+--------------------------------------
+ fb260000-0000-0000-0000-000000000001
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/group_photos_and_offline_friends.sql:16: NOTICE:  PASS: offline mutual followers join immediately
+ qa_group_photo_assert 
+-----------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/group_photos_and_offline_friends.sql:17: NOTICE:  PASS: no approval invitation is created
+ qa_group_photo_assert 
+-----------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/group_photos_and_offline_friends.sql:18: NOTICE:  PASS: group is created with its selected photo
+ qa_group_photo_assert 
+-----------------------
+ 
+(1 row)
+
+     campus_save_group_with_photo     
+--------------------------------------
+ fb260000-0000-0000-0000-000000000001
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/group_photos_and_offline_friends.sql:20: NOTICE:  PASS: retries do not duplicate group members
+ qa_group_photo_assert 
+-----------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/group_photos_and_offline_friends.sql:21: NOTICE:  PASS: one-way followers are still rejected
+ qa_group_photo_reject 
+-----------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/group_photos_and_offline_friends.sql:22: NOTICE:  PASS: photo must belong to this group
+ qa_group_photo_reject 
+-----------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/group_photos_and_offline_friends.sql:23: NOTICE:  PASS: an invalid photo rolls back group creation atomically
+ qa_group_photo_assert 
+-----------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/group_photos_and_offline_friends.sql:24: NOTICE:  PASS: cannot upload into another user folder
+ qa_group_photo_reject 
+-----------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/group_photos_and_offline_friends.sql:26: NOTICE:  PASS: members can read the current group photo
+ qa_group_photo_assert 
+-----------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/group_photos_and_offline_friends.sql:27: NOTICE:  PASS: ordinary members cannot change the photo
+ qa_group_photo_reject 
+-----------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/group_photos_and_offline_friends.sql:29: NOTICE:  PASS: outsiders cannot read group photos
+ qa_group_photo_assert 
+-----------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/group_photos_and_offline_friends.sql:30: NOTICE:  PASS: outsiders cannot change the photo
+ qa_group_photo_reject 
+-----------------------
+ 
+(1 row)
+
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/group_photos_and_offline_friends.sql:32: NOTICE:  PASS: anonymous clients cannot read group photos
+ qa_group_photo_assert 
+-----------------------
+ 
+(1 row)
+
+SET
+SET
+ campus_set_group_photo 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/group_photos_and_offline_friends.sql:35: NOTICE:  PASS: administrator can remove a group photo
+ qa_group_photo_assert 
+-----------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/group_photos_and_offline_friends.sql:37: NOTICE:  PASS: removed photos are no longer shared with members
+ qa_group_photo_assert 
+-----------------------
+ 
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/group_photos_and_offline_friends.sql:39: NOTICE:  PASS: private photo bucket enforces the upload size limit
+ qa_group_photo_assert 
+-----------------------
+ 
+(1 row)
+
+ROLLBACK

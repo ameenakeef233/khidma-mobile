@@ -10,6 +10,7 @@ class ProfileIdentityHeader extends StatelessWidget {
     required this.name,
     this.avatarUrl,
     this.details = const [],
+    this.isDriver = false,
     this.network,
     this.actions = const [],
     this.onAvatarTap,
@@ -19,6 +20,7 @@ class ProfileIdentityHeader extends StatelessWidget {
   final String name;
   final String? avatarUrl, notice;
   final List<String> details;
+  final bool isDriver;
   final Widget? network;
   final List<Widget> actions;
   final VoidCallback? onAvatarTap;
@@ -74,14 +76,39 @@ class ProfileIdentityHeader extends StatelessWidget {
           final identity = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                name,
-                style: TextStyle(
-                  fontSize: 22,
-                  height: 1.25,
-                  fontWeight: FontWeight.w700,
-                  color: context.khidma.ink,
-                ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    name,
+                    style: TextStyle(
+                      fontSize: 22,
+                      height: 1.25,
+                      fontWeight: FontWeight.w700,
+                      color: context.khidma.ink,
+                    ),
+                  ),
+                  if (isDriver)
+                    Tooltip(
+                      message: 'Driver',
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: context.khidma.softGreen,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(5),
+                          child: Icon(
+                            Icons.directions_car_filled_outlined,
+                            color: context.khidma.primary,
+                            size: 16,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
               for (final detail in details.where(
                 (d) => d.trim().isNotEmpty,

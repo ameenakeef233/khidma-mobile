@@ -1,0 +1,21 @@
+{
+  "id": "native_workflow_build",
+  "command": [
+    "/Users/macbook/Developer/flutter/bin/flutter",
+    "build",
+    "ios",
+    "--simulator",
+    "--debug",
+    "--target",
+    "CHAPTER_4_EVIDENCE/06_reproduction/native_acceptance.dart",
+    "--dart-define-from-file=/private/tmp/khidma-chapter4/app_defines.json",
+    "--dart-define=C4_SCENES=C4_09a_publish,C4_12_delivery_form,C4_18_checkout"
+  ],
+  "cwd": "/Users/macbook/Developer/fyptest",
+  "started_utc": "2026-12-25T23:37:00.393864+00:00",
+  "ended_utc": "2026-12-25T23:37:22.284335+00:00",
+  "duration_seconds": 21.89,
+  "exit_code": 0,
+  "log": "02_tests/native_workflow_build/output.log",
+  "log_sha256": "f02ed2cad1504808ded17ec7d669b3809edaea516d08a8c56e01750c7e399541"
+}

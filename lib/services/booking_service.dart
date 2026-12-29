@@ -107,7 +107,7 @@ class BookingService {
     });
   }
 
-  Future<void> acceptBooking(String bookingId) async {
+  Future<void> acceptBooking(String bookingId, {String? vehicleId}) async {
     if (AppModeService.modeFor(_client) == AppMode.normal) {
       throw const BookingException(AppModeService.driverMessage);
     }
@@ -115,17 +115,26 @@ class BookingService {
     if (driverId == null) {
       throw const BookingException('Please log in again.');
     }
-    final result = await _client
-        .from('transport_bookings')
-        .update({'driver_id': driverId, 'status': 'accepted'})
-        .eq('id', bookingId)
-        .eq('status', 'finding_driver')
-        .neq('rider_id', driverId)
-        .select();
-    if (result.isEmpty) {
-      throw const BookingException(
-        'You cannot accept your own booking, or this job is no longer available.',
-      );
+    try {
+      final result = await _client
+          .from('transport_bookings')
+          .update({
+            'driver_id': driverId,
+            'status': 'accepted',
+            'vehicle_selection_id': ?vehicleId,
+          })
+          .eq('id', bookingId)
+          .eq('status', 'finding_driver')
+          .neq('rider_id', driverId)
+          .select();
+      if (result.isEmpty) {
+        throw const BookingException(
+          'You cannot accept your own booking, or this job is no longer available.',
+        );
+      }
+    } on PostgrestException catch (error) {
+      if (error.code == 'P0001') throw BookingException(error.message);
+      rethrow;
     }
   }
 

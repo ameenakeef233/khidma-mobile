@@ -1,0 +1,3 @@
+PASS: solo vs solo — one winner, one rejection, consistent seats
+PASS: solo vs carpool — one winner, one rejection, consistent seats
+PASS: carpool vs carpool — one winner, one rejection, consistent seats

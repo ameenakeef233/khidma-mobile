@@ -1,0 +1,25 @@
+digraph ERD {
+graph [bgcolor="white",pad="0.3",ranksep="0.7",nodesep="0.4",fontname="Helvetica",labeljust="l",labelloc="t"]; node [shape=box,style="rounded,filled",fillcolor="#f3f7f8",color="#607989",fontname="Helvetica",fontsize=11,margin="0.15"]; edge [fontname="Helvetica",fontsize=9,color="#607989",arrowsize=.7];
+rankdir=LR;
+label="KHIDMA — current core data model\nArrows: child FK → parent. Green: RLS enabled; peach: disabled; ?: nullable. Declared FKs only.";
+"public.delivery_messages" [label="public.delivery_messages\nid: uuid\nrequest_id: uuid\nsender_id: uuid",fillcolor="#eaf4f1"];
+"public.delivery_requests" [label="public.delivery_requests\nid: uuid\nrider_id: uuid\ndriver_id: uuid ?\nstatus: text\npayment_status: text\npickup_place_id: text ?\npublic_food_spot_id: uuid ?\nprevious_driver_id: uuid ?",fillcolor="#eaf4f1"];
+"public.marketplace_listings" [label="public.marketplace_listings\nid: uuid\nseller_id: uuid\nstatus: text\nradar_meetup_place_id: text ?",fillcolor="#eaf4f1"];
+"public.marketplace_messages" [label="public.marketplace_messages\nid: uuid\norder_id: uuid\nsender_id: uuid",fillcolor="#eaf4f1"];
+"public.marketplace_orders" [label="public.marketplace_orders\nid: uuid\nlisting_id: uuid\nbuyer_id: uuid\nseller_id: uuid\namount: numeric\nstatus: text\npayment_status: text\ndelivery_request_id: uuid ?\nshipping_fee: numeric ?",fillcolor="#eaf4f1"];
+"public.profiles" [label="public.profiles\nid: uuid\nrole: smallint",fillcolor="#fff0e5"];
+"public.delivery_messages" -> "public.delivery_requests" [label="request_id → id"];
+"public.delivery_messages" -> "public.profiles" [label="sender_id → id"];
+"public.delivery_requests" -> "public.profiles" [label="driver_id → id"];
+"public.delivery_requests" -> "public.profiles" [label="previous_driver_id → id"];
+"public.delivery_requests" -> "public.profiles" [label="rider_id → id"];
+"public.marketplace_listings" -> "public.profiles" [label="seller_id → id"];
+"public.marketplace_messages" -> "public.marketplace_orders" [label="order_id → id"];
+"public.marketplace_messages" -> "public.profiles" [label="sender_id → id"];
+"public.marketplace_orders" -> "public.profiles" [label="buyer_id → id"];
+"public.marketplace_orders" -> "public.delivery_requests" [label="delivery_request_id → id"];
+"public.marketplace_orders" -> "public.marketplace_listings" [label="listing_id → id"];
+"public.marketplace_orders" -> "public.profiles" [label="seller_id → id"];
+"auth.users" [label="auth.users\nexternal schema boundary",fillcolor="#eeeeee"];
+"public.profiles" -> "auth.users" [label="id → id"];
+}

@@ -1,0 +1,35 @@
+✔ Gmail uses verified TLS on port 465 and strips App Password display spaces (1.547833ms)
+✔ missing credentials do not open an SMTP connection (0.1695ms)
+✔ Gmail readiness authenticates without sending or touching the queue (18.89425ms)
+✔ failed Gmail authentication reports only a generic readiness error (0.534542ms)
+✔ Gmail sends only leased server jobs and keeps a stable Message-ID (0.660042ms)
+✔ SMTP outages and authentication failures retry, while invalid recipients fail (0.639792ms)
+✔ unaccepted SMTP messages are not marked sent (0.170792ms)
+✔ public callers cannot send Gmail or check SMTP credentials (0.232042ms)
+✔ a verified linked Google email becomes the existing account email, ignoring supplied recipients and IDs (22.0195ms)
+✔ legacy accounts without Google keep their email and profile untouched (0.304625ms)
+✔ unverified identities and editable user metadata cannot authorize a confirmed email change (0.836208ms)
+✔ public, invalid and service credentials cannot select or change another account (0.232917ms)
+✔ email conflicts do not merge accounts or overwrite profiles (0.127834ms)
+✔ repeat synchronization repairs a profile copy without changing the primary email again (0.151708ms)
+✔ profile repair failures are retryable without inventing a successful synchronization (0.156458ms)
+✔ Auth conflict codes in either response shape produce a clear conflict without leaking details (0.582834ms)
+✔ demo sign-in aliases never reach an email provider even from a stale lease (20.810292ms)
+✔ public callers cannot turn the worker into an email relay (0.512333ms)
+✔ missing sender configuration performs no queue writes or sends (0.165375ms)
+✔ recipients and content come from reserved server jobs, with HTML escaping and stable retries (1.174125ms)
+✔ provider outages are retryable and permanent rejections fail without logging email data (0.60175ms)
+✔ health checks verify the sender domain and never send messages (0.240625ms)
+✔ deferred seller shipping charges item and stored fee before dispatch (0.595292ms)
+✔ resuming payment cannot charge only the fee or add a linked fee twice (0.100958ms)
+✔ paid, cancelled, meetup and invalid quotes cannot create bills (0.09625ms)
+✔ legacy self shipping stays direct payment and existing runner quotes stay payable (0.071959ms)
+✔ normal delivery includes goods and fee, with approved actual cost required (0.089875ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 134.808542

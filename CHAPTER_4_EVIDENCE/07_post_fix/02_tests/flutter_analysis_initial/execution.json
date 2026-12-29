@@ -1,0 +1,15 @@
+{
+  "id": "flutter_analysis_initial",
+  "command": [
+    "/Users/macbook/Developer/flutter/bin/flutter",
+    "analyze",
+    "--no-pub"
+  ],
+  "cwd": "/Users/macbook/Developer/fyptest",
+  "started_utc": "2026-12-28T15:40:30.286572+00:00",
+  "ended_utc": "2026-12-28T15:40:37.864190+00:00",
+  "duration_seconds": 7.577,
+  "exit_code": 1,
+  "log": "02_tests/flutter_analysis_initial/output.log",
+  "log_sha256": "3f6a9b76d36db4406e542602c8a36dc6103ff5e474bba5500df8b4ade77e526f"
+}

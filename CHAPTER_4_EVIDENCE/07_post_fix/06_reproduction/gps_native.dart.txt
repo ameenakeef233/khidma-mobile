@@ -1,0 +1,20 @@
+// Runs actual native driver/passenger pages against isolated QA services.
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:fyptest/services/driver_status_service.dart';
+import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:fyptest/pages/driver_jobs_page.dart';
+import 'package:fyptest/pages/booking_detail_page.dart';
+import 'package:fyptest/widgets/khidma_theme.dart';
+import 'package:fyptest/widgets/app_overlay.dart';
+import '../../test/real_backend/local_session.dart';
+const actor=String.fromEnvironment('C4_GPS_ACTOR',defaultValue:'4');
+const driving=actor=='1'||actor=='4';
+Future<void> main() async {
+ WidgetsFlutterBinding.ensureInitialized();await initializeLocalBackend();
+ await signInLocalAccount(Supabase.instance.client,actor);
+ await Supabase.instance.client.auth.updateUser(UserAttributes(data:{'khidma_mode':driving?'driver':'normal'}));
+ if(!driving){DriverStatusService().watchDriverLocation('00000000-0000-0000-0000-000000000004').listen((point){http.post(Uri.parse('$localApiUrl/qa/event'),headers:{'Content-Type':'application/json'},body:jsonEncode({'case':'GPS-NATIVE-RECEIVER','layer':'native_scoped_GPS_polling','status':point==null?'WAIT':'P','coordinate':point}));});}
+ runApp(MaterialApp(debugShowCheckedModeBanner:false,navigatorKey:appNavigatorKey,theme:KhidmaTheme.light(),home:Banner(message:'LOCAL QA GPS',location:BannerLocation.topEnd,child:driving?const DriverJobsPage():const BookingDetailPage(bookingId:'c4100000-0000-4000-8000-000000000001',isDriver:false))));
+}

@@ -1,0 +1,24 @@
+--- test/sql/active_transport_concurrency.py
++++ isolated/active_transport_concurrency.py
+@@ -5,10 +5,10 @@
+ from uuid import uuid4
+ 
+ db = os.environ["QA_DB"]
+-if not db.startswith("khidma_07b_disposable_active_"):
++if not db.startswith("khidma_chapter4_fixsql3_01"):
+     raise SystemExit("Refusing non-test database")
+ cmd = [os.path.join(os.environ["PG_BIN"], "psql"), "-X", "-h",
+-       "/private/tmp/khidma-07b-pg-socket", "-p", "55437",
++       "/private/tmp/khidma-chapter4/socket", "-p", "55460",
+        "-d", db, "-v", "ON_ERROR_STOP=1", "-Atqc"]
+ 
+ def query(sql):
+@@ -20,7 +20,7 @@
+         raise RuntimeError(r.stderr)
+     return r.stdout.strip()
+ 
+-assert checked("select current_setting('data_directory')") == "/private/tmp/khidma-07b-pg-data"
++assert checked("select current_setting('data_directory')") == "/private/tmp/khidma-chapter4/pgdata"
+ assert checked("show listen_addresses") == ""
+ for modes in [("solo", "solo"), ("solo", "carpool"), ("carpool", "carpool")]:
+     rider, driver, ride1, ride2 = [str(uuid4()) for _ in range(4)]

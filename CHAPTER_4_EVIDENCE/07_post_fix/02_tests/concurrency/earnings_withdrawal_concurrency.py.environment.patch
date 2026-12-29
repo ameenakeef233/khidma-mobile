@@ -1,0 +1,14 @@
+--- test/sql/earnings_withdrawal_concurrency.py
++++ isolated/earnings_withdrawal_concurrency.py
+@@ -1,9 +1,9 @@
+ """Run only against the disposable local earnings database; never a hosted DSN."""
+ import concurrent.futures, subprocess
+-PSQL = ['/opt/homebrew/bin/psql','-h','/private/tmp/khidma-job-handoff/socket','-p','55442','-d','khidma_earnings_qa','-X','-qAt','-v','ON_ERROR_STOP=1']
++PSQL = ['/opt/homebrew/bin/psql','-h','/private/tmp/khidma-chapter4/socket','-p','55460','-d','khidma_chapter4_fixconcurrent_7','-X','-qAt','-v','ON_ERROR_STOP=1']
+ def run(sql):
+     return subprocess.run(PSQL+['-c',sql],text=True,capture_output=True,timeout=20)
+-check=run("select current_database()='khidma_earnings_qa' and current_setting('listen_addresses')='' ")
++check=run("select current_database()='khidma_chapter4_fixconcurrent_7' and current_setting('listen_addresses')='' ")
+ assert check.returncode==0 and check.stdout.strip()=='t'
+ driver='f1000000-0000-0000-0000-000000000001'
+ rider='f1000000-0000-0000-0000-000000000002'

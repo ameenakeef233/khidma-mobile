@@ -1,35 +1,27 @@
 \set ON_ERROR_STOP on
--- Run after bootstrap.sql in the dedicated real-backend fixture only.
-do $$ begin
- if current_setting('data_directory')<>'/private/tmp/khidma-pickup-home/pg-data'
- or current_database()<>'khidma_07b_disposable_radar_real_pickup'
- or current_setting('listen_addresses')<>'' then raise exception 'Isolated pickup QA fixture required'; end if;
-end $$;
-begin;
-create function pg_temp.qa_assert(ok boolean,label text) returns void language plpgsql as $$ begin if ok is distinct from true then raise exception 'FAIL: %',label; end if; raise notice 'PASS: %',label; end $$;
-create function pg_temp.qa_reject(q text,label text) returns void language plpgsql as $$ declare failed boolean:=false; begin begin execute q; exception when others then failed:=true; end; perform pg_temp.qa_assert(failed,label); end $$;
-select set_config('qa.uid','00000000-0000-0000-0000-000000000001',true);
-insert into carpool_rides(driver_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,departure_at,total_seats,seats_remaining,price_per_seat,status,radar_pickup_place_id)
-values('00000000-0000-0000-0000-000000000001','PRIVATE PICKUP',21,21,'PRIVATE DESTINATION',22,22,now()+interval '2 hours',3,3,4,'open','ChIJwz1oTZDC0TERoSa6ThYdayE') returning id as ride \gset
-select pg_temp.qa_assert((select radar_destination_place_id is null from carpool_rides where id=:'ride'),'public pickup saves without a public destination');
-select pg_temp.qa_assert((select count(*)=1 from campus_radar(2.20,102.44,2.24,102.47) where id=:'ride'),'pickup-only source appears automatically');
-select pg_temp.qa_assert((select lat=2.2213407 and lng=102.4531015 and details->>'pickup'='UiTM Jasin main entrance' from campus_radar(2.20,102.44,2.24,102.47) where id=:'ride'),'marker uses approved public pickup coordinates and name');
-select pg_temp.qa_assert((select jsonb_agg(r)::text not like '%PRIVATE%' from campus_radar(2.20,102.44,2.24,102.47) r),'private pickup and destination never reach Radar');
-select pg_temp.qa_assert((select details->>'destination'='Destination is available in ride details' from campus_radar(2.20,102.44,2.24,102.47) where id=:'ride'),'old readers receive only a privacy-safe compatibility label');
-update carpool_rides set radar_destination_place_id='ChIJrS1F6wvD0TERhW2Z6WgEtyI' where id=:'ride';
-update campus_radar_places set active=false where place_id='ChIJrS1F6wvD0TERhW2Z6WgEtyI';
-select pg_temp.qa_assert((select count(*)=1 from campus_radar(2.20,102.44,2.24,102.47) where id=:'ride'),'legacy destination availability cannot hide a valid pickup');
-select pg_temp.qa_reject('update carpool_rides set radar_pickup_place_id=''private-home'' where id='''||:'ride'||'''','unapproved private pickup rejected');
-select pg_temp.qa_reject('update carpool_rides set radar_pickup_place_id=null where id='''||:'ride'||'''','destination reference alone cannot publish a ride');
-set local role authenticated;
-select pg_temp.qa_assert(campus_radar_version()=3,'pickup-only server capability is explicit');
-select pg_temp.qa_reject('insert into campus_radar_places(place_id,name,lat,lng) values(''home'',''Home'',21,21)','drivers cannot create unverified public pins');
-select pg_temp.qa_reject('update campus_radar_places set lat=21','drivers cannot move approved public places');
-reset role;
-update carpool_rides set seats_remaining=0 where id=:'ride';
-select pg_temp.qa_assert(not exists(select 1 from campus_radar(2.20,102.44,2.24,102.47) where id=:'ride'),'full pickup-only rides disappear automatically');
-set local role anon;
-select pg_temp.qa_reject('select campus_radar_version()','anonymous capability probe denied');
-select pg_temp.qa_reject('select * from campus_radar(2.20,102.44,2.24,102.47)','anonymous Radar denied');
-reset role;
-rollback;
+-- Regression for the former pickup-only fixture: current v4 publishes opt-in destinations.
+DO $$BEGIN IF current_database() NOT LIKE 'khidma_chapter4_%' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Private QA database required';END IF;END $$;
+BEGIN;
+CREATE FUNCTION public.qa_radar_assert(ok boolean,label text) RETURNS void LANGUAGE plpgsql AS $$BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',label;END IF;RAISE NOTICE 'PASS: %',label;END $$;
+CREATE FUNCTION public.qa_radar_deny(q text,label text) RETURNS void LANGUAGE plpgsql AS $$DECLARE denied boolean:=false;BEGIN BEGIN EXECUTE q;EXCEPTION WHEN OTHERS THEN denied:=true;END;PERFORM qa_radar_assert(denied,label);END $$;
+GRANT EXECUTE ON FUNCTION qa_radar_assert(boolean,text),qa_radar_deny(text,text) TO authenticated,anon;
+INSERT INTO auth.users(id,email) VALUES('ac120000-0000-4000-8000-000000000001','radar-v4@example.invalid');
+INSERT INTO profiles(id,name,email,role) VALUES('ac120000-0000-4000-8000-000000000001','Radar QA','radar-v4@example.invalid',2);
+INSERT INTO carpool_rides(id,driver_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,departure_at,total_seats,seats_remaining,price_per_seat,radar_destination_public)
+VALUES('ac121000-0000-4000-8000-000000000001','ac120000-0000-4000-8000-000000000001','PRIVATE PICKUP',21,21,'Public destination',2.23,102.46,now()+interval '2 hours',3,3,4,false);
+SET LOCAL ROLE authenticated;SET LOCAL qa.uid='ac120000-0000-4000-8000-000000000001';
+SELECT qa_radar_assert(campus_radar_version()=4,'current destination Radar capability explicit');
+SELECT qa_radar_assert(NOT EXISTS(SELECT FROM campus_radar(2.20,102.44,2.24,102.47) WHERE id='ac121000-0000-4000-8000-000000000001'),'destination hidden until opt-in');
+UPDATE carpool_rides SET radar_destination_public=true WHERE id='ac121000-0000-4000-8000-000000000001';
+SELECT qa_radar_assert((SELECT lat=2.23 AND lng=102.46 AND details->>'destination'='Public destination' FROM campus_radar(2.20,102.44,2.24,102.47) WHERE id='ac121000-0000-4000-8000-000000000001'),'pin uses destination coordinates');
+SELECT qa_radar_assert((SELECT coalesce(jsonb_agg(r)::text,'') NOT LIKE '%PRIVATE PICKUP%' FROM campus_radar(2.20,102.44,2.24,102.47)r),'private pickup is never exposed');
+SELECT qa_radar_deny('INSERT INTO campus_radar_places(place_id,name,lat,lng) VALUES(''home'',''Home'',21,21)','drivers cannot invent verified public places');
+SELECT qa_radar_deny('UPDATE campus_radar_places SET lat=21','drivers cannot move verified public places');
+RESET ROLE;
+UPDATE carpool_rides SET seats_remaining=0 WHERE id='ac121000-0000-4000-8000-000000000001';
+SET LOCAL ROLE authenticated;
+SELECT qa_radar_assert(NOT EXISTS(SELECT FROM campus_radar(2.20,102.44,2.24,102.47) WHERE id='ac121000-0000-4000-8000-000000000001'),'full rides disappear');
+RESET ROLE;SET LOCAL ROLE anon;
+SELECT qa_radar_deny('SELECT campus_radar_version()','anonymous capability denied');
+SELECT qa_radar_deny('SELECT * FROM campus_radar(2.20,102.44,2.24,102.47)','anonymous Radar denied');
+RESET ROLE;ROLLBACK;

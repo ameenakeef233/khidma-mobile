@@ -1,0 +1,47 @@
+[
+  {
+    "case": "GPS-SIM-1",
+    "status": "P",
+    "input_lat": 2.2248936,
+    "input_lng": 102.4574279,
+    "database_coordinate": {
+      "lat": 2.2248936,
+      "lng": 102.4574279
+    },
+    "elapsed_seconds": 1.117,
+    "injected_utc": "2026-12-28T16:00:36.668809+00:00",
+    "observed_utc": "2026-12-28T16:00:37.785681+00:00",
+    "method": "simctl OS location -> actual Geolocator/DriverLocationBroadcaster -> DriverStatusService -> local REST -> current profiles table",
+    "accuracy_claim": false
+  },
+  {
+    "case": "GPS-SIM-2",
+    "status": "P",
+    "input_lat": 2.2239,
+    "input_lng": 102.4562,
+    "database_coordinate": {
+      "lat": 2.2239,
+      "lng": 102.4562
+    },
+    "elapsed_seconds": 1.118,
+    "injected_utc": "2026-12-28T16:00:38.109731+00:00",
+    "observed_utc": "2026-12-28T16:00:39.227898+00:00",
+    "method": "simctl OS location -> actual Geolocator/DriverLocationBroadcaster -> DriverStatusService -> local REST -> current profiles table",
+    "accuracy_claim": false
+  },
+  {
+    "case": "GPS-SIM-3",
+    "status": "P",
+    "input_lat": 2.2213407,
+    "input_lng": 102.4531015,
+    "database_coordinate": {
+      "lat": 2.2213407,
+      "lng": 102.4531015
+    },
+    "elapsed_seconds": 14.364,
+    "injected_utc": "2026-12-28T16:00:39.558667+00:00",
+    "observed_utc": "2026-12-28T16:00:53.923010+00:00",
+    "method": "simctl OS location -> actual Geolocator/DriverLocationBroadcaster -> DriverStatusService -> local REST -> current profiles table",
+    "accuracy_claim": false
+  }
+]

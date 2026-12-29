@@ -119,7 +119,7 @@ class PublicProfilePage extends StatelessWidget {
                   userId: userId,
                   name: name,
                   avatarUrl: profile['avatar_url'] as String?,
-                  detail: profile['detail'] as String? ?? 'Campus member',
+                  isDriver: profile['detail'] == 'Driver',
                   own: own,
                   campus: campus,
                   social: social,
@@ -168,14 +168,14 @@ class _PublicProfileIdentity extends StatelessWidget {
     required this.userId,
     required this.name,
     required this.avatarUrl,
-    required this.detail,
+    required this.isDriver,
     required this.own,
     required this.campus,
     required this.social,
   });
-  final String userId, name, detail;
+  final String userId, name;
   final String? avatarUrl;
-  final bool own;
+  final bool own, isDriver;
   final CampusService campus;
   final SocialService? social;
 
@@ -195,7 +195,7 @@ class _PublicProfileIdentity extends StatelessWidget {
       ProfileIdentityHeader(
         name: name,
         avatarUrl: avatarUrl,
-        details: [detail],
+        isDriver: (data?['is_driver'] as bool?) ?? isDriver,
         network: data == null
             ? null
             : ProfileNetworkCounts(

@@ -1,72 +1,56 @@
-"""Run after marketplace_delivery_quote.sql in its disposable local database."""
+"""Current checkout/chat races on a disposable copy of the real schema and policies."""
 import os
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from uuid import uuid4
-
 name = os.environ['QA_DB']
-if not name.startswith('khidma_07b_disposable_market_'):
+if not name.startswith('khidma_chapter4_'):
     raise SystemExit('Refusing non-disposable database')
 command = [os.path.join(os.environ['PG_BIN'], 'psql'), '-X', '-h',
-           '/private/tmp/khidma-07b-pg-socket', '-p', '55437', '-d', name,
-           '-v', 'ON_ERROR_STOP=1', '-Atqc']
-
-
+           os.environ.get('QA_SOCKET', '/private/tmp/khidma-chapter4/socket'), '-p', '55460',
+           '-U', 'postgres', '-d', name, '-v', 'ON_ERROR_STOP=1', '-Atqc']
 def query(sql):
     return subprocess.run(command + [sql], capture_output=True, text=True, timeout=20)
-
-
 def checked(sql):
     result = query(sql)
     if result.returncode:
         raise RuntimeError(result.stderr)
     return result.stdout.strip()
-
-
-assert checked("select current_setting('data_directory')") == '/private/tmp/khidma-07b-pg-data'
-assert checked('show listen_addresses') == ''
-# Synthetic policy/grant model only: this does not establish hosted RLS behavior.
-checked('''
-grant usage on schema auth to authenticated;
-grant execute on function auth.uid() to authenticated;
-grant select on marketplace_listings to authenticated;
-grant select, insert on marketplace_orders to authenticated;
-alter table marketplace_listings enable row level security;
-alter table marketplace_orders enable row level security;
-create policy qa_listing_read on marketplace_listings for select to authenticated using (true);
-create policy qa_order_read on marketplace_orders for select to authenticated
- using (buyer_id=auth.uid() or seller_id=auth.uid());
-create policy qa_order_insert on marketplace_orders for insert to authenticated
- with check (buyer_id=auth.uid() and seller_id<>auth.uid());
-''')
+assert checked("select current_setting('data_directory')||'|'||current_setting('listen_addresses')") == '/private/tmp/khidma-chapter4/pgdata|'
+checked("insert into campus_delivery_area(id,name,south,west,north,east) values(true,'QA',0,0,1,1) on conflict do nothing")
 for mode in ['chat', 'meetup', 'delivery', 'chat_delivery']:
     listing, seller, buyer = [str(uuid4()) for _ in range(3)]
     method = 'delivery' if 'delivery' in mode else 'meetup'
-    checked(f"""insert into marketplace_listings
-      (id,seller_id,name,price,status,deal_method,pickup_lat,pickup_lng)
-      values ('{listing}','{seller}','Concurrency QA',25,'available','{method}',2,102)""")
+    checked(f"""insert into auth.users(id,email) values('{seller}','seller@example.invalid'),('{buyer}','buyer@example.invalid');
+      insert into profiles(id,name,email,role) values('{seller}','Seller QA','seller@example.invalid',1),('{buyer}','Buyer QA','buyer@example.invalid',1);
+      insert into marketplace_listings(id,seller_id,name,price,condition,status,deal_method,pickup_name,pickup_lat,pickup_lng)
+      values('{listing}','{seller}','Concurrency QA',25,'like_new','available','{method}','QA campus',0.5,0.5)""")
     barrier = Barrier(2)
-
     def request(index):
         if mode == 'chat' or (mode == 'chat_delivery' and index == 0):
             action = f"select get_or_create_marketplace_order('{listing}')"
-        elif mode == 'meetup':
-            action = f"select confirm_marketplace_purchase('{listing}',25)"
         else:
-            action = f"select create_marketplace_delivery_order('{listing}','QA',2,103,5,4.5,25)"
+            action = f"select create_marketplace_checkout('{listing}','QA room',0.6,0.6,1,25,3,null)"
         barrier.wait(timeout=5)
-        return query(f"begin; set local role authenticated; select set_config('qa.uid','{buyer}',true); {action}; select pg_sleep(0.25); commit;")
-
+        return query(f"begin;set local role authenticated;set local qa.uid='{buyer}';{action};select pg_sleep(0.25);commit;")
     with ThreadPoolExecutor(max_workers=2) as pool:
         results = list(pool.map(request, range(2)))
     failures = [r.stderr for r in results if r.returncode]
-    if mode == 'delivery':
-        assert len(failures) == 1 and 'A delivery order already exists' in failures[0], failures
-    else:
-        assert not failures, failures
+    if mode == 'meetup':
+        assert len(failures) == 2 and all('unavailable' in f for f in failures), failures
+        assert checked(f"select count(*) from marketplace_orders where listing_id='{listing}'") == '0'
+        print('PASS: concurrent Meetup purchases both denied; Meetup remains chat only')
+        continue
+    assert not failures, failures
     assert checked(f"select count(*) from marketplace_orders where listing_id='{listing}'") == '1'
-    assert checked(f"select count(*) from delivery_requests where rider_id='{buyer}'") == ('1' if 'delivery' in mode else '0')
+    assert checked(f"select count(*) from delivery_requests where rider_id='{buyer}'") == '0'
+    assert checked(f"select status from marketplace_listings where id='{listing}'") == 'available'
     if 'delivery' in mode:
-        assert checked(f"select count(*) from marketplace_orders o join delivery_requests d on o.delivery_request_id=d.id where o.listing_id='{listing}' and o.amount=25 and d.fare=4.5") == '1'
-    print(f'PASS: authenticated {mode} race: one order, consistent delivery linkage')
+        order = checked(f"select id from marketplace_orders where listing_id='{listing}'")
+        assert checked(f"select amount=25 and shipping_fee=3 from marketplace_orders where id='{order}'") == 't'
+        # Trusted fixture settlement only; no real bill, HTTP or payment is performed.
+        checked(f"update marketplace_orders set payment_status='paid',payment_method='toyyibpay' where id='{order}'")
+        checked(f"set qa.uid='{seller}';set role authenticated;select marketplace_choose_shipping('{order}','khidma')")
+        assert checked(f"select count(*) from marketplace_orders o join delivery_requests d on o.delivery_request_id=d.id where o.id='{order}' and o.amount=25 and d.fare=3 and d.payment_status='paid'") == '1'
+    print(f'PASS: authenticated {mode} race: one order; no premature runner; correct prepaid linkage')

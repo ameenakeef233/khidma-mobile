@@ -1,0 +1,22 @@
+{
+  "case": "GPS-NATIVE-ASSIGNED-RECEIVER",
+  "status": "P",
+  "injected_coordinate": {
+    "lat": 2.2235,
+    "lng": 102.4559
+  },
+  "injected_utc": "2026-12-28T16:04:21.839963+00:00",
+  "elapsed_seconds": 4.094,
+  "native_event": {
+    "case": "GPS-NATIVE-RECEIVER",
+    "layer": "native_scoped_GPS_polling",
+    "status": "P",
+    "coordinate": {
+      "lat": 2.2235,
+      "lng": 102.4559
+    },
+    "observed_utc": "2026-12-28T16:04:25.006417+00:00"
+  },
+  "transport": "participant-scoped RPC with shared 15-second polling fallback; no local Realtime daemon",
+  "physical_accuracy": false
+}

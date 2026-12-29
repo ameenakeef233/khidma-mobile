@@ -1,0 +1,202 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+GRANT
+GRANT
+INSERT 0 14
+INSERT 0 14
+INSERT 0 9
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:27: NOTICE:  PASS: private job helper not executable
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:28: NOTICE:  PASS: no direct handover mutation grant
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:29: NOTICE:  PASS: anonymous offers denied
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:30: NOTICE:  PASS: self transfer rejected
+ qa_handoff_reject 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:32: NOTICE:  PASS: offer leaves original driver assigned
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:33: NOTICE:  PASS: retry returns same offer
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:34: NOTICE:  PASS: one pending recipient per job
+ qa_handoff_reject 
+-------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:36: NOTICE:  PASS: unrelated driver cannot read handover
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:37: NOTICE:  PASS: unrelated driver cannot accept
+ qa_handoff_reject 
+-------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:39: NOTICE:  PASS: named recipient accepts
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:40: NOTICE:  PASS: assignment changes without changing job details
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+                                                                                                                                                                                                                                                             respond_job_handoff                                                                                                                                                                                                                                                             
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"id": "1d983fa4-7408-43ee-a031-a1d62f5586db", "fare": 8, "job_id": "20000000-0000-0000-0000-000000000001", "status": "accepted", "job_kind": "transport", "created_at": "2026-12-28T23:47:23.75431+08:00", "decided_at": "2026-12-28T23:47:23.75431+08:00", "expires_at": "2026-12-28T23:57:23.75431+08:00", "pickup_name": "Campus", "to_driver_id": "10000000-0000-0000-0000-000000000002", "from_driver_id": "10000000-0000-0000-0000-000000000001", "job_fingerprint": "e0c2c771b60891c42ac636d72b105854", "destination_name": "Town"}
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:43: NOTICE:  PASS: customer notified exactly once on repeated acceptance
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:46: NOTICE:  PASS: former driver cannot progress transferred job
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:49: NOTICE:  PASS: recipient can decline
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:51: NOTICE:  PASS: decline retains original driver
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:53: NOTICE:  PASS: sender can cancel
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+UPDATE 1
+UPDATE 1
+UPDATE 1
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:59: NOTICE:  PASS: started job cannot be reassigned from stale offer
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+SET
+RESET
+UPDATE 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:65: NOTICE:  PASS: expired offer cannot reassign
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+SET
+RESET
+UPDATE 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:70: NOTICE:  PASS: normal mode cannot accept
+ qa_handoff_reject 
+-------------------
+ 
+(1 row)
+
+RESET
+UPDATE 1
+UPDATE 1
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:74: NOTICE:  PASS: revoked driver approval cannot accept
+ qa_handoff_reject 
+-------------------
+ 
+(1 row)
+
+RESET
+UPDATE 1
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:76: NOTICE:  PASS: approved delivery handover accepted
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:80: NOTICE:  PASS: carpool handover accepted
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:81: NOTICE:  PASS: carpool retains seat counts and fare
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:83: NOTICE:  PASS: carpool passenger receives driver changed notice
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources3/test/sql/job_handoffs.sql:84: NOTICE:  PASS: expiry preserves original assignment
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+COMMIT

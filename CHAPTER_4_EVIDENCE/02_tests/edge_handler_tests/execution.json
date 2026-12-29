@@ -1,0 +1,15 @@
+{
+  "id": "edge_handler_tests",
+  "command": [
+    "node",
+    "--test",
+    "CHAPTER_4_EVIDENCE/06_reproduction/edge_tests_node_adapter.mjs"
+  ],
+  "cwd": "/Users/macbook/Developer/fyptest",
+  "started_utc": "2026-12-25T17:05:32.003224+00:00",
+  "ended_utc": "2026-12-25T17:05:32.277037+00:00",
+  "duration_seconds": 0.274,
+  "exit_code": 0,
+  "log": "02_tests/edge_handler_tests/output.log",
+  "log_sha256": "3bfe4e1dd958b2eb5b6e509c0d87a7aaba1b010cfe09a5b497a2c363ab88c073"
+}

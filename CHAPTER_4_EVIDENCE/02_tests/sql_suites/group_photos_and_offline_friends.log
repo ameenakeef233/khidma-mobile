@@ -1,0 +1,13 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 4
+INSERT 0 4
+INSERT 0 3
+SET
+SET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/group_photos_and_offline_friends.sql:14: ERROR:  permission denied for schema storage
+LINE 1: INSERT INTO storage.objects(bucket_id,name,metadata) VALUES(...
+                    ^

@@ -1,0 +1,10 @@
+{
+    "captured_utc": "2026-12-25T17:02:04+00:00",
+    "exit_code": 0,
+    "read_only": true,
+    "application_rows_exported": 0,
+    "stderr_present": false,
+    "tables": 56,
+    "foreign_keys": 86,
+    "policies": 74
+}

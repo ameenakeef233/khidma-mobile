@@ -97,8 +97,9 @@ insert into marketplace_listings(id,seller_id,name,price,deal_method) values ('f
 alter table marketplace_listings enable trigger marketplace_listing_details;
 set role authenticated;
 set qa.uid='fa210000-0000-0000-0000-000000000001';
-update marketplace_listings set location='Demo campus',pickup_name='Demo campus',pickup_lat=2.5,pickup_lng=102.7,radar_location_public=true where id='fc210000-0000-0000-0000-000000000002';
-select qa_chat_handoff_assert((select condition is null and name='Legacy QA item' and price=7 from marketplace_listings where id='fc210000-0000-0000-0000-000000000002'),'legacy location update preserves condition, name and price');
+select qa_chat_handoff_reject($q$update marketplace_listings set location='Demo campus',pickup_name='Demo campus',pickup_lat=2.5,pickup_lng=102.7,radar_location_public=true where id='fc210000-0000-0000-0000-000000000002'$q$,'incomplete legacy listing requires its condition before publishing');
+update marketplace_listings set condition='like_new',location='Demo campus',pickup_name='Demo campus',pickup_lat=2.5,pickup_lng=102.7,radar_location_public=true where id='fc210000-0000-0000-0000-000000000002';
+select qa_chat_handoff_assert((select condition='like_new' and name='Legacy QA item' and price=7 from marketplace_listings where id='fc210000-0000-0000-0000-000000000002'),'legacy correction preserves name and price and supplies required condition');
 select qa_chat_handoff_assert(exists(select from campus_radar(-90,-180,90,180) where id='fc210000-0000-0000-0000-000000000002' and lat=2.5 and lng=102.7),'legacy item gains a real Radar pin after location is supplied');
 select qa_chat_handoff_reject($q$insert into marketplace_listings(seller_id,name,price,deal_method,pickup_name,pickup_lat,pickup_lng) values('fa210000-0000-0000-0000-000000000001','New missing condition',4,'meetup','Campus',2.5,102.7)$q$,'new listing still requires condition');
 reset role;

@@ -1,0 +1,24 @@
+{
+  "id": "auth_fixture_completion",
+  "command": [
+    "/opt/homebrew/opt/postgresql@17/bin/psql",
+    "-X",
+    "-h",
+    "/private/tmp/khidma-chapter4/socket",
+    "-p",
+    "55460",
+    "-U",
+    "postgres",
+    "-d",
+    "khidma_chapter4_template",
+    "-f",
+    "CHAPTER_4_EVIDENCE/06_reproduction/complete_auth_fixture.sql"
+  ],
+  "cwd": "/Users/macbook/Developer/fyptest",
+  "started_utc": "2026-12-25T17:03:33.052614+00:00",
+  "ended_utc": "2026-12-25T17:03:33.067011+00:00",
+  "duration_seconds": 0.014,
+  "exit_code": 0,
+  "log": "02_tests/auth_fixture_completion/output.log",
+  "log_sha256": "7bf3b399f2e9c6fff6c6fcb7926f096946d1257b36be8d36e7ceabed6adec9ca"
+}

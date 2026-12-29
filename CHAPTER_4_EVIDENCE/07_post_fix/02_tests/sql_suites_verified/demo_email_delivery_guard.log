@@ -1,0 +1,84 @@
+DO
+BEGIN
+CREATE FUNCTION
+GRANT
+INSERT 0 2
+UPDATE 1
+ qa_demo_assert 
+----------------
+ 
+(1 row)
+
+ qa_demo_assert 
+----------------
+ 
+(1 row)
+
+ qa_demo_assert 
+----------------
+ 
+(1 row)
+
+ enqueue_email 
+---------------
+ 
+(1 row)
+
+ qa_demo_assert 
+----------------
+ 
+(1 row)
+
+SET
+SET
+ qa_demo_assert 
+----------------
+ 
+(1 row)
+
+RESET
+INSERT 0 1
+ qa_demo_assert 
+----------------
+ 
+(1 row)
+
+ qa_demo_assert 
+----------------
+ 
+(1 row)
+
+UPDATE 1
+ qa_demo_assert 
+----------------
+ 
+(1 row)
+
+ enqueue_email 
+---------------
+ 
+(1 row)
+
+ qa_demo_assert 
+----------------
+ 
+(1 row)
+
+SET
+ qa_demo_assert 
+----------------
+ 
+(1 row)
+
+                                                                          khidma_save_email_settings                                                                          
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"email": "linked@example.invalid", "account": true, "enabled": false, "bookings": true, "payments": true, "reminders": true, "demo_address": false, "delivery_ready": true}
+(1 row)
+
+RESET
+ qa_demo_assert 
+----------------
+ 
+(1 row)
+
+ROLLBACK

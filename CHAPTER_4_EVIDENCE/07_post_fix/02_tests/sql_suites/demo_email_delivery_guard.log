@@ -1,0 +1,33 @@
+DO
+BEGIN
+CREATE FUNCTION
+INSERT 0 2
+UPDATE 1
+ qa_demo_assert 
+----------------
+ 
+(1 row)
+
+ qa_demo_assert 
+----------------
+ 
+(1 row)
+
+ qa_demo_assert 
+----------------
+ 
+(1 row)
+
+ enqueue_email 
+---------------
+ 
+(1 row)
+
+ qa_demo_assert 
+----------------
+ 
+(1 row)
+
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/demo_email_delivery_guard.sql:20: ERROR:  permission denied for function qa_demo_assert

@@ -1,0 +1,125 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+GRANT
+GRANT
+INSERT 0 14
+INSERT 0 14
+INSERT 0 9
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/job_handoffs.sql:27: NOTICE:  PASS: private job helper not executable
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/job_handoffs.sql:28: NOTICE:  PASS: no direct handover mutation grant
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/job_handoffs.sql:29: NOTICE:  PASS: anonymous offers denied
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/job_handoffs.sql:30: NOTICE:  PASS: self transfer rejected
+ qa_handoff_reject 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/job_handoffs.sql:32: NOTICE:  PASS: offer leaves original driver assigned
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/job_handoffs.sql:33: NOTICE:  PASS: retry returns same offer
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/job_handoffs.sql:34: NOTICE:  PASS: one pending recipient per job
+ qa_handoff_reject 
+-------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/job_handoffs.sql:36: NOTICE:  PASS: unrelated driver cannot read handover
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/job_handoffs.sql:37: NOTICE:  PASS: unrelated driver cannot accept
+ qa_handoff_reject 
+-------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/job_handoffs.sql:39: NOTICE:  PASS: named recipient accepts
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/job_handoffs.sql:40: NOTICE:  PASS: assignment changes without changing job details
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+                                                                                                                                                                                                                                                              respond_job_handoff                                                                                                                                                                                                                                                               
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"id": "653e4c85-da54-46d6-87c8-6670e91a0f45", "fare": 8, "job_id": "20000000-0000-0000-0000-000000000001", "status": "accepted", "job_kind": "transport", "created_at": "2026-12-28T23:42:21.391587+08:00", "decided_at": "2026-12-28T23:42:21.391587+08:00", "expires_at": "2026-12-28T23:52:21.391587+08:00", "pickup_name": "Campus", "to_driver_id": "10000000-0000-0000-0000-000000000002", "from_driver_id": "10000000-0000-0000-0000-000000000001", "job_fingerprint": "163fd406e240dbc2d789fd467dbb0ff3", "destination_name": "Town"}
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/job_handoffs.sql:43: NOTICE:  PASS: customer notified exactly once on repeated acceptance
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/job_handoffs.sql:46: NOTICE:  PASS: former driver cannot progress transferred job
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/job_handoffs.sql:49: NOTICE:  PASS: recipient can decline
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/job_handoffs.sql:51: NOTICE:  PASS: decline retains original driver
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/job_handoffs.sql:53: NOTICE:  PASS: sender can cancel
+ qa_handoff_assert 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/job_handoffs.sql:55: ERROR:  Confirm pickup before heading to the destination.
+CONTEXT:  PL/pgSQL function guard_trip_pickup_phase() line 36 at RAISE

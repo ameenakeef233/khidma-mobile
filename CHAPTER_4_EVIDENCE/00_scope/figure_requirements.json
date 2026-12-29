@@ -1,0 +1,324 @@
+[
+  {
+    "figure": "Figure 4.1",
+    "caption": "Development environment of the Khidma mobile application",
+    "section": "4.1.1 Development Environment",
+    "requested_capture": "[INSERT EVIDENCE: Screenshot of VS Code with the Khidma Flutter project open, showing the lib and supabase folders, plus the running iOS simulator (one composite image). Do not show environment secrets. Optional if Chapter Three already contains sufficient tool evidence.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.2",
+    "caption": "Registration and email/password login interfaces",
+    "section": "4.1.2.1 User Registration and Login",
+    "requested_capture": "[INSERT EVIDENCE: Two mobile screenshots side by side: Create Account and Log In. Show valid example fields or empty forms; never show a real password.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.3",
+    "caption": "Google authentication and linked account settings",
+    "section": "4.1.2.2 Google Sign-In and Account Linking",
+    "requested_capture": "[INSERT EVIDENCE: Capture the Log In screen with Continue with Google and Account & notifications showing the linked Google identity on a dedicated QA account. Redact the actual email. Do not capture passwords, consent tokens or secrets.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.4",
+    "caption": "Normal mode Home interface and active service presentation",
+    "section": "4.1.3 Home Interface and Navigation",
+    "requested_capture": "[INSERT EVIDENCE: Capture Home when no journey is active and again when a private trip or delivery is active. Show the five bottom navigation tabs and the active service card.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.5",
+    "caption": "Profile management, appearance and activity history",
+    "section": "4.1.4 User Profile Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture Profile in light mode, the same screen in dark mode and My Activity with test records. Use two or three screens in one figure; redact private details.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.6",
+    "caption": "Transportation service hub and destination discovery",
+    "section": "4.1.5 Transportation Services",
+    "requested_capture": "[INSERT EVIDENCE: Capture the Transport hub showing Private Ride, Carpool and Delivery, and a populated destination search with available choices or a no-match private ride alternative.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.7",
+    "caption": "Private ride request and booking review",
+    "section": "4.1.5.1 Private Ride Booking",
+    "requested_capture": "[INSERT EVIDENCE: Capture the route form with pickup, destination, map polyline and estimate, then the review showing the fare and pickup schedule before confirmation. Use public campus landmarks.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.8",
+    "caption": "Private ride assignment and journey progress",
+    "section": "4.1.5.1 Private Ride Booking",
+    "requested_capture": "[INSERT EVIDENCE: Use a paired passenger/driver capture of the same test booking after acceptance. Add one screen showing completed trip history or completion feedback. The displayed booking must refer to the same route and driver throughout.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.9",
+    "caption": "Carpool publication, discovery and seat booking",
+    "section": "4.1.5.2 Carpool Ride Publication and Booking",
+    "requested_capture": "[INSERT EVIDENCE: Capture the driver Post a Carpool form, passenger carpool details including departure and seats, and the joined state showing a confirmed seat. Prefer one consistent ride across all screenshots.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.10",
+    "caption": "Carpool passenger management and journey status",
+    "section": "4.1.5.2 Carpool Ride Publication and Booking",
+    "requested_capture": "[INSERT EVIDENCE: Capture the driver passenger list and passenger's active/completed carpool details for the same carpool. Include the remaining seat count where visible.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.11",
+    "caption": "Real-time driver location and navigation",
+    "section": "4.1.5.3 Real-Time Location Tracking and Navigation",
+    "requested_capture": "[INSERT EVIDENCE: Using two test devices or simulators, capture the same active booking at two GPS positions with the driver marker or distance visibly changed. Show public locations only. Record the order and times of the captures separately as testing evidence.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.12",
+    "caption": "Delivery form and campus pickup scope",
+    "section": "4.1.6.1 Delivery Request and Campus Scope",
+    "requested_capture": "[INSERT EVIDENCE: Capture the delivery request screen with Inside Campus and Outside Campus options, and a completed example showing category, pickup/drop-off, route and service fee.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.13",
+    "caption": "Delivery acceptance and fulfilment",
+    "section": "4.1.6.2 Runner Assignment and Delivery Fulfilment",
+    "requested_capture": "[INSERT EVIDENCE: Capture the runner's active delivery and the customer's corresponding delivery detail; include a completed state or successful completion feedback using a test parcel.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.14",
+    "caption": "Shopping purchase receipt and additional cost approval",
+    "section": "4.1.6.3 Food and Shopping Assistance",
+    "requested_capture": "[INSERT EVIDENCE: Capture a food request with a sample budget, the runner's purchase cost and fictitious receipt, and the customer's above-budget approval screen. Use isolated QA values, not an actual receipt containing personal information.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.15",
+    "caption": "Marketplace catalogue and product details",
+    "section": "4.1.7.1 Product Browsing, Searching and Filtering",
+    "requested_capture": "[INSERT EVIDENCE: Capture the catalogue with search/filter controls, an item detail with its photo gallery and price, and optionally the wishlist if necessary to show that function.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.16",
+    "caption": "Product listing creation and management",
+    "section": "4.1.7.2 Product Listing Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture Add Listing with test photos and fulfilment choice, then My Listings or Edit Listing showing the published item. Include the sold/available state if visible.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.17",
+    "caption": "Marketplace meetup or seller-arranged purchase",
+    "section": "4.1.7.3 Direct Purchase and Seller-Arranged Fulfilment",
+    "requested_capture": "[INSERT EVIDENCE: Capture a buyer selecting the direct fulfilment option, the resulting order detail and corresponding buyer-seller conversation or receipt confirmation. Use a dedicated test listing.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.18",
+    "caption": "Marketplace checkout using Khidma Delivery",
+    "section": "4.1.7.4 Integration with Khidma Delivery",
+    "requested_capture": "[INSERT EVIDENCE: Capture delivery destination selection, the checkout breakdown (item price, delivery fee, total), and the linked order or runner detail after a controlled test payment. If the gateway is unavailable, capture the unpaid state and do not label it paid.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.19",
+    "caption": "Campus Live Radar map and category filters",
+    "section": "4.1.8 Campus Live Radar",
+    "requested_capture": "[INSERT EVIDENCE: Capture the All view and two selected filters, preferably Available Carpool and Marketplace Listings, with a marker preview showing the corresponding ride or item. If available, add a separate screenshot of a valid hotspot with anonymised fixture counts. Do not invent pins or thresholds using image editing.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.20",
+    "caption": "Community discovery and public user profile",
+    "section": "4.1.9.1 Community Profiles and Reputation",
+    "requested_capture": "[INSERT EVIDENCE: Capture Community or Find People, a public profile with relevant role reputation and an optional review example from a completed QA transaction.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.21",
+    "caption": "Unified inbox and contextual service conversation",
+    "section": "4.1.9.2 Unified Personal and Service Conversations",
+    "requested_capture": "[INSERT EVIDENCE: Capture the inbox containing one thread for a test peer, a conversation opened from a booking/listing with its service context, and one test photo message. Do not show private messages from real students.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.22",
+    "caption": "Group creation, group chat and travel planning",
+    "section": "4.1.9.3 Group Communication and Travel Planning",
+    "requested_capture": "[INSERT EVIDENCE: Capture Create Group with selected mutual friends, Group info showing the group picture and members, and a group chat or travel plan screen. The members must be QA accounts.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.23",
+    "caption": "In-app sharing of a public resource and private booking status",
+    "section": "4.1.9.4 In-App Resource and Private Sharing",
+    "requested_capture": "[INSERT EVIDENCE: Capture Share in Khidma for an item or ride, the received resource card, and a private status share or paid-receipt share from a QA booking. Avoid displaying actual payment references.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.24",
+    "caption": "Driver registration and application status",
+    "section": "4.1.10.1 Driver Registration and Approval",
+    "requested_capture": "[INSERT EVIDENCE: Capture the Register as Driver form with fictitious vehicle details and the resulting pending/approved state on a test account. The related admin approval screen is covered in Figure 4.32.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.25",
+    "caption": "Driver dashboard and job management",
+    "section": "4.1.10.2 Driver Dashboard and Jobs Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture Driver mode Dashboard and Jobs showing Available, Active and History views, plus one active job with its next action. Avoid repeating the detailed trip screenshots already used above.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.26",
+    "caption": "Driver handover request and accepted reassignment",
+    "section": "4.1.10.3 Driver Job Handover",
+    "requested_capture": "[INSERT EVIDENCE: Capture the pending handover offer on the original driver and the incoming/accepted view on the replacement driver. Include the updated assignment on the customer's detail if space allows. Use an eligible pre-start QA job.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.27",
+    "caption": "Driver earnings and withdrawal management",
+    "section": "4.1.10.4 Earnings and Withdrawal Requests",
+    "requested_capture": "[INSERT EVIDENCE: Capture Earnings showing the breakdown and withdrawable balance, the withdrawal request form with fictitious details, and a test withdrawal history state. Never display a real bank account number or perform a real transfer for screenshots.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.28",
+    "caption": "In-app notifications and email notification preferences",
+    "section": "4.1.11.1 Notifications and Account Preferences",
+    "requested_capture": "[INSERT EVIDENCE: Capture Notifications with QA events and the Account & notifications settings with category switches. If actual Gmail delivery is verified, include a redacted QA email as a separate panel; otherwise omit the email panel.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.29",
+    "caption": "SOS confirmation and Help & Support",
+    "section": "4.1.11.2 SOS and Help & Support",
+    "requested_capture": "[INSERT EVIDENCE: Capture the SOS confirmation without activating any real emergency call, and the Help & Support FAQ interface showing a relevant answer. For admin alert evidence, use an isolated mock/test record only.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.30",
+    "caption": "Administrator login and operational dashboard",
+    "section": "4.2.1 Administrator Authentication and Dashboard",
+    "requested_capture": "[INSERT EVIDENCE: Capture the admin login screen without credentials and the Dashboard with visible navigation, counts and pending work, using a browser and QA data.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.31",
+    "caption": "Administrative user directory and user details",
+    "section": "4.2.2 User Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture the Users page with a search/filter and a selected test user's detail. Redact identifiers, contact information and other private data.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.32",
+    "caption": "Driver application review and approval",
+    "section": "4.2.3 Driver Application Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture the Driver Applications list and a pending QA application detail with the Approve/Reject actions. If showing approval, capture the resulting status separately; do not use genuine applicant documents.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.33",
+    "caption": "Administrative private ride and carpool records",
+    "section": "4.2.4 Transportation and Carpool Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture one Transport Bookings detail and one Carpool Rides detail with relevant participants, status, fare and the available administrative action. Use public routes and QA data.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.34",
+    "caption": "Administrative delivery request details",
+    "section": "4.2.5 Delivery Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture the Delivery Requests list or a filtered result and a selected test delivery showing category, progress and payment/linked-order information where applicable.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.35",
+    "caption": "Administrative marketplace listings and orders",
+    "section": "4.2.6 Marketplace Listing and Order Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture the listing manager or listing detail with test gallery and fulfilment fields, and the corresponding Marketplace Orders detail. If demonstrating cancellation, use an unpaid isolated fixture.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.36",
+    "caption": "Administrative withdrawal review and earnings statement",
+    "section": "4.2.7 Withdrawal and Earnings Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture the Withdrawals queue, a pending or approved QA request detail and the associated Driver Earnings statement. Use fictitious bank details and a fake transfer reference, with no real payout.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.37",
+    "caption": "Administrative SOS and community report management",
+    "section": "4.2.8 SOS Alert and Community Report Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture an unresolved mock SOS alert and its detail, and a redacted test Community Report with review controls. Do not activate real emergency systems or submit a report about an uninvolved person.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.38",
+    "caption": "Implemented Khidma system architecture",
+    "section": "4.3.1 Application Architecture and Data Flow",
+    "requested_capture": "[INSERT EVIDENCE: Draw one diagram showing Normal/Driver mobile app (Flutter) and admin browser (Laravel) connecting to Supabase Auth, shared PostgreSQL, Realtime, Storage and Edge Functions. Connect the map/location functions to Google Maps Platform, payment functions to ToyyibPay (including callback), and notification worker to Gmail SMTP. Use labelled arrows and omit API keys. If Figure 3.12 is already accurate, update it only if needed and cross-reference instead of duplicating the same diagram; keep figure numbering consistent.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.39",
+    "caption": "Implemented database relationships and selected tables",
+    "section": "4.3.2 Database Implementation and Record Relationships",
+    "requested_capture": "[INSERT EVIDENCE: Capture the Supabase Table Editor with only relevant table names and empty or anonymised test rows. If the existing Chapter Three ERD omits linked marketplace delivery or newer tables, update the ERD there, or provide a focused implementation ERD showing profiles \u2192 services, carpool rides \u2192 bookings, marketplace listings \u2192 orders \u2192 delivery requests and earnings/withdrawals. Hide connection strings and personal data.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.40",
+    "caption": "Database access protection and server-side integration evidence",
+    "section": "4.3.3 Authentication, Authorisation and Data Protection",
+    "requested_capture": "[INSERT EVIDENCE: Capture a representative Supabase RLS policy or protected function definition and the list of Edge Functions. Show policy/function names only where needed; never capture actual values from Secrets, Auth tokens, payment credentials or environment files. A code listing may be used instead of one screenshot if the supervisor requests code evidence.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.41",
+    "caption": "Payment review, gateway and recorded transaction status",
+    "section": "4.3.5 Payment Hub and Transaction Processing",
+    "requested_capture": "[INSERT EVIDENCE: Capture the application Payment Review and, only if using an authorised test payment environment, the ToyyibPay page and confirmed in-app paid status. If no test gateway is available, use the review plus pending/failed state and record the end-to-end payment test as Blocked. Redact all payment references and account information.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.42",
+    "caption": "Online payment and linked service sequence",
+    "section": "4.3.5 Payment Hub and Transaction Processing",
+    "requested_capture": "[INSERT EVIDENCE: Draw a sequence diagram with User/Flutter, Supabase payment function, ToyyibPay and PostgreSQL: review authoritative quote \u2192 create payment \u2192 open gateway \u2192 verified callback \u2192 update payment record \u2192 refresh application; show unpaid/failure branch and payment-gated marketplace runner release. Use this diagram to explain the implemented integration, not as proof a payment succeeded.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.43",
+    "caption": "Functional and integration testing evidence",
+    "section": "4.4.2 Functional and Integration Testing",
+    "requested_capture": "[INSERT EVIDENCE: Capture actual terminal summaries of Flutter and Laravel tests for the final code, plus one isolated database/server result if available. Use the execution date and commit in the record; do not use old outputs to imply the new commit passed.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.44",
+    "caption": "User acceptance testing evidence",
+    "section": "4.4.3 User Acceptance Testing",
+    "requested_capture": "[INSERT EVIDENCE: After the examiner or authorised tester performs the scenarios, insert a screenshot or scan of an actual completed test sheet and one representative before/after paired execution. Include anonymised case IDs and observed result; do not fill in Pass from expectation alone.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.45",
+    "caption": "Location accuracy and real-time tracking test evidence",
+    "section": "4.4.5 Location Accuracy and Real-Time Tracking Evaluation",
+    "requested_capture": "[INSERT EVIDENCE: Capture the actual returned public landmark coordinate or map selection alongside its independently measured reference; provide two timestamped screenshots of the same live-tracking test if not already supplied in Figure 4.11. Reuse Figure 4.11 by cross-reference instead of inserting a duplicate when it represents the same executed test.]",
+    "status": "Pending"
+  },
+  {
+    "figure": "Figure 4.46",
+    "caption": "Security and data-integrity testing evidence",
+    "section": "4.4.6 Security and Data-Integrity Verification",
+    "requested_capture": "[INSERT EVIDENCE: Capture actual output from an authorised protected-resource or competing-acceptance test; optionally insert a redacted MobSF summary only if a scan was actually completed on the final build. Include a test identifier and the observed result.]",
+    "status": "Pending"
+  }
+]

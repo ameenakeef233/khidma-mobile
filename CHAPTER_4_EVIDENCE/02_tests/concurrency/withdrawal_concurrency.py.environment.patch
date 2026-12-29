@@ -1,0 +1,24 @@
+--- test/sql/withdrawal_concurrency.py
++++ isolated/withdrawal_concurrency.py
+@@ -5,10 +5,10 @@
+ from threading import Barrier
+ 
+ name = os.environ['QA_DB']
+-if not name.startswith('khidma_07b_disposable_market_'):
++if not name.startswith('khidma_chapter4_sql_35'):
+     raise SystemExit('Refusing non-disposable database')
+ command = [os.path.join(os.environ['PG_BIN'], 'psql'), '-X', '-h',
+-           '/private/tmp/khidma-07b-pg-socket', '-p', '55437', '-d', name,
++           '/private/tmp/khidma-chapter4/socket', '-p', '55460', '-d', name,
+            '-v', 'ON_ERROR_STOP=1', '-Atqc']
+ driver = '00000000-0000-0000-0000-000000000003'
+ 
+@@ -25,7 +25,7 @@
+     return result.stdout.strip()
+ 
+ 
+-assert checked("select current_setting('data_directory')") == '/private/tmp/khidma-07b-pg-data'
++assert checked("select current_setting('data_directory')") == '/private/tmp/khidma-chapter4/pgdata'
+ assert checked('show listen_addresses') == ''
+ checked(f"insert into profiles(id,role) values ('{driver}',2)")
+ checked(f"insert into transport_bookings(driver_id,fare,status,payment_status) values ('{driver}',31,'completed','paid')")

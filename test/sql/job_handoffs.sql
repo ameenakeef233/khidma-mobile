@@ -52,6 +52,8 @@ select qa_handoff_assert((select driver_id=auth.uid() from transport_bookings wh
 select offer_job_handoff('transport','20000000-0000-0000-0000-000000000003','10000000-0000-0000-0000-000000000002') as cancelled_offer \gset
 select qa_handoff_assert(respond_job_handoff(:'cancelled_offer','cancel')->>'status'='cancelled','sender can cancel');
 select offer_job_handoff('transport','20000000-0000-0000-0000-000000000004','10000000-0000-0000-0000-000000000002') as stale_offer \gset
+update transport_bookings set pickup_phase='heading_to_pickup' where id='20000000-0000-0000-0000-000000000004';
+update transport_bookings set pickup_phase='picked_up' where id='20000000-0000-0000-0000-000000000004';
 update transport_bookings set status='in_progress' where id='20000000-0000-0000-0000-000000000004';
 set qa.uid='10000000-0000-0000-0000-000000000002';
 select qa_handoff_assert(respond_job_handoff(:'stale_offer','accept')->>'status'='unavailable','started job cannot be reassigned from stale offer');

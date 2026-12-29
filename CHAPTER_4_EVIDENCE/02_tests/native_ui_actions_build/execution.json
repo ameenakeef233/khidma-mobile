@@ -1,0 +1,20 @@
+{
+  "id": "native_ui_actions_build",
+  "command": [
+    "/Users/macbook/Developer/flutter/bin/flutter",
+    "build",
+    "ios",
+    "--simulator",
+    "--debug",
+    "--target",
+    "CHAPTER_4_EVIDENCE/06_reproduction/native_ui_actions.dart",
+    "--dart-define-from-file=/private/tmp/khidma-chapter4/app_defines.json"
+  ],
+  "cwd": "/Users/macbook/Developer/fyptest",
+  "started_utc": "2026-12-25T23:44:26.432712+00:00",
+  "ended_utc": "2026-12-25T23:44:44.543305+00:00",
+  "duration_seconds": 18.11,
+  "exit_code": 1,
+  "log": "02_tests/native_ui_actions_build/output.log",
+  "log_sha256": "d1b318992039b57f80c2af4e7a4d7916d56e97ba9b9bbfc2387ec4dec1a4a5be"
+}

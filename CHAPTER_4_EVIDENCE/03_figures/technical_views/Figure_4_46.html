@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><style>body{font:19px/1.5 Arial,sans-serif;color:#243c49;background:#edf2f4;margin:0;padding:45px}main{background:white;padding:40px;border-top:9px solid #2c7068}h1{font-size:34px;line-height:1.2}h2{font-size:24px;margin-top:28px}small{font-size:16px;color:#506976}table{border-collapse:collapse;width:100%;font-size:17px}td,th{border-bottom:1px solid #d7e1e7;padding:10px;text-align:left;vertical-align:top}th{background:#e9f2f0}pre{font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7f8;padding:20px}.alert{border-left:6px solid #b34a3c;padding:15px;background:#fff1ed}.tag{font-size:15px;color:#506976;text-transform:uppercase;letter-spacing:1px}</style><main><div class="tag">KHIDMA · Chapter 4 technical evidence view</div><h1>Figure 4.46 · Security and concurrency results</h1><p><strong>This is a read-only presentation of actual captured records/logs.</strong> It is not a hosted Supabase dashboard or an application screenshot.</p><p class="alert">SECURITY FAILURE — anonymous profile GPS/email read and student-to-driver update reproduced with synthetic users in a rolled-back local transaction. No production row was used.</p><pre>DO
+BEGIN
+INSERT 0 2
+INSERT 0 2
+SET
+                                json_build_object                                
+---------------------------------------------------------------------------------
+ {&quot;test&quot; : &quot;C4-SEC-PROFILE-READ&quot;, &quot;anonymous_readable_contact_and_gps_rows&quot; : 1}
+(1 row)
+
+UPDATE 1
+                              json_build_object                               
+------------------------------------------------------------------------------
+ {&quot;test&quot; : &quot;C4-SEC-ROLE-WRITE&quot;, &quot;anonymous_changed_student_to_driver&quot; : true}
+(1 row)
+
+RESET
+psql:CHAPTER_4_EVIDENCE/06_reproduction/security_current_schema.sql:24: ERROR:  FAIL: anonymous role can promote a synthetic student to driver in the current schema snapshot
+CONTEXT:  PL/pgSQL function inline_code_block line 3 at RAISE
+</pre><table><thead><tr><th>Concurrency suite</th><th>Exit</th><th>Scope</th></tr></thead><tbody><tr><td>carpool_concurrency.py</td><td>0</td><td>historical migration fixture</td></tr><tr><td>active_transport_concurrency.py</td><td>0</td><td>historical migration fixture</td></tr><tr><td>marketplace_concurrency.py</td><td>1</td><td>historical migration fixture</td></tr><tr><td>withdrawal_concurrency.py</td><td>0</td><td>historical migration fixture</td></tr><tr><td>connected_campus_concurrency.py</td><td>0</td><td>historical migration fixture</td></tr><tr><td>job_handoff_concurrency.py</td><td>1</td><td>current schema snapshot</td></tr><tr><td>earnings_withdrawal_concurrency.py</td><td>0</td><td>current schema snapshot</td></tr><tr><td>social_reputation_concurrency.py</td><td>0</td><td>current schema snapshot</td></tr><tr><td>private_api_budgets_concurrency.py</td><td>0</td><td>current schema snapshot</td></tr><tr><td>seller_delivery_concurrency.py</td><td>0</td><td>current schema snapshot</td></tr></tbody></table><table><thead><tr><th>Additional current REST race</th><th>Actual outcome</th></tr></thead><tbody><tr><td>Private ride</td><td>One driver accepted, one rejected; native services</td></tr><tr><td>Carpool final seat</td><td>One join succeeded, one rejected; native services</td></tr><tr><td>Delivery acceptance</td><td>One updated row, one zero-row result; REST</td></tr></tbody></table><hr><small>Sources: 02_tests/current_schema_security/output.log; 02_tests/concurrency/*; native_events.jsonl; rest_delivery_results.json<br>Local isolated QA data only. No production user rows.</small></main>

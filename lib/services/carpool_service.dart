@@ -28,6 +28,7 @@ class CarpoolService {
     String? notes,
     String? radarPickupPlaceId,
     bool? radarDestinationPublic,
+    String? vehicleId,
   }) async {
     if (AppModeService.modeFor(_client) == AppMode.normal) {
       throw const CarpoolException(AppModeService.driverMessage);
@@ -47,6 +48,7 @@ class CarpoolService {
           .from('carpool_rides')
           .insert({
             'driver_id': userId,
+            'vehicle_selection_id': ?vehicleId,
             'pickup_name': pickupName,
             'pickup_lat': pickupLat,
             'pickup_lng': pickupLng,

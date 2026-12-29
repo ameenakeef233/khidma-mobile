@@ -33,7 +33,7 @@ select qa_photo_assert(campus_send_chat_photo('fa230000-0000-0000-0000-000000000
 select qa_photo_assert(jsonb_array_length(campus_person_thread('fa230000-0000-0000-0000-000000000002'))=1,'retry does not duplicate a photo');
 select qa_photo_reject($q$select campus_send_chat_photo('fa230000-0000-0000-0000-000000000002',null,'Changed caption','fc230000-0000-0000-0000-000000000001','direct/fa230000-0000-0000-0000-000000000001/fa230000-0000-0000-0000-000000000002/fc230000-0000-0000-0000-000000000001.jpg')$q$,'conflicting photo retries are rejected');
 select qa_photo_reject($q$select campus_send_chat_photo('fa230000-0000-0000-0000-000000000003',null,'','fc230000-0000-0000-0000-000000000002','direct/fa230000-0000-0000-0000-000000000001/fa230000-0000-0000-0000-000000000002/fc230000-0000-0000-0000-000000000001.jpg')$q$,'photo cannot be redirected to another person');
-delete from storage.objects where bucket_id='campus-chat-images';
+select qa_photo_reject($q$delete from storage.objects where bucket_id='campus-chat-images'$q$,'direct Storage metadata deletion is denied; use the Storage API');
 select qa_photo_assert((select count(*)=1 from storage.objects where bucket_id='campus-chat-images'),'sent photo cannot be removed through discard permissions');
 
 set qa.uid='fa230000-0000-0000-0000-000000000002';
@@ -49,6 +49,7 @@ select campus_send_chat_photo(null,'fb230000-0000-0000-0000-000000000001','Group
 select qa_photo_assert((campus_thread('fb230000-0000-0000-0000-000000000001')->0->>'body')='Group caption','group photo retains its caption');
 select qa_photo_assert((campus_thread('fb230000-0000-0000-0000-000000000001')->0->>'image_url') like 'campus-chat:%','group history includes photos');
 select campus_send_chat_photo(null,'fb230000-0000-0000-0000-000000000001','','fc230000-0000-0000-0000-000000000004','circle/fb230000-0000-0000-0000-000000000001/fa230000-0000-0000-0000-000000000001/fc230000-0000-0000-0000-000000000003.png');
+reset role;update campus_messages set created_at=now()+interval '1 second' where client_id='fc230000-0000-0000-0000-000000000004';set role authenticated;
 select qa_photo_assert((select r->>'preview'='Photo' from jsonb_array_elements(campus_conversations())r where r->>'circle_id'='fb230000-0000-0000-0000-000000000001'),'group inbox shows Photo when no caption is supplied');
 set qa.uid='fa230000-0000-0000-0000-000000000002';
 select qa_photo_assert((select count(*)=2 from storage.objects where bucket_id='campus-chat-images'),'group member can access the group photo');

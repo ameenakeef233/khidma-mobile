@@ -1,0 +1,61 @@
+[
+  {
+    "test": "confirmed_profile_email.sql",
+    "database": "khidma_chapter4_retest_1",
+    "attempt": 2,
+    "fixture": "current schema; completed Auth and actual Storage metadata/policies; public Radar configuration where required",
+    "exit_code": 0,
+    "duration_seconds": 0.012,
+    "observed_utc": "2026-12-25T23:34:06.839008+00:00",
+    "log": "02_tests/sql_suites/confirmed_profile_email.retry.log",
+    "errors": []
+  },
+  {
+    "test": "private_api_request_budgets.sql",
+    "database": "khidma_chapter4_retest_2",
+    "attempt": 2,
+    "fixture": "current schema; completed Auth and actual Storage metadata/policies; public Radar configuration where required",
+    "exit_code": 0,
+    "duration_seconds": 0.016,
+    "observed_utc": "2026-12-25T23:34:06.921095+00:00",
+    "log": "02_tests/sql_suites/private_api_request_budgets.retry.log",
+    "errors": []
+  },
+  {
+    "test": "group_photos_and_offline_friends.sql",
+    "database": "khidma_chapter4_retest_3",
+    "attempt": 2,
+    "fixture": "current schema; completed Auth and actual Storage metadata/policies; public Radar configuration where required",
+    "exit_code": 0,
+    "duration_seconds": 0.016,
+    "observed_utc": "2026-12-25T23:34:07.018413+00:00",
+    "log": "02_tests/sql_suites/group_photos_and_offline_friends.retry.log",
+    "errors": []
+  },
+  {
+    "test": "listing_chat_photos.sql",
+    "database": "khidma_chapter4_retest_4",
+    "attempt": 2,
+    "fixture": "current schema; completed Auth and actual Storage metadata/policies; public Radar configuration where required",
+    "exit_code": 3,
+    "duration_seconds": 0.02,
+    "observed_utc": "2026-12-25T23:34:07.117441+00:00",
+    "log": "02_tests/sql_suites/listing_chat_photos.retry.log",
+    "errors": [
+      "psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/listing_chat_photos.sql:36: ERROR:  Direct deletion from storage tables is not allowed. Use the Storage API instead."
+    ]
+  },
+  {
+    "test": "pickup_only_carpool_radar.sql",
+    "database": "khidma_chapter4_retest_5",
+    "attempt": 2,
+    "fixture": "current schema; completed Auth and actual Storage metadata/policies; public Radar configuration where required",
+    "exit_code": 3,
+    "duration_seconds": 0.011,
+    "observed_utc": "2026-12-25T23:34:07.237446+00:00",
+    "log": "02_tests/sql_suites/pickup_only_carpool_radar.retry.log",
+    "errors": [
+      "psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/pickup_only_carpool_radar.sql:15: ERROR:  FAIL: pickup-only source appears automatically"
+    ]
+  }
+]

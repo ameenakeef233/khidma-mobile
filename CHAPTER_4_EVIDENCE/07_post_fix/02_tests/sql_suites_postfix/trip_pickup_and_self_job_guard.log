@@ -1,0 +1,104 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+GRANT
+INSERT 0 3
+INSERT 0 3
+INSERT 0 1
+INSERT 0 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/trip_pickup_and_self_job_guard.sql:22: NOTICE:  PASS: own transport rejected at database after persona switch
+ qa_trip_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/trip_pickup_and_self_job_guard.sql:23: NOTICE:  PASS: own delivery rejected at database after persona switch
+ qa_trip_reject 
+----------------
+ 
+(1 row)
+
+SET
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/trip_pickup_and_self_job_guard.sql:26: NOTICE:  PASS: acceptance waits for driver to head to pickup
+ qa_trip_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/trip_pickup_and_self_job_guard.sql:27: NOTICE:  PASS: cannot head to destination before pickup
+ qa_trip_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/trip_pickup_and_self_job_guard.sql:28: NOTICE:  PASS: cannot skip heading to pickup
+ qa_trip_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/trip_pickup_and_self_job_guard.sql:29: NOTICE:  PASS: cannot rewrite passenger to bypass ownership
+ qa_trip_reject 
+----------------
+ 
+(1 row)
+
+UPDATE 1
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/trip_pickup_and_self_job_guard.sql:32: NOTICE:  PASS: passenger cannot confirm driver steps
+ qa_trip_reject 
+----------------
+ 
+(1 row)
+
+SET
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/trip_pickup_and_self_job_guard.sql:35: NOTICE:  PASS: cannot cancel after passenger pickup
+ qa_trip_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/trip_pickup_and_self_job_guard.sql:36: NOTICE:  PASS: cannot drop off before heading to destination
+ qa_trip_reject 
+----------------
+ 
+(1 row)
+
+UPDATE 1
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/trip_pickup_and_self_job_guard.sql:39: NOTICE:  PASS: drop off completes trip while retaining unpaid balance
+ qa_trip_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/trip_pickup_and_self_job_guard.sql:40: NOTICE:  PASS: client cannot forge online payment
+ qa_trip_reject 
+----------------
+ 
+(1 row)
+
+RESET
+SET
+UPDATE 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/trip_pickup_and_self_job_guard.sql:45: NOTICE:  PASS: completed trip can still settle payment
+ qa_trip_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/trip_pickup_and_self_job_guard.sql:46: NOTICE:  PASS: cannot reset completed trip
+ qa_trip_reject 
+----------------
+ 
+(1 row)
+
+ROLLBACK

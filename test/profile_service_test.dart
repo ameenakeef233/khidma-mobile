@@ -224,4 +224,38 @@ void main() {
     );
     expect(calls.map((r) => r.method), ['GET']);
   });
+  test(
+    'other profile reads use identity projection without email or GPS',
+    () async {
+      final calls = <http.Request>[];
+      final client = await profileClientFor((r) async {
+        calls.add(r);
+        return reply({'name': 'Public identity', 'avatar_url': null});
+      });
+      addTearDown(client.dispose);
+      final profile = await ProfileService(client: client).getProfile('other');
+      expect(profile?.name, 'Public identity');
+      expect(profile?.email, '');
+      expect(calls.single.url.path, '/rest/v1/profile_directory');
+      expect(
+        calls.single.url.queryParameters['select'],
+        isNot(contains('email')),
+      );
+      expect(
+        calls.single.url.queryParameters['select'],
+        isNot(contains('current_lat')),
+      );
+    },
+  );
+  test('own profile retains private account email', () async {
+    final calls = <http.Request>[];
+    final client = await profileClientFor((r) async {
+      calls.add(r);
+      return reply({'name': 'Owner', 'email': 'owner@example.invalid'});
+    });
+    addTearDown(client.dispose);
+    final profile = await ProfileService(client: client).getProfile('qa-rider');
+    expect(profile?.email, 'owner@example.invalid');
+    expect(calls.single.url.path, '/rest/v1/profiles');
+  });
 }

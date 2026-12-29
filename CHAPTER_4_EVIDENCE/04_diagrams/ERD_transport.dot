@@ -1,0 +1,23 @@
+digraph ERD {
+graph [bgcolor="white",pad="0.3",ranksep="0.7",nodesep="0.4",fontname="Helvetica",labeljust="l",labelloc="t"]; node [shape=box,style="rounded,filled",fillcolor="#f3f7f8",color="#607989",fontname="Helvetica",fontsize=11,margin="0.15"]; edge [fontname="Helvetica",fontsize=9,color="#607989",arrowsize=.7];
+rankdir=LR;
+label="KHIDMA — current core data model\nArrows: child FK → parent. Green: RLS enabled; peach: disabled; ?: nullable. Declared FKs only.";
+"public.carpool_bookings" [label="public.carpool_bookings\nid: uuid\nride_id: uuid\nrider_id: uuid\nstatus: text\npayment_status: text",fillcolor="#eaf4f1"];
+"public.carpool_rides" [label="public.carpool_rides\nid: uuid\ndriver_id: uuid\nstatus: text\nradar_pickup_place_id: text ?\nradar_destination_place_id: text ?\nprevious_driver_id: uuid ?",fillcolor="#eaf4f1"];
+"public.driver_applications" [label="public.driver_applications\nid: uuid\nuser_id: uuid\nstatus: text",fillcolor="#eaf4f1"];
+"public.job_handoffs" [label="public.job_handoffs\nid: uuid\njob_id: uuid\nfrom_driver_id: uuid\nto_driver_id: uuid\nstatus: text",fillcolor="#eaf4f1"];
+"public.profiles" [label="public.profiles\nid: uuid\nrole: smallint",fillcolor="#fff0e5"];
+"public.transport_bookings" [label="public.transport_bookings\nid: uuid\nrider_id: uuid\ndriver_id: uuid ?\nstatus: text\npayment_status: text\nprevious_driver_id: uuid ?",fillcolor="#eaf4f1"];
+"public.carpool_bookings" -> "public.carpool_rides" [label="ride_id → id"];
+"public.carpool_bookings" -> "public.profiles" [label="rider_id → id"];
+"public.carpool_rides" -> "public.profiles" [label="driver_id → id"];
+"public.carpool_rides" -> "public.profiles" [label="previous_driver_id → id"];
+"public.driver_applications" -> "public.profiles" [label="user_id → id"];
+"public.job_handoffs" -> "public.profiles" [label="from_driver_id → id"];
+"public.job_handoffs" -> "public.profiles" [label="to_driver_id → id"];
+"auth.users" [label="auth.users\nexternal schema boundary",fillcolor="#eeeeee"];
+"public.profiles" -> "auth.users" [label="id → id"];
+"public.transport_bookings" -> "public.profiles" [label="driver_id → id"];
+"public.transport_bookings" -> "public.profiles" [label="previous_driver_id → id"];
+"public.transport_bookings" -> "public.profiles" [label="rider_id → id"];
+}

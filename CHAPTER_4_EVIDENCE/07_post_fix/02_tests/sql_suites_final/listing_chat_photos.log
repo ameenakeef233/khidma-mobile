@@ -1,0 +1,184 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 3
+INSERT 0 3
+INSERT 0 1
+INSERT 0 2
+SET
+SET
+INSERT 0 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:20: NOTICE:  PASS: listing accepts five photos and selects its cover
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:22: NOTICE:  PASS: reordering listing gallery updates the cover
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:23: NOTICE:  PASS: six listing photos are rejected
+ qa_photo_reject 
+-----------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:25: NOTICE:  PASS: legacy cover updates remain compatible
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:27: NOTICE:  PASS: photos do not require following
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+INSERT 0 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:30: NOTICE:  PASS: normal personal thread includes a photo without service context
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:31: NOTICE:  PASS: personal conversation preview describes the photo
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:32: NOTICE:  PASS: retry returns the original photo message
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:33: NOTICE:  PASS: retry does not duplicate a photo
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:34: NOTICE:  PASS: conflicting photo retries are rejected
+ qa_photo_reject 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:35: NOTICE:  PASS: photo cannot be redirected to another person
+ qa_photo_reject 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:36: NOTICE:  PASS: direct Storage metadata deletion is denied; use the Storage API
+ qa_photo_reject 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:37: NOTICE:  PASS: sent photo cannot be removed through discard permissions
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:40: NOTICE:  PASS: recipient can access the sent photo
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:41: NOTICE:  PASS: recipient receives the same personal photo
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:43: NOTICE:  PASS: outsider cannot access someone else photo
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:44: NOTICE:  PASS: outsider cannot upload into another sender folder
+ qa_photo_reject 
+-----------------
+ 
+(1 row)
+
+SET
+INSERT 0 1
+        campus_send_chat_photo        
+--------------------------------------
+ 0935fc3b-3633-4a99-a519-adf265da0c20
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:49: NOTICE:  PASS: group photo retains its caption
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:50: NOTICE:  PASS: group history includes photos
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+        campus_send_chat_photo        
+--------------------------------------
+ 817f2c4f-8579-4822-a50e-d90ca83a2bc0
+(1 row)
+
+RESET
+UPDATE 1
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:53: NOTICE:  PASS: group inbox shows Photo when no caption is supplied
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:55: NOTICE:  PASS: group member can access the group photo
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:57: NOTICE:  PASS: non-member cannot send group photos
+ qa_photo_reject 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:58: NOTICE:  PASS: non-member cannot read group photos
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+RESET
+DELETE 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/listing_chat_photos.sql:63: NOTICE:  PASS: leaving a group removes access to its photos
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+RESET
+ROLLBACK

@@ -1,0 +1,33 @@
+[
+  {
+    "case": "REST-DELIVERY-ACCEPT-RACE",
+    "status": "P",
+    "delivery_id": "494d6cdd-aaee-4a4d-bc02-f2b37290dcf3",
+    "outcomes": [
+      {
+        "actor": 1,
+        "http_status": 200,
+        "updated_rows": 1,
+        "error": null
+      },
+      {
+        "actor": 4,
+        "http_status": 200,
+        "updated_rows": 0,
+        "error": null
+      }
+    ],
+    "saved_driver": "00000000-0000-0000-0000-000000000001",
+    "observed_utc": "2026-12-25T23:52:35.779759+00:00",
+    "scope": "Real authenticated local HTTP requests against current schema; no remote business writes"
+  },
+  {
+    "case": "REST-DELIVERY-OWNERSHIP-PRICE-CANCEL",
+    "status": "P",
+    "unrelated_rows": 0,
+    "fee_change_http_status": 400,
+    "cancel_http_status": 200,
+    "observed_utc": "2026-12-25T23:52:35.779903+00:00",
+    "scope": "Real authenticated local HTTP requests against current schema; no remote business writes"
+  }
+]

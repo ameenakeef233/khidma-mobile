@@ -1,0 +1,1 @@
+The updated local architecture, ERDs and payment sequence are in `../07_post_fix/04_diagrams`. Files in this original folder document the pre-fix assessment. See the baseline archive for its unchanged provenance.

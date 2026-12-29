@@ -1,0 +1,15 @@
+{
+  "id": "mobile_repo_scan_final",
+  "command": [
+    "python3",
+    "check_public_repo.py",
+    "--include-untracked"
+  ],
+  "cwd": "/Users/macbook/Developer/fyptest",
+  "started_utc": "2026-12-28T16:25:59.967980+00:00",
+  "ended_utc": "2026-12-28T16:26:02.566517+00:00",
+  "duration_seconds": 2.598,
+  "exit_code": 0,
+  "log": "02_tests/mobile_repo_scan_final/output.log",
+  "log_sha256": "e0f933d13a713fa914511ec0ed8ebdafadbde4bc7c07b1a8729fdc6eea0efa45"
+}

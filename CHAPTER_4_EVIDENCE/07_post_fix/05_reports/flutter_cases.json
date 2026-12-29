@@ -1,0 +1,5348 @@
+[
+  {
+    "name": "admin cancellation preserves its actual follow-up reason",
+    "testID": 26,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 1736
+  },
+  {
+    "name": "driver approval notification identifies the actual decision",
+    "testID": 27,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 1737
+  },
+  {
+    "name": "legacy system notifications are presented entirely in English",
+    "testID": 28,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 1738
+  },
+  {
+    "name": "read batches are scoped to the account, bounded and notify badges",
+    "testID": 29,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 1778
+  },
+  {
+    "name": "failed operation removes loading overlay",
+    "testID": 18,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 1816
+  },
+  {
+    "name": "seat meter handles 2/4",
+    "testID": 20,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 1816
+  },
+  {
+    "name": "seat meter handles 0/0",
+    "testID": 32,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 1835
+  },
+  {
+    "name": "seat meter handles -1/4",
+    "testID": 33,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 1852
+  },
+  {
+    "name": "replacement alert resolves previous alert and dismisses cleanly",
+    "testID": 31,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 1860
+  },
+  {
+    "name": "seat meter handles 5/4",
+    "testID": 34,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 1869
+  },
+  {
+    "name": "success timer cannot dismiss a replacement error",
+    "testID": 35,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 1888
+  },
+  {
+    "name": "status chip displays readable journey status",
+    "testID": 36,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 1891
+  },
+  {
+    "name": "success closes after one second and resolves its awaiting caller",
+    "testID": 37,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 1908
+  },
+  {
+    "name": "sender name and avatar open the same correct account for each group member",
+    "testID": 21,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2005
+  },
+  {
+    "name": "seller identity opens profile separately from product (false)",
+    "testID": 23,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2023
+  },
+  {
+    "name": "driver rating opens profile separately from ride (false)",
+    "testID": 43,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2129
+  },
+  {
+    "name": "seller identity opens profile separately from product (true)",
+    "testID": 44,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2162
+  },
+  {
+    "name": "driver rating opens profile separately from ride (true)",
+    "testID": 45,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2200
+  },
+  {
+    "name": "unreviewed profile clearly states it has no reviews",
+    "testID": 46,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2216
+  },
+  {
+    "name": "invalid profile details do not call Auth or write profile: (, a@example.invalid)",
+    "testID": 49,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2288
+  },
+  {
+    "name": "invalid profile details do not call Auth or write profile: (Amir, bad-email)",
+    "testID": 52,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2291
+  },
+  {
+    "name": "a slow old session save cannot overwrite the latest rotated session",
+    "testID": 51,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2303
+  },
+  {
+    "name": "a queued save cannot restore an account after explicit logout",
+    "testID": 54,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2305
+  },
+  {
+    "name": "a failed device save does not prevent later refreshed sessions being saved",
+    "testID": 55,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2309
+  },
+  {
+    "name": "existing installations keep the same SDK storage key and session format",
+    "testID": 56,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2313
+  },
+  {
+    "name": "name-only edit checks current Auth email and writes only own name",
+    "testID": 53,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2314
+  },
+  {
+    "name": "email edit uses Auth and reports pending email accurately",
+    "testID": 57,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2319
+  },
+  {
+    "name": "email edit uses Auth and reports active email accurately",
+    "testID": 60,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2326
+  },
+  {
+    "name": "retry of pending email saves name without sending another Auth request",
+    "testID": 61,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2329
+  },
+  {
+    "name": "Auth rejection preserves name and returns actionable error",
+    "testID": 62,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2336
+  },
+  {
+    "name": "name save missing row after Auth change reports partial result",
+    "testID": 63,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2341
+  },
+  {
+    "name": "name save failure after Auth change reports partial result",
+    "testID": 64,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2346
+  },
+  {
+    "name": "changed account cannot receive a profile write",
+    "testID": 65,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2349
+  },
+  {
+    "name": "other profile reads use identity projection without email or GPS",
+    "testID": 66,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2355
+  },
+  {
+    "name": "own profile retains private account email",
+    "testID": 67,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2359
+  },
+  {
+    "name": "opening Notifications clears the bell and all loaded unread rows without tapping them",
+    "testID": 30,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2403
+  },
+  {
+    "name": "failed marking keeps unread status and provides a working retry",
+    "testID": 70,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2473
+  },
+  {
+    "name": "Marketplace pull re-reads while keeping the selected search",
+    "testID": 14,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2475
+  },
+  {
+    "name": "reviews remain optional and separate from received feedback",
+    "testID": 47,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2555
+  },
+  {
+    "name": "notifications arriving behind another page remain unread until returning",
+    "testID": 71,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2571
+  },
+  {
+    "name": "group profile navigation preserves the chat and the unsent draft",
+    "testID": 42,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2619
+  },
+  {
+    "name": "group editing is directly available in the narrow layout",
+    "testID": 73,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2619
+  },
+  {
+    "name": "notification groups, delete and English content fit the phone: large=false",
+    "testID": 74,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2632
+  },
+  {
+    "name": "Community pull reloads its dashboard and preserves navigation",
+    "testID": 72,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2642
+  },
+  {
+    "name": "group messages fit long names, captions and large text (false)",
+    "testID": 75,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2656
+  },
+  {
+    "name": "notification groups, delete and English content fit the phone: large=true",
+    "testID": 78,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2679
+  },
+  {
+    "name": "group messages fit long names, captions and large text (true)",
+    "testID": 80,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2686
+  },
+  {
+    "name": "missing sender photos fall back to initials and deleted accounts cannot be opened",
+    "testID": 82,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2733
+  },
+  {
+    "name": "Profile pull reloads identity while retaining the follower card",
+    "testID": 79,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2904
+  },
+  {
+    "name": "strict recovery restores role 1",
+    "testID": 86,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2950
+  },
+  {
+    "name": "strict recovery restores role 2",
+    "testID": 92,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2953
+  },
+  {
+    "name": "group day dividers separate days while bubbles show time only",
+    "testID": 89,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2957
+  },
+  {
+    "name": "strict recovery rejects failed role lookup rather than assuming student",
+    "testID": 93,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2960
+  },
+  {
+    "name": "strict recovery rejects missing session",
+    "testID": 95,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2963
+  },
+  {
+    "name": "group thread carries sender identity and the original pagination cursor in one request",
+    "testID": 94,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 2965
+  },
+  {
+    "name": "Earnings pull works inside both tabs and retains the source filter",
+    "testID": 90,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3232
+  },
+  {
+    "name": "accept uses guarded update",
+    "testID": 105,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3293
+  },
+  {
+    "name": "accept rejects stale state",
+    "testID": 108,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3300
+  },
+  {
+    "name": "head uses guarded update",
+    "testID": 109,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3304
+  },
+  {
+    "name": "head rejects stale state",
+    "testID": 112,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3307
+  },
+  {
+    "name": "pickup uses guarded update",
+    "testID": 113,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3309
+  },
+  {
+    "name": "pickup rejects stale state",
+    "testID": 114,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3312
+  },
+  {
+    "name": "start uses guarded update",
+    "testID": 115,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3315
+  },
+  {
+    "name": "start rejects stale state",
+    "testID": 116,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3317
+  },
+  {
+    "name": "complete uses guarded update",
+    "testID": 117,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3320
+  },
+  {
+    "name": "theme selection survives a new controller and unknown values use System",
+    "testID": 111,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3320
+  },
+  {
+    "name": "complete rejects stale state",
+    "testID": 118,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3322
+  },
+  {
+    "name": "listing gallery preserves legacy cover and deduplicates photos",
+    "testID": 119,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3323
+  },
+  {
+    "name": "cancel uses guarded update",
+    "testID": 120,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3325
+  },
+  {
+    "name": "cancel rejects stale state",
+    "testID": 122,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3328
+  },
+  {
+    "name": "photo cap is validated before any upload or database request",
+    "testID": 121,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3353
+  },
+  {
+    "name": "route geometry decodes Google E5 values and rejects incomplete data",
+    "testID": 126,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3371
+  },
+  {
+    "name": "simultaneous previews share one request and reuse a completed route",
+    "testID": 128,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3377
+  },
+  {
+    "name": "preview cache expires and keeps opposite directions separate",
+    "testID": 129,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3380
+  },
+  {
+    "name": "five uploads persist an ordered gallery and its cover",
+    "testID": 127,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3383
+  },
+  {
+    "name": "failed or empty geometry is not cached and can be retried",
+    "testID": 130,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3384
+  },
+  {
+    "name": "failed publishing removes newly uploaded photos and leaves no listing",
+    "testID": 131,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3390
+  },
+  {
+    "name": "editing retains selected photos and updates the first photo as cover",
+    "testID": 133,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3395
+  },
+  {
+    "name": "seen writes contain only the supplied item IDs and deduplicate them",
+    "testID": 134,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3400
+  },
+  {
+    "name": "failed reads recover without resubscribing on a parent rebuild",
+    "testID": 102,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3400
+  },
+  {
+    "name": "opening an alert never changes whether an unpaid service requires payment",
+    "testID": 135,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3401
+  },
+  {
+    "name": "nested service has a working return path",
+    "testID": 136,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3484
+  },
+  {
+    "name": "public carpool chooser contains pickup only and returns its verified coordinates",
+    "testID": 91,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3511
+  },
+  {
+    "name": "public pickup edits recalculate the booking and preserve owner/seat guards",
+    "testID": 139,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3532
+  },
+  {
+    "name": "each service targets the current stop and hides navigation for finished jobs",
+    "testID": 142,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3591
+  },
+  {
+    "name": "Home task shortcuts fit Size(320.0, 700.0) and route separately from service browsing",
+    "testID": 140,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3622
+  },
+  {
+    "name": "solo minimum, distance pricing and cent rounding",
+    "testID": 145,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3629
+  },
+  {
+    "name": "carpool divides the existing total, including seat fallback",
+    "testID": 147,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3630
+  },
+  {
+    "name": "delivery minimum and rounding preserve published rates",
+    "testID": 148,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3631
+  },
+  {
+    "name": "delivery uses campus minima without any extra work fee",
+    "testID": 149,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3633
+  },
+  {
+    "name": "Home task shortcuts fit Size(390.0, 844.0) and route separately from service browsing",
+    "testID": 146,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3656
+  },
+  {
+    "name": "Explore fits Size(320.0, 700.0) with large text and keeps all services reachable",
+    "testID": 138,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3677
+  },
+  {
+    "name": "detail preview renders the road path and fits its detour",
+    "testID": 132,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3721
+  },
+  {
+    "name": "Explore fits Size(390.0, 844.0) with large text and keeps all services reachable",
+    "testID": 155,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3721
+  },
+  {
+    "name": "supplied route geometry is displayed without another request",
+    "testID": 156,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3739
+  },
+  {
+    "name": "Explore fits Size(820.0, 1180.0) with large text and keeps all services reachable",
+    "testID": 157,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3765
+  },
+  {
+    "name": "one place or identical stops show a pin without requesting a route",
+    "testID": 158,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3769
+  },
+  {
+    "name": "offscreen alerts are acknowledged only after scrolling into view",
+    "testID": 137,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3774
+  },
+  {
+    "name": "failed route keeps pins, shows Retry, and then draws the road",
+    "testID": 159,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3847
+  },
+  {
+    "name": "expanded map reuses the road route with gestures enabled",
+    "testID": 163,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3959
+  },
+  {
+    "name": "late route response cannot restore an old destination",
+    "testID": 166,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 3980
+  },
+  {
+    "name": "slow routing ends with a retry action without fabricating a line",
+    "testID": 167,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4004
+  },
+  {
+    "name": "carpool publishes its destination atomically with the ride",
+    "testID": 169,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4026
+  },
+  {
+    "name": "route error remains readable on narrow screens with large text",
+    "testID": 170,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4026
+  },
+  {
+    "name": "ineligible departure cannot report a public ride as published",
+    "testID": 171,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4032
+  },
+  {
+    "name": "Marketplace publishes selected item location in the listing insert",
+    "testID": 172,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4036
+  },
+  {
+    "name": "public catalogue query only reads active approved places",
+    "testID": 175,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4043
+  },
+  {
+    "name": "editing public points is restricted to source ownership",
+    "testID": 176,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4046
+  },
+  {
+    "name": "Appearance switches the running theme without losing widget state",
+    "testID": 162,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4049
+  },
+  {
+    "name": "old backend reports setup problem and can recover after upgrade",
+    "testID": 177,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4052
+  },
+  {
+    "name": "hidden content is not acknowledged; reopening seen content does not write again",
+    "testID": 178,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4068
+  },
+  {
+    "name": "Google Maps launches external navigation with the order destination",
+    "testID": 143,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4082
+  },
+  {
+    "name": "Waze launches external navigation with the order destination",
+    "testID": 182,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4137
+  },
+  {
+    "name": "photo picker removes an existing cover and enforces five slots",
+    "testID": 181,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4153
+  },
+  {
+    "name": "Apple Maps launches external navigation with the order destination",
+    "testID": 185,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4181
+  },
+  {
+    "name": "gallery swipes through all saved photos",
+    "testID": 186,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4185
+  },
+  {
+    "name": "dark Radar displays item photo and driver identity with readable surfaces",
+    "testID": 188,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4219
+  },
+  {
+    "name": "closing the chooser while Google resolves never opens an app",
+    "testID": 187,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4421
+  },
+  {
+    "name": "touch outside dismisses input, retains button taps and field switching",
+    "testID": 165,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4458
+  },
+  {
+    "name": "active job cards surface navigation directly",
+    "testID": 191,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4511
+  },
+  {
+    "name": "failed launch shows a timed error instead of throwing",
+    "testID": 194,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4574
+  },
+  {
+    "name": "email sync 409 does not block an authenticated account from entering the app",
+    "testID": 196,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4579
+  },
+  {
+    "name": "email sync 503 does not block an authenticated account from entering the app",
+    "testID": 199,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4585
+  },
+  {
+    "name": "an account change during refresh remains a fatal identity mismatch",
+    "testID": 202,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4593
+  },
+  {
+    "name": "legacy accounts without a Google identity do not change email",
+    "testID": 203,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4595
+  },
+  {
+    "name": "session preparation synchronizes Google email, refreshes the same user and preserves the existing profile",
+    "testID": 204,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4600
+  },
+  {
+    "name": "failed email synchronization retains the account and can be retried",
+    "testID": 205,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4603
+  },
+  {
+    "name": "Google-linked users cannot request a second email through profile editing",
+    "testID": 206,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4609
+  },
+  {
+    "name": "location update targets authenticated profile",
+    "testID": 209,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4809
+  },
+  {
+    "name": "invalid coordinates never reach database",
+    "testID": 210,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4811
+  },
+  {
+    "name": "review requires stars, keeps feedback on failure and submits the source once",
+    "testID": 184,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4845
+  },
+  {
+    "name": "follow and unfollow refresh the real state and counts",
+    "testID": 212,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 4970
+  },
+  {
+    "name": "purchase completion requires explicit buyer confirmation",
+    "testID": 218,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5125
+  },
+  {
+    "name": "profile reviews and network controls fit large text on small screens",
+    "testID": 219,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5195
+  },
+  {
+    "name": "account settings synchronizes once after linking and reloads the notification recipient",
+    "testID": 207,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5213
+  },
+  {
+    "name": "direct chat always has photos with preview and optional caption",
+    "testID": 198,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5287
+  },
+  {
+    "name": "following feed and review form fit large text",
+    "testID": 220,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5320
+  },
+  {
+    "name": "reviews page separates unreviewed transactions from received feedback",
+    "testID": 224,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5401
+  },
+  {
+    "name": "destination matching keeps location eligibility before reputation",
+    "testID": 225,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5404
+  },
+  {
+    "name": "group chat always has photos with preview and optional caption",
+    "testID": 223,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5467
+  },
+  {
+    "name": "Direct entry sends normal messages even with service history",
+    "testID": 217,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5571
+  },
+  {
+    "name": "chat order uses server-side listing identity",
+    "testID": 230,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5609
+  },
+  {
+    "name": "COD confirmation sends displayed total to atomic RPC",
+    "testID": 232,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5613
+  },
+  {
+    "name": "invalid total never reaches backend",
+    "testID": 233,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5618
+  },
+  {
+    "name": "Private ride uses the shared detail layout at normal text/light",
+    "testID": 215,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5620
+  },
+  {
+    "name": "seller payment confirmation excludes runner orders",
+    "testID": 234,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5625
+  },
+  {
+    "name": "delivery orders cannot be marked paid by the seller",
+    "testID": 236,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5629
+  },
+  {
+    "name": "checkout rejection is surfaced without fallback writes",
+    "testID": 237,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5633
+  },
+  {
+    "name": "delivery checkout sends displayed item price with the route quote",
+    "testID": 238,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5638
+  },
+  {
+    "name": "transport chat always has photos with preview and optional caption",
+    "testID": 228,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5639
+  },
+  {
+    "name": "incorrect delivery fee and blank destination never reach backend",
+    "testID": 239,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5640
+  },
+  {
+    "name": "interrupted checkout recovers persisted amount and delivery reference",
+    "testID": 241,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5644
+  },
+  {
+    "name": "checkout lookup failure does not become an absent order",
+    "testID": 242,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5647
+  },
+  {
+    "name": "completed delivery checkout never offers payment again",
+    "testID": 243,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5650
+  },
+  {
+    "name": "Service entry shares the same thread, labels messages and can switch to normal",
+    "testID": 231,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5713
+  },
+  {
+    "name": "carpool chat always has photos with preview and optional caption",
+    "testID": 240,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5791
+  },
+  {
+    "name": "Private ride uses the shared detail layout at large text/dark",
+    "testID": 235,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5797
+  },
+  {
+    "name": "inbox previews only pair authorized inbox conversations with recent rows",
+    "testID": 248,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5807
+  },
+  {
+    "name": "Retry keeps a message id; editing a failed draft uses a new id",
+    "testID": 246,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5862
+  },
+  {
+    "name": "delivery chat always has photos with preview and optional caption",
+    "testID": 249,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5937
+  },
+  {
+    "name": "Service labels and composer fit a narrow screen with large text",
+    "testID": 252,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5948
+  },
+  {
+    "name": "Carpool uses the shared detail layout at normal text/light",
+    "testID": 250,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5971
+  },
+  {
+    "name": "Personal RPC sends context only when selected and carries source cursor",
+    "testID": 254,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5979
+  },
+  {
+    "name": "Invite search uses server-confirmed mutual follows, not Following",
+    "testID": 256,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5982
+  },
+  {
+    "name": "delivery model preserves destination coordinates",
+    "testID": 258,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 5996
+  },
+  {
+    "name": "accept excludes own request and requires finding status",
+    "testID": 261,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6038
+  },
+  {
+    "name": "stale cancellation fails instead of reporting success",
+    "testID": 262,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6045
+  },
+  {
+    "name": "start delivery enforces prior status for food",
+    "testID": 263,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6048
+  },
+  {
+    "name": "start delivery enforces prior status for parcel",
+    "testID": 264,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6050
+  },
+  {
+    "name": "purchase cost 8.0 selects correct approval status",
+    "testID": 265,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6054
+  },
+  {
+    "name": "purchase cost 12.0 selects correct approval status",
+    "testID": 266,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6057
+  },
+  {
+    "name": "invalid purchase cost is rejected before network request",
+    "testID": 267,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6059
+  },
+  {
+    "name": "cash payment is scoped to the driver and an unpaid active delivery",
+    "testID": 268,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6062
+  },
+  {
+    "name": "stale or unauthorized cash payment fails without claiming success",
+    "testID": 269,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6065
+  },
+  {
+    "name": "marketplace chat always has photos with preview and optional caption",
+    "testID": 253,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6087
+  },
+  {
+    "name": "Carpool uses the shared detail layout at large text/dark",
+    "testID": 255,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6107
+  },
+  {
+    "name": "Delivery uses the shared detail layout at normal text/light",
+    "testID": 273,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6225
+  },
+  {
+    "name": "failed send keeps the photo, caption and retry ID without another upload",
+    "testID": 272,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6252
+  },
+  {
+    "name": "sharing requires a selected recipient and private sharing excludes Circles",
+    "testID": 251,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6261
+  },
+  {
+    "name": "structured internal references round-trip supported content",
+    "testID": 276,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6265
+  },
+  {
+    "name": "internal references reject URLs and unsupported private record types",
+    "testID": 277,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6266
+  },
+  {
+    "name": "request IDs are UUID v4 and distinct for independent operations",
+    "testID": 278,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6269
+  },
+  {
+    "name": "private preview uses authenticated RPC without querying booking tables",
+    "testID": 279,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6297
+  },
+  {
+    "name": "message pagination uses a stable composite cursor and authorized thread RPC",
+    "testID": 280,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6301
+  },
+  {
+    "name": "Delivery uses the shared detail layout at large text/dark",
+    "testID": 274,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6315
+  },
+  {
+    "name": "UTC departure displays the same local time as posting",
+    "testID": 286,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6360
+  },
+  {
+    "name": "midnight and noon use English month names and correct periods",
+    "testID": 287,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6361
+  },
+  {
+    "name": "canceling the picker leaves the draft and composer usable",
+    "testID": 275,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6370
+  },
+  {
+    "name": "instant join delegates one seat to atomic RPC, not direct table writes",
+    "testID": 284,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6374
+  },
+  {
+    "name": "last-seat rejection and duplicate join are surfaced without fallback writes",
+    "testID": 291,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6381
+  },
+  {
+    "name": "leaving delegates to existing RPC without changing its cancellation policy",
+    "testID": 292,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6383
+  },
+  {
+    "name": "posting stores UTC departure and preserves per-seat price",
+    "testID": 293,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6391
+  },
+  {
+    "name": "start uses only its lifecycle RPC",
+    "testID": 294,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6394
+  },
+  {
+    "name": "complete uses only its lifecycle RPC",
+    "testID": 295,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6396
+  },
+  {
+    "name": "lifecycle error is surfaced without fallback table writes",
+    "testID": 296,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6400
+  },
+  {
+    "name": "cancellation preserves open-only driver guard and detects stale state",
+    "testID": 297,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6404
+  },
+  {
+    "name": "cash payment is scoped to the driver and an unpaid active booking",
+    "testID": 298,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6408
+  },
+  {
+    "name": "carpool cash payment delegates driver ownership to the protected RPC",
+    "testID": 299,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6410
+  },
+  {
+    "name": "Marketplace uses the shared detail layout at normal text/light",
+    "testID": 282,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6412
+  },
+  {
+    "name": "Marketplace uses the shared detail layout at large text/dark",
+    "testID": 300,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6459
+  },
+  {
+    "name": "feeds coalesce events, serialize reads and stop after cancellation",
+    "testID": 281,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6560
+  },
+  {
+    "name": "consecutive messages about one service share a single highlight",
+    "testID": 290,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6560
+  },
+  {
+    "name": "delivery accepted customer actions fit large text",
+    "testID": 303,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6583
+  },
+  {
+    "name": "ordinary and group photo sends use the participant-checked RPC",
+    "testID": 305,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6592
+  },
+  {
+    "name": "private chat photo URLs are resolved and cached without blocking other messages",
+    "testID": 307,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6600
+  },
+  {
+    "name": "logout discards an in-flight previous-account response",
+    "testID": 304,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6668
+  },
+  {
+    "name": "delivery accepted runner actions fit large text",
+    "testID": 306,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6678
+  },
+  {
+    "name": "delivery awaiting_approval customer actions fit large text",
+    "testID": 311,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6700
+  },
+  {
+    "name": "unavailable preview is terminal UI rather than an endless spinner",
+    "testID": 310,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6710
+  },
+  {
+    "name": "delivery awaiting_approval runner actions fit large text",
+    "testID": 312,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6719
+  },
+  {
+    "name": "delivery purchased customer actions fit large text",
+    "testID": 314,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6737
+  },
+  {
+    "name": "feed access failure removes prior content and exposes Retry",
+    "testID": 313,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6743
+  },
+  {
+    "name": "delivery purchased runner actions fit large text",
+    "testID": 315,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6761
+  },
+  {
+    "name": "hidden feed pauses subscriptions without treating null as data",
+    "testID": 316,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6769
+  },
+  {
+    "name": "delivery in_progress customer actions fit large text",
+    "testID": 317,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6778
+  },
+  {
+    "name": "shared content fits narrow screens and large text without truncation",
+    "testID": 318,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6790
+  },
+  {
+    "name": "delivery in_progress runner actions fit large text",
+    "testID": 319,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6797
+  },
+  {
+    "name": "missing marketplace coordinates stay readable at large text",
+    "testID": 321,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6812
+  },
+  {
+    "name": "Explore retains direct service access without opening eager maps",
+    "testID": 320,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 6866
+  },
+  {
+    "name": "map expands with gestures and preserves the two locations",
+    "testID": 322,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7008
+  },
+  {
+    "name": "missing coordinates keep named addresses without a fabricated map",
+    "testID": 328,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7021
+  },
+  {
+    "name": "recoverable form failure preserves typed input",
+    "testID": 323,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7060
+  },
+  {
+    "name": "create-payment validates the server-side amount before bill creation",
+    "testID": 338,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7344
+  },
+  {
+    "name": "receiving driver explicitly accepts; original responsibility is explained",
+    "testID": 327,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7355
+  },
+  {
+    "name": "normal delivery payment combines actual item cost and agreed fee once",
+    "testID": 340,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7390
+  },
+  {
+    "name": "delivery payment uses market order and combined quote",
+    "testID": 344,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7396
+  },
+  {
+    "name": "normal mode disables taking over and still allows decline",
+    "testID": 343,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7396
+  },
+  {
+    "name": "delivery payment uses delivery and purchase cost",
+    "testID": 345,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7400
+  },
+  {
+    "name": "review quote includes stored item price and delivery without creating a bill",
+    "testID": 347,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7405
+  },
+  {
+    "name": "changed price cannot create a bill for an unreviewed amount",
+    "testID": 348,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7411
+  },
+  {
+    "name": "food delivery accepted cannot pay before final item costs are approved",
+    "testID": 349,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7415
+  },
+  {
+    "name": "food delivery awaiting_approval cannot pay before final item costs are approved",
+    "testID": 350,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7418
+  },
+  {
+    "name": "missing linked order fails closed before payment initiation",
+    "testID": 351,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7421
+  },
+  {
+    "name": "meetup order cannot create an online payment bill",
+    "testID": 352,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7425
+  },
+  {
+    "name": "seller order cannot create an online payment bill",
+    "testID": 353,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7429
+  },
+  {
+    "name": "transport payment reloads the authenticated booking fare",
+    "testID": 354,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7433
+  },
+  {
+    "name": "carpool payment reloads seats and price and rejects cancelled rides",
+    "testID": 355,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7437
+  },
+  {
+    "name": "Transport tools and Dashboard amounts are usable at large text=false",
+    "testID": 325,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7456
+  },
+  {
+    "name": "Transport tools and Dashboard amounts are usable at large text=true",
+    "testID": 358,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7544
+  },
+  {
+    "name": "driver selection does not send until explicitly confirmed",
+    "testID": 346,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7687
+  },
+  {
+    "name": "picker and driver-change notice fit narrow large-text screens",
+    "testID": 361,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7814
+  },
+  {
+    "name": "outgoing handover can be cancelled directly in its chat card",
+    "testID": 367,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7839
+  },
+  {
+    "name": "handover payload renders actionable card inside the personal chat message",
+    "testID": 368,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7872
+  },
+  {
+    "name": "handover chat card fits narrow screens with large text",
+    "testID": 369,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 7903
+  },
+  {
+    "name": "passenger list shows seats and payments and updates when cash is marked paid",
+    "testID": 336,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8002
+  },
+  {
+    "name": "passenger avatar, name and chat target the correct passenger and booking",
+    "testID": 375,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8416
+  },
+  {
+    "name": "Own profile shows inventory only in AppMode.normal mode",
+    "testID": 366,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8425
+  },
+  {
+    "name": "Unread opens the marked chats and keeps read groups out of the way",
+    "testID": 365,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8437
+  },
+  {
+    "name": "a failed refresh does not keep showing an old pending badge",
+    "testID": 380,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8499
+  },
+  {
+    "name": "Own profile shows inventory only in AppMode.driver mode",
+    "testID": 379,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8525
+  },
+  {
+    "name": "attention bar fits narrow screens with large text: dark=false",
+    "testID": 381,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8547
+  },
+  {
+    "name": "attention bar fits narrow screens with large text: dark=true",
+    "testID": 383,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8574
+  },
+  {
+    "name": "single pending reason names the service and opens that exact action",
+    "testID": 384,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8593
+  },
+  {
+    "name": "passenger controls and payment tags fit large text in dark mode",
+    "testID": 378,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8595
+  },
+  {
+    "name": "Public profile shows inventory only in AppMode.normal mode",
+    "testID": 382,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8633
+  },
+  {
+    "name": "several pending reasons show a clear selectable breakdown",
+    "testID": 385,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8669
+  },
+  {
+    "name": "driver tabs do not flag the driver\u2019s own customer payments",
+    "testID": 388,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8681
+  },
+  {
+    "name": "Public profile shows inventory only in AppMode.driver mode",
+    "testID": 387,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8685
+  },
+  {
+    "name": "Profile menu resolves its own surface and text despite inherited white tile styles: dark=false",
+    "testID": 377,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8729
+  },
+  {
+    "name": "login rejects empty and invalid fields without attempting authentication",
+    "testID": 374,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8740
+  },
+  {
+    "name": "Profile menu resolves its own surface and text despite inherited white tile styles: dark=true",
+    "testID": 391,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8756
+  },
+  {
+    "name": "profile navigation follows photo changes and keeps the mode shortcut",
+    "testID": 389,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8771
+  },
+  {
+    "name": "carpool History opens the same detail page used by active rides",
+    "testID": 386,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 8829
+  },
+  {
+    "name": "listings uses the shared grid and tabs without overflow: large=false",
+    "testID": 390,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9019
+  },
+  {
+    "name": "registration validates required fields, short passwords and confirmation",
+    "testID": 392,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9037
+  },
+  {
+    "name": "purchases uses the shared grid and tabs without overflow: large=false",
+    "testID": 401,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9139
+  },
+  {
+    "name": "unverified signup defers profile until authenticated sign-in",
+    "testID": 404,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9160
+  },
+  {
+    "name": "invalid credentials surface auth failure without profile writes",
+    "testID": 406,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9169
+  },
+  {
+    "name": "email confirmation remains visible until the user returns to sign in",
+    "testID": 402,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9172
+  },
+  {
+    "name": "unauthenticated role is student without querying profiles",
+    "testID": 407,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9172
+  },
+  {
+    "name": "unauthenticated driver cannot send accept request",
+    "testID": 409,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9175
+  },
+  {
+    "name": "unauthenticated lifecycle requests do not reach database",
+    "testID": 410,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9177
+  },
+  {
+    "name": "successful account deletion clears the local auth session",
+    "testID": 411,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9188
+  },
+  {
+    "name": "wishlist uses the shared grid and tabs without overflow: large=false",
+    "testID": 405,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9271
+  },
+  {
+    "name": "Full Profile appearance Theme icon sits at the far right and toggles actual menu cards both ways: narrow=false",
+    "testID": 397,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9301
+  },
+  {
+    "name": "password login disables duplicate submissions and does not trigger the Google callback",
+    "testID": 408,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9307
+  },
+  {
+    "name": "listings uses the shared grid and tabs without overflow: large=true",
+    "testID": 414,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9385
+  },
+  {
+    "name": "authentication errors keep the entered email and allow retry",
+    "testID": 416,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9397
+  },
+  {
+    "name": "testing access is separate, build-gated and preserves normal login input",
+    "testID": 418,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9436
+  },
+  {
+    "name": "purchases uses the shared grid and tabs without overflow: large=true",
+    "testID": 417,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9486
+  },
+  {
+    "name": "Google callback completes login once without submitting email fields",
+    "testID": 421,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9505
+  },
+  {
+    "name": "Full Profile appearance Theme icon sits at the far right and toggles actual menu cards both ways: narrow=true",
+    "testID": 415,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9533
+  },
+  {
+    "name": "transport_bookings discovery reloads initial jobs and jobs released after payment",
+    "testID": 420,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9539
+  },
+  {
+    "name": "wishlist uses the shared grid and tabs without overflow: large=true",
+    "testID": 422,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9596
+  },
+  {
+    "name": "delivery_requests discovery reloads initial jobs and jobs released after payment",
+    "testID": 425,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9632
+  },
+  {
+    "name": "Google callback completes registration once without submitting email fields",
+    "testID": 423,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9636
+  },
+  {
+    "name": "Login supports a narrow screen, keyboard and large text: dark=false",
+    "testID": 432,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9760
+  },
+  {
+    "name": "Toolbar buttons share an edge inset in light mode",
+    "testID": 430,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9775
+  },
+  {
+    "name": "Register supports a narrow screen, keyboard and large text: dark=false",
+    "testID": 433,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9836
+  },
+  {
+    "name": "Login supports a narrow screen, keyboard and large text: dark=true",
+    "testID": 435,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9885
+  },
+  {
+    "name": "Toolbar buttons share an edge inset in dark mode",
+    "testID": 434,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9889
+  },
+  {
+    "name": "Register supports a narrow screen, keyboard and large text: dark=true",
+    "testID": 436,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9951
+  },
+  {
+    "name": "profile menu tiles render and remain tappable on decorated cards",
+    "testID": 427,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 9976
+  },
+  {
+    "name": "Normal mode shows a compact live hint without job acceptance",
+    "testID": 431,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10051
+  },
+  {
+    "name": "existing offers appear when going online after opening Job mode",
+    "testID": 448,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10124
+  },
+  {
+    "name": "existing offers appear when opening Job mode online",
+    "testID": 449,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10155
+  },
+  {
+    "name": "past and exact departure excluded; future offset times remain",
+    "testID": 457,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10437
+  },
+  {
+    "name": "ride expires without a realtime database event",
+    "testID": 458,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10444
+  },
+  {
+    "name": "seat/status updates, recovery and cancellation clean up timers",
+    "testID": 459,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10450
+  },
+  {
+    "name": "driver sees other eligible rides only; terminal updates disappear",
+    "testID": 460,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10453
+  },
+  {
+    "name": "full or ongoing owned rides remain manageable; terminal rides move to history",
+    "testID": 461,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10455
+  },
+  {
+    "name": "Home radar renders live markers and opens a full map",
+    "testID": 447,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10717
+  },
+  {
+    "name": "Home radar failure exposes retry and recovers markers",
+    "testID": 467,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10782
+  },
+  {
+    "name": "pull refresh re-queries a short page and waits for the result",
+    "testID": 453,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10819
+  },
+  {
+    "name": "driver tracking uses the participant-scoped RPC",
+    "testID": 211,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10838
+  },
+  {
+    "name": "pull refresh re-queries a empty page and waits for the result",
+    "testID": 469,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10895
+  },
+  {
+    "name": "customer and driver ownership filters retain every active record",
+    "testID": 473,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10895
+  },
+  {
+    "name": "a driver account keeps its customer bookings separate from jobs",
+    "testID": 475,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10898
+  },
+  {
+    "name": "carpool booking remains active after departure until completion",
+    "testID": 476,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10900
+  },
+  {
+    "name": "Profile tap opens Profile and hold keeps an unapproved account in Normal mode",
+    "testID": 455,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10907
+  },
+  {
+    "name": "pull refresh re-queries a error page and waits for the result",
+    "testID": 474,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10971
+  },
+  {
+    "name": "one page refresh waits for every section and ignores the previous stream",
+    "testID": 479,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 10996
+  },
+  {
+    "name": "refresh failure can recover by button or a subsequent pull",
+    "testID": 480,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11071
+  },
+  {
+    "name": "leaving during refresh completes it and does not update disposed state",
+    "testID": 481,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11099
+  },
+  {
+    "name": "Delivery uses a centered service title without a hero card",
+    "testID": 468,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11126
+  },
+  {
+    "name": "a timed-out refresh shows retry and recovers when the response arrives",
+    "testID": 482,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11130
+  },
+  {
+    "name": "a stream ending without a response offers recovery",
+    "testID": 484,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11152
+  },
+  {
+    "name": "hidden sections do not reload and nested sections share one indicator",
+    "testID": 485,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11195
+  },
+  {
+    "name": "shared progress layout fits long labels on a narrow screen",
+    "testID": 477,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11254
+  },
+  {
+    "name": "delivery Home actions cannot bypass purchase and approval steps",
+    "testID": 490,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11257
+  },
+  {
+    "name": "Profile tap opens Profile and hold opens persona choices and switches both ways",
+    "testID": 478,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11298
+  },
+  {
+    "name": "driver Home hides both sections when both streams are empty",
+    "testID": 491,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11307
+  },
+  {
+    "name": "Delivery form remains usable with large text on a narrow phone",
+    "testID": 483,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11340
+  },
+  {
+    "name": "Empty job hint takes no space on Home",
+    "testID": 496,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11364
+  },
+  {
+    "name": "customer Home shows multiple live bookings and removes terminal records",
+    "testID": 495,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11411
+  },
+  {
+    "name": "carpool parent loading is visible, terminal ride leaves no section",
+    "testID": 500,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11437
+  },
+  {
+    "name": "one approved account switches both ways without changing its role",
+    "testID": 504,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11657
+  },
+  {
+    "name": "driver preference restores without automatically going online",
+    "testID": 505,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11667
+  },
+  {
+    "name": "unapproved account cannot enter driver mode or write a role",
+    "testID": 506,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11675
+  },
+  {
+    "name": "failed save keeps previous mode and releases switching state",
+    "testID": 507,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11686
+  },
+  {
+    "name": "normal mode rejects job actions before any network mutation",
+    "testID": 508,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11692
+  },
+  {
+    "name": "driver mode blocks customer bookings and selling before network calls",
+    "testID": 509,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11698
+  },
+  {
+    "name": "marketplace purchase is available in Normal mode",
+    "testID": 512,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11705
+  },
+  {
+    "name": "marketplace purchase is available in Driver mode",
+    "testID": 513,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11708
+  },
+  {
+    "name": "marketplace delivery checkout works in Normal mode",
+    "testID": 514,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11713
+  },
+  {
+    "name": "marketplace delivery checkout works in Driver mode",
+    "testID": 515,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11715
+  },
+  {
+    "name": "text is trimmed and scoped to booking and authenticated sender",
+    "testID": 511,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11742
+  },
+  {
+    "name": "blank text makes no database request",
+    "testID": 520,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11744
+  },
+  {
+    "name": "callback entry point uses verified provider binding and transactional replay guards",
+    "testID": 519,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11747
+  },
+  {
+    "name": "failed send surfaces a chat exception",
+    "testID": 521,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11753
+  },
+  {
+    "name": "missing session rejects send",
+    "testID": 524,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 11758
+  },
+  {
+    "name": "all services sort by creation time instead of their scheduled destination time",
+    "testID": 532,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 12204
+  },
+  {
+    "name": "carpool stays active across departure for the driver, passenger and activity history",
+    "testID": 534,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 12211
+  },
+  {
+    "name": "Google login uses the existing Supabase flow and registered app callback",
+    "testID": 537,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 12304
+  },
+  {
+    "name": "linking authorizes an identity for the current account without creating or merging profiles",
+    "testID": 538,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 12314
+  },
+  {
+    "name": "an unconfigured provider does not open a broken Google login page",
+    "testID": 539,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 12321
+  },
+  {
+    "name": "linking a Google identity owned by another account gives a clear error",
+    "testID": 540,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 12330
+  },
+  {
+    "name": "social sign-in preserves existing profiles and driver roles",
+    "testID": 541,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 12337
+  },
+  {
+    "name": "Transport prioritises destination search, keeps service actions compact and preserves the fare tool: large=false",
+    "testID": 492,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 12381
+  },
+  {
+    "name": "Transport prioritises destination search, keeps service actions compact and preserves the fare tool: large=true",
+    "testID": 543,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 12722
+  },
+  {
+    "name": "popular destinations can be expanded and still pass exact saved coordinates",
+    "testID": 544,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 12776
+  },
+  {
+    "name": "owner can edit each field independently and failed saves keep the draft",
+    "testID": 528,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 12947
+  },
+  {
+    "name": "All merges newest jobs, reacts to updates, and retries one failed service independently",
+    "testID": 535,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 13032
+  },
+  {
+    "name": "admin sees only permitted group and member controls",
+    "testID": 548,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 13048
+  },
+  {
+    "name": "email settings save the master switch, keep category choices, and retain values on failure",
+    "testID": 542,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 13095
+  },
+  {
+    "name": "friend sees only permitted group and member controls",
+    "testID": 551,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 13115
+  },
+  {
+    "name": "marketplace chat context describes an item without claiming a purchase",
+    "testID": 556,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 13262
+  },
+  {
+    "name": "ride and delivery remarks are trimmed and stored independently of address/instructions",
+    "testID": 557,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 13306
+  },
+  {
+    "name": "optional legacy remarks parse safely and new remarks survive model parsing",
+    "testID": 558,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 13309
+  },
+  {
+    "name": "marketplace delivery uses atomic checkout with the destination remark",
+    "testID": 559,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 13314
+  },
+  {
+    "name": "owner member actions require confirmation before removal",
+    "testID": 554,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 13340
+  },
+  {
+    "name": "temporary refresh errors preserve the subscription through sign-out",
+    "testID": 565,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 13447
+  },
+  {
+    "name": "add members lists mutual followers only and excludes existing members",
+    "testID": 561,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 13508
+  },
+  {
+    "name": "photo options support view, gallery, camera and removal",
+    "testID": 567,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 13595
+  },
+  {
+    "name": "member search and long descriptions fit narrow screens with large text",
+    "testID": 568,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 13795
+  },
+  {
+    "name": "group field service sends only the edited field and rejects unsupported writes",
+    "testID": 569,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 13827
+  },
+  {
+    "name": "group read batches member identities and preserves membership roles",
+    "testID": 570,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 13834
+  },
+  {
+    "name": "booking tile paints and accepts ink after failed refresh and retry",
+    "testID": 566,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 14088
+  },
+  {
+    "name": "verified public venues fall in their correct campus scope",
+    "testID": 576,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 14191
+  },
+  {
+    "name": "polygon excludes off-campus bbox corners and includes boundary vertices",
+    "testID": 577,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 14192
+  },
+  {
+    "name": "Community lists chats and groups, filters names and opens a chat",
+    "testID": 563,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 14307
+  },
+  {
+    "name": "Only group invitations appear; legacy Connect requests are hidden",
+    "testID": 580,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 14370
+  },
+  {
+    "name": "create circle remains available from the empty community",
+    "testID": 581,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 14463
+  },
+  {
+    "name": "community fits narrow large-text screens including group invitations",
+    "testID": 582,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 14522
+  },
+  {
+    "name": "active delivery summary follows backend lifecycle and disappears",
+    "testID": 586,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 14837
+  },
+  {
+    "name": "accepted carpool remains active when full or ongoing, ends on terminal ride",
+    "testID": 590,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 14838
+  },
+  {
+    "name": "amount rows keep full currency on narrow widths and text scaling",
+    "testID": 591,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 14851
+  },
+  {
+    "name": "pricing labels and amounts share two aligned columns",
+    "testID": 592,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 14872
+  },
+  {
+    "name": "meetup notice states the direct payment rule",
+    "testID": 593,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 14885
+  },
+  {
+    "name": "join and leave eligibility preserve existing restrictions",
+    "testID": 598,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 14924
+  },
+  {
+    "name": "3 PM departure uses exact five- and fifteen-minute boundaries",
+    "testID": 599,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 14925
+  },
+  {
+    "name": "Direct chat name opens the correct public profile and returns to the draft",
+    "testID": 587,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15267
+  },
+  {
+    "name": "Group sender name opens the sender account",
+    "testID": 603,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15294
+  },
+  {
+    "name": "Service chat header exposes the person profile",
+    "testID": 604,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15323
+  },
+  {
+    "name": "late leave dialog requires explicit confirmation",
+    "testID": 600,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15333
+  },
+  {
+    "name": "Profile combines identity, counts and messaging without invitations (false)",
+    "testID": 605,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15465
+  },
+  {
+    "name": "Profile combines identity, counts and messaging without invitations (true)",
+    "testID": 607,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15577
+  },
+  {
+    "name": "driver starts full ride then completes without restart controls",
+    "testID": 606,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15614
+  },
+  {
+    "name": "all three Transport choices have equal prominence and work at width 320.0, text 1.0",
+    "testID": 602,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15642
+  },
+  {
+    "name": "Unfollowing keeps messaging and feedback without group invitations",
+    "testID": 608,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15653
+  },
+  {
+    "name": "completed passenger retains payment and chat without joining or leaving",
+    "testID": 609,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15657
+  },
+  {
+    "name": "all three Transport choices have equal prominence and work at width 320.0, text 2.0",
+    "testID": 610,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15683
+  },
+  {
+    "name": "completed unpaid journey stays visible under Payment needed until paid",
+    "testID": 612,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15713
+  },
+  {
+    "name": "all three Transport choices have equal prominence and work at width 390.0, text 1.0",
+    "testID": 613,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15724
+  },
+  {
+    "name": "driver-owned completed ride remains in Profile carpool history",
+    "testID": 614,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15734
+  },
+  {
+    "name": "An unfollowed profile opens chat directly with no approval",
+    "testID": 611,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15742
+  },
+  {
+    "name": "all three Transport choices have equal prominence and work at width 390.0, text 2.0",
+    "testID": 615,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15757
+  },
+  {
+    "name": "accepted passenger booking follows cancelled parent into Past",
+    "testID": 616,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15762
+  },
+  {
+    "name": "all three Transport choices have equal prominence and work at width 1000.0, text 1.0",
+    "testID": 618,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15790
+  },
+  {
+    "name": "all three Transport choices have equal prominence and work at width 1000.0, text 2.0",
+    "testID": 622,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15822
+  },
+  {
+    "name": "Group invite picker starts from mutual followers only",
+    "testID": 617,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15824
+  },
+  {
+    "name": "Unavailable profiles do not show connection or follow actions",
+    "testID": 623,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15845
+  },
+  {
+    "name": "Discover searches after typing, resets pagination, and clears empty results",
+    "testID": 626,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 15942
+  },
+  {
+    "name": "Discover people cards fit large text and open the detailed profile",
+    "testID": 627,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 16039
+  },
+  {
+    "name": "earnings and source totals come from the protected wallet snapshot",
+    "testID": 630,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 16146
+  },
+  {
+    "name": "invalid withdrawals are rejected before a database write",
+    "testID": 633,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 16155
+  },
+  {
+    "name": "withdrawal cancellation is scoped to the owner pending row",
+    "testID": 634,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 16160
+  },
+  {
+    "name": "server rejects withdrawal above available earnings",
+    "testID": 636,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 16165
+  },
+  {
+    "name": "valid withdrawal delegates balance enforcement to protected RPC",
+    "testID": 637,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 16168
+  },
+  {
+    "name": "Community shows one person row and empty groups, with a separate notification button",
+    "testID": 628,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 16168
+  },
+  {
+    "name": "A failed unified chat feed keeps groups and recovers via retry",
+    "testID": 638,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 16243
+  },
+  {
+    "name": "Each service chat type opens the corresponding screen and peer",
+    "testID": 641,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 16247
+  },
+  {
+    "name": "Radar fails closed against the legacy private-location feed",
+    "testID": 649,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 16603
+  },
+  {
+    "name": "campus scope validates boundaries and invalid coordinates",
+    "testID": 650,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 16604
+  },
+  {
+    "name": "delivery payload separates food names and additional instructions",
+    "testID": 651,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 16609
+  },
+  {
+    "name": "runner summary includes food items and preserves legacy instructions",
+    "testID": 652,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 16611
+  },
+  {
+    "name": "location suggestions paint above their card surface",
+    "testID": 646,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 17030
+  },
+  {
+    "name": "inside suggestions exclude locations across the campus boundary",
+    "testID": 653,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 17061
+  },
+  {
+    "name": "outside suggestions exclude locations across the campus boundary",
+    "testID": 656,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 17106
+  },
+  {
+    "name": "editing selected location immediately invalidates parent selection",
+    "testID": 657,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 17132
+  },
+  {
+    "name": "Community social flows are available in normal mode",
+    "testID": 466,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 17357
+  },
+  {
+    "name": "changing campus selector clears pickup and existing route",
+    "testID": 658,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 17452
+  },
+  {
+    "name": "unread badge refreshes to zero after notifications are read",
+    "testID": 661,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 17495
+  },
+  {
+    "name": "notification mutations stay scoped to the authenticated owner",
+    "testID": 663,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 17500
+  },
+  {
+    "name": "Radar results expose only requested public details and fit narrow large text",
+    "testID": 662,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 17521
+  },
+  {
+    "name": "driver action follows persisted pickup phase and drop off completes trip",
+    "testID": 670,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 17842
+  },
+  {
+    "name": "payment warning survives completion and excludes paid or cancelled items",
+    "testID": 671,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 17844
+  },
+  {
+    "name": "both active cards contain route, fare and one detail action",
+    "testID": 672,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 18145
+  },
+  {
+    "name": "pending badge updates to settled without leaving the page",
+    "testID": 676,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 18171
+  },
+  {
+    "name": "pending totals use current owner and discard cancelled parent carpool rides",
+    "testID": 677,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 18201
+  },
+  {
+    "name": "seller inventory reads only the requested seller and public statuses",
+    "testID": 533,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 18240
+  },
+  {
+    "name": "checkout stores price and shipping quote without creating a runner job",
+    "testID": 683,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 18558
+  },
+  {
+    "name": "buyer pays the stored item price and delivery fee together",
+    "testID": 684,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 18569
+  },
+  {
+    "name": "stale reviewed total and already paid checkout cannot create a bill",
+    "testID": 685,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 18575
+  },
+  {
+    "name": "only paid undecided purchases ask seller to arrange delivery",
+    "testID": 686,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 18576
+  },
+  {
+    "name": "own profile combines identity and follower lists without extra reputation cards",
+    "testID": 675,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 18644
+  },
+  {
+    "name": "Profile opens reviews and feedback directly",
+    "testID": 688,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 18835
+  },
+  {
+    "name": "Own profile shows both statuses and opens listing details",
+    "testID": 680,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 18964
+  },
+  {
+    "name": "seller can choose khidma with clear fee explanation at large text",
+    "testID": 687,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 18984
+  },
+  {
+    "name": "seller can choose seller with clear fee explanation at large text",
+    "testID": 691,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 19028
+  },
+  {
+    "name": "admin updates open your profile or the specific marketplace order",
+    "testID": 689,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 19135
+  },
+  {
+    "name": "Public profile shows both statuses and opens listing details",
+    "testID": 690,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 19146
+  },
+  {
+    "name": "inventory filters fit small screens with enlarged text and retry recovers",
+    "testID": 696,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 19211
+  },
+  {
+    "name": "preview is capped at six and an intentional pull opens only this seller inventory: large=false",
+    "testID": 697,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 19335
+  },
+  {
+    "name": "unpaid chat records stay out of both purchase and sales histories",
+    "testID": 560,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 19337
+  },
+  {
+    "name": "preview is capped at six and an intentional pull opens only this seller inventory: large=true",
+    "testID": 698,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 19445
+  },
+  {
+    "name": "an unpaid item chat exposes no order, payment or ongoing status",
+    "testID": 699,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 19681
+  },
+  {
+    "name": "Marketplace hides sold by default and restores defaults after searching sold",
+    "testID": 695,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 19742
+  },
+  {
+    "name": "wishlist retry recovers saved products",
+    "testID": 707,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 19928
+  },
+  {
+    "name": "quick ride review allows remarks and requires explicit confirmation",
+    "testID": 706,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 19988
+  },
+  {
+    "name": "quick review cannot confirm while no drivers are online",
+    "testID": 711,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20010
+  },
+  {
+    "name": "My Items has no sales tab and cancelling deletion makes no write",
+    "testID": 710,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20171
+  },
+  {
+    "name": "Public profile combines identity, stats and actions at normal text",
+    "testID": 705,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20236
+  },
+  {
+    "name": "Public profile combines identity, stats and actions at large text",
+    "testID": 715,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20361
+  },
+  {
+    "name": "Following recommendations remain bounded to 30 people",
+    "testID": 717,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20384
+  },
+  {
+    "name": "following activity carries the correct driver and seller ratings",
+    "testID": 719,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20390
+  },
+  {
+    "name": "review shows complete quote before confirming at text scale 1.0",
+    "testID": 709,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20394
+  },
+  {
+    "name": "review delegates peer, role and eligibility to the protected RPC",
+    "testID": 720,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20395
+  },
+  {
+    "name": "large reputation batches are bounded and deduplicated",
+    "testID": 722,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20407
+  },
+  {
+    "name": "following and receipts use server-authorized actions",
+    "testID": 723,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20410
+  },
+  {
+    "name": "enabled job discovery ranks verified passengers while excluding own jobs",
+    "testID": 724,
+    "result": "success",
+    "skipped": true,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20411
+  },
+  {
+    "name": "Own profile combines identity, stats and actions at normal text",
+    "testID": 718,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20452
+  },
+  {
+    "name": "review shows complete quote before confirming at text scale 2.0",
+    "testID": 721,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20491
+  },
+  {
+    "name": "Own profile combines identity, stats and actions at large text",
+    "testID": 727,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20519
+  },
+  {
+    "name": "listing handover fields switch correctly and invalid drafts stay on screen",
+    "testID": 714,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20522
+  },
+  {
+    "name": "Home job hint appears only for real jobs and disappears as they clear or fail",
+    "testID": 729,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20557
+  },
+  {
+    "name": "leaving the review creates no payment or order",
+    "testID": 728,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20580
+  },
+  {
+    "name": "order panel leaves chat space available with a keyboard and large text",
+    "testID": 730,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20623
+  },
+  {
+    "name": "load and payment failures retain review with safe retry",
+    "testID": 734,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20634
+  },
+  {
+    "name": "profile editor saves name and pending email from identity card",
+    "testID": 735,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20894
+  },
+  {
+    "name": "photo creation uses one atomic RPC and no invitation request",
+    "testID": 743,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20949
+  },
+  {
+    "name": "groups without a photo preserve the existing create and add-member contract",
+    "testID": 746,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20954
+  },
+  {
+    "name": "job stage filters preserve purchases, approvals and all terminal states",
+    "testID": 745,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20958
+  },
+  {
+    "name": "friend validation errors explain the actual cause without claiming a network failure",
+    "testID": 747,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20961
+  },
+  {
+    "name": "group photos use owner-scoped private uploads and cached signed URLs",
+    "testID": 749,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20977
+  },
+  {
+    "name": "item details are flat and preserve handover and buyer actions",
+    "testID": 741,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 20999
+  },
+  {
+    "name": "oversized and disguised files fail before upload",
+    "testID": 750,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21025
+  },
+  {
+    "name": "Delivery listing defers shipping and offers Chat and Buy for legacy listing: seller",
+    "testID": 751,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21070
+  },
+  {
+    "name": "Delivery listing defers shipping and offers Chat and Buy for legacy listing: khidma",
+    "testID": 753,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21141
+  },
+  {
+    "name": "Profile identity keeps readable text with an inherited white style: dark=false",
+    "testID": 740,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21179
+  },
+  {
+    "name": "Public profile uses the current palette for text and its header: dark=false",
+    "testID": 755,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21297
+  },
+  {
+    "name": "Profile identity keeps readable text with an inherited white style: dark=true",
+    "testID": 756,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21321
+  },
+  {
+    "name": "Public profile uses the current palette for text and its header: dark=true",
+    "testID": 757,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21351
+  },
+  {
+    "name": "Listing upload preview stays full width and large with 0 photos",
+    "testID": 758,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21373
+  },
+  {
+    "name": "browse fits a narrow display with enlarged text",
+    "testID": 754,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21408
+  },
+  {
+    "name": "Normal navigation matches the approved personality layout",
+    "testID": 748,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21435
+  },
+  {
+    "name": "Listing upload preview stays full width and large with 2 photos",
+    "testID": 759,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21490
+  },
+  {
+    "name": "Legacy Radar reads existing listing covers in one scoped Marketplace request",
+    "testID": 762,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21515
+  },
+  {
+    "name": "Radar with cover metadata makes no extra Marketplace reads",
+    "testID": 763,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21518
+  },
+  {
+    "name": "An unavailable legacy photo never removes the public listing pin",
+    "testID": 764,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21522
+  },
+  {
+    "name": "Driver navigation matches the approved personality layout",
+    "testID": 761,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21535
+  },
+  {
+    "name": "wishlist fits a narrow display with enlarged text",
+    "testID": 760,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21580
+  },
+  {
+    "name": "shop fits a narrow display with enlarged text",
+    "testID": 769,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21733
+  },
+  {
+    "name": "creating with a photo uploads once and preserves the chosen photo on a retry",
+    "testID": 752,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21758
+  },
+  {
+    "name": "listing age uses hours, days and calendar months",
+    "testID": 773,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21873
+  },
+  {
+    "name": "photo upload failure keeps the draft and does not partially create a group",
+    "testID": 771,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21887
+  },
+  {
+    "name": "seller choice and mandatory item location persist for either handover",
+    "testID": 774,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21908
+  },
+  {
+    "name": "legacy listing has no invented condition; order uses its snapshot",
+    "testID": 777,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21911
+  },
+  {
+    "name": "add fits a narrow display with enlarged text",
+    "testID": 770,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21928
+  },
+  {
+    "name": "Work opens available jobs directly and separates active/history ownership",
+    "testID": 768,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 21951
+  },
+  {
+    "name": "Jobs All remains readable and offers carpool posting in dark mode",
+    "testID": 781,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 22053
+  },
+  {
+    "name": "edit fits a narrow display with enlarged text",
+    "testID": 780,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 22130
+  },
+  {
+    "name": "accepting a solo job opens Active without leaving Work",
+    "testID": 782,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 22233
+  },
+  {
+    "name": "details fits a narrow display with enlarged text",
+    "testID": 783,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 22298
+  },
+  {
+    "name": "delivery acceptance keeps Delivery selected and includes approval states",
+    "testID": 784,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 22370
+  },
+  {
+    "name": "purchases fits a narrow display with enlarged text",
+    "testID": 790,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 22478
+  },
+  {
+    "name": "carpool posting and existing rides remain reachable in Work",
+    "testID": 791,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 22500
+  },
+  {
+    "name": "Work and shared navigation fit narrow screens with large text",
+    "testID": 793,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 22647
+  },
+  {
+    "name": "profile fits a narrow display with enlarged text",
+    "testID": 792,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 22651
+  },
+  {
+    "name": "active ride shows the booked road route before a driver is assigned or located",
+    "testID": 635,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 22774
+  },
+  {
+    "name": "driver sees references and item reimbursement for incoming money",
+    "testID": 788,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 22953
+  },
+  {
+    "name": "Google gets the exact named place and current-location navigation",
+    "testID": 804,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23050
+  },
+  {
+    "name": "a nearby place cannot replace a manually chosen pin",
+    "testID": 807,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23053
+  },
+  {
+    "name": "minor numeric precision differences still recognize the same place",
+    "testID": 808,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23055
+  },
+  {
+    "name": "unavailable search and missing matches preserve the route endpoint",
+    "testID": 809,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23058
+  },
+  {
+    "name": "driver identity sits above the retained map and opens the right profile",
+    "testID": 789,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23064
+  },
+  {
+    "name": "a slow lookup falls back after three seconds and ignores late matches",
+    "testID": 810,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23178
+  },
+  {
+    "name": "recognized points are reused but another stop is resolved separately",
+    "testID": 814,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23187
+  },
+  {
+    "name": "failed lookups can be retried and search requests stay bounded",
+    "testID": 815,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23192
+  },
+  {
+    "name": "special characters are encoded without changing destination parameters",
+    "testID": 816,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23196
+  },
+  {
+    "name": "simplified details keep the price, seat count, notes and join action",
+    "testID": 811,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23228
+  },
+  {
+    "name": "withdrawal form validates before sending and submits a single request",
+    "testID": 802,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23319
+  },
+  {
+    "name": "booked seats retain their total, payment and driver chat controls",
+    "testID": 819,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23351
+  },
+  {
+    "name": "approval is distinct from paid transfer and updates live",
+    "testID": 820,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23461
+  },
+  {
+    "name": "flat carpool details fit enlarged text in Normal mode",
+    "testID": 821,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23488
+  },
+  {
+    "name": "Community social flows are available in driver mode",
+    "testID": 659,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23495
+  },
+  {
+    "name": "balance breakdown keeps secondary totals off the main screen",
+    "testID": 822,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23536
+  },
+  {
+    "name": "earnings fits narrow screens with large text",
+    "testID": 825,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23583
+  },
+  {
+    "name": "calendar filters include all of tomorrow, preserve the chosen day and open the actual ride",
+    "testID": 813,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23611
+  },
+  {
+    "name": "flat carpool details fit enlarged text in Job mode",
+    "testID": 823,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23617
+  },
+  {
+    "name": "Destination matches use real distance, seat availability, departure and ownership",
+    "testID": 834,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23645
+  },
+  {
+    "name": "Matching orders proximity, departure then fare and handles date line",
+    "testID": 835,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23647
+  },
+  {
+    "name": "starts on tomorrow if today has no seats, and live full rides disappear",
+    "testID": 830,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23654
+  },
+  {
+    "name": "Home discovery reads candidates without booking, joining or writing",
+    "testID": 836,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23665
+  },
+  {
+    "name": "minute refresh removes a ride once its booking cutoff is reached",
+    "testID": 837,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23695
+  },
+  {
+    "name": "cards stay readable with long locations and text scaling: large=false",
+    "testID": 839,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23745
+  },
+  {
+    "name": "cards stay readable with long locations and text scaling: large=true",
+    "testID": 840,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23790
+  },
+  {
+    "name": "account menu switches mode from pushed pages without a global bar",
+    "testID": 806,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 23864
+  },
+  {
+    "name": "switch and work panel fit a narrow phone at text scale 1.0",
+    "testID": 843,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24054
+  },
+  {
+    "name": "switch and work panel fit a narrow phone at text scale 2.0",
+    "testID": 844,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24086
+  },
+  {
+    "name": "reopening with an expired saved token refreshes silently and restores the same account",
+    "testID": 850,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24151
+  },
+  {
+    "name": "Autocomplete selection without GPS carries destination to solo if no seats",
+    "testID": 838,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24254
+  },
+  {
+    "name": "Matching carpool is only routed after explicit carpool choice",
+    "testID": 852,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24381
+  },
+  {
+    "name": "Compatibility inbox uses one-person projection, never empty bookings",
+    "testID": 854,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24381
+  },
+  {
+    "name": "Signed-out chat loading performs no data reads",
+    "testID": 856,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24384
+  },
+  {
+    "name": "offering delegates to atomic RPC and never assigns a driver from the client",
+    "testID": 858,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24426
+  },
+  {
+    "name": "accept uses server response rather than assuming reassignment",
+    "testID": 861,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24430
+  },
+  {
+    "name": "decline uses server response rather than assuming reassignment",
+    "testID": 862,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24433
+  },
+  {
+    "name": "cancel uses server response rather than assuming reassignment",
+    "testID": 863,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24438
+  },
+  {
+    "name": "normal mode cannot offer or accept but can decline an offer",
+    "testID": 864,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24443
+  },
+  {
+    "name": "missing backend migration surfaces a clear recoverable message",
+    "testID": 865,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24452
+  },
+  {
+    "name": "expiry is correct at the exact boundary and does not expire accepted history",
+    "testID": 866,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24454
+  },
+  {
+    "name": "Matching carpool is only routed after explicit solo choice",
+    "testID": 855,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24455
+  },
+  {
+    "name": "all job models retain the persistent driver-change marker",
+    "testID": 867,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24457
+  },
+  {
+    "name": "bottom tabs reflect pending activity and clear after resolution: driver=false",
+    "testID": 846,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24491
+  },
+  {
+    "name": "Discovery failure preserves destination and offers retry or solo",
+    "testID": 868,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24508
+  },
+  {
+    "name": "temporary connection failure preserves login and Retry succeeds",
+    "testID": 851,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24528
+  },
+  {
+    "name": "Late lookup cannot overwrite an edited destination",
+    "testID": 872,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24545
+  },
+  {
+    "name": "bottom tabs reflect pending activity and clear after resolution: driver=true",
+    "testID": 871,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24546
+  },
+  {
+    "name": "revoked session opens login instead of retrying forever",
+    "testID": 873,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24547
+  },
+  {
+    "name": "connection recovery retries automatically without asking for a password",
+    "testID": 876,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24577
+  },
+  {
+    "name": "returning to the app recovers automatically and does not retry in the background",
+    "testID": 877,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24602
+  },
+  {
+    "name": "Journey recovery blocks a new booking on error and retries safely",
+    "testID": 874,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24609
+  },
+  {
+    "name": "Active solo journey resumes rather than opening another form",
+    "testID": 879,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24624
+  },
+  {
+    "name": "SDK token recovery clears a stale Retry screen immediately",
+    "testID": 878,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24624
+  },
+  {
+    "name": "Missing active carpool fails closed; completed parent allows new journey",
+    "testID": 880,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24651
+  },
+  {
+    "name": "an outage backs off instead of repeatedly refreshing in a loop",
+    "testID": 881,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24651
+  },
+  {
+    "name": "invalid refresh token is removed by the SDK",
+    "testID": 883,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24662
+  },
+  {
+    "name": "valid saved session never needs the password or a token refresh",
+    "testID": 884,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24664
+  },
+  {
+    "name": "Radar initially fits actual item pins outside the old campus view and can show them again",
+    "testID": 875,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24672
+  },
+  {
+    "name": "ride retains destination coordinates for edit and active route",
+    "testID": 886,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24753
+  },
+  {
+    "name": "Carpool page filters destination and updates when last seat disappears",
+    "testID": 882,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24771
+  },
+  {
+    "name": "activity status separates service progress from payment",
+    "testID": 889,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24792
+  },
+  {
+    "name": "Marketplace Home cards hide sold items and open correct listing and browse routes",
+    "testID": 887,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24817
+  },
+  {
+    "name": "Marketplace errors retry and large text cards remain usable",
+    "testID": 891,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24856
+  },
+  {
+    "name": "Driver dashboard tracks delivery and carpool assignments without visiting Jobs",
+    "testID": 892,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 24907
+  },
+  {
+    "name": "group form selects friends and sends one atomic creation request",
+    "testID": 890,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 25453
+  },
+  {
+    "name": "adding members excludes current members and keeps selection after failure",
+    "testID": 894,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 25526
+  },
+  {
+    "name": "Private ride summary fits a narrow screen and large text",
+    "testID": 895,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 25546
+  },
+  {
+    "name": "Carpool summary fits a narrow screen and large text",
+    "testID": 896,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 25557
+  },
+  {
+    "name": "Delivery summary fits a narrow screen and large text",
+    "testID": 897,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 25567
+  },
+  {
+    "name": "Marketplace summary fits a narrow screen and large text",
+    "testID": 898,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 25577
+  },
+  {
+    "name": "Job mode keeps jobs, earnings and community without Marketplace",
+    "testID": 824,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 30602
+  },
+  {
+    "name": "Delivery stays available from the shared hub during an active private ride",
+    "testID": 893,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 31013
+  },
+  {
+    "name": "Normal Home job hint switches the account and opens Jobs",
+    "testID": 899,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 36924
+  },
+  {
+    "name": "Transport discovery keeps ride actions and notifications usable at text scale 1.0",
+    "testID": 900,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 37137
+  },
+  {
+    "name": "Transport discovery keeps ride actions and notifications usable at text scale 2.0",
+    "testID": 902,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 43253
+  },
+  {
+    "name": "Recent destination cards retain coordinates, deduplicate and fit enlarged text",
+    "testID": 903,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 43323
+  },
+  {
+    "name": "Departure discovery filters stale, full, own and later rides and opens the actual ride",
+    "testID": 904,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 43362
+  },
+  {
+    "name": "Departure failure retries without claiming that no rides exist",
+    "testID": 905,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 43384
+  },
+  {
+    "name": "Private Ride review carries route and fare, edit does not confirm and confirm is explicit",
+    "testID": 906,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 43434
+  },
+  {
+    "name": "Normal Home opens Transport and Marketplace in their approved tabs",
+    "testID": 901,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 43502
+  },
+  {
+    "name": "Explore pushed from Home has a visible working return path",
+    "testID": 908,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 49619
+  },
+  {
+    "name": "Home discovery keeps Radar, Explore and Community usable with large text",
+    "testID": 909,
+    "result": "success",
+    "skipped": false,
+    "hidden": false,
+    "type": "testDone",
+    "time": 55682
+  }
+]

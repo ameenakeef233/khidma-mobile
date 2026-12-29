@@ -1,0 +1,15 @@
+{
+  "id": "admin_asset_build",
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "cwd": "/Users/macbook/Developer/admin",
+  "started_utc": "2026-12-25T23:34:37.718701+00:00",
+  "ended_utc": "2026-12-25T23:34:39.140473+00:00",
+  "duration_seconds": 1.422,
+  "exit_code": 0,
+  "log": "02_tests/admin_asset_build/output.log",
+  "log_sha256": "85e4bb3f6c5b7e323cae77d8b17703ccd65c558ee0684d064b09a0706f981e11"
+}

@@ -1,0 +1,171 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 5
+INSERT 0 5
+INSERT 0 1
+INSERT 0 4
+SET
+SET
+ campus_update_group_info 
+--------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:17: NOTICE:  PASS: name edit trims text and preserves description and photo
+ qa_info_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:18: NOTICE:  PASS: blank name rejected
+ qa_info_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:19: NOTICE:  PASS: overlong name rejected
+ qa_info_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:20: NOTICE:  PASS: overlong description rejected
+ qa_info_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:21: NOTICE:  PASS: field allowlist enforced
+ qa_info_reject 
+----------------
+ 
+(1 row)
+
+SET
+ campus_update_group_info 
+--------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:24: NOTICE:  PASS: admin description edit preserves name and photo
+ qa_info_assert 
+----------------
+ 
+(1 row)
+
+ campus_update_group_info 
+--------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:26: NOTICE:  PASS: description can be cleared
+ qa_info_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:27: NOTICE:  PASS: admin cannot remove another admin
+ qa_info_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:28: NOTICE:  PASS: admin cannot remove owner
+ qa_info_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:29: NOTICE:  PASS: only owner can promote admins
+ qa_info_reject 
+----------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:31: NOTICE:  PASS: ordinary member cannot edit
+ qa_info_reject 
+----------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:33: NOTICE:  PASS: outsider cannot edit
+ qa_info_reject 
+----------------
+ 
+(1 row)
+
+SET
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:36: NOTICE:  PASS: owner can promote member
+ qa_info_assert 
+----------------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:38: NOTICE:  PASS: owner can dismiss admin
+ qa_info_assert 
+----------------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:40: NOTICE:  PASS: owner can remove admin
+ qa_info_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:41: NOTICE:  PASS: owner must transfer before leaving
+ qa_info_reject 
+----------------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:43: NOTICE:  PASS: ownership transfers to selected member
+ qa_info_assert 
+----------------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:46: NOTICE:  PASS: former owner can leave after transfer
+ qa_info_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/group_info_fields.sql:47: NOTICE:  PASS: anonymous callers cannot edit groups
+ qa_info_assert 
+----------------
+ 
+(1 row)
+
+ROLLBACK

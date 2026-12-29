@@ -1,0 +1,7 @@
+PASS: competing offers create one pending recipient and do not change assignment
+PASS: four simultaneous acceptance retries assign once and notify the customer once
+PASS: a concurrent trip start invalidates handover instead of overwriting the assignment
+PASS: a purchase made while an offer is pending cannot be transferred
+PASS: changed route/fare terms invalidate an offer instead of assigning an unseen job
+PASS: collected cash or unverified paid jobs cannot be handed over
+PASS: prepaid online jobs can transfer while retaining payment and fare

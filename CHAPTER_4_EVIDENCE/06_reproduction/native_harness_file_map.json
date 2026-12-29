@@ -1,0 +1,32 @@
+[
+  {
+    "executed_path": "06_reproduction/service_integration.dart",
+    "delivered_path": "06_reproduction/service_integration.dart.txt",
+    "sha256": "cc2bdd72c7cc17ddaa9f185971cb51fbcb44027e3f1856300be9b2e66d246a59",
+    "reason": "Store as source text so evidence harnesses do not become part of the application analyzer input; restore .dart filenames only in a disposable reproduction copy."
+  },
+  {
+    "executed_path": "06_reproduction/native_acceptance.dart",
+    "delivered_path": "06_reproduction/native_acceptance.dart.txt",
+    "sha256": "1758b9632a570b2ee8774d2b8f136a3118e6b0ecdfe590b3dd6195bd2819d966",
+    "reason": "Store as source text so evidence harnesses do not become part of the application analyzer input; restore .dart filenames only in a disposable reproduction copy."
+  },
+  {
+    "executed_path": "06_reproduction/native_ui_actions.dart",
+    "delivered_path": "06_reproduction/native_ui_actions.dart.txt",
+    "sha256": "4e3bb7aa864eb3aaf3d44409168620da7e8e59866c347d137d394f462e7b1341",
+    "reason": "Store as source text so evidence harnesses do not become part of the application analyzer input; restore .dart filenames only in a disposable reproduction copy."
+  },
+  {
+    "executed_path": "06_reproduction/gps_native.dart",
+    "delivered_path": "06_reproduction/gps_native.dart.txt",
+    "sha256": "ca35d44aa24f7bd623c33da062d2b259cf60b5d5784db988f36693fd0cf6e4fa",
+    "reason": "Store as source text so evidence harnesses do not become part of the application analyzer input; restore .dart filenames only in a disposable reproduction copy."
+  },
+  {
+    "executed_path": "06_reproduction/chat_ui_retry.dart",
+    "delivered_path": "06_reproduction/chat_ui_retry.dart.txt",
+    "sha256": "432cae5786e5d244079538245aa5ee2ea07f9bc941005bbccdb750be2929327d",
+    "reason": "Store as source text so evidence harnesses do not become part of the application analyzer input; restore .dart filenames only in a disposable reproduction copy."
+  }
+]

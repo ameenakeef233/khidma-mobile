@@ -1,0 +1,47 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 6
+INSERT 0 6
+SET
+SET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/private_api_request_budgets.sql:11: NOTICE:  PASS: signed-in users cannot consume budgets directly or spoof another actor
+ qa_budget_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/private_api_request_budgets.sql:12: NOTICE:  PASS: budget counters are private
+ qa_budget_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/private_api_request_budgets.sql:13: NOTICE:  PASS: clients cannot insert counters
+ qa_budget_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/private_api_request_budgets.sql:14: NOTICE:  PASS: clients cannot reset counters
+ qa_budget_reject 
+------------------
+ 
+(1 row)
+
+RESET
+SET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/private_api_request_budgets.sql:17: NOTICE:  PASS: anonymous budget calls denied
+ qa_budget_reject 
+------------------
+ 
+(1 row)
+
+RESET
+SET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/private_api_request_budgets.sql:20: ERROR:  FAIL: server JWT role is required in addition to the SQL grant
+CONTEXT:  PL/pgSQL function qa_budget_assert(boolean,text) line 1 at RAISE
+SQL statement "SELECT qa_budget_assert(rejected,label)"
+PL/pgSQL function qa_budget_reject(text,text,text) line 1 at PERFORM

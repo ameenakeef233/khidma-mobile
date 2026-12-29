@@ -1,0 +1,36 @@
+{
+  "stopped_utc": "2026-12-28T16:23:52.567317+00:00",
+  "qa_apps": [
+    {
+      "device": "D28F4CFE-9A88-4533-8C3A-DF9947776120",
+      "exit": 0
+    },
+    {
+      "device": "6E5C5403-FF7C-4CB8-AB44-4BDB82193C03",
+      "exit": 0
+    }
+  ],
+  "qa_servers": [
+    {
+      "pid": 49310,
+      "command": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python CHAPTER_4_EVIDENCE/07_post_fix/06_reproduction/local_gateway.py",
+      "signal": "SIGTERM"
+    },
+    {
+      "pid": 52165,
+      "command": "/private/tmp/khidma-chapter4/postgrest /private/tmp/khidma-chapter4/postgrest.conf",
+      "signal": "SIGTERM"
+    },
+    {
+      "pid": 52569,
+      "command": "php -S 127.0.0.1:55463 -t /Users/macbook/Developer/admin/public CHAPTER_4_EVIDENCE/07_post_fix/06_reproduction/admin_qa_server.php",
+      "signal": "SIGTERM"
+    }
+  ],
+  "postgres": {
+    "exit": 0,
+    "output": "waiting for server to shut down.... done\nserver stopped"
+  },
+  "physical_iPhone_modified": false,
+  "normal_flutter_target": "lib/main.dart (config-only restored)"
+}

@@ -1,0 +1,54 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:fyptest/pages/community_page.dart';
+import 'package:fyptest/services/booking_service.dart';
+import 'package:fyptest/services/job_handoff_service.dart';
+import 'package:fyptest/services/campus_service.dart';
+import 'package:fyptest/pages/marketplace_chat_page.dart';
+import 'package:fyptest/widgets/khidma_theme.dart';
+import 'package:fyptest/widgets/app_overlay.dart';
+import 'package:fyptest/widgets/keyboard_dismiss.dart';
+import '../../test/real_backend/local_session.dart';
+import 'native_acceptance.dart' show NativeBinding;
+void main(){
+ final binding=NativeBinding();binding.framePolicy=LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+ reportTestException=(details,description){http.post(Uri.parse('$localApiUrl/qa/event'),headers:{'Content-Type':'application/json'},body:jsonEncode({'case':description,'layer':'native_UI_actions','status':'F','exception':details.exceptionAsString()}));};
+ setUpAll(()async{await initializeLocalBackend();});
+ testWidgets('Group composer retry after enable frame',(t)async{
+  await signInLocalAccount(Supabase.instance.client,'2');await t.binding.setSurfaceSize(const Size(402,874));
+  await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner:false,navigatorKey:appNavigatorKey,theme:KhidmaTheme.light(),builder:(_,c)=>KeyboardDismiss(child:c!),home:const Banner(message:'LOCAL QA',location:BannerLocation.topEnd,child:CampusConversationPage(circleId:'c4500000-0000-4000-8000-000000000001',title:'Chapter 4 QA Group'))));
+  for(var i=0;i<8;i++){await t.pump(const Duration(milliseconds:300));}
+  const text='Chapter 4 native composer verified';await t.enterText(find.byType(TextField).last,text);await t.pump(const Duration(milliseconds:400));
+  expect(find.byTooltip('Send message'),findsOneWidget);
+  await t.tap(find.byTooltip('Send message'));for(var i=0;i<10;i++){await t.pump(const Duration(milliseconds:300));}
+  final rows=await Supabase.instance.client.from('campus_messages').select('id').eq('body',text);expect(rows,isNotEmpty);
+  await http.post(Uri.parse('$localApiUrl/qa/capture'),headers:{'Content-Type':'application/json'},body:jsonEncode({'name':'C4_22e_group_sent_ui','figure':'4.22','device':'D28F4CFE-9A88-4533-8C3A-DF9947776120','scope':'Actual group composer send and local stored row verified'}));
+  await http.post(Uri.parse('$localApiUrl/qa/event'),headers:{'Content-Type':'application/json'},body:jsonEncode({'case':'UI-GROUP-SEND','layer':'native_UI_actions','status':'P','stored_message_count':rows.length,'retest':'Wait one frame for enabled send button; assertions unchanged'}));
+ });
+ testWidgets('Handover accepted from native conversation', (t) async {
+  final customer=await localClient('6'),source=await localClient('1');await source.auth.updateUser(UserAttributes(data:{'khidma_mode':'driver'}));
+  final job=await BookingService(client:customer).createBooking(pickupName:'Kafetaria UiTM Jasin',pickupLat:2.2248936,pickupLng:102.4574279,destinationName:'UiTM Jasin main entrance',destinationLat:2.2213407,destinationLng:102.4531015,distanceKm:1.2,fare:6.6,scheduledAt:DateTime.now());
+  await BookingService(client:source).acceptBooking(job);
+  final offer=await JobHandoffService(client:source).offer('transport',job,'00000000-0000-0000-0000-000000000004');
+  await t.pumpWidget(const SizedBox.shrink());await signInLocalAccount(Supabase.instance.client,'4');await Supabase.instance.client.auth.updateUser(UserAttributes(data:{'khidma_mode':'driver'}));
+  await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner:false,navigatorKey:appNavigatorKey,theme:KhidmaTheme.light(),home:const CampusConversationPage(peerId:'00000000-0000-0000-0000-000000000001',title:'QA Driver A')));
+  for(var i=0;i<8;i++){await t.pump(const Duration(milliseconds:300));}
+  await http.post(Uri.parse('$localApiUrl/qa/capture'),headers:{'Content-Type':'application/json'},body:jsonEncode({'name':'C4_26b_pending_handover','figure':'4.26','device':'D28F4CFE-9A88-4533-8C3A-DF9947776120','scope':'Actual new isolated handover inside conversation'}));
+  await t.ensureVisible(find.text('Accept').last);await t.tap(find.text('Accept').last);for(var i=0;i<10;i++){await t.pump(const Duration(milliseconds:300));}
+  final assigned=await customer.from('transport_bookings').select('driver_id').eq('id',job).single();expect(assigned['driver_id'],'00000000-0000-0000-0000-000000000004');
+  await http.post(Uri.parse('$localApiUrl/qa/capture'),headers:{'Content-Type':'application/json'},body:jsonEncode({'name':'C4_26c_accepted_handover','figure':'4.26','device':'D28F4CFE-9A88-4533-8C3A-DF9947776120','scope':'Native Accept action; assignment verified via customer REST'}));
+  await http.post(Uri.parse('$localApiUrl/qa/event'),headers:{'Content-Type':'application/json'},body:jsonEncode({'case':'UI-HANDOVER-ACCEPT','layer':'native_UI_actions','status':'P','booking_id':job,'offer_id':offer,'new_driver':assigned['driver_id']}));
+ });
+ testWidgets('Marketplace meetup conversation context',(t)async{
+  await t.pumpWidget(const SizedBox.shrink());await signInLocalAccount(Supabase.instance.client,'6');
+  final order=await Supabase.instance.client.from('marketplace_orders').select('id').eq('listing_id','c4400000-0000-4000-8000-000000000001').single();
+  await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner:false,theme:KhidmaTheme.light(),home:MarketplaceChatPage(orderId:order['id'],otherPartyName:'QA Driver A')));
+  for(var i=0;i<8;i++){await t.pump(const Duration(milliseconds:300));}
+  await http.post(Uri.parse('$localApiUrl/qa/capture'),headers:{'Content-Type':'application/json'},body:jsonEncode({'name':'C4_17_meetup_chat','figure':'4.17','device':'D28F4CFE-9A88-4533-8C3A-DF9947776120','scope':'Unpaid meetup enquiry; no paid purchase or selling status'}));
+  await http.post(Uri.parse('$localApiUrl/qa/event'),headers:{'Content-Type':'application/json'},body:jsonEncode({'case':'UI-MEETUP-CONTEXT-RENDER','layer':'native_UI_actions','status':find.textContaining('Marketplace').evaluate().isNotEmpty?'P':'F'}));
+ });
+
+}

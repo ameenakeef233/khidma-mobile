@@ -1,0 +1,29 @@
+Building com.akiff.Khidma for simulator (ios)...
+The following plugins do not support Swift Package Manager for ios:
+  - google_maps_flutter_ios
+This will become an error in a future version of Flutter. Please contact the plugin maintainers to request Swift Package Manager adoption.
+Running Xcode build...                                          
+Xcode build done.                                            9.9s
+Failed to build iOS app
+Error output from Xcode build:
+↳
+    ** BUILD FAILED **
+
+
+Xcode's output:
+↳
+    Writing result bundle at path:
+    	/var/folders/tj/k5jr82p561g9qgh3hfk4_5nc0000gn/T/flutter_tools.JO8Y73/flutter_ios_build_temp_dirN96orZ/temporary_xcresult_bundle
+
+    CHAPTER_4_EVIDENCE/06_reproduction/native_ui_actions.dart:24:301: Error: The method 'call' isn't defined for the type 'ThemeMode'.
+     - 'ThemeMode' is from 'package:flutter/src/material/app.dart' ('../flutter/packages/flutter/lib/src/material/app.dart').
+    Try correcting the name to the name of an existing method, or defining a method named 'call'.
+      await t.binding.setSurfaceSize(const Size(402,874));await t.pumpWidget(const SizedBox.shrink());await signInLocalAccount(Supabase.instance.client,actor);await Supabase.instance.client.auth.updateUser(UserAttributes(data:{'khidma_mode':'normal'}));await ThemeService.instance.setMode(ThemeMode.light());
+                                                                                          ^
+    Target kernel_snapshot_program failed: Exception
+    Failed to package /Users/macbook/Developer/fyptest.
+    Command PhaseScriptExecution failed with a nonzero exit code
+    note: Run script build phase 'Run Script' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Runner' from project 'Runner')
+    note: Run script build phase 'Thin Binary' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Runner' from project 'Runner')
+
+Encountered error while building for simulator.

@@ -1,0 +1,104 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 4
+INSERT 0 4
+INSERT 0 3
+SET
+SET
+          campus_save_group           
+--------------------------------------
+ fb240000-0000-0000-0000-000000000001
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/direct_group_members.sql:15: NOTICE:  PASS: selected friend immediately becomes a member
+ qa_group_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/direct_group_members.sql:16: NOTICE:  PASS: creation requires no accept or reject invitation
+ qa_group_assert 
+-----------------
+ 
+(1 row)
+
+          campus_save_group           
+--------------------------------------
+ fb240000-0000-0000-0000-000000000001
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/direct_group_members.sql:18: NOTICE:  PASS: retry does not duplicate group membership
+ qa_group_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/direct_group_members.sql:19: NOTICE:  PASS: one-way following cannot add a person
+ qa_group_reject 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/direct_group_members.sql:20: NOTICE:  PASS: invalid selection rolls back the whole creation
+ qa_group_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/direct_group_members.sql:21: NOTICE:  PASS: unrelated person cannot be added
+ qa_group_reject 
+-----------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/direct_group_members.sql:23: NOTICE:  PASS: new member sees the group immediately
+ qa_group_assert 
+-----------------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/direct_group_members.sql:25: NOTICE:  PASS: new member can immediately chat
+ qa_group_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/direct_group_members.sql:26: NOTICE:  PASS: ordinary members cannot manage membership
+ qa_group_reject 
+-----------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/direct_group_members.sql:28: NOTICE:  PASS: outsiders cannot manage membership
+ qa_group_reject 
+-----------------
+ 
+(1 row)
+
+RESET
+INSERT 0 1
+SET
+SET
+          campus_save_group           
+--------------------------------------
+ fb240000-0000-0000-0000-000000000001
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_final/test/sql/direct_group_members.sql:33: NOTICE:  PASS: administrator can add another mutual friend immediately
+ qa_group_assert 
+-----------------
+ 
+(1 row)
+
+RESET
+ROLLBACK

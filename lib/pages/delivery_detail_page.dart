@@ -23,6 +23,7 @@ import 'community_page.dart' show CampusConversationPage;
 import '../widgets/live_driver_distance_card.dart';
 import '../widgets/sos_button.dart';
 import '../widgets/delivery_flow_panel.dart';
+import '../widgets/driver_vehicle_card.dart';
 import '../widgets/app_overlay.dart';
 
 class DeliveryDetailPage extends StatefulWidget {
@@ -158,6 +159,12 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
                 reputationRole: isDriver ? 'passenger' : 'driver',
                 emptyLabel: 'Finding a runner…',
               ),
+              if (!isDriver && request.driverId != null)
+                TripVehicleCard(
+                  key: ValueKey((request.id, request.driverId)),
+                  kind: 'delivery',
+                  tripId: request.id,
+                ),
               if (request.driverChangedAt != null && !isDriver)
                 const Padding(
                   padding: EdgeInsets.only(bottom: 16),

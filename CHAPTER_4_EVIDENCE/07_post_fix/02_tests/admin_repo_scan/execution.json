@@ -1,0 +1,15 @@
+{
+  "id": "admin_repo_scan",
+  "command": [
+    "python3",
+    "check_public_repo.py",
+    "--include-untracked"
+  ],
+  "cwd": "/Users/macbook/Developer/admin",
+  "started_utc": "2026-12-28T16:14:37.497158+00:00",
+  "ended_utc": "2026-12-28T16:14:37.617967+00:00",
+  "duration_seconds": 0.121,
+  "exit_code": 0,
+  "log": "02_tests/admin_repo_scan/output.log",
+  "log_sha256": "e0f933d13a713fa914511ec0ed8ebdafadbde4bc7c07b1a8729fdc6eea0efa45"
+}

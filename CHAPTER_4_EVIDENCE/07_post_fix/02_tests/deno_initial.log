@@ -1,0 +1,66 @@
+Check supabase/functions/toyyibpay-callback/handler_test.ts
+Check supabase/functions/create-payment/index_test.ts
+Check supabase/functions/_shared/entrypoints_test.ts
+Check supabase/functions/_shared/api_security_test.ts
+running 17 tests from ./supabase/functions/toyyibpay-callback/handler_test.ts
+callback rejects wrong signature without settlement ... ok (7ms)
+callback rejects conflicting status alias without settlement ... ok (377µs)
+callback rejects wrong amount without settlement ... ok (215µs)
+callback rejects invalid decimal without settlement ... ok (146µs)
+callback rejects duplicate fields ... ok (114µs)
+callback rejects unbound bill ... ok (187µs)
+callback rejects provider unpaid ... ok (925µs)
+callback rejects provider other order ... ok (137µs)
+callback rejects provider wrong provider amount ... ok (159µs)
+callback settles only canonical provider invoice and stored bill ... ok (189µs)
+callback acknowledges verified replay idempotently ... ok (154µs)
+callback leaves changed order for review ... ok (108µs)
+callback DB failure fails closed ... ok (68µs)
+signed pending callback never settles ... ok (56µs)
+create-payment reuses bound bill without provider request ... ok (566µs)
+create-payment binds provider bill before returning ... ok (15ms)
+create-payment rejects changed amount before reservation/provider ... ok (97µs)
+running 3 tests from ./supabase/functions/create-payment/index_test.ts
+seller shipping cannot create a KHIDMA payment link ... ok (216µs)
+meetup cannot create a payment link ... ok (23µs)
+KHIDMA shipping quote includes item and runner fee ... ok (47µs)
+Uncaught error from ./supabase/functions/_shared/entrypoints_test.ts FAILED
+running 0 tests from ./supabase/functions/_shared/entrypoints_test.ts
+running 14 tests from ./supabase/functions/_shared/api_security_test.ts
+billable handlers deny publishable without a verified user before SQL or provider calls ... ok (4ms)
+billable handlers deny secret without a verified user before SQL or provider calls ... ok (171µs)
+billable handlers deny none without a verified user before SQL or provider calls ... ok (133µs)
+billable handlers deny user without a verified user before SQL or provider calls ... ok (141µs)
+publishable auth cannot use injected claims to reach billable handlers ... ok (51µs)
+legacy email relay is retired for every caller and payload ... ok (188µs)
+invalid, oversized and non-object JSON requests never consume budget or call a provider ... ok (1ms)
+quota actor comes only from verified identity, not request fields ... ok (616µs)
+every location action uses its own shared budget and preserves response shape ... ok (641µs)
+rate limits and limiter outages fail closed before any billable call ... ok (289µs)
+provider errors and configuration errors never expose provider details ... ok (127µs)
+routes validate finite coordinates and enforce quota before fetch ... ok (221µs)
+smart matching uses user-scoped data and limits queries and provider work ... ok (1ms)
+invalid or over-budget smart matching cannot query rides or Gemini ... ok (102µs)
+
+ ERRORS 
+
+./supabase/functions/_shared/entrypoints_test.ts (uncaught error)
+error: (in promise) TypeError: Invalid time period format
+  throw new TypeError("Invalid time period format");
+        ^
+    at invalidDuration (file:///private/tmp/khidma-chapter4/deno-cache/npm/registry.npmjs.org/jose/6.3.1/dist/webapi/lib/jwt_claims_set.js:13:9)
+    at secs (file:///private/tmp/khidma-chapter4/deno-cache/npm/registry.npmjs.org/jose/6.3.1/dist/webapi/lib/jwt_claims_set.js:18:45)
+    at numericDate (file:///private/tmp/khidma-chapter4/deno-cache/npm/registry.npmjs.org/jose/6.3.1/dist/webapi/lib/jwt_claims_set.js:36:164)
+    at SignJWT.setExpirationTime (file:///private/tmp/khidma-chapter4/deno-cache/npm/registry.npmjs.org/jose/6.3.1/dist/webapi/lib/jwt_claims_set.js:143:42)
+    at token (file:///Users/macbook/Developer/fyptest/supabase/functions/_shared/entrypoints_test.ts:9:219)
+    at file:///Users/macbook/Developer/fyptest/supabase/functions/_shared/entrypoints_test.ts:10:52
+This error was not caught from a test and caused the test runner to fail on the referenced module.
+It most likely originated from a dangling promise, event/timeout handler or top-level code.
+
+ FAILURES 
+
+./supabase/functions/_shared/entrypoints_test.ts (uncaught error)
+
+FAILED | 34 passed | 1 failed (178ms)
+
+error: Test failed

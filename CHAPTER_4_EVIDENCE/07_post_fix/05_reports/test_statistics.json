@@ -1,0 +1,145 @@
+{
+  "generated_utc": "2026-12-28T16:18:10.769829+00:00",
+  "scope": "Local uncommitted remediation, no deployment or production writes",
+  "mobile_base": "38673890e2715cfaea9abdc55d4616ab5040fe08",
+  "admin_base": "c47e9b4cf32cd6bfc24b054e78dbd93d2ffb87ac",
+  "branch": "fix/chapter4-security",
+  "flutter_analysis": {
+    "errors": 0,
+    "warnings": 0,
+    "information": 192,
+    "exit_code": 1
+  },
+  "flutter_tests": {
+    "passed": 593,
+    "skipped": 1,
+    "failed": 0
+  },
+  "laravel": {
+    "passed": 86,
+    "feature": 85,
+    "unit": 1,
+    "assertions": 670,
+    "exit_code": 0
+  },
+  "node_server": {
+    "passed": 27,
+    "exit_code": 0
+  },
+  "deno_runtime": {
+    "passed": 54,
+    "failed": 0,
+    "actual_maps_entrypoint_tests": 19,
+    "provider": "fixtures; no live Google/ToyyibPay requests"
+  },
+  "sql_suites": {
+    "attempted": 34,
+    "passed": 34,
+    "historical": 11,
+    "current_fixed_schema": 23
+  },
+  "concurrency_suites": {
+    "attempted": 10,
+    "passed": 10
+  },
+  "rest_security": {
+    "P": 20
+  },
+  "payment_handler_REST_SQL_integration": {
+    "P": 5
+  },
+  "native_services": {
+    "P": 10
+  },
+  "native_UI_latest": {
+    "P": 14
+  },
+  "native_screens_render_only": {
+    "P": 40,
+    "F": 1
+  },
+  "admin_browser": {
+    "P": 24
+  },
+  "gps": [
+    {
+      "case": "GPS-SIM-1",
+      "status": "P",
+      "input_lat": 2.2248936,
+      "input_lng": 102.4574279,
+      "database_coordinate": {
+        "lat": 2.2248936,
+        "lng": 102.4574279
+      },
+      "elapsed_seconds": 1.117,
+      "injected_utc": "2026-12-28T16:00:36.668809+00:00",
+      "observed_utc": "2026-12-28T16:00:37.785681+00:00",
+      "method": "simctl OS location -> actual Geolocator/DriverLocationBroadcaster -> DriverStatusService -> local REST -> current profiles table",
+      "accuracy_claim": false
+    },
+    {
+      "case": "GPS-SIM-2",
+      "status": "P",
+      "input_lat": 2.2239,
+      "input_lng": 102.4562,
+      "database_coordinate": {
+        "lat": 2.2239,
+        "lng": 102.4562
+      },
+      "elapsed_seconds": 1.118,
+      "injected_utc": "2026-12-28T16:00:38.109731+00:00",
+      "observed_utc": "2026-12-28T16:00:39.227898+00:00",
+      "method": "simctl OS location -> actual Geolocator/DriverLocationBroadcaster -> DriverStatusService -> local REST -> current profiles table",
+      "accuracy_claim": false
+    },
+    {
+      "case": "GPS-SIM-3",
+      "status": "P",
+      "input_lat": 2.2213407,
+      "input_lng": 102.4531015,
+      "database_coordinate": {
+        "lat": 2.2213407,
+        "lng": 102.4531015
+      },
+      "elapsed_seconds": 14.364,
+      "injected_utc": "2026-12-28T16:00:39.558667+00:00",
+      "observed_utc": "2026-12-28T16:00:53.923010+00:00",
+      "method": "simctl OS location -> actual Geolocator/DriverLocationBroadcaster -> DriverStatusService -> local REST -> current profiles table",
+      "accuracy_claim": false
+    }
+  ],
+  "gps_receiver": {
+    "case": "GPS-NATIVE-ASSIGNED-RECEIVER",
+    "status": "P",
+    "injected_coordinate": {
+      "lat": 2.2235,
+      "lng": 102.4559
+    },
+    "injected_utc": "2026-12-28T16:04:21.839963+00:00",
+    "elapsed_seconds": 4.094,
+    "native_event": {
+      "case": "GPS-NATIVE-RECEIVER",
+      "layer": "native_scoped_GPS_polling",
+      "status": "P",
+      "coordinate": {
+        "lat": 2.2235,
+        "lng": 102.4559
+      },
+      "observed_utc": "2026-12-28T16:04:25.006417+00:00"
+    },
+    "transport": "participant-scoped RPC with shared 15-second polling fallback; no local Realtime daemon",
+    "physical_accuracy": false
+  },
+  "python_tests": {
+    "tests": 7,
+    "exit_code": 0
+  },
+  "physical_GPS_accuracy": "BLOCKED: user confirmed no independent reference measurements",
+  "hosted_deployment": "NOT PERFORMED",
+  "real_payments": "NOT PERFORMED",
+  "form_technical_case_mapping": {
+    "B": 35,
+    "P": 32,
+    "NT": 39
+  }
+}

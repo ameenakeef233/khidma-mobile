@@ -1,0 +1,47 @@
+DO
+CREATE SCHEMA
+CREATE FUNCTION
+DO
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+REVOKE
+REVOKE
+GRANT
+GRANT
+COMMIT
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+GRANT
+GRANT
+GRANT
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+DO
+RESET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/withdrawal_atomicity.sql:117: NOTICE:  Withdrawal sequential assertions passed
+DO
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000002
+(1 row)
+
+DO
+RESET

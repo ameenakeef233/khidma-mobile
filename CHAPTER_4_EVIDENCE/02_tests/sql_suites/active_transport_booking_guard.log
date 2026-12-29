@@ -1,0 +1,334 @@
+DO
+CREATE SCHEMA
+DO
+CREATE FUNCTION
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+GRANT
+DO
+BEGIN
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+REVOKE
+GRANT
+GRANT
+COMMIT
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+REVOKE
+GRANT
+GRANT
+COMMIT
+CREATE FUNCTION
+CREATE FUNCTION
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:53: NOTICE:  PASS: five-minute join boundary, including preceding second
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:59: NOTICE:  PASS: fifteen-minute warning boundary, including preceding second
+ qa_assert 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+INSERT 0 4
+INSERT 0 5
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:72: NOTICE:  PASS: cannot complete before start
+ qa_reject 
+-----------
+ 
+(1 row)
+
+ start_carpool_ride 
+--------------------
+ 
+(1 row)
+
+ start_carpool_ride 
+--------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:75: NOTICE:  PASS: open start and repeated start
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:76: NOTICE:  PASS: passengers remain accepted during travel
+ qa_assert 
+-----------
+ 
+(1 row)
+
+ start_carpool_ride 
+--------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:78: NOTICE:  PASS: full start
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:79: NOTICE:  PASS: cancelled cannot restart
+ qa_reject 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000002
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:81: NOTICE:  PASS: non-driver cannot start
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:82: NOTICE:  PASS: non-driver cannot complete
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:83: NOTICE:  PASS: cannot join after start
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:84: NOTICE:  PASS: cannot leave after start
+ qa_reject 
+-----------
+ 
+(1 row)
+
+ set_config 
+------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:86: NOTICE:  PASS: unauthenticated start denied
+ qa_reject 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+CREATE FUNCTION
+CREATE TRIGGER
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:92: NOTICE:  PASS: database failure propagated
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:93: NOTICE:  PASS: ride and passengers roll back together
+ qa_assert 
+-----------
+ 
+(1 row)
+
+DROP TRIGGER
+ complete_carpool_ride 
+-----------------------
+ 
+(1 row)
+
+ complete_carpool_ride 
+-----------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:97: NOTICE:  PASS: atomic completion of multiple passengers and repeated completion
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:98: NOTICE:  PASS: unrelated passenger statuses preserved
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:99: NOTICE:  PASS: payment price and seat values unchanged
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:100: NOTICE:  PASS: completed cannot restart
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:102: NOTICE:  PASS: anonymous lifecycle execution revoked
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:103: NOTICE:  PASS: authenticated lifecycle execution granted
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:104: NOTICE:  PASS: unknown ride status rejected by constraint
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:105: NOTICE:  PASS: unknown booking status rejected by constraint
+ qa_reject 
+-----------
+ 
+(1 row)
+
+ set_config 
+------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:107: NOTICE:  PASS: unauthenticated completion denied
+ qa_reject 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+SET
+ start_carpool_ride 
+--------------------
+ 
+(1 row)
+
+ complete_carpool_ride 
+-----------------------
+ 
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/carpool_lifecycle.sql:113: NOTICE:  PASS: authenticated driver lifecycle works without minimum passenger requirement
+ qa_assert 
+-----------
+ 
+(1 row)
+
+CREATE TABLE
+BEGIN
+CREATE FUNCTION
+REVOKE
+CREATE TRIGGER
+CREATE TRIGGER
+COMMIT
+              set_config              
+--------------------------------------
+ 30000000-0000-0000-0000-000000000001
+(1 row)
+
+INSERT 0 2
+INSERT 0 1
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/active_transport_booking_guard.sql:14: NOTICE:  PASS: solo to solo blocked
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/active_transport_booking_guard.sql:15: NOTICE:  PASS: solo to carpool blocked
+ qa_reject 
+-----------
+ 
+(1 row)
+
+UPDATE 1
+UPDATE 1
+UPDATE 1
+          join_carpool_ride           
+--------------------------------------
+ c5f5e660-e197-44b3-a3d2-3a8aab257b7b
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/active_transport_booking_guard.sql:20: NOTICE:  PASS: completed solo permits carpool
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/active_transport_booking_guard.sql:21: NOTICE:  PASS: carpool to solo blocked
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/active_transport_booking_guard.sql:22: NOTICE:  PASS: carpool to different carpool blocked
+ qa_reject 
+-----------
+ 
+(1 row)
+
+ leave_carpool_ride 
+--------------------
+ 
+(1 row)
+
+INSERT 0 1
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/active_transport_booking_guard.sql:25: NOTICE:  PASS: cancelled carpool permits solo
+ qa_assert 
+-----------
+ 
+(1 row)
+
+INSERT 0 1
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/active_transport_booking_guard.sql:27: NOTICE:  PASS: different passengers allowed
+ qa_assert 
+-----------
+ 
+(1 row)
+
+UPDATE 1
+          join_carpool_ride           
+--------------------------------------
+ c5f5e660-e197-44b3-a3d2-3a8aab257b7b
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/active_transport_booking_guard.sql:30: NOTICE:  PASS: cancelled solo permits carpool rejoin
+ qa_assert 
+-----------
+ 
+(1 row)
+

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ADMIN-LOGIN-RENDER",
+    "status": "P",
+    "detail": "Actual Laravel login page",
+    "observed_utc": "2026-12-25T23:35:07.946Z"
+  },
+  {
+    "id": "ADMIN-LOGIN-SESSION",
+    "status": "P",
+    "detail": "Browser form login with CSRF and Laravel web session",
+    "observed_utc": "2026-12-25T23:35:09.279Z"
+  },
+  {
+    "id": "ADMIN-READ-users",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-25T23:35:09.871Z"
+  },
+  {
+    "id": "ADMIN-READ-driver-applications",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-25T23:35:10.453Z"
+  },
+  {
+    "id": "ADMIN-READ-transport-bookings",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-25T23:35:11.034Z"
+  },
+  {
+    "id": "ADMIN-READ-carpool-rides",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-25T23:35:11.609Z"
+  },
+  {
+    "id": "ADMIN-READ-delivery-requests",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-25T23:35:12.198Z"
+  },
+  {
+    "id": "ADMIN-READ-marketplace-listings",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-25T23:35:12.764Z"
+  },
+  {
+    "id": "ADMIN-READ-marketplace-orders",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-25T23:35:13.337Z"
+  },
+  {
+    "id": "ADMIN-READ-withdrawal-requests",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-25T23:35:13.926Z"
+  },
+  {
+    "id": "ADMIN-READ-sos-alerts",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-25T23:35:14.497Z"
+  },
+  {
+    "id": "ADMIN-READ-community-reports",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-25T23:35:15.079Z"
+  }
+]

@@ -1,0 +1,176 @@
+{
+  "captured_utc": "2026-12-28T16:26:02.699503+00:00",
+  "branch": "fix/chapter4-security",
+  "mobile_base": "38673890e2715cfaea9abdc55d4616ab5040fe08",
+  "admin_base": "c47e9b4cf32cd6bfc24b054e78dbd93d2ffb87ac",
+  "admin_branch": "fix/chapter4-security",
+  "admin_status": "",
+  "source_files": [
+    {
+      "path": "lib/pages/my_activity_page.dart",
+      "sha256": "b48963e5d577338f42ee0a4d2241b4207277e3f461d5e54fbfc4f4fece0e6719"
+    },
+    {
+      "path": "lib/pages/profilepage.dart",
+      "sha256": "25712b2c5650e8d768e12986431e278dbbcafd488bc1d1c88b65bfab18cf69ce"
+    },
+    {
+      "path": "lib/pages/transportpage.dart",
+      "sha256": "96fcb3c05a844e6b1c8d120bfe71e9f483f520b2068dc62d4553341a5e20e94a"
+    },
+    {
+      "path": "lib/services/auth_service.dart",
+      "sha256": "770689bffa74ff317ca2954db6ee521d23586b2470c436f3e4de6bcbb1abf729"
+    },
+    {
+      "path": "lib/services/campus_service.dart",
+      "sha256": "796d24c39b3532d032824555ade4fb5c2f6ae8a93437182d10fa3eab963f40b0"
+    },
+    {
+      "path": "lib/services/driver_status_service.dart",
+      "sha256": "7960ac2d6de63e057638ac726254d996f097278e2c61062266ea17ade179619b"
+    },
+    {
+      "path": "lib/services/job_handoff_service.dart",
+      "sha256": "301c90ee8faf91250500ede1482c0a7d3c2c445ecba831d83530057d1d259118"
+    },
+    {
+      "path": "lib/services/profile_service.dart",
+      "sha256": "4ae95516387c8f48e068c063aefcb8abd65fd758dbcefe4b363085df5a146b7e"
+    },
+    {
+      "path": "lib/widgets/trip_ui.dart",
+      "sha256": "4864a2f045f9fbf60a5eb5c1238e31f9fc43991810c98be7f7e5a6cf514a0a6f"
+    },
+    {
+      "path": "supabase/config.toml",
+      "sha256": "557f31a913131b2d558b4cfd5e1dec7b6343f8d4326d0dce72aa70a2dfa0dad6"
+    },
+    {
+      "path": "supabase/functions/compute-route/index.ts",
+      "sha256": "63eabd28d3dfd4c92b6287923bcc736715c3f0c13c4f42512b0816de5557aa87"
+    },
+    {
+      "path": "supabase/functions/create-payment/index.ts",
+      "sha256": "05ccb999cd60674273d03837f0a434940d97b9dde676930ce14673153ea445f5"
+    },
+    {
+      "path": "supabase/functions/google-location/index.ts",
+      "sha256": "5c358e6c7e7416b394659be2b431ab8418578a71c572641dbad5cc319049c777"
+    },
+    {
+      "path": "supabase/functions/toyyibpay-callback/index.ts",
+      "sha256": "ae18159e290c3124b1dc544ebf4f3683d364a0583e6421f68a3dafefa0924df4"
+    },
+    {
+      "path": "test/create_payment_contract_test.dart",
+      "sha256": "23736ba153c9cfd6c86d3f47bc8b7b0c6e1204b6e130ea48b7c9be5af57a96de"
+    },
+    {
+      "path": "test/driver_location_test.dart",
+      "sha256": "98c91a3c8497787ee2bb7961d54ae141e1c7e45b065fe288c65985675edacb1b"
+    },
+    {
+      "path": "test/group_info_page_test.dart",
+      "sha256": "55526571839b4fd71644a5fc6873aedbb85b9aef2fd5459ae9f2bb52bae01c6e"
+    },
+    {
+      "path": "test/profile_service_test.dart",
+      "sha256": "0c23f3a0db29c58538a1fec0dc8528f9a980efe2907575ffd867891d15f679eb"
+    },
+    {
+      "path": "test/sql/chat_handovers_attention.sql",
+      "sha256": "088c0c20337187c46ff2ef6cd1025e88bb7e41159d0c8421d82002ae8186c6c1"
+    },
+    {
+      "path": "test/sql/demo_email_delivery_guard.sql",
+      "sha256": "af254c9948d0a2725d8df4e6221afaeeefe3426e3c1bf7751cd1a8e3d21a5fc4"
+    },
+    {
+      "path": "test/sql/destination_remarks_paid_items.sql",
+      "sha256": "f3e3ab43ff9d23b53033ed74112ec542d01a8b7e02d7eeb153e6a0741e952fc3"
+    },
+    {
+      "path": "test/sql/earnings_source_attribution.sql",
+      "sha256": "946aee4bd24932d969c18a8288ff270827615d87f30b278f477c514667f50051"
+    },
+    {
+      "path": "test/sql/follow_only_community.sql",
+      "sha256": "4ab7f6da48c44cf650293ce0814a7705d10396b703c3aee8489778262a087064"
+    },
+    {
+      "path": "test/sql/job_handoff_concurrency.py",
+      "sha256": "08fc7157ba5b727a35d8f7bbe52749da483c3c2b4d578a17225dfc547c01ca43"
+    },
+    {
+      "path": "test/sql/job_handoffs.sql",
+      "sha256": "7d1e4630cf3ab7d209f5c59e19c261e84d6232b8fdf397523a209353d905abab"
+    },
+    {
+      "path": "test/sql/listing_chat_photos.sql",
+      "sha256": "5aea8ae3168ff912d2cfbd52127d747aa55dda3b5637a21cb4ff2aba1fed9cfb"
+    },
+    {
+      "path": "test/sql/marketplace_concurrency.py",
+      "sha256": "a05d336806961eb198311a5cc25e9b18b7619cf1f89761022862ba66103eff0d"
+    },
+    {
+      "path": "test/sql/pickup_only_carpool_radar.sql",
+      "sha256": "ac2a86e4781cec0d900427c18f695b956aa40a904b8b174d2c6aa59518596c81"
+    },
+    {
+      "path": "test/sql/seller_delivery_after_checkout.sql",
+      "sha256": "216d00525c4eb2adfd5e6ff4564963e61d253d66a4e9751c4a891ec6a5d3867e"
+    },
+    {
+      "path": "test/sql/social_reputation.sql",
+      "sha256": "cbe7e5d5623dd3931c27a772f703a6f5e0caafdfae72a5bc47f3c095ed746c6b"
+    },
+    {
+      "path": "test/sql/trip_pickup_and_self_job_guard.sql",
+      "sha256": "560406d795c3fb30dd89f8a918ed501edcc594502a6437712344aad677fb49d8"
+    },
+    {
+      "path": "test/toyyibpay_callback_contract_test.dart",
+      "sha256": "0a35e863e829c791831b1456e98700757c97945c935132500e34390cc26ec125"
+    },
+    {
+      "path": "supabase/functions/_shared/entrypoints_test.ts",
+      "sha256": "f056fbc4e2a088232c0b114931d6afeb6fbd961f15be0c9ba31c73746dd24bf7"
+    },
+    {
+      "path": "supabase/functions/create-payment/handler.ts",
+      "sha256": "6b22cb101f469464f0987d23bad4ab090b8106b0a0afed2bf7cf8fe2263c7c11"
+    },
+    {
+      "path": "supabase/functions/toyyibpay-callback/handler.ts",
+      "sha256": "1deae1e04723ed9fdc69ddc8df3102b6b634b10a26fd2f7bda58a4f9ed8a7028"
+    },
+    {
+      "path": "supabase/functions/toyyibpay-callback/handler_test.ts",
+      "sha256": "498d678b1f0d439f524c3a7b737fe2a71b89299165e7dd82aa7599b3deb73483"
+    },
+    {
+      "path": "supabase/migrations/20270104000000_profile_access_boundaries.sql",
+      "sha256": "0212674915cf844758d116ff1bec244e65c66d0794c2a5aeab5a488885758e62"
+    },
+    {
+      "path": "supabase/migrations/20270105000000_bound_payment_settlement.sql",
+      "sha256": "62b24d0527b13cfcea2f22dc88be58cd459a13184eb00141c548bb2a7205a015"
+    },
+    {
+      "path": "supabase/migrations/20270106000000_conversation_photo_preview.sql",
+      "sha256": "41d010d85dc45074a71b1d30f93019333dc32d2cc0a5f60d3cde2faf503e8cac"
+    },
+    {
+      "path": "test/sql/payment_intent_security.sql",
+      "sha256": "66e4174956e037f881e7b65786e47eb86bc4f7054e5acd5350e9f348d04c728f"
+    },
+    {
+      "path": "test/sql/profile_access_security.sql",
+      "sha256": "61f883aed85b9af3c24664ca2b43decbd5ef2af8aa7ebb16048c2f3b8ab4c69e"
+    }
+  ],
+  "changes_committed": false,
+  "production_deployed": false
+}

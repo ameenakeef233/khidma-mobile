@@ -1,0 +1,20 @@
+{
+  "id": "native_chat_build",
+  "command": [
+    "/Users/macbook/Developer/flutter/bin/flutter",
+    "build",
+    "ios",
+    "--simulator",
+    "--debug",
+    "--target",
+    "CHAPTER_4_EVIDENCE/06_reproduction/chat_ui_retry.dart",
+    "--dart-define-from-file=/private/tmp/khidma-chapter4/app_defines.json"
+  ],
+  "cwd": "/Users/macbook/Developer/fyptest",
+  "started_utc": "2026-12-28T15:55:05.773124+00:00",
+  "ended_utc": "2026-12-28T15:55:29.103839+00:00",
+  "duration_seconds": 23.331,
+  "exit_code": 0,
+  "log": "02_tests/native_chat_build/output.log",
+  "log_sha256": "0944f2aa6b5ec9868a3efa1db22781d9ce2ce48da872940e93e83349e28d12d6"
+}

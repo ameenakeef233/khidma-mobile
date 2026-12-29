@@ -112,7 +112,7 @@ class JobHandoffService {
     final row = await _client
         .from('job_handoffs')
         .select(
-          '*,from_driver:profiles!job_handoffs_from_driver_id_fkey(name),to_driver:profiles!job_handoffs_to_driver_id_fkey(name)',
+          '*,from_driver:profile_directory!job_handoffs_from_driver_id_fkey(name),to_driver:profile_directory!job_handoffs_to_driver_id_fkey(name)',
         )
         .eq('id', id)
         .single();
@@ -142,7 +142,7 @@ class JobHandoffService {
       final rows = await _client
           .from('job_handoffs')
           .select(
-            '*,from_driver:profiles!job_handoffs_from_driver_id_fkey(name),to_driver:profiles!job_handoffs_to_driver_id_fkey(name)',
+            '*,from_driver:profile_directory!job_handoffs_from_driver_id_fkey(name),to_driver:profile_directory!job_handoffs_to_driver_id_fkey(name)',
           )
           .or('from_driver_id.eq.$id,to_driver_id.eq.$id')
           .order('created_at', ascending: false)

@@ -1,0 +1,425 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 4
+INSERT 0 4
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 1
+INSERT 0 2
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:26: NOTICE:  PASS: empty service bookings never create inbox rows
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:27: NOTICE:  PASS: any account can open an empty chat without following
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:28: NOTICE:  PASS: service entry resolves the actual other participant
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:29: NOTICE:  PASS: opening a service context does not create a chat
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:31: NOTICE:  PASS: empty joined groups remain visible
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+ social_follow 
+---------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:33: NOTICE:  PASS: following alone does not add an empty chat
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:34: NOTICE:  PASS: one-way follow cannot invite to a group
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:35: NOTICE:  PASS: mutual invite picker excludes one-way follows
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+SET
+ social_follow 
+---------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:39: NOTICE:  PASS: mutual invite picker includes a follow-back
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+                 campus_action                  
+------------------------------------------------
+ {"id": "df924aff-8ffd-4f07-9029-41e1bca67951"}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:41: NOTICE:  PASS: inviting still requires recipient acceptance
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+SET
+ social_follow 
+---------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:45: NOTICE:  PASS: unfollow in either direction prevents new invitations
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:47: NOTICE:  PASS: normal retries are idempotent
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:48: NOTICE:  PASS: retry cannot silently change the recipient
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:49: NOTICE:  PASS: Community messages have no service context
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+      campus_send_person_message      
+--------------------------------------
+ fc190000-0000-0000-0000-000000000002
+(1 row)
+
+      campus_send_person_message      
+--------------------------------------
+ fc190000-0000-0000-0000-000000000002
+(1 row)
+
+      campus_send_person_message      
+--------------------------------------
+ fc190000-0000-0000-0000-000000000003
+(1 row)
+
+      campus_send_person_message      
+--------------------------------------
+ fc190000-0000-0000-0000-000000000004
+(1 row)
+
+      campus_send_person_message      
+--------------------------------------
+ fc190000-0000-0000-0000-000000000005
+(1 row)
+
+      campus_send_person_message      
+--------------------------------------
+ fc190000-0000-0000-0000-000000000006
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:56: NOTICE:  PASS: all four services and normal chat share one personal history without duplicate retries
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:57: NOTICE:  PASS: each service message carries the correct transaction context
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:58: NOTICE:  PASS: same person has exactly one inbox row across services
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+RESET
+UPDATE 1
+UPDATE 1
+UPDATE 1
+UPDATE 1
+UPDATE 1
+UPDATE 1
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:67: NOTICE:  PASS: latest photo preview is readable
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:68: NOTICE:  PASS: own outgoing messages do not count as unread
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:69: NOTICE:  PASS: service cannot be attached to another person
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:70: NOTICE:  PASS: service retry cannot alter its content
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:71: NOTICE:  PASS: unknown context rejected
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:72: NOTICE:  PASS: partial context rejected
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:75: NOTICE:  PASS: sharing works within the same chat without following
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:77: NOTICE:  PASS: incoming unread count includes normal and service messages
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:79: NOTICE:  PASS: opening the person chat clears combined unread count
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+      campus_send_person_message      
+--------------------------------------
+ d80ec2ca-7e68-4b26-9d40-b066f9992a23
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:81: NOTICE:  PASS: named private recipient can read their share
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:83: NOTICE:  PASS: unrelated users see no conversations
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:84: NOTICE:  PASS: knowing a profile id cannot read another person history
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:85: NOTICE:  PASS: private share remains limited to named recipient
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:86: NOTICE:  PASS: outsider cannot resolve a service chat
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:87: NOTICE:  PASS: outsider cannot send service messages
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:88: NOTICE:  PASS: private cross-table history helper is inaccessible
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+RESET
+INSERT 0 1
+UPDATE 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:96: NOTICE:  PASS: old-driver messages remain with their original person after reassignment
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:97: NOTICE:  PASS: new driver does not inherit old personal messages
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:98: NOTICE:  PASS: stale source page cannot send to the previous driver
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+      campus_send_person_message      
+--------------------------------------
+ fc190000-0000-0000-0000-000000000011
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:100: NOTICE:  PASS: new assignment starts that driver personal chat only after a message
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:102: NOTICE:  PASS: replacement driver sees only their own segment
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:104: NOTICE:  PASS: previous driver retains history without inheriting new-driver messages
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:105: NOTICE:  PASS: previous driver cannot create new messages in a reassigned service
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+RESET
+INSERT 0 105
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:112: NOTICE:  PASS: personal history is bounded to 100 messages
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:113: NOTICE:  PASS: pagination preserves every message across source and timestamp ties
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:114: NOTICE:  PASS: partial cursor cannot skip tied messages
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:116: NOTICE:  PASS: blocking hides the combined person chat
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:117: NOTICE:  PASS: blocking denies unified history
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:118: NOTICE:  PASS: blocking denies new direct messages
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:119: NOTICE:  PASS: blocking denies contextual messages too
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:120: NOTICE:  PASS: blocking also hides private shares
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+RESET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:123: NOTICE:  PASS: anonymous conversations denied
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:124: NOTICE:  PASS: anonymous personal history denied
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/person_chat_contexts.sql:125: NOTICE:  PASS: anonymous service resolution denied
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+RESET
+ROLLBACK

@@ -1,0 +1,20 @@
+{
+  "id": "native_service_integration_build_attempt2",
+  "command": [
+    "/Users/macbook/Developer/flutter/bin/flutter",
+    "build",
+    "ios",
+    "--simulator",
+    "--debug",
+    "--target",
+    "CHAPTER_4_EVIDENCE/06_reproduction/service_integration.dart",
+    "--dart-define-from-file=/private/tmp/khidma-chapter4/app_defines.json"
+  ],
+  "cwd": "/Users/macbook/Developer/fyptest",
+  "started_utc": "2026-12-25T23:42:39.843437+00:00",
+  "ended_utc": "2026-12-25T23:42:55.646142+00:00",
+  "duration_seconds": 15.802,
+  "exit_code": 0,
+  "log": "02_tests/native_service_integration_build_attempt2/output.log",
+  "log_sha256": "160f36f289f193079e577765d4973b6a1f05d455f4b3725bdbf9364fdb0ed6a4"
+}

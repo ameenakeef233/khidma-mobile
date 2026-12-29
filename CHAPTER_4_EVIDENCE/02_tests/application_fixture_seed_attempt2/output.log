@@ -1,0 +1,33 @@
+DO
+BEGIN
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+COMMIT
+BEGIN
+INSERT 0 2
+INSERT 0 1
+COMMIT
+BEGIN
+INSERT 0 6
+INSERT 0 6
+INSERT 0 1
+INSERT 0 1
+SET
+UPDATE 1
+UPDATE 1
+UPDATE 1
+UPDATE 1
+UPDATE 1
+SET
+INSERT 0 1
+SET
+          join_carpool_ride           
+--------------------------------------
+ 87c9d3e7-4e18-49e5-8998-774fd4296f5f
+(1 row)
+
+SET
+INSERT 0 2
+psql:CHAPTER_4_EVIDENCE/06_reproduction/seed_app.sql:53: ERROR:  new row for relation "marketplace_listings" violates check constraint "marketplace_listings_category_check"
+DETAIL:  Failing row contains (c4400000-0000-4000-8000-000000000001, 00000000-0000-0000-0000-000000000001, QA Campus Calculator, Isolated test listing. No real item or payment., 40, Kafetaria UiTM Jasin, http://127.0.0.1:55462/fixture-image.png, available, 2026-12-26 06:00:52.389574+08, Books, meetup, null, null, Kafetaria UiTM Jasin, 2.2248936, 102.4574279, null, like_new, null, t, {http://127.0.0.1:55462/fixture-image.png}).

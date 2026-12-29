@@ -1,0 +1,884 @@
+[
+  {
+    "figure": "Figure 4.1",
+    "caption": "Development environment of the Khidma mobile application",
+    "section": "4.1.1 Development Environment",
+    "requested_capture": "[INSERT EVIDENCE: Screenshot of VS Code with the Khidma Flutter project open, showing the lib and supabase folders, plus the running iOS simulator (one composite image). Do not show environment secrets. Optional if Chapter Three already contains sufficient tool evidence.]",
+    "status": "Substitute / optional",
+    "sources": [
+      "03_figures/raw/Figure_4_1.png"
+    ],
+    "limitation": "Actual execution/source record. Optional VS Code desktop composite was not captured.",
+    "numbered_composite": "03_figures/numbered/Figure_4_01.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "8a5a8af1126c6f634574832919b49f7ebbbd19f30f289b90ff2a5828efb33b91",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/Figure_4_1.png": "cf2a1d4523a252a7eb74116c1a89470c76865d187955163564be6941eacfcb13"
+    }
+  },
+  {
+    "figure": "Figure 4.2",
+    "caption": "Registration and email/password login interfaces",
+    "section": "4.1.2.1 User Registration and Login",
+    "requested_capture": "[INSERT EVIDENCE: Two mobile screenshots side by side: Create Account and Log In. Show valid example fields or empty forms; never show a real password.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_02a_login.png",
+      "03_figures/raw/C4_02b_register.png",
+      "03_figures/raw/C4_02c_login_validation.png"
+    ],
+    "limitation": "Native interfaces and validation. Hosted email/password success and registration remain blocked.",
+    "numbered_composite": "03_figures/numbered/Figure_4_02.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "54fba0b92eaf663234bc66e5ece98cb9608dc3ca62d298df0902026f81139f88",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_02a_login.png": "ff5b4210e7476fd8373a875169362ef438193e5ce492e733e866cb391cebc72d",
+      "03_figures/raw/C4_02b_register.png": "16a211a0f09c5e8fb2b34699cf53c65b87c9dad4880bb9e80057dbad9cceb546",
+      "03_figures/raw/C4_02c_login_validation.png": "1cee121fe3641f300cd6504cd373d47b6df806918a9a0ceb153d93874d69194f"
+    }
+  },
+  {
+    "figure": "Figure 4.3",
+    "caption": "Google authentication and linked account settings",
+    "section": "4.1.2.2 Google Sign-In and Account Linking",
+    "requested_capture": "[INSERT EVIDENCE: Capture the Log In screen with Continue with Google and Account & notifications showing the linked Google identity on a dedicated QA account. Redact the actual email. Do not capture passwords, consent tokens or secrets.]",
+    "status": "Partial / provider blocked",
+    "sources": [
+      "03_figures/raw/C4_03_account.png"
+    ],
+    "limitation": "Google sign-in button and unlinked settings only. Hosted Google linking was not executed.",
+    "numbered_composite": "03_figures/numbered/Figure_4_03.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "754497557b34a16b98bec1c299b3265afd3040ea777caed15592c26b3c738356",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_03_account.png": "d94931d0efafc06eb140bc092ea4c30ee67d9415960962d8739ad6eae8fac15b"
+    }
+  },
+  {
+    "figure": "Figure 4.4",
+    "caption": "Normal mode Home interface and active service presentation",
+    "section": "4.1.3 Home Interface and Navigation",
+    "requested_capture": "[INSERT EVIDENCE: Capture Home when no journey is active and again when a private trip or delivery is active. Show the five bottom navigation tabs and the active service card.]",
+    "status": "Partial UI / no local Realtime",
+    "sources": [
+      "03_figures/raw/C4_04a_home.png",
+      "03_figures/raw/C4_04b_active_home.png"
+    ],
+    "limitation": "Actual local native UI. Some stream-dependent content and listing details show a recovery state. Header rendering does not prove a complete workflow; provider routes are fixtures.",
+    "numbered_composite": "03_figures/numbered/Figure_4_04.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "29d7480334c36ad24673f9b402e5100e3ac6d371aebf0e5a4398646fd7f21116",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_04a_home.png": "37804c4b4878a7b38aeb5e14fa3bda9e361b37abdfd3e1d1a97ade71e01e03ad",
+      "03_figures/raw/C4_04b_active_home.png": "3734f12d461751f12bd76445705b76c620731a08aee83f9716ab83567e40c302"
+    }
+  },
+  {
+    "figure": "Figure 4.5",
+    "caption": "Profile management, appearance and activity history",
+    "section": "4.1.4 User Profile Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture Profile in light mode, the same screen in dark mode and My Activity with test records. Use two or three screens in one figure; redact private details.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_05a_profile_light.png",
+      "03_figures/raw/C4_05b_profile_dark.png",
+      "03_figures/raw/C4_05c_activity.png"
+    ],
+    "limitation": "Same synthetic passenger in light/dark and My Activity; theme toggle separately verified.",
+    "numbered_composite": "03_figures/numbered/Figure_4_05.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "d38686b8265fbc5d43e066d63815b2dc2fef70de7fb7bbca1619b8f4c4855bc8",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_05a_profile_light.png": "a03a1220d318f6146a1145657a576099cac0fc146f13cc0726b84dd4080874c4",
+      "03_figures/raw/C4_05b_profile_dark.png": "4d55b36ce4d73c561051542c51faa7e3ff145f6b7c123576c32327b14c0eea87",
+      "03_figures/raw/C4_05c_activity.png": "3e7e050c1e490dfcf71a3f3dce9d6549a407ca7923c05f98ed3e4768f1893c7d"
+    }
+  },
+  {
+    "figure": "Figure 4.6",
+    "caption": "Transportation service hub and destination discovery",
+    "section": "4.1.5 Transportation Services",
+    "requested_capture": "[INSERT EVIDENCE: Capture the Transport hub showing Private Ride, Carpool and Delivery, and a populated destination search with available choices or a no-match private ride alternative.]",
+    "status": "Partial UI / no local Realtime",
+    "sources": [
+      "03_figures/raw/C4_06_transport.png"
+    ],
+    "limitation": "Actual local native UI. Some stream-dependent content and listing details show a recovery state. Header rendering does not prove a complete workflow; provider routes are fixtures.",
+    "numbered_composite": "03_figures/numbered/Figure_4_06.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "0be3bf16ee2e247f60a9e33562d8db571cd1803fcc779426b74d9264e82d76ed",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_06_transport.png": "9fc5e9187d1b432a4570dc3dab6bb400fda4e5ce311c0aa516603c9b3b76ae65"
+    }
+  },
+  {
+    "figure": "Figure 4.7",
+    "caption": "Private ride request and booking review",
+    "section": "4.1.5.1 Private Ride Booking",
+    "requested_capture": "[INSERT EVIDENCE: Capture the route form with pickup, destination, map polyline and estimate, then the review showing the fare and pickup schedule before confirmation. Use public campus landmarks.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_07_request.png"
+    ],
+    "limitation": "Actual current-trip recovery screen. Native stream dependency prevented the full route form and private-ride review capture.",
+    "numbered_composite": "03_figures/numbered/Figure_4_07.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "5a4b09e6a41ca5c714bd0ee9b29e0604d391107c7e21d342f35c6e277986c39a",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_07_request.png": "a4aedb8b6f7be4929abfcb002bf8f04bd3d75799c53e06f02f942d14fa39534e"
+    }
+  },
+  {
+    "figure": "Figure 4.8",
+    "caption": "Private ride assignment and journey progress",
+    "section": "4.1.5.1 Private Ride Booking",
+    "requested_capture": "[INSERT EVIDENCE: Use a paired passenger/driver capture of the same test booking after acceptance. Add one screen showing completed trip history or completion feedback. The displayed booking must refer to the same route and driver throughout.]",
+    "status": "Partial UI / no local Realtime",
+    "sources": [
+      "03_figures/raw/C4_08a_passenger.png",
+      "03_figures/raw/C4_08b_driver.png"
+    ],
+    "limitation": "Actual local native UI. Some stream-dependent content and listing details show a recovery state. Header rendering does not prove a complete workflow; provider routes are fixtures.",
+    "numbered_composite": "03_figures/numbered/Figure_4_08.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "981b30c8fd677a7534cb32482c43bcf8a799a8ff486f0a6dbe5b3a27d165e117",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_08a_passenger.png": "5182dd777dd62a3085601df6c02f1cdc5cc1f2141c03b35dccb9e568259e0c3d",
+      "03_figures/raw/C4_08b_driver.png": "8b1cca9c524cb3b22f1bf345eaf082cb29654fa91fd7a23648adf7c8669531c0"
+    }
+  },
+  {
+    "figure": "Figure 4.9",
+    "caption": "Carpool publication, discovery and seat booking",
+    "section": "4.1.5.2 Carpool Ride Publication and Booking",
+    "requested_capture": "[INSERT EVIDENCE: Capture the driver Post a Carpool form, passenger carpool details including departure and seats, and the joined state showing a confirmed seat. Prefer one consistent ride across all screenshots.]",
+    "status": "Partial UI / no local Realtime",
+    "sources": [
+      "03_figures/raw/C4_09a_publish.png",
+      "03_figures/raw/C4_09b_joined.png"
+    ],
+    "limitation": "Actual local native UI. Some stream-dependent content and listing details show a recovery state. Header rendering does not prove a complete workflow; provider routes are fixtures.",
+    "numbered_composite": "03_figures/numbered/Figure_4_09.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "10ab02a6a3bf5c73893c55ad86a0a235301e181abe4c18666f6a2105a9a57be6",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_09a_publish.png": "6ec42145bdfedcda7f77adfa18858abb04b0cc20e70b39cdbb6d802f38ba8a23",
+      "03_figures/raw/C4_09b_joined.png": "d3163b98e0030f3d78a42f1c3b4d8d1b382ef0528449279dda0060b89032ac17"
+    }
+  },
+  {
+    "figure": "Figure 4.10",
+    "caption": "Carpool passenger management and journey status",
+    "section": "4.1.5.2 Carpool Ride Publication and Booking",
+    "requested_capture": "[INSERT EVIDENCE: Capture the driver passenger list and passenger's active/completed carpool details for the same carpool. Include the remaining seat count where visible.]",
+    "status": "Partial UI / no local Realtime",
+    "sources": [
+      "03_figures/raw/C4_10_passengers.png"
+    ],
+    "limitation": "Actual local native UI. Some stream-dependent content and listing details show a recovery state. Header rendering does not prove a complete workflow; provider routes are fixtures.",
+    "numbered_composite": "03_figures/numbered/Figure_4_10.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "67d970038c1e8d2a5d396b7d4f01380b669a7692523d1feacb786523720fbf0c",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_10_passengers.png": "24ea1b3a47bf410615d924cfc9729b1cbba178a1796b3e1b05197dcd3ed0878c"
+    }
+  },
+  {
+    "figure": "Figure 4.11",
+    "caption": "Real-time driver location and navigation",
+    "section": "4.1.5.3 Real-Time Location Tracking and Navigation",
+    "requested_capture": "[INSERT EVIDENCE: Using two test devices or simulators, capture the same active booking at two GPS positions with the driver marker or distance visibly changed. Show public locations only. Record the order and times of the captures separately as testing evidence.]",
+    "status": "GPS delivery verified; physical accuracy blocked",
+    "sources": [
+      "03_figures/raw/C4_11_gps_3_driver.png",
+      "03_figures/raw/C4_11_gps_3_passenger.png"
+    ],
+    "limitation": "OS simulator broadcast and native scoped-RPC receiver were measured separately. These screenshots do not prove physical accuracy, hosted Realtime or visual marker animation; route responses are fixtures.",
+    "numbered_composite": "03_figures/numbered/Figure_4_11.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "c8da04f423d6602781fd7579525404f0e37cedfe606f81d3361d6baf99c8f98e",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_11_gps_3_driver.png": "522be7c5329a5e681a1c1aade63e23c71caabdd6b3fa45d3d2378e3bbf26fd00",
+      "03_figures/raw/C4_11_gps_3_passenger.png": "c017426f42f65f8536c0dae5b8062071004cfbaf9378f2b63ffd1032ca3ed479"
+    }
+  },
+  {
+    "figure": "Figure 4.12",
+    "caption": "Delivery form and campus pickup scope",
+    "section": "4.1.6.1 Delivery Request and Campus Scope",
+    "requested_capture": "[INSERT EVIDENCE: Capture the delivery request screen with Inside Campus and Outside Campus options, and a completed example showing category, pickup/drop-off, route and service fee.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_12_delivery_form.png"
+    ],
+    "limitation": "Actual DeliveryPage wrapper and campus scope form. This is an empty form preview, not a fully submitted route/fee panel.",
+    "numbered_composite": "03_figures/numbered/Figure_4_12.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "78def649f42ab015c41e5f76ff9394623558af530e46f22bc82b4ea6fb9980fa",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_12_delivery_form.png": "d63b1f297bf27a72b4064e64d22032627ff3a896a9076a332d792a37e4a325f6"
+    }
+  },
+  {
+    "figure": "Figure 4.13",
+    "caption": "Delivery acceptance and fulfilment",
+    "section": "4.1.6.2 Runner Assignment and Delivery Fulfilment",
+    "requested_capture": "[INSERT EVIDENCE: Capture the runner's active delivery and the customer's corresponding delivery detail; include a completed state or successful completion feedback using a test parcel.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_13a_customer.png",
+      "03_figures/raw/C4_13b_runner.png"
+    ],
+    "limitation": "Customer and runner for parcel C430\u20260001. New parcel completion is evidenced in native service logs, not this initial-state capture.",
+    "numbered_composite": "03_figures/numbered/Figure_4_13.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "d43640d809829d329086f31217cb7c0c9cf972cacde15804d306f49ad972100d",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_13a_customer.png": "75dc7b7dc2e1ad6baddc9f3080e7b69d334384c6d1ec9f4043d2e72828bc6690",
+      "03_figures/raw/C4_13b_runner.png": "91326e9644cd1854233b97f09d754e5a9ea0d025c8d9b88ec66bc622cc8d3c39"
+    }
+  },
+  {
+    "figure": "Figure 4.14",
+    "caption": "Shopping purchase receipt and additional cost approval",
+    "section": "4.1.6.3 Food and Shopping Assistance",
+    "requested_capture": "[INSERT EVIDENCE: Capture a food request with a sample budget, the runner's purchase cost and fictitious receipt, and the customer's above-budget approval screen. Use isolated QA values, not an actual receipt containing personal information.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_14_approval.png"
+    ],
+    "limitation": "Synthetic above-budget fixture: RM10 budget, RM12 item cost, RM5 fee. Full approval lifecycle passed native services; actual receipt upload blocked.",
+    "numbered_composite": "03_figures/numbered/Figure_4_14.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "bcc880871cfafbd546e308b6751f288616e805c0420978300c15d5f6f5550aac",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_14_approval.png": "2e1b3c25c298104a699940129422801dedb3d9561351439df5a03d357fc0d9c9"
+    }
+  },
+  {
+    "figure": "Figure 4.15",
+    "caption": "Marketplace catalogue and product details",
+    "section": "4.1.7.1 Product Browsing, Searching and Filtering",
+    "requested_capture": "[INSERT EVIDENCE: Capture the catalogue with search/filter controls, an item detail with its photo gallery and price, and optionally the wishlist if necessary to show that function.]",
+    "status": "Partial UI / no local Realtime",
+    "sources": [
+      "03_figures/raw/C4_15a_catalogue.png",
+      "03_figures/raw/C4_15b_product.png",
+      "03_figures/raw/C4_15c_search_empty.png"
+    ],
+    "limitation": "Actual local native UI. Some stream-dependent content and listing details show a recovery state. Header rendering does not prove a complete workflow; provider routes are fixtures.",
+    "numbered_composite": "03_figures/numbered/Figure_4_15.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "729b4fe043f5d9e6f8130796e944aa1654b16e4378f7860abe56fea8e15c062f",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_15a_catalogue.png": "a60a75fdd3df48d0beea80ccc40d6edb5d70027b7511e7d675c8360e3497f658",
+      "03_figures/raw/C4_15b_product.png": "c95dca391a727f84fc2e574505abcfa05712d75367acad8334786545151b1788",
+      "03_figures/raw/C4_15c_search_empty.png": "ea837ddbd8d782388a2faccfe8c39b511500be382ef4f409df5e28113cfcf597"
+    }
+  },
+  {
+    "figure": "Figure 4.16",
+    "caption": "Product listing creation and management",
+    "section": "4.1.7.2 Product Listing Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture Add Listing with test photos and fulfilment choice, then My Listings or Edit Listing showing the published item. Include the sold/available state if visible.]",
+    "status": "Partial UI / no local Realtime",
+    "sources": [
+      "03_figures/raw/C4_16a_listing_form.png",
+      "03_figures/raw/C4_16b_my_items.png"
+    ],
+    "limitation": "Actual local native UI. Some stream-dependent content and listing details show a recovery state. Header rendering does not prove a complete workflow; provider routes are fixtures.",
+    "numbered_composite": "03_figures/numbered/Figure_4_16.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "05cfef6af6855dab8f3e5c80f031b423d8cab898d3099cbf6f2467de3ed69abe",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_16a_listing_form.png": "0a0e429b4fb10fcad95ebbaf9035387595fb60a9e84c3715a7d83840166db493",
+      "03_figures/raw/C4_16b_my_items.png": "b5be6410058ced137276039062565b257811fa1e50d0d1b50aa096b6b110f014"
+    }
+  },
+  {
+    "figure": "Figure 4.17",
+    "caption": "Marketplace meetup or seller-arranged purchase",
+    "section": "4.1.7.3 Direct Purchase and Seller-Arranged Fulfilment",
+    "requested_capture": "[INSERT EVIDENCE: Capture a buyer selecting the direct fulfilment option, the resulting order detail and corresponding buyer-seller conversation or receipt confirmation. Use a dedicated test listing.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_17_meetup_chat_attempt2.png"
+    ],
+    "limitation": "Actual unpaid meetup enquiry with contextual chat. No selling/paid status or direct payment receipt is claimed.",
+    "numbered_composite": "03_figures/numbered/Figure_4_17.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "5620c69ac68f09eacb3158e32888e2872e29c43385ca7cff768b8ae0f682f448",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_17_meetup_chat_attempt2.png": "bb6af6c4450078666cda7805cc0370c1b4996dd5b3beab8aee7a4b0f8b224790"
+    }
+  },
+  {
+    "figure": "Figure 4.18",
+    "caption": "Marketplace checkout using Khidma Delivery",
+    "section": "4.1.7.4 Integration with Khidma Delivery",
+    "requested_capture": "[INSERT EVIDENCE: Capture delivery destination selection, the checkout breakdown (item price, delivery fee, total), and the linked order or runner detail after a controlled test payment. If the gateway is unavailable, capture the unpaid state and do not label it paid.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_18_checkout.png"
+    ],
+    "limitation": "Stored unpaid checkout with RM60 item + RM3 delivery = RM63. Real payment and linked post-payment fulfilment were not executed.",
+    "numbered_composite": "03_figures/numbered/Figure_4_18.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "2a61430a6957055fa36aa9bcd0b3ad0e28b9f6f5209b20cc3dd2e953d55be61f",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_18_checkout.png": "b602671e564ab7837cdf0d3c5fbd2605fb5f3b199ba99978708acaf82468266f"
+    }
+  },
+  {
+    "figure": "Figure 4.19",
+    "caption": "Campus Live Radar map and category filters",
+    "section": "4.1.8 Campus Live Radar",
+    "requested_capture": "[INSERT EVIDENCE: Capture the All view and two selected filters, preferably Available Carpool and Marketplace Listings, with a marker preview showing the corresponding ride or item. If available, add a separate screenshot of a valid hotspot with anonymised fixture counts. Do not invent pins or thresholds using image editing.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_19_radar.png"
+    ],
+    "limitation": "Actual Radar uses destination-public carpool and available listing sources. No route is expected on Live Radar.",
+    "numbered_composite": "03_figures/numbered/Figure_4_19.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "944e03ad011a366036a373e66a3cc5fdba600fb5b37cfc0d7192aa0abe770d63",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_19_radar.png": "72c692ca9e8e7160c66156f26b0893ffee5479a930c271fafbc659206ebe7a60"
+    }
+  },
+  {
+    "figure": "Figure 4.20",
+    "caption": "Community discovery and public user profile",
+    "section": "4.1.9.1 Community Profiles and Reputation",
+    "requested_capture": "[INSERT EVIDENCE: Capture Community or Find People, a public profile with relevant role reputation and an optional review example from a completed QA transaction.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_20a_discovery.png",
+      "03_figures/raw/C4_20b_public_profile.png"
+    ],
+    "limitation": "Actual empty search prompt and public driver profile. A populated discovery search was not captured.",
+    "numbered_composite": "03_figures/numbered/Figure_4_20.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "c2e72bd3f50970d4febc0a07796669d453954e15a53dba78fe28878640199056",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_20a_discovery.png": "ce7b35e5a44dbb1903f03c0ccbcde1d72a1f8ce0fe640a9a8876e65ba8cecdd4",
+      "03_figures/raw/C4_20b_public_profile.png": "8f70ea9cfadb8aa614ec8ad31e5864b36f0710e3b55e168d6d72e4dd07f6184a"
+    }
+  },
+  {
+    "figure": "Figure 4.21",
+    "caption": "Unified inbox and contextual service conversation",
+    "section": "4.1.9.2 Unified Personal and Service Conversations",
+    "requested_capture": "[INSERT EVIDENCE: Capture the inbox containing one thread for a test peer, a conversation opened from a booking/listing with its service context, and one test photo message. Do not show private messages from real students.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_21a_community.png",
+      "03_figures/raw/C4_21b_conversation.png"
+    ],
+    "limitation": "Unified person/group list and saved chat/context. Real photo upload/receipt and live recipient delivery remain blocked.",
+    "numbered_composite": "03_figures/numbered/Figure_4_21.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "e982930ec55086d2852cd548983b469badb6dada58d9422fc974821362b995a7",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_21a_community.png": "dd0e571449c31c0a88e603d0fa4585fc291253a0ed4c60b97d1a092556454814",
+      "03_figures/raw/C4_21b_conversation.png": "ec16e860664082cda13ae2d742ffbea460149181cf6ab30fd99865a8640abf65"
+    }
+  },
+  {
+    "figure": "Figure 4.22",
+    "caption": "Group creation, group chat and travel planning",
+    "section": "4.1.9.3 Group Communication and Travel Planning",
+    "requested_capture": "[INSERT EVIDENCE: Capture Create Group with selected mutual friends, Group info showing the group picture and members, and a group chat or travel plan screen. The members must be QA accounts.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_22d_group_created_ui.png",
+      "03_figures/raw/C4_22b_group_info.png",
+      "03_figures/raw/C4_22e_group_sent_ui_attempt2.png"
+    ],
+    "limitation": "Native creation with checked mutual friend, immediate membership, info and composer send verified. Group-photo provider upload was not executed.",
+    "numbered_composite": "03_figures/numbered/Figure_4_22.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "6c5e7aa8f14ec8dbf0c1158841704faf96aaf454688823165117576f555b5cb0",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_22d_group_created_ui.png": "86e33e3fd247e5ebdd31d3e19810b9a5f4037cbc750c9339512402d78edac708",
+      "03_figures/raw/C4_22b_group_info.png": "9cf52effabd2ef8af9808b3ccf453f25e4cc19058ae1f42dc7951ab44643c057",
+      "03_figures/raw/C4_22e_group_sent_ui_attempt2.png": "8fac9cfe8700de23accb3c31cdda872f664e258954f5239445db84946b94e7cf"
+    }
+  },
+  {
+    "figure": "Figure 4.23",
+    "caption": "In-app sharing of a public resource and private booking status",
+    "section": "4.1.9.4 In-App Resource and Private Sharing",
+    "requested_capture": "[INSERT EVIDENCE: Capture Share in Khidma for an item or ride, the received resource card, and a private status share or paid-receipt share from a QA booking. Avoid displaying actual payment references.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_23_private_share.png"
+    ],
+    "limitation": "Existing share chooser rendered without sending. Resource preview, receipt sharing/revocation and expiration remain SQL-level coverage or unexecuted.",
+    "numbered_composite": "03_figures/numbered/Figure_4_23.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "134f34b78eac5234f3b62b5dc8e6bb74e5bea4be0514a1091303f1a907bc3b93",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_23_private_share.png": "35243705ff5c633135360dd0bb2e05a8b7cce44e0d6e7db9afe4f9f884841e17"
+    }
+  },
+  {
+    "figure": "Figure 4.24",
+    "caption": "Driver registration and application status",
+    "section": "4.1.10.1 Driver Registration and Approval",
+    "requested_capture": "[INSERT EVIDENCE: Capture the Register as Driver form with fictitious vehicle details and the resulting pending/approved state on a test account. The related admin approval screen is covered in Figure 4.32.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_24_driver_application.png"
+    ],
+    "limitation": "Native form preview plus real isolated admin approval; native application submission/mode switch after approval not claimed.",
+    "numbered_composite": "03_figures/numbered/Figure_4_24.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "5d21a1d2e7f506bdb110e0b0bfc9004c7b57687313063753f528a07bef5f4fa6",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_24_driver_application.png": "98e72c83fe9f998c2beec2f8a2a0173652beae093827a39ff25b9555bf642125"
+    }
+  },
+  {
+    "figure": "Figure 4.25",
+    "caption": "Driver dashboard and job management",
+    "section": "4.1.10.2 Driver Dashboard and Jobs Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture Driver mode Dashboard and Jobs showing Available, Active and History views, plus one active job with its next action. Avoid repeating the detailed trip screenshots already used above.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_25a_driver_dashboard.png",
+      "03_figures/raw/C4_25b_jobs.png"
+    ],
+    "limitation": "Actual Job-mode dashboard and available-jobs hub; seeded active jobs remain synthetic.",
+    "numbered_composite": "03_figures/numbered/Figure_4_25.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "2ff6f1756718d5c132e35d35d08ef8b1da077e252c30c75290a037d39388f398",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_25a_driver_dashboard.png": "1e862a5cb01f72543f258725d4039b3271350195299d12dbab7251981ec4982d",
+      "03_figures/raw/C4_25b_jobs.png": "78c5c5fd21e0d54cdc0b6ce47b424bfc2e9bac695e0bacd3b117616acc27baa0"
+    }
+  },
+  {
+    "figure": "Figure 4.26",
+    "caption": "Driver handover request and accepted reassignment",
+    "section": "4.1.10.3 Driver Job Handover",
+    "requested_capture": "[INSERT EVIDENCE: Capture the pending handover offer on the original driver and the incoming/accepted view on the replacement driver. Include the updated assignment on the customer's detail if space allows. Use an eligible pre-start QA job.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_26b_pending_handover_attempt2.png",
+      "03_figures/raw/C4_26c_accepted_handover.png"
+    ],
+    "limitation": "New isolated booking 7B698E6B accepted inside chat; customer REST confirms reassignment to QA Driver B.",
+    "numbered_composite": "03_figures/numbered/Figure_4_26.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "ae7fae2b4b8648e02664de20d21d066b84d0bc2a448468c1add914a5e9211b8d",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_26b_pending_handover_attempt2.png": "2170a4566454faf8ac5a57505606cebf3262036c8507c0a2db1edf4aac6c9cae",
+      "03_figures/raw/C4_26c_accepted_handover.png": "accc2bc1d36a5f27a189695bad75b506be77f3f272d847d6ebea6e37b70f12e2"
+    }
+  },
+  {
+    "figure": "Figure 4.27",
+    "caption": "Driver earnings and withdrawal management",
+    "section": "4.1.10.4 Earnings and Withdrawal Requests",
+    "requested_capture": "[INSERT EVIDENCE: Capture Earnings showing the breakdown and withdrawable balance, the withdrawal request form with fictitious details, and a test withdrawal history state. Never display a real bank account number or perform a real transfer for screenshots.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_27_earnings.png"
+    ],
+    "limitation": "Synthetic ledger and withdrawal workflow. No real sale proceeds, cash exchange or bank transfer.",
+    "numbered_composite": "03_figures/numbered/Figure_4_27.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "af22f81df6ba5397f2995463e82a254494531e2244d9bf2a210ab918593e782f",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_27_earnings.png": "dd64d9b041347faa1303834a5cb3d28321aa194d1d14d8c00391879a81932a7b"
+    }
+  },
+  {
+    "figure": "Figure 4.28",
+    "caption": "In-app notifications and email notification preferences",
+    "section": "4.1.11.1 Notifications and Account Preferences",
+    "requested_capture": "[INSERT EVIDENCE: Capture Notifications with QA events and the Account & notifications settings with category switches. If actual Gmail delivery is verified, include a redacted QA email as a separate panel; otherwise omit the email panel.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_28a_notifications.png",
+      "03_figures/raw/C4_28b_preferences.png"
+    ],
+    "limitation": "Native notification/settings views; SQL preferences/demo-email guards passed. No actual Gmail delivery was triggered.",
+    "numbered_composite": "03_figures/numbered/Figure_4_28.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "ea181a6f4a3473e3d5c9ccc734a1f75ec1c2aa90b9a5227448ab2a3d46c9f939",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_28a_notifications.png": "31c8dc764dcb960afaa6c13a56610d8816ea87714ae2a310f5e7458e44a5c35e",
+      "03_figures/raw/C4_28b_preferences.png": "91654a7716ed04c8e59604bc123da78cfa298ecf44142975420abed846495f9a"
+    }
+  },
+  {
+    "figure": "Figure 4.29",
+    "caption": "SOS confirmation and Help & Support",
+    "section": "4.1.11.2 SOS and Help & Support",
+    "requested_capture": "[INSERT EVIDENCE: Capture the SOS confirmation without activating any real emergency call, and the Help & Support FAQ interface showing a relevant answer. For admin alert evidence, use an isolated mock/test record only.]",
+    "status": "Captured UI; scoped actions tested separately",
+    "sources": [
+      "03_figures/raw/C4_29a_support.png",
+      "03_figures/raw/C4_29b_sos_confirmation.png"
+    ],
+    "limitation": "SOS confirmation was cancelled. No emergency call or new SOS record from this button; Malay text is reported separately.",
+    "numbered_composite": "03_figures/numbered/Figure_4_29.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "894773b26b59c044a1095fa9eb978fa40079f7ece0c0ce8699a3bf410d13726c",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_29a_support.png": "2ade6d0ca3a9470fec41f5fc0dae695c35c8743bad04ab3dacbb20f6760b3b87",
+      "03_figures/raw/C4_29b_sos_confirmation.png": "2e515c019aea11b71389ece76cc1e0ad073be114b86f9c7bcbe0c850ad8616c8"
+    }
+  },
+  {
+    "figure": "Figure 4.30",
+    "caption": "Administrator login and operational dashboard",
+    "section": "4.2.1 Administrator Authentication and Dashboard",
+    "requested_capture": "[INSERT EVIDENCE: Capture the admin login screen without credentials and the Dashboard with visible navigation, counts and pending work, using a browser and QA data.]",
+    "status": "Captured local admin / evidence",
+    "sources": [
+      "03_figures/raw/C4_30a_admin_login.png",
+      "03_figures/raw/C4_30b_dashboard.png"
+    ],
+    "limitation": "Actual isolated Laravel login/session and dashboard, not production admin records.",
+    "numbered_composite": "03_figures/numbered/Figure_4_30.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "ab1aa1fcaff730d651b8d65635dc4bb0a0b6a1155d8f9bbd3b6bc6dec9a38d29",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_30a_admin_login.png": "44312571b7948e8df685fba66b175b3044138e31af34cb4ee52b3c645c1862b9",
+      "03_figures/raw/C4_30b_dashboard.png": "f7e5ec2cea817f2b77d38f9fb0fe2796839d8a5e62b42f6b29c4bc2be770b0c6"
+    }
+  },
+  {
+    "figure": "Figure 4.31",
+    "caption": "Administrative user directory and user details",
+    "section": "4.2.2 User Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture the Users page with a search/filter and a selected test user's detail. Redact identifiers, contact information and other private data.]",
+    "status": "Captured local admin / evidence",
+    "sources": [
+      "03_figures/raw/C4_4_31_users.png"
+    ],
+    "limitation": "Actual synthetic profile list; user detail editing/role controls covered by feature tests, not this list-only panel.",
+    "numbered_composite": "03_figures/numbered/Figure_4_31.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "113e1f66f8689af48a9ff2c91cbff641ee76ab1d85597b214188c448390ab602",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_4_31_users.png": "7ba8283db195aef06ad64196ab2f58dc320eeb602af8c0652815670fb0b4fa52"
+    }
+  },
+  {
+    "figure": "Figure 4.32",
+    "caption": "Driver application review and approval",
+    "section": "4.2.3 Driver Application Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture the Driver Applications list and a pending QA application detail with the Approve/Reject actions. If showing approval, capture the resulting status separately; do not use genuine applicant documents.]",
+    "status": "Captured local admin / evidence",
+    "sources": [
+      "03_figures/raw/C4_32a_application_detail.png",
+      "03_figures/raw/C4_32b_application_approved.png"
+    ],
+    "limitation": "Actual admin approval of QA application; approved role/status read back through mobile REST.",
+    "numbered_composite": "03_figures/numbered/Figure_4_32.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "342f01fdb1e0cd986cd72e071aacc39976fc909fe04480758016743dabfd1fa5",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_32a_application_detail.png": "b26fbac2e534f4f55bee3718b14507daeff595ad558487890d080554b0d7210a",
+      "03_figures/raw/C4_32b_application_approved.png": "77e64808d5b7426322687cd1eb546aaec6e7a37cfceee4228d289979f7ad03b7"
+    }
+  },
+  {
+    "figure": "Figure 4.33",
+    "caption": "Administrative private ride and carpool records",
+    "section": "4.2.4 Transportation and Carpool Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture one Transport Bookings detail and one Carpool Rides detail with relevant participants, status, fare and the available administrative action. Use public routes and QA data.]",
+    "status": "Captured local admin / evidence",
+    "sources": [
+      "03_figures/raw/C4_4_33_private_rides.png",
+      "03_figures/raw/C4_4_33_carpools.png"
+    ],
+    "limitation": "Actual shared QA records in both lists. Selected detail/status transitions are represented by feature/service tests.",
+    "numbered_composite": "03_figures/numbered/Figure_4_33.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "544ab5f4fbc98f52926d72af4d35340fa6046bc171bae383c1b269d5aa9e3ed0",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_4_33_private_rides.png": "be3e4457060af35c4e7ee9e7e1caacf5bc48e4b2146bb094d93d93faee1e3938",
+      "03_figures/raw/C4_4_33_carpools.png": "eabfee81022c30d28d50096935b1eb018c1ad91a3660d3a8b25ea869542e3a86"
+    }
+  },
+  {
+    "figure": "Figure 4.34",
+    "caption": "Administrative delivery request details",
+    "section": "4.2.5 Delivery Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture the Delivery Requests list or a filtered result and a selected test delivery showing category, progress and payment/linked-order information where applicable.]",
+    "status": "Captured local admin / evidence",
+    "sources": [
+      "03_figures/raw/C4_4_34_deliveries.png"
+    ],
+    "limitation": "Actual isolated delivery list; no real customer delivery data.",
+    "numbered_composite": "03_figures/numbered/Figure_4_34.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "031a33c854bfa0a48a03455781a7320834e64438d558249265bf9295404aa0d2",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_4_34_deliveries.png": "0ea26a3cb952a914cb8d939e1912adf9ede89efbe3f4a726a9db40bdae96fe5f"
+    }
+  },
+  {
+    "figure": "Figure 4.35",
+    "caption": "Administrative marketplace listings and orders",
+    "section": "4.2.6 Marketplace Listing and Order Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture the listing manager or listing detail with test gallery and fulfilment fields, and the corresponding Marketplace Orders detail. If demonstrating cancellation, use an unpaid isolated fixture.]",
+    "status": "Captured local admin / evidence",
+    "sources": [
+      "03_figures/raw/C4_4_35_listings.png",
+      "03_figures/raw/C4_4_35_orders.png",
+      "03_figures/raw/C4_35_created_listing.png"
+    ],
+    "limitation": "Actual admin marketplace views and CRUD fixture; created test listing was edited, verified via mobile REST, then deleted.",
+    "numbered_composite": "03_figures/numbered/Figure_4_35.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "6473653c491b56a3283d510a578dcc6c0112804e27d8737c1f6ba5b94be7a48f",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_4_35_listings.png": "fb120eed08912ad5274ef4b7c8ccbf217ea30d74be003d7e62fe0e7ad9296758",
+      "03_figures/raw/C4_4_35_orders.png": "76ff46aafad42d2cff78d66e09c61cd65e12241199c49f916e43150f4ba944d4",
+      "03_figures/raw/C4_35_created_listing.png": "05caf06ab0c57b7a312930bdbef5df190893f340dcba26854fca2a504e463b62"
+    }
+  },
+  {
+    "figure": "Figure 4.36",
+    "caption": "Administrative withdrawal review and earnings statement",
+    "section": "4.2.7 Withdrawal and Earnings Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture the Withdrawals queue, a pending or approved QA request detail and the associated Driver Earnings statement. Use fictitious bank details and a fake transfer reference, with no real payout.]",
+    "status": "Captured local admin / evidence",
+    "sources": [
+      "03_figures/raw/C4_36a_withdrawal_approved.png",
+      "03_figures/raw/C4_36b_driver_earnings.png"
+    ],
+    "limitation": "Synthetic withdrawal approved then rejected to release reservation. No payout or bank transfer occurred.",
+    "numbered_composite": "03_figures/numbered/Figure_4_36.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "cf17f38878880bf6da99ffa38a2ea58f938c50a0a7752666149c872dce298aff",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_36a_withdrawal_approved.png": "a8fcd59e68770e0cb53e0ba5b93f7dcc61bd65763dfc72b5d081d4fff941822f",
+      "03_figures/raw/C4_36b_driver_earnings.png": "eb767f9d5b5d8984e3aa0efa49220b8fab4818307bac435442e39abd3d2ad159"
+    }
+  },
+  {
+    "figure": "Figure 4.37",
+    "caption": "Administrative SOS and community report management",
+    "section": "4.2.8 SOS Alert and Community Report Management",
+    "requested_capture": "[INSERT EVIDENCE: Capture an unresolved mock SOS alert and its detail, and a redacted test Community Report with review controls. Do not activate real emergency systems or submit a report about an uninvolved person.]",
+    "status": "Captured local admin / evidence",
+    "sources": [
+      "03_figures/raw/C4_37a_mock_sos_resolved.png",
+      "03_figures/raw/C4_4_37_reports.png"
+    ],
+    "limitation": "Actual mock SOS resolved; mock community reports listed. No real emergency or complaint.",
+    "numbered_composite": "03_figures/numbered/Figure_4_37.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "e41f98b2e017412f3a478a0b0a3e93f02dc0dac420fa2d4ef30e7d3505a50ab4",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_37a_mock_sos_resolved.png": "381151398256076bb7a84360a53f41883554c76bd2f4a5414c35309b3d96e827",
+      "03_figures/raw/C4_4_37_reports.png": "c19ce2d74ff394a5734574707b3f4f55963da53432dd56ee8ec06aeac9a9e546"
+    }
+  },
+  {
+    "figure": "Figure 4.38",
+    "caption": "Implemented Khidma system architecture",
+    "section": "4.3.1 Application Architecture and Data Flow",
+    "requested_capture": "[INSERT EVIDENCE: Draw one diagram showing Normal/Driver mobile app (Flutter) and admin browser (Laravel) connecting to Supabase Auth, shared PostgreSQL, Realtime, Storage and Edge Functions. Connect the map/location functions to Google Maps Platform, payment functions to ToyyibPay (including callback), and notification worker to Gmail SMTP. Use labelled arrows and omit API keys. If Figure 3.12 is already accurate, update it only if needed and cross-reference instead of duplicating the same diagram; keep figure numbering consistent.]",
+    "status": "Updated source-derived architecture",
+    "sources": [
+      "04_diagrams/Figure_4_38_Architecture.png"
+    ],
+    "limitation": "Actual local implementation boundaries. Hosted deployment and external providers were not executed.",
+    "numbered_composite": "03_figures/numbered/Figure_4_38.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "4ed53f668a84d76aa8f5b67c350607339e4984a9f3485997d991f7d3501d1e98",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "04_diagrams/Figure_4_38_Architecture.png": "f7f61a10cb9d26dfbc7c33f09777a67fe0005679f4b5e1def730d6a991cfe444"
+    }
+  },
+  {
+    "figure": "Figure 4.39",
+    "caption": "Implemented database relationships and selected tables",
+    "section": "4.3.2 Database Implementation and Record Relationships",
+    "requested_capture": "[INSERT EVIDENCE: Capture the Supabase Table Editor with only relevant table names and empty or anonymised test rows. If the existing Chapter Three ERD omits linked marketplace delivery or newer tables, update the ERD there, or provide a focused implementation ERD showing profiles \u2192 services, carpool rides \u2192 bookings, marketplace listings \u2192 orders \u2192 delivery requests and earnings/withdrawals. Hide connection strings and personal data.]",
+    "status": "Updated catalog-derived ERD",
+    "sources": [
+      "04_diagrams/Figure_4_39_ERD.png"
+    ],
+    "limitation": "Declared relationships from the clean local migration chain. Full and focused ERDs are provided separately; no production data rows were exported.",
+    "numbered_composite": "03_figures/numbered/Figure_4_39.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "428f2c534e9dee226bedda0eb65477956c573bd8ce16f687cdeabe931db24167",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "04_diagrams/Figure_4_39_ERD.png": "30dbe5ac71ad91cfcecdd6a9326d7e4448b8bbacbbed296437758c6a25dc4b4b"
+    }
+  },
+  {
+    "figure": "Figure 4.40",
+    "caption": "Database access protection and server-side integration evidence",
+    "section": "4.3.3 Authentication, Authorisation and Data Protection",
+    "requested_capture": "[INSERT EVIDENCE: Capture a representative Supabase RLS policy or protected function definition and the list of Edge Functions. Show policy/function names only where needed; never capture actual values from Secrets, Auth tokens, payment credentials or environment files. A code listing may be used instead of one screenshot if the supervisor requests code evidence.]",
+    "status": "Local security checks passed",
+    "sources": [
+      "03_figures/raw/Figure_4_40.png"
+    ],
+    "limitation": "Clean-chain SQL and actual local REST permission checks passed. Hosted schema and functions are unchanged.",
+    "numbered_composite": "03_figures/numbered/Figure_4_40.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "2887f737c7c4bc70138de78b3dcd60a152f9d2185e205d1f64ddc57ed9c5bad1",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/Figure_4_40.png": "3f671f32aad5d334e8232a881688a8391f98196a89a3a25904cd4ad985376723"
+    }
+  },
+  {
+    "figure": "Figure 4.41",
+    "caption": "Payment review, gateway and recorded transaction status",
+    "section": "4.3.5 Payment Hub and Transaction Processing",
+    "requested_capture": "[INSERT EVIDENCE: Capture the application Payment Review and, only if using an authorised test payment environment, the ToyyibPay page and confirmed in-app paid status. If no test gateway is available, use the review plus pending/failed state and record the end-to-end payment test as Blocked. Redact all payment references and account information.]",
+    "status": "Partial / real gateway blocked",
+    "sources": [
+      "03_figures/raw/C4_41_payment_review.png"
+    ],
+    "limitation": "Actual native payment review only; provider transactions are fixtures in separate integration tests. No real gateway checkout or charge.",
+    "numbered_composite": "03_figures/numbered/Figure_4_41.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "4febd0ee3e191d629cbec7ef3aa90ca728c4037e536e2cde57788b1513fbee8b",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/C4_41_payment_review.png": "54e480d10f4b29765dcfd7461fea5efeaefc804a259944cb38a425466937346b"
+    }
+  },
+  {
+    "figure": "Figure 4.42",
+    "caption": "Online payment and linked service sequence",
+    "section": "4.3.5 Payment Hub and Transaction Processing",
+    "requested_capture": "[INSERT EVIDENCE: Draw a sequence diagram with User/Flutter, Supabase payment function, ToyyibPay and PostgreSQL: review authoritative quote \u2192 create payment \u2192 open gateway \u2192 verified callback \u2192 update payment record \u2192 refresh application; show unpaid/failure branch and payment-gated marketplace runner release. Use this diagram to explain the implemented integration, not as proof a payment succeeded.]",
+    "status": "Updated payment sequence",
+    "sources": [
+      "04_diagrams/Figure_4_42_Payment_Sequence.png"
+    ],
+    "limitation": "Stored quote/bill binding, provider reconciliation and atomic settlement. Diagram documents implementation, not real gateway execution.",
+    "numbered_composite": "03_figures/numbered/Figure_4_42.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "b0951eb55962b4bf4d36c47234a1d5e080f6706fb59222ee232b151b616d62d3",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "04_diagrams/Figure_4_42_Payment_Sequence.png": "5c750c2000a4894916e134e286b6941e2a53e027e653eea640cba506c3a2a607"
+    }
+  },
+  {
+    "figure": "Figure 4.43",
+    "caption": "Functional and integration testing evidence",
+    "section": "4.4.2 Functional and Integration Testing",
+    "requested_capture": "[INSERT EVIDENCE: Capture actual terminal summaries of Flutter and Laravel tests for the final code, plus one isolated database/server result if available. Use the execution date and commit in the record; do not use old outputs to imply the new commit passed.]",
+    "status": "Actual final test statistics",
+    "sources": [
+      "03_figures/raw/Figure_4_43.png"
+    ],
+    "limitation": "Unlike layers are not combined into a pass rate. Analyzer retains 192 information findings; native listing detail remains a partial state.",
+    "numbered_composite": "03_figures/numbered/Figure_4_43.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "6d1b6397f93e01103d1c6a924d43b59fb296323bd7fbe5b03ab6a3c7d95ac4c3",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/Figure_4_43.png": "16946a6b4cb3f4aec3872604de3aa0552b0ab20acd573ecf3e8194a4bf6d6724"
+    }
+  },
+  {
+    "figure": "Figure 4.44",
+    "caption": "User acceptance testing evidence",
+    "section": "4.4.3 User Acceptance Testing",
+    "requested_capture": "[INSERT EVIDENCE: After the examiner or authorised tester performs the scenarios, insert a screenshot or scan of an actual completed test sheet and one representative before/after paired execution. Include anonymised case IDs and observed result; do not fill in Pass from expectation alone.]",
+    "status": "Human UAT blocked",
+    "sources": [
+      "03_figures/raw/Figure_4_44.png"
+    ],
+    "limitation": "106-case technical mapping only. Separate 145-case UAT document, human sign-off and UEQ responses are unavailable.",
+    "numbered_composite": "03_figures/numbered/Figure_4_44.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "64361ae4e8a2831bf30778ad9dba8b00664c463e741f25da524253bad1113594",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/Figure_4_44.png": "ea4e24764dd252ee8eb174436928f434066878f6d0f1503e7ff03c91937ac0d8"
+    }
+  },
+  {
+    "figure": "Figure 4.45",
+    "caption": "Location accuracy and real-time tracking test evidence",
+    "section": "4.4.5 Location Accuracy and Real-Time Tracking Evaluation",
+    "requested_capture": "[INSERT EVIDENCE: Capture the actual returned public landmark coordinate or map selection alongside its independently measured reference; provide two timestamped screenshots of the same live-tracking test if not already supplied in Figure 4.11. Reuse Figure 4.11 by cross-reference instead of inserting a duplicate when it represents the same executed test.]",
+    "status": "Physical accuracy blocked; delivery measured",
+    "sources": [
+      "03_figures/raw/Figure_4_45.png"
+    ],
+    "limitation": "Three OS-injected coordinates reached SQL; a new point reached the assigned native receiver by polling. No independent reference, physical error metric or hosted Realtime claim.",
+    "numbered_composite": "03_figures/numbered/Figure_4_45.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "cc6d5a0b2178231dbd38e8242e9696b1f892629bdb1276794a1ca29cbf74a847",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/Figure_4_45.png": "0fc0662a9cc5459d8bc15ae55045f0613887e383ffc4aa133f15fecb52e5b8e2"
+    }
+  },
+  {
+    "figure": "Figure 4.46",
+    "caption": "Security and data-integrity testing evidence",
+    "section": "4.4.6 Security and Data-Integrity Verification",
+    "requested_capture": "[INSERT EVIDENCE: Capture actual output from an authorised protected-resource or competing-acceptance test; optionally insert a redacted MobSF summary only if a scan was actually completed on the final build. Include a test identifier and the observed result.]",
+    "status": "Local integrity passed; provider acceptance blocked",
+    "sources": [
+      "03_figures/raw/Figure_4_46.png"
+    ],
+    "limitation": "20 REST checks, clean migration security, 10 concurrency suites and four-service callback races passed locally. No production deployment or real payment.",
+    "numbered_composite": "03_figures/numbered/Figure_4_46.png",
+    "composition": "Original captures scaled proportionally with labels outside UI; no UI content retouched",
+    "sha256": "4796a8edf736950ca8d4878448c5d3c7f85853948cb3697a0945bfd3b149beeb",
+    "baseline_capture_reused": false,
+    "source_sha256": {
+      "03_figures/raw/Figure_4_46.png": "df8eed9fce61935d0f84dab9a3d82b797f743d47f8a40d0d85d331d142dd9c33"
+    }
+  }
+]

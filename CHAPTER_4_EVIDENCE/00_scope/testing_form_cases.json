@@ -1,0 +1,973 @@
+{
+  "AUTH-01": [
+    [
+      "AUTH-01",
+      "Registration",
+      "Submit registration with all required valid fields",
+      "Enter valid registration details and submit.",
+      "Account is created and a clear success/next-step message is shown."
+    ]
+  ],
+  "AUTH-02": [
+    [
+      "AUTH-02",
+      "Registration",
+      "Submit with required fields missing",
+      "Leave one or more required fields blank and submit.",
+      "Submission is prevented and the relevant validation message is shown."
+    ]
+  ],
+  "AUTH-03": [
+    [
+      "AUTH-03",
+      "Registration",
+      "Submit with invalid email format",
+      "Enter a malformed email address and submit.",
+      "Invalid email is rejected with a clear validation message."
+    ]
+  ],
+  "AUTH-04": [
+    [
+      "AUTH-04",
+      "Registration",
+      "Register with an already-used account identifier",
+      "Attempt registration using an email/account identifier already registered.",
+      "Duplicate account is rejected; no duplicate user record is created."
+    ]
+  ],
+  "AUTH-05": [
+    [
+      "AUTH-05",
+      "Login",
+      "Log in with valid credentials",
+      "Enter credentials for an existing test account.",
+      "User is authenticated and reaches the appropriate screen."
+    ]
+  ],
+  "AUTH-06": [
+    [
+      "AUTH-06",
+      "Login",
+      "Log in with incorrect credentials",
+      "Enter an incorrect password for an existing test account.",
+      "Login is rejected and an appropriate error is shown."
+    ]
+  ],
+  "AUTH-07": [
+    [
+      "AUTH-07",
+      "Login",
+      "Submit login with missing fields",
+      "Leave required login fields empty and submit.",
+      "Login is prevented and required-field validation is shown."
+    ]
+  ],
+  "AUTH-08": [
+    [
+      "AUTH-08",
+      "Session",
+      "Log out",
+      "Use the app's logout control.",
+      "Session is ended and the user returns to the login/authentication screen."
+    ]
+  ],
+  "AUTH-09": [
+    [
+      "AUTH-09",
+      "Access control",
+      "Open a protected screen while logged out",
+      "Log out, then try to open a protected screen using available navigation.",
+      "Protected content is not accessible without authentication."
+    ]
+  ],
+  "TRN-01": [
+    [
+      "TRN-01",
+      "Booking form",
+      "Open E-Hailing booking form",
+      "Navigate to Transportation and open E-Hailing.",
+      "Correct booking form opens without layout or runtime error."
+    ]
+  ],
+  "TRN-02": [
+    [
+      "TRN-02",
+      "Booking validation",
+      "Submit booking with required details missing",
+      "Leave required pickup/destination or other required fields blank and submit.",
+      "Booking is not submitted; missing fields are identified."
+    ]
+  ],
+  "TRN-03": [
+    [
+      "TRN-03",
+      "Booking creation",
+      "Create a valid E-Hailing booking",
+      "Enter valid test pickup/destination and required booking details; submit.",
+      "Booking is created once and confirmation/status is shown."
+    ]
+  ],
+  "TRN-04": [
+    [
+      "TRN-04",
+      "Booking persistence",
+      "Verify booking record persists",
+      "Create a test booking, navigate away, then reopen the relevant booking view.",
+      "The saved booking appears with matching details."
+    ]
+  ],
+  "TRN-05": [
+    [
+      "TRN-05",
+      "Booking status",
+      "Check booking status after driver action",
+      "Use a test driver account to accept/update the booking if this workflow is implemented.",
+      "Passenger view reflects the correct current booking status."
+    ],
+    [
+      "TRN-05",
+      "Booking status",
+      "Check booking status after driver action",
+      "Use a test driver account to accept/update the booking if this workflow is implemented.",
+      "Passenger view reflects the correct current booking status."
+    ]
+  ],
+  "TRN-06": [
+    [
+      "TRN-06",
+      "Duplicate submission",
+      "Tap submit repeatedly or retry after a slow response",
+      "Submit once, then rapidly tap/retry during a test.",
+      "Duplicate bookings are not created, or duplicate prevention is clearly handled."
+    ]
+  ],
+  "TRN-07": [
+    [
+      "TRN-07",
+      "Cancellation",
+      "Cancel a booking if cancellation is implemented",
+      "Create a test booking and use the cancellation control.",
+      "Cancellation status and any related UI/database state update correctly."
+    ]
+  ],
+  "CAR-01": [
+    [
+      "CAR-01",
+      "Create slot",
+      "Create a carpool slot as an eligible driver",
+      "Enter valid route, schedule, capacity and required details; submit.",
+      "Carpool slot is created and appears in the relevant listing."
+    ]
+  ],
+  "CAR-02": [
+    [
+      "CAR-02",
+      "Create slot validation",
+      "Submit a carpool slot with missing/invalid details",
+      "Omit required fields or enter invalid capacity/time and submit.",
+      "Invalid slot is rejected with validation feedback."
+    ]
+  ],
+  "CAR-03": [
+    [
+      "CAR-03",
+      "Browse slots",
+      "View available carpool slots",
+      "Open the carpool listing.",
+      "Available slots display the expected route/schedule/capacity information."
+    ]
+  ],
+  "CAR-04": [
+    [
+      "CAR-04",
+      "Join carpool",
+      "Join an available carpool slot",
+      "Use a test passenger account to join an available slot.",
+      "Join request/booking is recorded and confirmation/status is shown."
+    ]
+  ],
+  "CAR-05": [
+    [
+      "CAR-05",
+      "Capacity boundary",
+      "Attempt to join a full carpool slot",
+      "Fill the test slot to its capacity, then attempt another join.",
+      "System prevents exceeding the configured capacity."
+    ]
+  ],
+  "CAR-06": [
+    [
+      "CAR-06",
+      "Duplicate join",
+      "Attempt to join the same slot twice with one account",
+      "Join once, then repeat the action.",
+      "Duplicate participation/booking is prevented or handled consistently."
+    ]
+  ],
+  "CAR-07": [
+    [
+      "CAR-07",
+      "Slot update",
+      "Check slot changes after driver updates details",
+      "Update a test slot if editing is implemented; refresh passenger listing.",
+      "The listing shows the latest saved details."
+    ]
+  ],
+  "DEL-01": [
+    [
+      "DEL-01",
+      "Create request",
+      "Submit a valid delivery request",
+      "Enter required pickup, destination, item/task details and submit.",
+      "Delivery request is created and confirmation/status is shown."
+    ]
+  ],
+  "DEL-02": [
+    [
+      "DEL-02",
+      "Validation",
+      "Submit delivery request with missing required fields",
+      "Leave required fields blank and submit.",
+      "Request is blocked and validation feedback is shown."
+    ]
+  ],
+  "DEL-03": [
+    [
+      "DEL-03",
+      "Persistence",
+      "Verify delivery request remains saved",
+      "Create a test request, leave the screen and return to the relevant request view.",
+      "Saved request appears with matching details."
+    ]
+  ],
+  "DEL-04": [
+    [
+      "DEL-04",
+      "Driver/runner view",
+      "Check available delivery requests",
+      "Open the driver/runner task view using an eligible test account.",
+      "Eligible requests appear with relevant task details."
+    ]
+  ],
+  "DEL-05": [
+    [
+      "DEL-05",
+      "Accept request",
+      "Accept a delivery request",
+      "Use an eligible test driver/runner account to accept an available request.",
+      "Request is assigned/updated once and the status is reflected."
+    ]
+  ],
+  "DEL-06": [
+    [
+      "DEL-06",
+      "First acceptance conflict",
+      "Test two eligible accounts attempting to accept the same request, if supported",
+      "In a controlled test, attempt acceptance from two sessions close together.",
+      "Only one valid assignment is retained; conflicting acceptance is handled consistently."
+    ]
+  ],
+  "DEL-07": [
+    [
+      "DEL-07",
+      "Status update",
+      "Verify request status after acceptance/completion",
+      "Progress a test request through statuses that are actually implemented.",
+      "Latest status is saved and shown consistently."
+    ],
+    [
+      "DEL-07",
+      "Status update",
+      "Verify request status after acceptance/completion",
+      "Progress a test request through statuses that are actually implemented.",
+      "Latest status is saved and shown consistently."
+    ]
+  ],
+  "DEL-08": [
+    [
+      "DEL-08",
+      "Request ownership",
+      "Check user sees only relevant request details",
+      "Use separate test accounts to create and view requests.",
+      "Access follows the intended role/ownership rules."
+    ]
+  ],
+  "MKT-01": [
+    [
+      "MKT-01",
+      "Create listing",
+      "Create a listing with valid details",
+      "Enter item name, description, price, category and image if required; save.",
+      "Listing is saved and visible in the marketplace."
+    ]
+  ],
+  "MKT-02": [
+    [
+      "MKT-02",
+      "Create validation",
+      "Submit a listing with required details missing",
+      "Leave required listing fields empty and save.",
+      "Listing is not created and validation feedback appears."
+    ]
+  ],
+  "MKT-03": [
+    [
+      "MKT-03",
+      "Read/list",
+      "Browse marketplace listings",
+      "Open marketplace catalog.",
+      "Available listings load and show their expected summary fields."
+    ]
+  ],
+  "MKT-04": [
+    [
+      "MKT-04",
+      "Read/detail",
+      "Open a listing's detail page",
+      "Select a test listing.",
+      "Correct listing details and image (if supplied) are displayed."
+    ]
+  ],
+  "MKT-05": [
+    [
+      "MKT-05",
+      "Update listing",
+      "Edit a listing owned by the test account, if editing is implemented",
+      "Change one or more fields and save.",
+      "Updated values persist and are displayed."
+    ]
+  ],
+  "MKT-06": [
+    [
+      "MKT-06",
+      "Delete listing",
+      "Delete a test listing, if deletion is implemented",
+      "Delete a disposable test listing and confirm if prompted.",
+      "Listing is removed/marked unavailable according to the implementation."
+    ]
+  ],
+  "MKT-07": [
+    [
+      "MKT-07",
+      "Search",
+      "Search using a matching keyword",
+      "Search for a known test item name/keyword.",
+      "Relevant matching listings are returned."
+    ]
+  ],
+  "MKT-08": [
+    [
+      "MKT-08",
+      "Search empty/no match",
+      "Search with a keyword that has no matches",
+      "Enter a unique non-matching keyword.",
+      "A clear empty-state message appears; app remains stable."
+    ]
+  ],
+  "MKT-09": [
+    [
+      "MKT-09",
+      "Filter/category",
+      "Apply a category or available filter",
+      "Choose a category/filter that exists in the app.",
+      "Displayed listings match the selected filter."
+    ]
+  ],
+  "MKT-10": [
+    [
+      "MKT-10",
+      "Listing ownership",
+      "Attempt to edit/delete another user's listing",
+      "Use a different test account and attempt the action if controls/routes allow.",
+      "Unauthorized modification is blocked."
+    ]
+  ],
+  "MKT-11": [
+    [
+      "MKT-11",
+      "Image handling",
+      "Upload/select a valid listing image if supported",
+      "Create a test listing with an allowed image.",
+      "Image uploads/displays correctly and does not break the listing."
+    ]
+  ],
+  "MKT-12": [
+    [
+      "MKT-12",
+      "Fulfilment choice",
+      "Choose COD, Meetup or Delivery if these options are implemented",
+      "Open a test listing and select each available fulfilment option.",
+      "Selected option is retained and shown correctly."
+    ]
+  ],
+  "PRO-01": [
+    [
+      "PRO-01",
+      "View profile",
+      "Open profile screen",
+      "Log in and navigate to Profile.",
+      "Correct account profile information is shown."
+    ]
+  ],
+  "PRO-02": [
+    [
+      "PRO-02",
+      "Update profile",
+      "Edit and save an editable profile field",
+      "Change an allowed field and save.",
+      "Updated value persists after reopening the profile."
+    ]
+  ],
+  "PRO-03": [
+    [
+      "PRO-03",
+      "Validation",
+      "Enter invalid profile data where validation applies",
+      "Enter invalid data into a validated field and save.",
+      "Invalid value is rejected or corrected with clear feedback."
+    ]
+  ],
+  "PRO-04": [
+    [
+      "PRO-04",
+      "Logout",
+      "Log out from Profile/settings",
+      "Use logout control.",
+      "Session ends and protected pages require authentication."
+    ]
+  ],
+  "PRO-05": [
+    [
+      "PRO-05",
+      "Role-specific UI",
+      "Check role-specific options",
+      "Compare a normal test account with an approved driver/runner account.",
+      "Only the intended role-specific controls are shown."
+    ]
+  ],
+  "DRV-01": [
+    [
+      "DRV-01",
+      "Application submission",
+      "Submit driver/runner application with required details",
+      "Use a test user and submit all required application fields/documents if implemented.",
+      "Application is saved and pending/relevant status is shown."
+    ]
+  ],
+  "DRV-02": [
+    [
+      "DRV-02",
+      "Required fields",
+      "Submit driver/runner application with missing details",
+      "Omit required fields and submit.",
+      "Application is not submitted and validation appears."
+    ]
+  ],
+  "DRV-03": [
+    [
+      "DRV-03",
+      "Admin review list",
+      "View pending applications in admin panel",
+      "Log in as an authorized admin and open application management.",
+      "Submitted test application appears in the admin review list."
+    ]
+  ],
+  "DRV-04": [
+    [
+      "DRV-04",
+      "Approve application",
+      "Approve a test application if approval is implemented",
+      "Admin approves the test application.",
+      "Application status changes to approved and is reflected to the applicant."
+    ]
+  ],
+  "DRV-05": [
+    [
+      "DRV-05",
+      "Reject application",
+      "Reject a test application if rejection is implemented",
+      "Admin rejects the test application.",
+      "Application status changes to rejected and is reflected to the applicant."
+    ]
+  ],
+  "DRV-06": [
+    [
+      "DRV-06",
+      "Role/permission change",
+      "Check access after approval",
+      "Use the test account after the approval status changes.",
+      "Driver/runner-only functionality follows the saved approval/role state."
+    ]
+  ],
+  "DRV-07": [
+    [
+      "DRV-07",
+      "Unauthorized approval",
+      "Attempt admin approval using a non-admin account",
+      "Log in as a normal user and attempt to access admin approval controls.",
+      "Approval action is not available or is denied."
+    ]
+  ],
+  "ADM-01": [
+    [
+      "ADM-01",
+      "Admin login",
+      "Log in with authorized admin credentials",
+      "Open admin panel and enter valid test admin credentials.",
+      "Authorized admin reaches the admin dashboard."
+    ]
+  ],
+  "ADM-02": [
+    [
+      "ADM-02",
+      "Invalid login",
+      "Attempt admin login with invalid credentials",
+      "Enter invalid credentials.",
+      "Access is rejected with a clear message."
+    ]
+  ],
+  "ADM-03": [
+    [
+      "ADM-03",
+      "Role access",
+      "Attempt admin URL/actions as a normal user",
+      "Use a normal account to open admin routes/actions.",
+      "Admin-only data/actions are denied."
+    ]
+  ],
+  "ADM-04": [
+    [
+      "ADM-04",
+      "Read records",
+      "View a relevant test record in admin panel",
+      "Open the applicable user/booking/listing/application management page.",
+      "Correct record details are displayed."
+    ]
+  ],
+  "ADM-05": [
+    [
+      "ADM-05",
+      "Update status",
+      "Update a supported record status",
+      "Change a test record's status through an available admin control.",
+      "Change is saved and displayed correctly."
+    ]
+  ],
+  "ADM-06": [
+    [
+      "ADM-06",
+      "Persistence",
+      "Refresh after admin change",
+      "Refresh/reopen the relevant admin page after saving.",
+      "Saved changes persist."
+    ]
+  ],
+  "MAP-01": [
+    [
+      "MAP-01",
+      "Location permission",
+      "Launch location-dependent feature with permission granted",
+      "Grant location permission and open the relevant map/location feature.",
+      "Location-dependent feature can access location as intended."
+    ]
+  ],
+  "MAP-02": [
+    [
+      "MAP-02",
+      "Permission denied",
+      "Launch location-dependent feature with permission denied",
+      "Deny location permission and open the feature.",
+      "App handles denial gracefully and explains/requests permission as appropriate."
+    ]
+  ],
+  "MAP-03": [
+    [
+      "MAP-03",
+      "Pickup search",
+      "Search/select a pickup location",
+      "Enter a known place in the location field and select a suggestion.",
+      "Selected pickup is retained and mapped to the intended location."
+    ]
+  ],
+  "MAP-04": [
+    [
+      "MAP-04",
+      "Destination search",
+      "Search/select a destination",
+      "Enter a known destination and select a suggestion.",
+      "Selected destination is retained correctly."
+    ]
+  ],
+  "RT-01": [
+    [
+      "RT-01",
+      "Chat send",
+      "Send a message between two test accounts",
+      "Open the same supported chat context from both accounts and send a message.",
+      "Message is stored and appears in the sender and recipient views."
+    ]
+  ],
+  "RT-03": [
+    [
+      "RT-03",
+      "Message persistence",
+      "Reopen chat history",
+      "Send test messages, leave the chat and reopen it.",
+      "Previously saved messages load in the correct conversation."
+    ]
+  ],
+  "RT-04": [
+    [
+      "RT-04",
+      "Conversation separation",
+      "Check chat context separation by service/transaction",
+      "Open chats for two different test bookings/listings involving the same accounts, if supported.",
+      "Messages appear only in the correct conversation context."
+    ]
+  ],
+  "DB-01": [
+    [
+      "DB-01",
+      "Create",
+      "Create a test record through the app",
+      "Create one record in a supported module.",
+      "Exactly one expected record is stored."
+    ]
+  ],
+  "DB-02": [
+    [
+      "DB-02",
+      "Read",
+      "Read/retrieve the created test record",
+      "Open the record/list again or inspect authorized test data.",
+      "Returned data matches the submitted values."
+    ]
+  ],
+  "DB-03": [
+    [
+      "DB-03",
+      "Update",
+      "Update a supported test record",
+      "Edit one field and save.",
+      "The intended field changes and unrelated fields remain unchanged."
+    ]
+  ],
+  "DB-04": [
+    [
+      "DB-04",
+      "Delete",
+      "Delete a disposable test record where deletion is supported",
+      "Delete the test record using the app/admin feature.",
+      "Record is removed or marked deleted according to the design."
+    ]
+  ],
+  "DB-05": [
+    [
+      "DB-05",
+      "Required-field integrity",
+      "Attempt to save a record missing required data",
+      "Submit incomplete data through the app.",
+      "Invalid/incomplete record is not saved."
+    ]
+  ],
+  "SEC-01": [
+    [
+      "SEC-01",
+      "Input validation",
+      "Enter invalid or unusually long text in supported fields",
+      "Use safe test strings in forms."
+    ]
+  ],
+  "SEC-02": [
+    [
+      "SEC-02",
+      "Authorization",
+      "Attempt role-restricted actions as a lower-privilege account",
+      "Use normal user and admin/driver test accounts."
+    ]
+  ],
+  "SEC-03": [
+    [
+      "SEC-03",
+      "Session handling",
+      "Log out and retry a protected action",
+      "Log out, then revisit protected pages/actions."
+    ]
+  ],
+  "SEC-05": [
+    [
+      "SEC-05",
+      "Error handling",
+      "Trigger a controlled recoverable error",
+      "Use a safe invalid input or unavailable service."
+    ]
+  ],
+  "UI-02": [
+    [
+      "UI-02",
+      "Navigation",
+      "Move between main modules and return",
+      "Navigate through main tabs/screens and use back navigation.",
+      "Navigation opens the expected screens and does not lose saved data unexpectedly."
+    ]
+  ],
+  "REG-01": [
+    [
+      "REG-01",
+      "Authentication regression",
+      "Re-test login/logout after changes",
+      "Run login and logout after a new build/change.",
+      "Authentication still works as expected."
+    ]
+  ],
+  "REG-02": [
+    [
+      "REG-02",
+      "Transportation regression",
+      "Re-test a basic E-Hailing booking flow after changes",
+      "Create a disposable test booking.",
+      "Booking flow still behaves as expected."
+    ]
+  ],
+  "REG-03": [
+    [
+      "REG-03",
+      "Marketplace regression",
+      "Re-test browse/search/create listing after changes",
+      "Use a test listing.",
+      "Marketplace core flow still behaves as expected."
+    ]
+  ],
+  "REG-04": [
+    [
+      "REG-04",
+      "Cross-module regression",
+      "Check navigation between major modules",
+      "Navigate between modules after changes.",
+      "No module change breaks navigation or causes unexpected state."
+    ]
+  ],
+  "MAP-05": [
+    [
+      "MAP-05",
+      "Coordinate parsing",
+      "Check selected place coordinates",
+      "Select a known test place and inspect available coordinate/log output.",
+      "Latitude/longitude are parsed as valid numeric coordinates and correspond to the selected place within the defined tolerance."
+    ]
+  ],
+  "MAP-06": [
+    [
+      "MAP-06",
+      "Geocoding accuracy",
+      "Compare returned location with a known reference",
+      "Test several known reference places and record expected vs actual coordinates/address.",
+      "Results meet the project's defined accuracy tolerance; record the tolerance before testing."
+    ]
+  ],
+  "MAP-07": [
+    [
+      "MAP-07",
+      "Geofencing boundary",
+      "Test a location inside the configured service boundary, if geofencing is implemented",
+      "Use test coordinates known to be inside the configured boundary.",
+      "Location is classified as inside the permitted boundary."
+    ]
+  ],
+  "MAP-08": [
+    [
+      "MAP-08",
+      "Geofencing outside",
+      "Test a location outside the configured service boundary, if geofencing is implemented",
+      "Use test coordinates known to be outside the configured boundary.",
+      "Out-of-boundary location is rejected or handled according to the specified rule."
+    ]
+  ],
+  "MAP-09": [
+    [
+      "MAP-09",
+      "Boundary edge",
+      "Test a point near the configured boundary, if geofencing is implemented",
+      "Use documented test coordinates near the boundary.",
+      "Boundary result follows the defined inclusion/tolerance rule."
+    ]
+  ],
+  "MAP-10": [
+    [
+      "MAP-10",
+      "Network/API failure",
+      "Test location feature with network/API unavailable",
+      "Disable network or use a controlled unavailable-API test where safe.",
+      "App shows a recoverable error/fallback and does not crash."
+    ],
+    [
+      "MAP-10",
+      "Network/API failure",
+      "Test location feature with network/API unavailable",
+      "Disable network or use a controlled unavailable-API test where safe.",
+      "App shows a recoverable error/fallback and does not crash."
+    ]
+  ],
+  "MAP-11": [
+    [
+      "MAP-11",
+      "Distance/route",
+      "Check route/distance result if displayed",
+      "Choose two known test locations and record returned route/distance.",
+      "Result is returned and displayed consistently; compare against a defined reference method."
+    ]
+  ],
+  "ACC-01": [
+    [
+      "ACC-01",
+      "Coordinate accuracy",
+      "Compare test coordinates against documented reference values",
+      "Record reference coordinates, app coordinates, difference and acceptance tolerance.",
+      "Difference is within the pre-defined tolerance, or the case is recorded as failed."
+    ]
+  ],
+  "ACC-02": [
+    [
+      "ACC-02",
+      "Address/coordinate consistency",
+      "Select a place and compare displayed address/map pin/coordinates",
+      "Record the selected place and resulting values.",
+      "Address, pin and coordinates refer to the same intended location within defined tolerance."
+    ]
+  ],
+  "CAR-08": [
+    [
+      "CAR-08",
+      "Status synchronization",
+      "Check slot/booking status after a join or driver action",
+      "Perform a test join/acceptance workflow and refresh both relevant views.",
+      "Status and capacity remain consistent across the affected views."
+    ]
+  ],
+  "RT-02": [
+    [
+      "RT-02",
+      "Real-time receive",
+      "Observe recipient while sending a message",
+      "Keep recipient chat open and send from the other test account.",
+      "Recipient receives/displays the new message without manual refresh, if real-time delivery is implemented."
+    ]
+  ],
+  "RT-05": [
+    [
+      "RT-05",
+      "Network interruption",
+      "Send/recover from temporary network loss",
+      "Disconnect briefly during a controlled test, reconnect, and observe the chat.",
+      "App handles connection loss and message state without crashing or falsely claiming delivery."
+    ]
+  ],
+  "RT-06": [
+    [
+      "RT-06",
+      "Live status refresh",
+      "Check booking/request status updates across relevant views",
+      "Change status in one supported view/account and observe the other view.",
+      "Updated status becomes visible within the expected app behavior."
+    ]
+  ],
+  "RT-07": [
+    [
+      "RT-07",
+      "Concurrent update",
+      "Update the same test record from two sessions where relevant",
+      "Perform controlled simultaneous updates to one record.",
+      "Final record state is consistent and conflicts are handled predictably."
+    ]
+  ],
+  "PAY-01": [
+    [
+      "PAY-01",
+      "Payment initiation",
+      "Start payment for a test transaction if gateway integration is active",
+      "Use a sandbox/test environment and initiate checkout.",
+      "Correct transaction amount/reference is sent to the gateway."
+    ]
+  ],
+  "PAY-02": [
+    [
+      "PAY-02",
+      "Successful payment",
+      "Complete a successful sandbox payment if available",
+      "Use gateway-provided test method only.",
+      "App records the transaction as successful/paid only after a valid confirmation."
+    ]
+  ],
+  "PAY-03": [
+    [
+      "PAY-03",
+      "Cancelled payment",
+      "Cancel at the gateway checkout",
+      "Start a test checkout and cancel it.",
+      "Transaction is not incorrectly marked as paid."
+    ]
+  ],
+  "PAY-04": [
+    [
+      "PAY-04",
+      "Failed payment",
+      "Trigger a documented sandbox failure if available",
+      "Use the gateway's supported test failure flow.",
+      "Failure is handled and the transaction status is accurate."
+    ]
+  ],
+  "PAY-05": [
+    [
+      "PAY-05",
+      "Callback/status verification",
+      "Verify payment status update from gateway",
+      "Use a test transaction and inspect app/database status after the gateway response.",
+      "Status and transaction reference are matched to the correct test transaction."
+    ]
+  ],
+  "PAY-06": [
+    [
+      "PAY-06",
+      "Duplicate callback/retry",
+      "Repeat a safe sandbox callback/retry test if supported",
+      "Use the gateway's approved test mechanism.",
+      "Duplicate notifications do not create duplicate paid transactions."
+    ]
+  ],
+  "PAY-07": [
+    [
+      "PAY-07",
+      "Amount integrity",
+      "Compare displayed total with submitted gateway amount",
+      "Use a known test total and compare checkout summary/request.",
+      "Amount is consistent across app and gateway."
+    ]
+  ],
+  "DB-06": [
+    [
+      "DB-06",
+      "Relationship integrity",
+      "Check owner/booking/listing references",
+      "Create linked test records using the normal app workflow.",
+      "Records refer to the correct user/booking/listing and no unintended cross-link appears."
+    ]
+  ],
+  "DB-07": [
+    [
+      "DB-07",
+      "Isolation/ownership",
+      "Read or change another user's record using a non-owner account",
+      "Use separate test accounts and attempt unauthorized access.",
+      "Access rules prevent unauthorized reading/modification where required."
+    ]
+  ],
+  "DB-08": [
+    [
+      "DB-08",
+      "Consistency after refresh",
+      "Refresh/reopen after create/update/status change",
+      "Perform an action and reload the view.",
+      "UI reflects the saved backend state."
+    ]
+  ]
+}

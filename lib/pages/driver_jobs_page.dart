@@ -16,6 +16,7 @@ import '../services/booking_service.dart';
 import '../services/carpool_service.dart';
 import '../services/delivery_service.dart';
 import '../services/driver_status_service.dart';
+import '../services/driver_vehicle_service.dart';
 import '../widgets/app_mode_host.dart';
 import '../widgets/app_overlay.dart';
 import '../widgets/driver_work_panel.dart';
@@ -29,6 +30,7 @@ import '../widgets/service_state.dart';
 import 'booking_detail_page.dart';
 import 'carpool_ride_detail_page.dart';
 import 'delivery_detail_page.dart';
+import 'register_driver_page.dart';
 import 'post_carpool_ride_page.dart';
 
 enum DriverJobStage { available, active, history }
@@ -96,6 +98,7 @@ class DriverJobsPage extends StatefulWidget {
     this.carpoolService,
     this.deliveryService,
     this.driverStatusService,
+    this.vehicleService,
     this.trackLocation = true,
   });
   final bool asWorkHome;
@@ -106,6 +109,7 @@ class DriverJobsPage extends StatefulWidget {
   final CarpoolService? carpoolService;
   final DeliveryService? deliveryService;
   final DriverStatusService? driverStatusService;
+  final DriverVehicleService? vehicleService;
 
   @override
   State<DriverJobsPage> createState() => _DriverJobsPageState();
@@ -123,11 +127,19 @@ class _DriverJobsPageState extends State<DriverJobsPage> {
   DriverJobStage _stage = DriverJobStage.available;
   final Set<String> _busyIds = {};
 
-  Future<void> _accept(String id, Future<void> Function() action) async {
+  Future<void> _accept(
+    String id,
+    Future<void> Function(String vehicleId) action,
+  ) async {
     if (_busyIds.contains(id)) return;
     setState(() => _busyIds.add(id));
     try {
-      await action();
+      final vehicleId = await activeVehicleForJob(
+        context,
+        vehicleService: widget.vehicleService,
+      );
+      if (vehicleId == null || !mounted) return;
+      await action(vehicleId);
       if (mounted) {
         setState(() => _stage = DriverJobStage.active);
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -195,7 +207,7 @@ class _DriverJobsPageState extends State<DriverJobsPage> {
               DriverAvailabilityCard(
                 service: widget.driverStatusService,
                 modeService: widget.modeService,
-                compact: true,
+                vehicleService: widget.vehicleService,
               ),
               const SizedBox(height: 20),
               _JobStages(
@@ -246,18 +258,27 @@ class _DriverJobsPageState extends State<DriverJobsPage> {
                   deliveryService: _deliveryService,
                   carpoolService: _carpoolService,
                   busyIds: _busyIds,
-                  onAcceptSolo: (id) =>
-                      _accept(id, () => _bookingService.acceptBooking(id)),
-                  onAcceptDelivery: (id) =>
-                      _accept(id, () => _deliveryService.acceptRequest(id)),
+                  onAcceptSolo: (id) => _accept(
+                    id,
+                    (vehicle) =>
+                        _bookingService.acceptBooking(id, vehicleId: vehicle),
+                  ),
+                  onAcceptDelivery: (id) => _accept(
+                    id,
+                    (vehicle) =>
+                        _deliveryService.acceptRequest(id, vehicleId: vehicle),
+                  ),
                 ),
                 0 => _SoloJobsTab(
                   key: ValueKey('solo-$_stage'),
                   stage: _stage,
                   bookingService: _bookingService,
                   busyIds: _busyIds,
-                  onAccept: (id) =>
-                      _accept(id, () => _bookingService.acceptBooking(id)),
+                  onAccept: (id) => _accept(
+                    id,
+                    (vehicle) =>
+                        _bookingService.acceptBooking(id, vehicleId: vehicle),
+                  ),
                 ),
                 1 => _CarpoolJobsTab(
                   key: ValueKey('carpool-$_stage'),
@@ -269,8 +290,11 @@ class _DriverJobsPageState extends State<DriverJobsPage> {
                   stage: _stage,
                   deliveryService: _deliveryService,
                   busyIds: _busyIds,
-                  onAccept: (id) =>
-                      _accept(id, () => _deliveryService.acceptRequest(id)),
+                  onAccept: (id) => _accept(
+                    id,
+                    (vehicle) =>
+                        _deliveryService.acceptRequest(id, vehicleId: vehicle),
+                  ),
                 ),
               },
             ],

@@ -1,0 +1,1244 @@
+{
+    "captured_utc": "2026-12-25T17:03:28+00:00",
+    "scope": "Read-only catalog metadata; zero application-data rows",
+    "server": [
+        {
+            "version": "17.11",
+            "read_only": "on"
+        }
+    ],
+    "tables": [
+        {
+            "schema_name": "storage",
+            "table_name": "bucket_lifecycle_states",
+            "rls_enabled": true,
+            "rls_forced": false
+        },
+        {
+            "schema_name": "storage",
+            "table_name": "buckets",
+            "rls_enabled": true,
+            "rls_forced": false
+        },
+        {
+            "schema_name": "storage",
+            "table_name": "buckets_analytics",
+            "rls_enabled": true,
+            "rls_forced": false
+        },
+        {
+            "schema_name": "storage",
+            "table_name": "buckets_vectors",
+            "rls_enabled": true,
+            "rls_forced": false
+        },
+        {
+            "schema_name": "storage",
+            "table_name": "lifecycle_abandoned_artifacts",
+            "rls_enabled": true,
+            "rls_forced": false
+        },
+        {
+            "schema_name": "storage",
+            "table_name": "migrations",
+            "rls_enabled": true,
+            "rls_forced": false
+        },
+        {
+            "schema_name": "storage",
+            "table_name": "objects",
+            "rls_enabled": true,
+            "rls_forced": false
+        },
+        {
+            "schema_name": "storage",
+            "table_name": "s3_multipart_uploads",
+            "rls_enabled": true,
+            "rls_forced": false
+        },
+        {
+            "schema_name": "storage",
+            "table_name": "s3_multipart_uploads_parts",
+            "rls_enabled": true,
+            "rls_forced": false
+        },
+        {
+            "schema_name": "storage",
+            "table_name": "vector_indexes",
+            "rls_enabled": true,
+            "rls_forced": false
+        }
+    ],
+    "columns": [
+        {
+            "table_schema": "storage",
+            "table_name": "bucket_lifecycle_states",
+            "column_name": "bucket_id",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "bucket_lifecycle_states",
+            "column_name": "generation",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "bucket_lifecycle_states",
+            "column_name": "next_run_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "bucket_lifecycle_states",
+            "column_name": "claim_id",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "bucket_lifecycle_states",
+            "column_name": "claim_until",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "bucket_lifecycle_states",
+            "column_name": "continuation",
+            "data_type": "jsonb",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "bucket_lifecycle_states",
+            "column_name": "last_started_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "bucket_lifecycle_states",
+            "column_name": "last_completed_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "bucket_lifecycle_states",
+            "column_name": "last_success_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "bucket_lifecycle_states",
+            "column_name": "last_result",
+            "data_type": "jsonb",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "bucket_lifecycle_states",
+            "column_name": "failure_count",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "column_default": "0"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "bucket_lifecycle_states",
+            "column_name": "last_error",
+            "data_type": "jsonb",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "bucket_lifecycle_states",
+            "column_name": "updated_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "NO",
+            "column_default": "now()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets",
+            "column_name": "id",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets",
+            "column_name": "name",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets",
+            "column_name": "owner",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets",
+            "column_name": "created_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "YES",
+            "column_default": "now()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets",
+            "column_name": "updated_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "YES",
+            "column_default": "now()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets",
+            "column_name": "public",
+            "data_type": "boolean",
+            "is_nullable": "YES",
+            "column_default": "false"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets",
+            "column_name": "avif_autodetection",
+            "data_type": "boolean",
+            "is_nullable": "YES",
+            "column_default": "false"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets",
+            "column_name": "file_size_limit",
+            "data_type": "bigint",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets",
+            "column_name": "allowed_mime_types",
+            "data_type": "ARRAY",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets",
+            "column_name": "owner_id",
+            "data_type": "text",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets",
+            "column_name": "type",
+            "data_type": "USER-DEFINED",
+            "is_nullable": "NO",
+            "column_default": "'STANDARD'::storage.buckettype"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets",
+            "column_name": "versioning_status",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": "'DISABLED'::text"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets",
+            "column_name": "lifecycle_configuration",
+            "data_type": "jsonb",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets",
+            "column_name": "lifecycle_configuration_generation",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets_analytics",
+            "column_name": "name",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets_analytics",
+            "column_name": "type",
+            "data_type": "USER-DEFINED",
+            "is_nullable": "NO",
+            "column_default": "'ANALYTICS'::storage.buckettype"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets_analytics",
+            "column_name": "format",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": "'ICEBERG'::text"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets_analytics",
+            "column_name": "created_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "NO",
+            "column_default": "now()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets_analytics",
+            "column_name": "updated_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "NO",
+            "column_default": "now()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets_analytics",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "column_default": "gen_random_uuid()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets_analytics",
+            "column_name": "deleted_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets_vectors",
+            "column_name": "id",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets_vectors",
+            "column_name": "type",
+            "data_type": "USER-DEFINED",
+            "is_nullable": "NO",
+            "column_default": "'VECTOR'::storage.buckettype"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets_vectors",
+            "column_name": "created_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "NO",
+            "column_default": "now()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "buckets_vectors",
+            "column_name": "updated_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "NO",
+            "column_default": "now()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "lifecycle_abandoned_artifacts",
+            "column_name": "bucket_id",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "lifecycle_abandoned_artifacts",
+            "column_name": "key",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "lifecycle_abandoned_artifacts",
+            "column_name": "name",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "lifecycle_abandoned_artifacts",
+            "column_name": "version",
+            "data_type": "text",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "lifecycle_abandoned_artifacts",
+            "column_name": "attempted_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "NO",
+            "column_default": "now()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "migrations",
+            "column_name": "id",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "migrations",
+            "column_name": "name",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "migrations",
+            "column_name": "hash",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "migrations",
+            "column_name": "executed_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "column_default": "CURRENT_TIMESTAMP"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "objects",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "column_default": "gen_random_uuid()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "objects",
+            "column_name": "bucket_id",
+            "data_type": "text",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "objects",
+            "column_name": "name",
+            "data_type": "text",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "objects",
+            "column_name": "owner",
+            "data_type": "uuid",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "objects",
+            "column_name": "created_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "YES",
+            "column_default": "now()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "objects",
+            "column_name": "updated_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "YES",
+            "column_default": "now()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "objects",
+            "column_name": "last_accessed_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "YES",
+            "column_default": "now()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "objects",
+            "column_name": "metadata",
+            "data_type": "jsonb",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "objects",
+            "column_name": "path_tokens",
+            "data_type": "ARRAY",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "objects",
+            "column_name": "version",
+            "data_type": "text",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "objects",
+            "column_name": "owner_id",
+            "data_type": "text",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "objects",
+            "column_name": "user_metadata",
+            "data_type": "jsonb",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "objects",
+            "column_name": "archived_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "objects",
+            "column_name": "is_delete_marker",
+            "data_type": "boolean",
+            "is_nullable": "NO",
+            "column_default": "false"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "objects",
+            "column_name": "is_versioned",
+            "data_type": "boolean",
+            "is_nullable": "NO",
+            "column_default": "false"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads",
+            "column_name": "id",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads",
+            "column_name": "in_progress_size",
+            "data_type": "bigint",
+            "is_nullable": "NO",
+            "column_default": "0"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads",
+            "column_name": "upload_signature",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads",
+            "column_name": "bucket_id",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads",
+            "column_name": "key",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads",
+            "column_name": "version",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads",
+            "column_name": "owner_id",
+            "data_type": "text",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads",
+            "column_name": "created_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "NO",
+            "column_default": "now()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads",
+            "column_name": "user_metadata",
+            "data_type": "jsonb",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads",
+            "column_name": "metadata",
+            "data_type": "jsonb",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads_parts",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "column_default": "gen_random_uuid()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads_parts",
+            "column_name": "upload_id",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads_parts",
+            "column_name": "size",
+            "data_type": "bigint",
+            "is_nullable": "NO",
+            "column_default": "0"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads_parts",
+            "column_name": "part_number",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads_parts",
+            "column_name": "bucket_id",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads_parts",
+            "column_name": "key",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads_parts",
+            "column_name": "etag",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads_parts",
+            "column_name": "owner_id",
+            "data_type": "text",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads_parts",
+            "column_name": "version",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "s3_multipart_uploads_parts",
+            "column_name": "created_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "NO",
+            "column_default": "now()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "vector_indexes",
+            "column_name": "id",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": "gen_random_uuid()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "vector_indexes",
+            "column_name": "name",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "vector_indexes",
+            "column_name": "bucket_id",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "vector_indexes",
+            "column_name": "data_type",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "vector_indexes",
+            "column_name": "dimension",
+            "data_type": "integer",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "vector_indexes",
+            "column_name": "distance_metric",
+            "data_type": "text",
+            "is_nullable": "NO",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "vector_indexes",
+            "column_name": "metadata_configuration",
+            "data_type": "jsonb",
+            "is_nullable": "YES",
+            "column_default": null
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "vector_indexes",
+            "column_name": "created_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "NO",
+            "column_default": "now()"
+        },
+        {
+            "table_schema": "storage",
+            "table_name": "vector_indexes",
+            "column_name": "updated_at",
+            "data_type": "timestamp with time zone",
+            "is_nullable": "NO",
+            "column_default": "now()"
+        }
+    ],
+    "foreign_keys": [
+        {
+            "schema_name": "storage",
+            "table_name": "bucket_lifecycle_states",
+            "conname": "bucket_lifecycle_states_bucket_id_fkey",
+            "definition": "FOREIGN KEY (bucket_id) REFERENCES storage.buckets(id) ON DELETE CASCADE"
+        },
+        {
+            "schema_name": "storage",
+            "table_name": "objects",
+            "conname": "objects_bucketId_fkey",
+            "definition": "FOREIGN KEY (bucket_id) REFERENCES storage.buckets(id)"
+        },
+        {
+            "schema_name": "storage",
+            "table_name": "s3_multipart_uploads",
+            "conname": "s3_multipart_uploads_bucket_id_fkey",
+            "definition": "FOREIGN KEY (bucket_id) REFERENCES storage.buckets(id)"
+        },
+        {
+            "schema_name": "storage",
+            "table_name": "s3_multipart_uploads_parts",
+            "conname": "s3_multipart_uploads_parts_bucket_id_fkey",
+            "definition": "FOREIGN KEY (bucket_id) REFERENCES storage.buckets(id)"
+        },
+        {
+            "schema_name": "storage",
+            "table_name": "s3_multipart_uploads_parts",
+            "conname": "s3_multipart_uploads_parts_upload_id_fkey",
+            "definition": "FOREIGN KEY (upload_id) REFERENCES storage.s3_multipart_uploads(id) ON DELETE CASCADE"
+        },
+        {
+            "schema_name": "storage",
+            "table_name": "vector_indexes",
+            "conname": "vector_indexes_bucket_id_fkey",
+            "definition": "FOREIGN KEY (bucket_id) REFERENCES storage.buckets_vectors(id)"
+        }
+    ],
+    "policies": [
+        {
+            "schemaname": "storage",
+            "tablename": "objects",
+            "policyname": "Anyone can view avatars",
+            "permissive": "PERMISSIVE",
+            "roles": "{public}",
+            "cmd": "SELECT",
+            "qual": "(bucket_id = 'avatars'::text)",
+            "with_check": null
+        },
+        {
+            "schemaname": "storage",
+            "tablename": "objects",
+            "policyname": "Anyone can view chat images",
+            "permissive": "PERMISSIVE",
+            "roles": "{public}",
+            "cmd": "SELECT",
+            "qual": "(bucket_id = 'chat-images'::text)",
+            "with_check": null
+        },
+        {
+            "schemaname": "storage",
+            "tablename": "objects",
+            "policyname": "Anyone can view marketplace images",
+            "permissive": "PERMISSIVE",
+            "roles": "{public}",
+            "cmd": "SELECT",
+            "qual": "(bucket_id = 'marketplace-images'::text)",
+            "with_check": null
+        },
+        {
+            "schemaname": "storage",
+            "tablename": "objects",
+            "policyname": "Authenticated can upload chat images",
+            "permissive": "PERMISSIVE",
+            "roles": "{authenticated}",
+            "cmd": "INSERT",
+            "qual": null,
+            "with_check": "(bucket_id = 'chat-images'::text)"
+        },
+        {
+            "schemaname": "storage",
+            "tablename": "objects",
+            "policyname": "Authenticated can upload marketplace images",
+            "permissive": "PERMISSIVE",
+            "roles": "{authenticated}",
+            "cmd": "INSERT",
+            "qual": null,
+            "with_check": "(bucket_id = 'marketplace-images'::text)"
+        },
+        {
+            "schemaname": "storage",
+            "tablename": "objects",
+            "policyname": "Users can update own avatar",
+            "permissive": "PERMISSIVE",
+            "roles": "{authenticated}",
+            "cmd": "UPDATE",
+            "qual": "((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))",
+            "with_check": null
+        },
+        {
+            "schemaname": "storage",
+            "tablename": "objects",
+            "policyname": "Users can upload own avatar",
+            "permissive": "PERMISSIVE",
+            "roles": "{authenticated}",
+            "cmd": "INSERT",
+            "qual": null,
+            "with_check": "((bucket_id = 'avatars'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text))"
+        },
+        {
+            "schemaname": "storage",
+            "tablename": "objects",
+            "policyname": "campus_chat_photo_discard",
+            "permissive": "PERMISSIVE",
+            "roles": "{authenticated}",
+            "cmd": "DELETE",
+            "qual": "((bucket_id = 'campus-chat-images'::text) AND campus_chat_photo_allowed(name, true) AND (NOT (EXISTS ( SELECT\n   FROM campus_messages m\n  WHERE (m.image_url = ('campus-chat:'::text || objects.name))))))",
+            "with_check": null
+        },
+        {
+            "schemaname": "storage",
+            "tablename": "objects",
+            "policyname": "campus_chat_photo_read",
+            "permissive": "PERMISSIVE",
+            "roles": "{authenticated}",
+            "cmd": "SELECT",
+            "qual": "((bucket_id = 'campus-chat-images'::text) AND campus_chat_photo_allowed(name, false))",
+            "with_check": null
+        },
+        {
+            "schemaname": "storage",
+            "tablename": "objects",
+            "policyname": "campus_chat_photo_upload",
+            "permissive": "PERMISSIVE",
+            "roles": "{authenticated}",
+            "cmd": "INSERT",
+            "qual": null,
+            "with_check": "((bucket_id = 'campus-chat-images'::text) AND campus_chat_photo_allowed(name, true))"
+        },
+        {
+            "schemaname": "storage",
+            "tablename": "objects",
+            "policyname": "campus_group_avatar_read",
+            "permissive": "PERMISSIVE",
+            "roles": "{authenticated}",
+            "cmd": "SELECT",
+            "qual": "((bucket_id = 'campus-group-avatars'::text) AND (auth.uid() IS NOT NULL) AND ((split_part(name, '/'::text, 1) = (auth.uid())::text) OR (EXISTS ( SELECT 1\n   FROM campus_circles c\n  WHERE (((c.id)::text = split_part(objects.name, '/'::text, 2)) AND (c.image_url = ('campus-group:'::text || objects.name)) AND campus_member(c.id))))))",
+            "with_check": null
+        },
+        {
+            "schemaname": "storage",
+            "tablename": "objects",
+            "policyname": "campus_group_avatar_upload",
+            "permissive": "PERMISSIVE",
+            "roles": "{authenticated}",
+            "cmd": "INSERT",
+            "qual": null,
+            "with_check": "((bucket_id = 'campus-group-avatars'::text) AND (auth.uid() IS NOT NULL) AND (split_part(name, '/'::text, 1) = (auth.uid())::text) AND (name ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}/[0-9a-f-]{36}\\.(jpg|png|webp)$'::text))"
+        },
+        {
+            "schemaname": "storage",
+            "tablename": "objects",
+            "policyname": "receipts upload",
+            "permissive": "PERMISSIVE",
+            "roles": "{authenticated}",
+            "cmd": "INSERT",
+            "qual": null,
+            "with_check": "(bucket_id = 'receipts'::text)"
+        }
+    ],
+    "functions": [
+        {
+            "schema_name": "storage",
+            "function_name": "allow_any_operation",
+            "arguments": "expected_operations text[]",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "allow_only_operation",
+            "arguments": "expected_operation text",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "can_insert_object",
+            "arguments": "bucketid text, name text, owner uuid, metadata jsonb",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "delete_lifecycle_objects",
+            "arguments": "object_ids uuid[]",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "enforce_bucket_lifecycle_service_role",
+            "arguments": "",
+            "security_definer": false,
+            "configuration": "{search_path=pg_catalog}"
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "enforce_bucket_name_length",
+            "arguments": "",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "enforce_versioning_status_transition",
+            "arguments": "",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "extension",
+            "arguments": "name text",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "filename",
+            "arguments": "name text",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "foldername",
+            "arguments": "name text",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "get_common_prefix",
+            "arguments": "p_key text, p_prefix text, p_delimiter text",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "get_size_by_bucket",
+            "arguments": "noncurrent_versions text, delete_markers text",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "list_multipart_uploads_with_delimiter",
+            "arguments": "bucket_id text, prefix_param text, delimiter_param text, max_keys integer, next_key_token text, next_upload_token text, raw_prefix_param text",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "list_objects_with_delimiter",
+            "arguments": "_bucket_id text, prefix_param text, delimiter_param text, max_keys integer, start_after text, next_token text, sort_order text, noncurrent_versions text, delete_markers text, next_token_archived_at timestamp with time zone, next_token_version text",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "operation",
+            "arguments": "",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "protect_active_lifecycle_states",
+            "arguments": "",
+            "security_definer": true,
+            "configuration": "{search_path=pg_catalog}"
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "protect_bucket_control_columns",
+            "arguments": "",
+            "security_definer": false,
+            "configuration": "{search_path=pg_catalog}"
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "protect_delete",
+            "arguments": "",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "reconcile_lifecycle_state",
+            "arguments": "target_bucket_id text, policy_changed boolean",
+            "security_definer": true,
+            "configuration": "{search_path=pg_catalog}"
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "search",
+            "arguments": "prefix text, bucketname text, limits integer, levels integer, offsets integer, search text, sortcolumn text, sortorder text, noncurrent_versions text, delete_markers text",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "search_by_timestamp",
+            "arguments": "p_prefix text, p_bucket_id text, p_limit integer, p_level integer, p_start_after text, p_sort_order text, p_sort_column text, p_sort_column_after text, noncurrent_versions text, delete_markers text, p_start_after_version text",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "search_v2",
+            "arguments": "prefix text, bucket_name text, limits integer, levels integer, start_after text, sort_order text, sort_column text, sort_column_after text, noncurrent_versions text, delete_markers text, start_after_archived_at timestamp with time zone, start_after_version text, start_after_is_continuation boolean",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "update_updated_at_column",
+            "arguments": "",
+            "security_definer": false,
+            "configuration": null
+        },
+        {
+            "schema_name": "storage",
+            "function_name": "wake_lifecycle_state",
+            "arguments": "",
+            "security_definer": true,
+            "configuration": "{search_path=pg_catalog}"
+        }
+    ],
+    "role_metadata": [
+        {
+            "rolname": "anon",
+            "rolinherit": true,
+            "rolbypassrls": false
+        },
+        {
+            "rolname": "authenticated",
+            "rolinherit": true,
+            "rolbypassrls": false
+        },
+        {
+            "rolname": "authenticator",
+            "rolinherit": false,
+            "rolbypassrls": false
+        },
+        {
+            "rolname": "cli_login_postgres",
+            "rolinherit": false,
+            "rolbypassrls": false
+        },
+        {
+            "rolname": "dashboard_user",
+            "rolinherit": true,
+            "rolbypassrls": false
+        },
+        {
+            "rolname": "postgres",
+            "rolinherit": true,
+            "rolbypassrls": true
+        },
+        {
+            "rolname": "service_role",
+            "rolinherit": true,
+            "rolbypassrls": true
+        },
+        {
+            "rolname": "supabase_admin",
+            "rolinherit": true,
+            "rolbypassrls": true
+        },
+        {
+            "rolname": "supabase_auth_admin",
+            "rolinherit": false,
+            "rolbypassrls": false
+        },
+        {
+            "rolname": "supabase_etl_admin",
+            "rolinherit": true,
+            "rolbypassrls": true
+        },
+        {
+            "rolname": "supabase_functions_admin",
+            "rolinherit": false,
+            "rolbypassrls": false
+        },
+        {
+            "rolname": "supabase_privileged_role",
+            "rolinherit": true,
+            "rolbypassrls": false
+        },
+        {
+            "rolname": "supabase_read_only_user",
+            "rolinherit": true,
+            "rolbypassrls": true
+        },
+        {
+            "rolname": "supabase_realtime_admin",
+            "rolinherit": false,
+            "rolbypassrls": false
+        },
+        {
+            "rolname": "supabase_replication_admin",
+            "rolinherit": true,
+            "rolbypassrls": false
+        },
+        {
+            "rolname": "supabase_storage_admin",
+            "rolinherit": false,
+            "rolbypassrls": false
+        }
+    ],
+    "auth_helpers": [
+        {
+            "proname": "jwt",
+            "definition": "CREATE OR REPLACE FUNCTION auth.jwt()\n RETURNS jsonb\n LANGUAGE sql\n STABLE\nAS $function$\n  select \n    coalesce(\n        nullif(current_setting('request.jwt.claim', true), ''),\n        nullif(current_setting('request.jwt.claims', true), '')\n    )::jsonb\n$function$\n"
+        },
+        {
+            "proname": "role",
+            "definition": "CREATE OR REPLACE FUNCTION auth.role()\n RETURNS text\n LANGUAGE sql\n STABLE\nAS $function$\n  select \n  coalesce(\n    nullif(current_setting('request.jwt.claim.role', true), ''),\n    (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role')\n  )::text\n$function$\n"
+        },
+        {
+            "proname": "uid",
+            "definition": "CREATE OR REPLACE FUNCTION auth.uid()\n RETURNS uuid\n LANGUAGE sql\n STABLE\nAS $function$\n  select \n  coalesce(\n    nullif(current_setting('request.jwt.claim.sub', true), ''),\n    (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')\n  )::uuid\n$function$\n"
+        }
+    ],
+    "auth_triggers": [
+        {
+            "tgname": "sync_confirmed_profile_email",
+            "definition": "CREATE TRIGGER sync_confirmed_profile_email AFTER UPDATE OF email ON auth.users FOR EACH ROW WHEN (((old.email)::text IS DISTINCT FROM (new.email)::text)) EXECUTE FUNCTION sync_confirmed_profile_email()"
+        }
+    ]
+}

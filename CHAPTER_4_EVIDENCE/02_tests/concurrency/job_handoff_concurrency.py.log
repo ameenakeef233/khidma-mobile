@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/private/tmp/khidma-chapter4/concurrency/job_handoff_concurrency.py", line 27, in <module>
+    assert sum(r.returncode==0 for r in outcomes)==1
+AssertionError

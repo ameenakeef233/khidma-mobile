@@ -1,0 +1,96 @@
+DO
+BEGIN
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/group_chat_sender_photos.sql:6: NOTICE:  column "image_url" of relation "campus_messages" already exists, skipping
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 3
+INSERT 0 3
+INSERT 0 2
+INSERT 0 3
+INSERT 0 4
+SET
+SET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/group_chat_sender_photos.sql:25: NOTICE:  PASS: member reads only messages from the requested group
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/group_chat_sender_photos.sql:26: NOTICE:  PASS: sender name and profile photo accompany the message
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/group_chat_sender_photos.sql:27: NOTICE:  PASS: photo references and captions remain intact
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/group_chat_sender_photos.sql:28: NOTICE:  PASS: same-time messages retain descending ID order
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/group_chat_sender_photos.sql:29: NOTICE:  PASS: pagination does not skip or repeat tied timestamps
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/group_chat_sender_photos.sql:30: NOTICE:  PASS: deleted sender does not hide their earlier message
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/group_chat_sender_photos.sql:31: NOTICE:  PASS: sender enrichment does not include account email
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/group_chat_sender_photos.sql:32: NOTICE:  PASS: members cannot open another group
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+RESET
+UPDATE 1
+SET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/group_chat_sender_photos.sql:36: NOTICE:  PASS: later reads use the current profile name and photo
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/group_chat_sender_photos.sql:38: NOTICE:  PASS: outsiders cannot read group senders or messages
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+RESET
+DELETE 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/group_chat_sender_photos.sql:42: NOTICE:  PASS: removed members cannot read group messages
+ qa_chat_reject 
+----------------
+ 
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/group_chat_sender_photos.sql:44: NOTICE:  PASS: anonymous callers cannot read group threads
+ qa_chat_assert 
+----------------
+ 
+(1 row)
+
+ROLLBACK

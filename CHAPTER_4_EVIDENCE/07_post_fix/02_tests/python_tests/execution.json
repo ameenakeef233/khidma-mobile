@@ -1,0 +1,18 @@
+{
+  "id": "python_tests",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "test.test_repository_secrets",
+    "test.tools.iphone_dev_test",
+    "-v"
+  ],
+  "cwd": "/Users/macbook/Developer/fyptest",
+  "started_utc": "2026-12-28T16:07:45.177001+00:00",
+  "ended_utc": "2026-12-28T16:07:58.199265+00:00",
+  "duration_seconds": 13.022,
+  "exit_code": 0,
+  "log": "02_tests/python_tests/output.log",
+  "log_sha256": "0bb34abbb6a24660ac574d2e6841fe6393041854f59257a2ffaac81dacd72dea"
+}

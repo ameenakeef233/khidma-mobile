@@ -16,8 +16,8 @@ values('bf000000-0000-0000-0000-000000000004','be000000-0000-0000-0000-000000000
 insert into carpool_bookings(id,ride_id,rider_id,seats_requested,status,payment_status) values
 ('bf000000-0000-0000-0000-000000000005','bf000000-0000-0000-0000-000000000004','be000000-0000-0000-0000-000000000002',1,'completed','unpaid'),
 ('bf000000-0000-0000-0000-000000000006','bf000000-0000-0000-0000-000000000004','be000000-0000-0000-0000-000000000003',1,'cancelled','unpaid');
-insert into marketplace_listings(id,seller_id,name,price,deal_method,status) values
-('bf000000-0000-0000-0000-000000000007','be000000-0000-0000-0000-000000000001','Social QA book',30,'meetup','sold');
+insert into marketplace_listings(id,seller_id,name,price,deal_method,status,condition,pickup_name,pickup_lat,pickup_lng) values
+('bf000000-0000-0000-0000-000000000007','be000000-0000-0000-0000-000000000001','Social QA book',30,'meetup','sold','like_new','QA campus',2.22,102.45);
 insert into marketplace_orders(id,listing_id,buyer_id,seller_id,amount,status,payment_status,payment_method,deal_method) values
 ('bf000000-0000-0000-0000-000000000008','bf000000-0000-0000-0000-000000000007','be000000-0000-0000-0000-000000000002','be000000-0000-0000-0000-000000000001',30,'paid','paid','cash','meetup'),
 ('bf000000-0000-0000-0000-000000000009','bf000000-0000-0000-0000-000000000007','be000000-0000-0000-0000-000000000003','be000000-0000-0000-0000-000000000001',30,'pending','unpaid',null,'meetup');
@@ -71,7 +71,8 @@ reset role;
 set qa.uid='';
 insert into carpool_rides(id,driver_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,departure_at,total_seats,seats_remaining,price_per_seat,status)
 values('bf000000-0000-0000-0000-000000000010','be000000-0000-0000-0000-000000000001','Campus',2,102,'Town',2.1,102.1,now()+interval '1 day',3,3,5,'open');
-insert into marketplace_listings(id,seller_id,name,price,deal_method,status) values('bf000000-0000-0000-0000-000000000011','be000000-0000-0000-0000-000000000001','Available QA book',10,'meetup','available');
+insert into marketplace_listings(id,seller_id,name,price,deal_method,status,condition,pickup_name,pickup_lat,pickup_lng) values('bf000000-0000-0000-0000-000000000011','be000000-0000-0000-0000-000000000001','Available QA book',10,'delivery','available','like_new','QA campus',2.22,102.45);
+insert into marketplace_listings(id,seller_id,name,price,deal_method,status,condition,pickup_name,pickup_lat,pickup_lng) values('bf000000-0000-0000-0000-000000000016','be000000-0000-0000-0000-000000000001','Feed QA book',10,'meetup','available','like_new','QA campus',2.22,102.45);
 insert into marketplace_orders(id,listing_id,buyer_id,seller_id,amount,status,payment_status,payment_method,deal_method,delivery_request_id) values
 ('bf000000-0000-0000-0000-000000000012','bf000000-0000-0000-0000-000000000011','be000000-0000-0000-0000-000000000002','be000000-0000-0000-0000-000000000001',10,'paid','paid','toyyibpay','delivery','bf000000-0000-0000-0000-000000000003');
 set role authenticated;
@@ -107,7 +108,7 @@ insert into campus_circles(id,owner_id,name) values('bf000000-0000-0000-0000-000
 insert into campus_invites(circle_id,invited_by,recipient) values('bf000000-0000-0000-0000-000000000015','be000000-0000-0000-0000-000000000003','be000000-0000-0000-0000-000000000002');
 set role authenticated;
 set qa.uid='be000000-0000-0000-0000-000000000002';
-select qa_social_assert(social_attention_count()=2,'incoming invitations and connections still receive attention');
+select qa_social_assert(social_attention_count()=1,'only the legacy invitation counts; obsolete connection requests do not');
 reset role;
 set role anon;
 select qa_social_reject($q$select social_dashboard()$q$,'anonymous dashboard denied');

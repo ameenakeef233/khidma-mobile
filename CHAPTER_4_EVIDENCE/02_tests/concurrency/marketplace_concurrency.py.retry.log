@@ -1,0 +1,6 @@
+PASS: authenticated chat race: one order, consistent delivery linkage
+PASS: authenticated meetup race: one order, consistent delivery linkage
+Traceback (most recent call last):
+  File "/private/tmp/khidma-chapter4/concurrency/marketplace_concurrency.py", line 65, in <module>
+    assert len(failures) == 1 and 'A delivery order already exists' in failures[0], failures
+AssertionError: ["ERROR:  function create_marketplace_delivery_order(unknown, unknown, integer, integer, integer, numeric, integer) does not exist\nLINE 1: ...7263a6-1d80-4206-8034-7de47c3b4c5f',true); select create_mar...\n                                                             ^\nHINT:  No function matches the given name and argument types. You might need to add explicit type casts.\n", "ERROR:  function create_marketplace_delivery_order(unknown, unknown, integer, integer, integer, numeric, integer) does not exist\nLINE 1: ...7263a6-1d80-4206-8034-7de47c3b4c5f',true); select create_mar...\n                                                             ^\nHINT:  No function matches the given name and argument types. You might need to add explicit type casts.\n"]

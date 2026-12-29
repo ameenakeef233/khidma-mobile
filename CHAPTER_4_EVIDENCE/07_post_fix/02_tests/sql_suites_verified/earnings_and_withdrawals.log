@@ -1,0 +1,170 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+GRANT
+INSERT 0 3
+INSERT 0 3
+INSERT 0 1
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:14: NOTICE:  PASS: settlement replay never doubles income
+ qa_earn_assert 
+----------------
+ 
+(1 row)
+
+INSERT 0 2
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:18: NOTICE:  PASS: purchase reimbursement separate from driver earnings
+ qa_earn_assert 
+----------------
+ 
+(1 row)
+
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:20: NOTICE:  PASS: total earned includes cash but excludes item reimbursement
+ qa_earn_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:21: NOTICE:  PASS: only online settled amounts including reimbursements are withdrawable
+ qa_earn_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:23: NOTICE:  PASS: retrying the same request does not create another withdrawal
+ qa_earn_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:24: NOTICE:  PASS: retry reference cannot be reused with different details
+ qa_earn_reject 
+----------------
+ 
+(1 row)
+
+ cancel_withdrawal 
+-------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:26: NOTICE:  PASS: cancelling a pending request releases the reserved balance
+ qa_earn_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:27: NOTICE:  PASS: driver cannot inflate a paid fare
+ qa_earn_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:28: NOTICE:  PASS: client cannot fabricate wallet credits
+ qa_earn_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:29: NOTICE:  PASS: cash cannot fund a withdrawal
+ qa_earn_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:30: NOTICE:  PASS: fractional cents rejected
+ qa_earn_reject 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:32: NOTICE:  PASS: pending request immediately reserves balance
+ qa_earn_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:33: NOTICE:  PASS: second request cannot spend reserved balance
+ qa_earn_reject 
+----------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:35: NOTICE:  PASS: other account cannot read credits
+ qa_earn_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:36: NOTICE:  PASS: dashboard cannot expose another wallet
+ qa_earn_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:37: NOTICE:  PASS: another driver cannot cancel request
+ qa_earn_reject 
+----------------
+ 
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:39: NOTICE:  PASS: cannot mark pending request paid before approval
+ qa_earn_reject 
+----------------
+ 
+(1 row)
+
+UPDATE 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:42: NOTICE:  PASS: approval remains reserved and is not a bank payout
+ qa_earn_assert 
+----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:43: NOTICE:  PASS: approved request cannot be cancelled by client
+ qa_earn_reject 
+----------------
+ 
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:45: NOTICE:  PASS: transfer reference required
+ qa_earn_reject 
+----------------
+ 
+(1 row)
+
+UPDATE 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:48: NOTICE:  PASS: payout total and available balance agree
+ qa_earn_assert 
+----------------
+ 
+(1 row)
+
+RESET
+UPDATE 1
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:53: NOTICE:  PASS: rejection releases reserve
+ qa_earn_assert 
+----------------
+ 
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_verified/test/sql/earnings_and_withdrawals.sql:55: NOTICE:  PASS: approval and transfer notify driver exactly once
+ qa_earn_assert 
+----------------
+ 
+(1 row)
+
+ROLLBACK

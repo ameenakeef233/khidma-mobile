@@ -1,0 +1,55 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:fyptest/navigation/main_navigation.dart';
+import 'package:fyptest/pages/loginpage.dart';
+import 'package:fyptest/pages/registerpage.dart';
+import 'package:fyptest/pages/profilepage.dart';
+import 'package:fyptest/pages/marketplacepage.dart';
+import 'package:fyptest/pages/community_page.dart';
+import 'package:fyptest/pages/campus_private_share_page.dart';
+import 'package:fyptest/widgets/khidma_theme.dart';
+import 'package:fyptest/widgets/keyboard_dismiss.dart';
+import 'package:fyptest/widgets/app_overlay.dart';
+import 'package:fyptest/services/theme_service.dart';
+import '../../test/real_backend/local_session.dart';
+import 'native_acceptance.dart' show NativeBinding;
+Future<void> main() async {
+ reportTestException = (details, description) { http.post(Uri.parse('$localApiUrl/qa/event'),headers:{'Content-Type':'application/json'},body:jsonEncode({'case':description,'layer':'native_UI_actions','status':'F','exception':details.exceptionAsString()})); };
+ final binding=NativeBinding();binding.framePolicy=LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+ setUpAll(()async{await initializeLocalBackend();});
+ Future<void> event(String id,Map<String,dynamic> data)=>http.post(Uri.parse('$localApiUrl/qa/event'),headers:{'Content-Type':'application/json'},body:jsonEncode({'case':id,'layer':'native_UI_actions',...data})).then((_ ){});
+ Future<void> pump(WidgetTester t,Widget child,{String actor='6'})async{
+  await t.binding.setSurfaceSize(const Size(402,874));await t.pumpWidget(const SizedBox.shrink());await signInLocalAccount(Supabase.instance.client,actor);await Supabase.instance.client.auth.updateUser(UserAttributes(data:{'khidma_mode':'normal'}));await ThemeService.instance.setMode(ThemeMode.light);
+  await t.pumpWidget(ListenableBuilder(listenable:ThemeService.instance,builder:(_,_)=>MaterialApp(debugShowCheckedModeBanner:false,navigatorKey:appNavigatorKey,theme:KhidmaTheme.light(),darkTheme:KhidmaTheme.dark(),themeMode:ThemeService.instance.mode,builder:(_,c)=>KeyboardDismiss(child:c!),home:const Scaffold(body:Text('Isolated Chapter 4 QA')))));
+  appNavigatorKey.currentState!.push(MaterialPageRoute(builder:(_)=>Banner(message:'LOCAL QA',location:BannerLocation.topEnd,child:child)));
+  for(var i=0;i<8;i++){await t.pump(const Duration(milliseconds:300));}
+ }
+ Future<void> shot(String name,String figure)async{await http.post(Uri.parse('$localApiUrl/qa/capture'),headers:{'Content-Type':'application/json'},body:jsonEncode({'name':name,'figure':figure,'device':'D28F4CFE-9A88-4533-8C3A-DF9947776120','scope':'Actual native UI interaction, isolated test data'}));}
+ testWidgets('Login blank form validation',(t)async{
+  await pump(t,const LoginPage());await t.tap(find.text('Sign in').first);await t.pump(const Duration(milliseconds:300));
+  final messages=find.textContaining('Enter').evaluate().length;expect(messages,greaterThanOrEqualTo(2));await shot('C4_02c_login_validation','4.2');await event('UI-AUTH-EMPTY',{'status':'P','validation_messages':messages});
+ });
+ testWidgets('Registration rejects invalid email',(t)async{
+  await pump(t,const RegisterPage());await t.enterText(find.byType(TextFormField).at(0),'QA Invalid Form');await t.enterText(find.byType(TextFormField).at(1),'not-an-email');await t.ensureVisible(find.text('Create account').first);await t.tap(find.text('Create account').first);await t.pump(const Duration(milliseconds:300));expect(find.textContaining('valid email'),findsOneWidget);await event('UI-REGISTER-EMAIL',{'status':'P','backend_write':false});
+ });
+ testWidgets('Native main navigation and theme toggle',(t)async{
+  await pump(t,const MainNavigation());
+  for(final label in ['Transport','Marketplace','Community','Profile','Home']){final nav=find.descendant(of:find.byType(MainNavigationBar),matching:find.text(label));expect(nav,findsOneWidget);await t.tap(nav);for(var i=0;i<3;i++){await t.pump(const Duration(milliseconds:300));}expect(t.takeException(),isNull);await event('UI-NAV-'+label.toUpperCase(),{'status':'P'});}
+  await pump(t,const ProfilePage());await t.tap(find.byKey(const ValueKey('profile-theme-toggle')));await t.pump(const Duration(milliseconds:400));expect(ThemeService.instance.mode,ThemeMode.dark);await shot('C4_05d_theme_toggle','4.5');await event('UI-THEME-TOGGLE',{'status':'P','theme':'dark'});
+ });
+ testWidgets('Marketplace search, empty state and clear',(t)async{
+  await pump(t,const MarketplacePage());final search=find.byType(TextField).first;await t.enterText(search,'__no_qa_matching_listing__');await t.pump(const Duration(seconds:1));expect(find.text('No items found'),findsOneWidget);await shot('C4_15c_search_empty','4.15');await t.tap(find.byTooltip('Clear search'));await t.pump(const Duration(seconds:1));expect(find.text('No items found'),findsNothing);expect(find.textContaining('QA Campus Calculator'),findsWidgets);await event('UI-MARKET-SEARCH-CLEAR',{'status':'P','empty_state':true,'default_restored':true});
+ });
+ testWidgets('Touch outside dismisses native keyboard',(t)async{
+  await pump(t,const LoginPage());await t.tap(find.byType(TextFormField).first);await t.pump(const Duration(milliseconds:400));expect(FocusManager.instance.primaryFocus?.hasFocus,isTrue);await t.tapAt(const Offset(25,240));await t.pump(const Duration(milliseconds:500));final focused=FocusManager.instance.primaryFocus?.context?.widget is EditableText;expect(focused,isFalse);await event('UI-KEYBOARD-OUTSIDE',{'status':'P','editable_focus_removed':true});
+ });
+ testWidgets('Group text send via actual chat composer',(t)async{
+  await pump(t,const CampusConversationPage(circleId:'c4500000-0000-4000-8000-000000000001',title:'Chapter 4 QA Group'),actor:'2');final text='Chapter 4 native composer message';await t.enterText(find.byType(TextField).last,text);await t.tap(find.byTooltip('Send message'));for(var i=0;i<6;i++){await t.pump(const Duration(milliseconds:300));}final rows=await Supabase.instance.client.from('campus_messages').select('id').eq('body',text);expect(rows,isNotEmpty);await shot('C4_22e_group_sent_ui','4.22');await event('UI-GROUP-SEND',{'status':'P','stored_message_count':rows.length});
+ });
+ testWidgets('Private share page render without sending',(t)async{
+  await pump(t,const CampusPrivateSharePage(kind:'solo',id:'c4100000-0000-4000-8000-000000000001'),actor:'2');expect(find.text('Share privately'),findsOneWidget);await shot('C4_23_private_share','4.23');await event('UI-PRIVATE-SHARE-RENDER',{'status':'P','share_sent':false});
+ });
+}

@@ -1,0 +1,8 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/pickup_only_carpool_radar.sql:9: ERROR:  null value in column "email" of relation "profiles" violates not-null constraint
+DETAIL:  Failing row contains (ac120000-0000-4000-8000-000000000001, Radar QA, null, 2026-12-28 23:45:44.879223+08, 2, f, null, null, null).

@@ -67,7 +67,6 @@ void main() {
                 child: ProfileIdentityCard(
                   name: 'Ameen',
                   email: 'ameen@example.invalid',
-                  roleLabel: 'Student',
                   avatarUrl: null,
                   onTapAvatar: () {},
                   onEdit: () {},

@@ -1,0 +1,11 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/pickup_only_carpool_radar.sql:13: ERROR:  Choose an available public place for Live Radar.
+CONTEXT:  PL/pgSQL function campus_validate_radar_places() line 12 at RAISE

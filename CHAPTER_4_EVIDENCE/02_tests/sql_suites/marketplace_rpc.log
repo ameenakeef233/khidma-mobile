@@ -1,0 +1,35 @@
+DO
+CREATE SCHEMA
+CREATE FUNCTION
+DO
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+BEGIN
+CREATE FUNCTION
+REVOKE
+GRANT
+COMMIT
+BEGIN
+CREATE FUNCTION
+REVOKE
+GRANT
+COMMIT
+BEGIN
+CREATE FUNCTION
+REVOKE
+GRANT
+COMMIT
+BEGIN
+ALTER TABLE
+COMMIT
+INSERT 0 3
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000002
+(1 row)
+
+DO
+ALTER TABLE
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/marketplace_rpc.sql:61: NOTICE:  Marketplace sequential transaction assertions passed
+DO

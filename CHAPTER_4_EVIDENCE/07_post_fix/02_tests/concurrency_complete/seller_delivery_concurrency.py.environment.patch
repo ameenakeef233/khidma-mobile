@@ -1,0 +1,22 @@
+--- test/sql/seller_delivery_concurrency.py
++++ isolated/seller_delivery_concurrency.py
+@@ -5,8 +5,8 @@
+ import uuid
+ 
+ COMMAND = ['/opt/homebrew/opt/postgresql@17/bin/psql', '-X', '-qAt',
+-           '-h', '/private/tmp/khidma-fulfillment-qa/socket', '-p', '55439',
+-           '-U', 'postgres', '-d', 'khidma_fulfillment_qa_fresh',
++           '-h', '/private/tmp/khidma-chapter4/socket', '-p', '55460',
++           '-U', 'postgres', '-d', 'khidma_chapter4_fixconcurrentcomplete_10',
+            '-v', 'ON_ERROR_STOP=1']
+ 
+ 
+@@ -15,7 +15,7 @@
+ 
+ 
+ check = sql("select current_database(),current_setting('listen_addresses');")
+-assert check.returncode == 0 and check.stdout.strip() == 'khidma_fulfillment_qa_fresh|'
++assert check.returncode == 0 and check.stdout.strip() == 'khidma_chapter4_fixconcurrentcomplete_10|'
+ seller, buyer, listing = [str(uuid.uuid4()) for _ in range(3)]
+ setup = sql(f"""
+ insert into auth.users(id,email) values ('{seller}','seller@example.invalid'),('{buyer}','buyer@example.invalid');

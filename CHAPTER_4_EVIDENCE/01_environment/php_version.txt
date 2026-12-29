@@ -1,0 +1,5 @@
+PHP 8.4.23 (cli) (built: Jul  6 2026 06:39:02) (NTS clang 15.0.0)
+Copyright (c) The PHP Group
+Built by Laravel Herd
+Zend Engine v4.4.23, Copyright (c) Zend Technologies
+    with Zend OPcache v8.4.23, Copyright (c), by Zend Technologies

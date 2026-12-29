@@ -1,0 +1,20 @@
+{
+  "id": "native_simulator_build",
+  "command": [
+    "/Users/macbook/Developer/flutter/bin/flutter",
+    "build",
+    "ios",
+    "--simulator",
+    "--debug",
+    "--target",
+    "CHAPTER_4_EVIDENCE/06_reproduction/native_acceptance.dart",
+    "--dart-define-from-file=/private/tmp/khidma-chapter4/app_defines.json"
+  ],
+  "cwd": "/Users/macbook/Developer/fyptest",
+  "started_utc": "2026-12-25T22:29:21.983200+00:00",
+  "ended_utc": "2026-12-25T22:30:05.282633+00:00",
+  "duration_seconds": 43.299,
+  "exit_code": 0,
+  "log": "02_tests/native_simulator_build/output.log",
+  "log_sha256": "42b1aaa933584fd08e79fc8e80d1345b998e10aa12636b9141d1ebe98ca4354f"
+}

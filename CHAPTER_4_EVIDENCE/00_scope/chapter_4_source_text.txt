@@ -1,0 +1,466 @@
+CHAPTER FOUR
+SYSTEM IMPLEMENTATION, TESTING AND RESULTS
+This chapter presents the implementation of Khidma, an intelligent unified campus service system developed for the student community of Universiti Teknologi MARA (UiTM), Melaka, Jasin Campus. It describes how the requirements and system design presented in Chapter Three were translated into a working mobile application and a web-based administrative panel. The main implementation is organised around transportation services, including private rides, carpooling and task-based delivery, and a campus marketplace. Supporting features, including communication, campus service discovery, payment processing and administrative monitoring, are explained in relation to these principal modules.
+The chapter also discusses the integration of the client application with the cloud database, location services and payment gateway. The testing section distinguishes the implemented functions from the results of their actual execution. This distinction is important because a feature being present in the source code does not, by itself, demonstrate that all its workflows operate correctly on the final installed build or in the hosted environment.
+4.1 Mobile Application Implementation
+The mobile application is the principal interface through which campus users request services, communicate with other users and manage their activities. Khidma adopts a single application with two operating modes: Normal mode for students requesting services and Driver mode for approved service providers. This approach avoids requiring separate mobile applications for passengers, buyers, sellers and drivers while maintaining role-based access to operational functions.
+4.1.1 Development Environment
+The mobile application was developed using Flutter and the Dart programming language, with a shared codebase for mobile platforms. During development, Visual Studio Code was used for writing and maintaining the application source code, while Xcode and the iOS Simulator supported mobile execution and interface testing on macOS. Git and GitHub were used to maintain the source code and track changes. Supabase provides the authentication, PostgreSQL database, storage and server-side functions that support the mobile application. The administrative panel was implemented separately using Laravel and PHP.
+The principal software components are summarised in Table 4.1. These components were selected to support the client-server architecture described in Chapter Three. Version requirements are obtained from the project dependency manifests rather than assumed to be the versions installed on every testing device.
+Table 4.1: Principal development technologies and their implementation roles
+Component
+Implementation role
+Flutter and Dart (Dart SDK constraint ^3.13.1)
+Mobile interface, application navigation, model definitions and service integration.
+Visual Studio Code and Xcode
+Source development, iOS build and simulator-based testing.
+Supabase Flutter SDK (^2.17.2)
+Authentication, database queries, real-time subscriptions, storage and server function invocation.
+Google Maps Flutter (^2.14.0) and Geolocator (^13.0.0)
+Map display, device location and geographical visualisation.
+Supabase PostgreSQL and Edge Functions
+Persistent data, access policies, transactional workflows and external service integration.
+Laravel (framework ^13.17), PHP (^8.3)
+Web-based administration, server-side validation and database management.
+ToyyibPay and Gmail SMTP
+Online payment processing and important service email notifications, subject to configured provider readiness.
+Git and GitHub
+Version control and source-code revision tracking.
+
+[INSERT EVIDENCE: Screenshot of VS Code with the Khidma Flutter project open, showing the lib and supabase folders, plus the running iOS simulator (one composite image). Do not show environment secrets. Optional if Chapter Three already contains sufficient tool evidence.]
+Figure 4.1: Development environment of the Khidma mobile application
+4.1.2 User Authentication
+4.1.2.1 User Registration and Login
+The authentication module controls entry into Khidma. A new user registers by providing the required account details, including a name, email address, password and password confirmation. The registration interface validates the entered data before submitting the request to Supabase Authentication. Invalid or incomplete input is rejected with feedback so that an account is not created from an invalid submission. Where email confirmation is required by the configured authentication provider, the application displays a verification state and allows the user to return to sign-in after confirming the email.
+Registered users can sign in using their email and password. On successful authentication, the application establishes the user session and retrieves the corresponding profile to determine the available functions. On failure, the login form retains the entered information where appropriate and presents an error rather than opening the main interface. Session restoration enables returning users to resume authenticated access, whereas logout terminates the session and returns the application to the authentication interface.
+[INSERT EVIDENCE: Two mobile screenshots side by side: Create Account and Log In. Show valid example fields or empty forms; never show a real password.]
+Figure 4.2: Registration and email/password login interfaces
+4.1.2.2 Google Sign-In and Account Linking
+In addition to email and password, the latest implementation provides Google Sign-In through the Supabase OAuth integration. The user initiates the Google authorisation process and the application receives the authentication callback. A new Google user receives a student profile using the available Google identity information. Existing users can link a Google identity from Account & notifications. Linking is performed against the authenticated account rather than creating a duplicate profile or merging two independent accounts.
+After a verified Google identity has been linked, the server-side synchronisation function updates the account's primary email using the verified identity. Existing identifiers, roles, messages, bookings and other associated records are preserved. The synchronisation function derives the new email from the authenticated user's verified identity instead of accepting an arbitrary email address from the mobile client. Email conflicts are rejected rather than merging accounts. The provider's readiness setting also allows the conventional login method to remain accessible when Google authentication is unavailable.
+[INSERT EVIDENCE: Capture the Log In screen with Continue with Google and Account & notifications showing the linked Google identity on a dedicated QA account. Redact the actual email. Do not capture passwords, consent tokens or secrets.]
+Figure 4.3: Google authentication and linked account settings
+4.1.3 Home Interface and Navigation
+After authentication, the Home interface provides access to the main campus services and existing activities. In Normal mode, the bottom navigation consists of Home, Transport, Marketplace, Community and Profile. The Home interface includes a destination-oriented entry point and direct access to relevant services, including delivery and Campus Live Radar. The Transport interface groups private rides, carpooling and delivery into a service selection area, while Marketplace and Community provide their respective discovery and communication functions.
+The application prioritises an active service record over unnecessary new booking controls. When the user already has an ongoing passenger journey, the relevant booking status and next action remain accessible, rather than requiring the user to start a new request or find the record again in a history list. Recent locations and destination discovery reduce repeated entry of common journey information. Attention indicators direct the user towards unread communications, outstanding payments or other activities requiring action; opening or resolving the underlying item determines whether the indicator is cleared.
+[INSERT EVIDENCE: Capture Home when no journey is active and again when a private trip or delivery is active. Show the five bottom navigation tabs and the active service card.]
+Figure 4.4: Normal mode Home interface and active service presentation
+4.1.4 User Profile Management
+The Profile interface enables users to manage their account information and access their personal service records. It presents identity information, profile-photo management, account and notification settings, activity history and other relevant account actions. Users may update supported account information, change their profile photo and switch between light and dark appearance through the theme control. Google-linked email addresses are managed through the linked identity rather than treated as an unrestricted editable field.
+My Activity provides access to the user's transportation, carpool, delivery and marketplace records, including records that have reached a terminal state. The detail interfaces present relevant status, participant, location and payment information according to the record type. Users can return to an ongoing or unpaid activity without submitting another request. Account actions such as logout and deletion are separated from routine profile updates; deletion requires confirmation and may be restricted by existing dependencies.
+[INSERT EVIDENCE: Capture Profile in light mode, the same screen in dark mode and My Activity with test records. Use two or three screens in one figure; redact private details.]
+Figure 4.5: Profile management, appearance and activity history
+4.1.5 Transportation Services
+The transportation module addresses the mobility problem identified in Section 1.2.1. Instead of relying on informal arrangements, it provides a structured workflow for selecting a destination, creating a service request, matching a provider and monitoring fulfilment. The module supports immediate or scheduled private ride requests and future shared carpool rides. A destination-first search can display eligible carpool alternatives before offering a private ride; the user is not assigned to either service until the appropriate confirmation action is performed.
+[INSERT EVIDENCE: Capture the Transport hub showing Private Ride, Carpool and Delivery, and a populated destination search with available choices or a no-match private ride alternative.]
+Figure 4.6: Transportation service hub and destination discovery
+4.1.5.1 Private Ride Booking
+The private ride feature allows a passenger to request transportation between a selected pickup point and destination. The user can search for a location, select it on the map or use the current device location when permission is granted. Location suggestions help identify valid destinations. Once both points are selected, the system calculates a route and displays the estimated distance, travel duration and fare. The user may select an available pickup time and provide an optional destination remark to communicate practical instructions such as a meeting point. The selected route and fare are reviewed before the booking is confirmed.
+When a valid request is confirmed, the booking service creates a transportation record with the initial finding-driver state. Approved drivers can view eligible jobs through Driver mode. A successful acceptance assigns the booking to one driver and makes the accepted job available in the driver's active work area. Competing acceptance attempts are constrained by the booking's current state and assignment conditions so that two drivers cannot legitimately claim the same request. The passenger interface then retrieves the assigned driver and booking details.
+[INSERT EVIDENCE: Capture the route form with pickup, destination, map polyline and estimate, then the review showing the fare and pickup schedule before confirmation. Use public campus landmarks.]
+Figure 4.7: Private ride request and booking review
+The private ride lifecycle separates driver assignment, pickup and journey completion. The driver first accepts the job, proceeds towards the pickup location, confirms passenger pickup, starts travel towards the destination and completes the trip after drop-off. These stages are persisted in the booking record and reflected in the passenger's active journey interface. Cancellation is permitted only in eligible states; inappropriate transitions, including duplicate bookings and cancellation after progress has passed the permitted boundary, are restricted. Completing a trip updates the service state and retains the corresponding historical record. Payment status is maintained separately from physical journey completion.
+[INSERT EVIDENCE: Use a paired passenger/driver capture of the same test booking after acceptance. Add one screen showing completed trip history or completion feedback. The displayed booking must refer to the same route and driver throughout.]
+Figure 4.8: Private ride assignment and journey progress
+4.1.5.2 Carpool Ride Publication and Booking
+The carpool feature enables approved drivers to publish planned journeys for which other students can reserve an available seat. A ride includes a pickup point, destination, scheduled departure time, seat capacity and fare per seat. The driver reviews the ride information and publishes the departure. Students can browse or search available rides, inspect the route and departure details and choose a suitable option. When a ride is not available for the selected destination, the destination can be retained for the private ride workflow.
+Carpool participation uses an instant-join model. An eligible passenger confirms one seat without waiting for a separate driver approval. The system reduces the remaining seat count, and a full ride is no longer available for another booking. The capacity restriction is particularly important when several passengers attempt to reserve the final seat concurrently. The implementation also applies time-based rules: new joins are permitted only more than five minutes before departure; an unpaid accepted passenger booking can be left through the normal flow only more than one hour before departure. Paid seats and already-started rides are not treated as ordinary voluntary cancellations. These conditions help maintain the integrity of scheduled departures and reduce last-minute disruptions.
+[INSERT EVIDENCE: Capture the driver Post a Carpool form, passenger carpool details including departure and seats, and the joined state showing a confirmed seat. Prefer one consistent ride across all screenshots.]
+Figure 4.9: Carpool publication, discovery and seat booking
+The driver can inspect the passenger list and manage the eligible ride before departure. When the trip progresses, the ride and its associated passenger bookings are updated so that participants can access the relevant journey state and history. Individual passenger payments remain distinguishable from the parent carpool ride. Changes affecting paid bookings, available seats or the ride lifecycle are constrained so that previously agreed and recorded transactions are not silently overwritten.
+[INSERT EVIDENCE: Capture the driver passenger list and passenger's active/completed carpool details for the same carpool. Include the remaining seat count where visible.]
+Figure 4.10: Carpool passenger management and journey status
+4.1.5.3 Real-Time Location Tracking and Navigation
+Location tracking supports the transportation objective in Section 1.3.2. The mobile application retrieves geographical coordinates through the device location service and uses Google Maps to display locations and routes. Selected addresses are translated into coordinates through the location integration; route processing returns the distance, duration and route geometry required by the booking interface. The application renders the route visually and uses the response to support the estimate presented to the user.
+During applicable active services, driver location updates provide the assigned passenger with current journey information. The driver-side location broadcaster and booking views coordinate updates with the relevant active record. Navigation controls provide access to the appropriate pickup or destination, according to service progress. When location permissions are denied or a route request fails, manual location entry and error or retry states provide an alternative to fabricating a position or displaying an obsolete estimate as valid. Actual tracking accuracy and update delay remain dependent on the device, network and availability of the map services.
+[INSERT EVIDENCE: Using two test devices or simulators, capture the same active booking at two GPS positions with the driver marker or distance visibly changed. Show public locations only. Record the order and times of the captures separately as testing evidence.]
+Figure 4.11: Real-time driver location and navigation
+4.1.6 Delivery Services
+4.1.6.1 Delivery Request and Campus Scope
+The delivery module extends transportation into task-based logistics. Students may request the delivery or collection of food, parcels, essential goods or other items without requiring personal transportation. The request form contains the selected category, pickup and drop-off locations, task instructions and, where relevant, item information and a destination remark. The form calculates or presents the applicable service fee from the selected route before submission.
+The requester selects Inside Campus or Outside Campus to distinguish the pickup context. This selection is compared with the configured campus pickup area. If the pickup does not correspond to the selected scope, the user is required to correct the location or scope rather than submit inconsistent data. This supports both on-campus collection and collection from locations outside the campus, while keeping the target community within the project scope. Successful submission creates a delivery request that becomes available to eligible service providers.
+[INSERT EVIDENCE: Capture the delivery request screen with Inside Campus and Outside Campus options, and a completed example showing category, pickup/drop-off, route and service fee.]
+Figure 4.12: Delivery form and campus pickup scope
+4.1.6.2 Runner Assignment and Delivery Fulfilment
+The approved Driver mode also supports runner work, avoiding a separate account type for delivery. A runner opens the available delivery jobs, reviews the request and accepts an eligible task. After successful acceptance, the assigned user and request details are displayed to both parties. An acceptance operation is constrained by the request's current status, preventing a second runner from taking an already-assigned task.
+For a normal item collection or parcel task, the runner follows the relevant collection and delivery stages and completes the request after delivering the item. Updates are reflected in the customer's service details, allowing the customer to monitor the fulfilment state and communicate with the runner through the relevant service conversation. Eligible cancellation is recorded rather than silently removing the transaction. Delivery payment status is represented separately from the progress of the physical task.
+[INSERT EVIDENCE: Capture the runner's active delivery and the customer's corresponding delivery detail; include a completed state or successful completion feedback using a test parcel.]
+Figure 4.13: Delivery acceptance and fulfilment
+4.1.6.3 Food and Shopping Assistance
+Food and shopping-related requests support an additional purchase workflow. The requester can state the required items and provide a maximum item budget. The budget represents the limit within which the runner is permitted to record the purchase without requiring approval for a higher amount; it is not automatically charged as the final item price. After purchasing the items, the runner records the actual purchase cost and attaches the appropriate receipt image.
+If the recorded cost is within the agreed budget, the purchase can advance through its recorded purchase state. If the cost exceeds the budget, the request enters an approval stage and the requester is presented with the amount for a decision. The delivery cannot proceed as if an unapproved purchase had been accepted. Once the purchase has been accepted or recorded as applicable, the payable amount incorporates the actual approved item cost and the service fee rather than the maximum budget. This design provides a more transparent mechanism for student errands in which the actual cost cannot always be determined when the request is first made.
+[INSERT EVIDENCE: Capture a food request with a sample budget, the runner's purchase cost and fictitious receipt, and the customer's above-budget approval screen. Use isolated QA values, not an actual receipt containing personal information.]
+Figure 4.14: Shopping purchase receipt and additional cost approval
+4.1.7 Marketplace Services
+The marketplace module addresses the informal marketplace problem identified in Section 1.2.2 by providing a dedicated platform for listing, discovering and purchasing items within the campus community. A registered user can act as a buyer or seller without creating a separate merchant account. The interface supports peer-to-peer communication and more than one fulfilment arrangement, including direct meetup and delivery.
+4.1.7.1 Product Browsing, Searching and Filtering
+Available products are presented through a catalogue where users can browse item cards, search by relevant terms and apply the supported filters and sorting controls. Listing cards provide a preview of essential details, while the product detail interface presents the item description, condition, price, photographs, seller information and available fulfilment options. The wishlist allows the signed-in user to save items for later viewing without reserving or purchasing them. A saved or viewed item must still be available when a purchase is made.
+[INSERT EVIDENCE: Capture the catalogue with search/filter controls, an item detail with its photo gallery and price, and optionally the wishlist if necessary to show that function.]
+Figure 4.15: Marketplace catalogue and product details
+4.1.7.2 Product Listing Management
+The seller can create a listing by providing item information, including a title, description, category, condition, price, location, photographs and fulfilment options. The listing form supports a gallery of up to five photographs, with a cover image used in discovery surfaces. Validation prevents unsuitable or incomplete listing data from being submitted. The listing's public location and Radar visibility are managed as part of the listing configuration rather than being taken from a private transaction location automatically.
+An existing seller can review personal listings and update permitted item information and photographs. Listing availability is represented through a status rather than inferred from the presence of a chat enquiry. The seller may mark an item as sold through the relevant management flow; the latest server migration also marks an available item as sold when a non-cancelled order obtains paid status. This prevents a mere enquiry or abandoned checkout from being interpreted as a completed sale. Existing purchase history and agreed payment values must be preserved when the listing is changed.
+[INSERT EVIDENCE: Capture Add Listing with test photos and fulfilment choice, then My Listings or Edit Listing showing the published item. Include the sold/available state if visible.]
+Figure 4.16: Product listing creation and management
+4.1.7.3 Direct Purchase and Seller-Arranged Fulfilment
+A buyer opens an available listing, reviews its details and selects a fulfilment method provided by the seller. For a meetup transaction, communication between the buyer and seller allows them to agree on the meeting arrangement. For seller-arranged delivery, the seller is responsible for fulfilling the agreed delivery and arranging the relevant direct payment. These paths do not automatically require a Khidma runner or a compulsory online gateway transaction. The appropriate order and transaction state allow the parties to distinguish an enquiry, an agreed purchase, a recorded payment and receipt or completion.
+The buyer can retrieve purchase details from their account activity and the seller can manage the corresponding listing or transaction. Recording a direct payment is different from receiving a verified online payment callback. The application therefore represents the nature of the transaction and its current payment status instead of treating every marketplace conversation as a paid order.
+[INSERT EVIDENCE: Capture a buyer selecting the direct fulfilment option, the resulting order detail and corresponding buyer-seller conversation or receipt confirmation. Use a dedicated test listing.]
+Figure 4.17: Marketplace meetup or seller-arranged purchase
+4.1.7.4 Integration with Khidma Delivery
+When the seller supports Khidma Delivery, the buyer can request a runner to collect the item and deliver it to a selected destination. The checkout combines the agreed item price and quoted delivery fee. The marketplace order and corresponding delivery request are created as associated records so that the buyer, seller and runner can refer to the correct transaction without independently recreating the delivery task.
+The linked delivery is not released to an eligible runner before payment is verified through the online payment workflow. After payment is recorded, the runner can accept and fulfil the delivery request. The completion of the linked delivery controls the corresponding delivery purchase progress. The buyer can retrieve an unpaid or interrupted checkout and continue the same order rather than create multiple requests. This integration is significant because it connects the two core service domains in a single transaction instead of merely placing independent services in the same application.
+[INSERT EVIDENCE: Capture delivery destination selection, the checkout breakdown (item price, delivery fee, total), and the linked order or runner detail after a controlled test payment. If the gateway is unavailable, capture the unpaid state and do not label it paid.]
+Figure 4.18: Marketplace checkout using Khidma Delivery
+4.1.8 Campus Live Radar
+Campus Live Radar provides location-based discovery of relevant campus service activity through a map interface. The implemented Radar categories comprise available carpool rides, marketplace listings, delivery pickup hotspots and popular private ride destinations. A published carpool marker represents the public destination of a ride rather than the driver's private position. Marketplace markers correspond to the chosen public item location. Selecting an available marker opens an appropriate preview and enables the user to inspect the corresponding service or listing; the map itself does not make a booking or purchase.
+The aggregated categories use completed service records near eligible public venues. The reviewed Radar implementation associates records within 150 metres of the venue, considers a 30-day period and requires at least three distinct requesters before publishing a hotspot. Public markers contain venue-level information and counts rather than private customer routes, booking identifiers or individual delivery instructions. When a ride becomes unavailable or a listing is sold, it is excluded from available discovery. Visibility settings also restrict whether a ride or item is published on Radar. The map supports refresh, category filtering and fallback presentation when an image cannot be loaded.
+[INSERT EVIDENCE: Capture the All view and two selected filters, preferably Available Carpool and Marketplace Listings, with a marker preview showing the corresponding ride or item. If available, add a separate screenshot of a valid hotspot with anonymised fixture counts. Do not invent pins or thresholds using image editing.]
+Figure 4.19: Campus Live Radar map and category filters
+4.1.9 Community, Inbox and Communication
+4.1.9.1 Community Profiles and Reputation
+The Community module provides a way to discover other members, inspect public profiles and follow or unfollow individuals. Public profiles display the identity information and role-specific reputation that are intended for community visibility. After eligible completed transactions, participants may provide optional feedback to the other party. Review eligibility and repeat submission restrictions help associate reputation with meaningful interactions rather than unrelated activity. Block and report actions support individual contact control and administrative moderation.
+[INSERT EVIDENCE: Capture Community or Find People, a public profile with relevant role reputation and an optional review example from a completed QA transaction.]
+Figure 4.20: Community discovery and public user profile
+4.1.9.2 Unified Personal and Service Conversations
+The communication implementation maintains one personal conversation per peer while retaining the contexts of associated services. A user may start a direct conversation from Community or open a conversation from a private ride, delivery, carpool or marketplace transaction. The same peer appears as one conversation rather than as an independent inbox row for every booking. When opened through a service, relevant context identifies which booking or purchase the message concerns. Earlier messages can be retrieved without requiring the user to create another conversation.
+The application supports text and photograph messages. A photo can be accompanied by a caption where supported and is displayed within the corresponding conversation. Failed uploads or sends provide a retry path instead of being treated as successful delivery. Conversation access depends on membership or participation and user-specific authorisation rules. Inbox and attention indicators help users locate incoming messages and unresolved service communication.
+[INSERT EVIDENCE: Capture the inbox containing one thread for a test peer, a conversation opened from a booking/listing with its service context, and one test photo message. Do not show private messages from real students.]
+Figure 4.21: Unified inbox and contextual service conversation
+4.1.9.3 Group Communication and Travel Planning
+Users can create a Community group, also represented in the backend as a Circle, by entering its name and optional description. The latest implementation supports directly adding eligible mutual-follow friends, rather than requiring a new invitation to be accepted for every selected member. Group managers can add members and edit permitted group information, including a group photograph. Server-side membership checks prevent an unauthorised individual, a blocked contact or an ineligible relationship from being added through the creation and member-management flow. Previous invitation records and relevant invitation handling remain distinguishable from the direct-add workflow.
+Members may communicate within their group using text and image messages. Group information shows the membership and permitted management actions, and a shared travel plan can record an agreed time and location, optionally referencing a carpool. A plan supports coordination among members; it is not itself proof that a carpool seat or paid booking has been created. Membership changes and removal are subject to role restrictions so that group information is not exposed to an outsider through normal application access.
+[INSERT EVIDENCE: Capture Create Group with selected mutual friends, Group info showing the group picture and members, and a group chat or travel plan screen. The members must be QA accounts.]
+Figure 4.22: Group creation, group chat and travel planning
+4.1.9.4 In-App Resource and Private Sharing
+The sharing feature allows students to share public marketplace items or available carpool rides with eligible recipients or groups within Khidma. The recipient receives a resource card that opens the corresponding item or ride without automatically purchasing the item or joining a ride. This enables communication to lead directly to an available service and does not require an external website.
+Private sharing has a different purpose and access boundary. An eligible user can share an authorised booking status or a paid receipt with a named recipient, rather than expose the entire service record. The recipient must be authorised, and private shares may be revoked or expire. The design excludes unnecessary private data such as exact private locations and payment credentials from the shared preview. A receipt is not available for private sharing as a paid receipt until the relevant transaction is paid.
+[INSERT EVIDENCE: Capture Share in Khidma for an item or ride, the received resource card, and a private status share or paid-receipt share from a QA booking. Avoid displaying actual payment references.]
+Figure 4.23: In-app sharing of a public resource and private booking status
+4.1.10 Driver and Runner Functions
+4.1.10.1 Driver Registration and Approval
+A normal user who wishes to provide transport or delivery services can submit a driver application through the Profile interface. The application collects the required provider and vehicle information and creates a record for administrator review. Submitting an application does not automatically grant the driver role. The administrator examines the record and approves or rejects it through the web panel. Approval updates the relevant account role, enabling the eligible user to access Driver mode, whereas rejection does not grant the corresponding capability.
+[INSERT EVIDENCE: Capture the Register as Driver form with fictitious vehicle details and the resulting pending/approved state on a test account. The related admin approval screen is covered in Figure 4.32.]
+Figure 4.24: Driver registration and application status
+4.1.10.2 Driver Dashboard and Jobs Management
+Approved drivers can switch between Normal and Driver mode. The Driver mode navigation comprises Dashboard, Jobs, Earnings, Community and Profile. The Dashboard summarises relevant work and earnings information, while Jobs organises transport, carpool and delivery operations by availability and lifecycle state. Drivers can review and accept eligible jobs, post scheduled carpool rides and return to active work or historical records. An approved driver may therefore operate as both a transportation provider and a delivery runner without separate role accounts.
+The active job interface exposes the appropriate next action based on the assigned job and its current progress. Navigation, participant communication, pickup information and completion controls are presented in the context of the selected task. After completion, job details remain accessible through history or related activity. Normal users do not gain driver-only functions merely by opening a route or screen intended for a driver.
+[INSERT EVIDENCE: Capture Driver mode Dashboard and Jobs showing Available, Active and History views, plus one active job with its next action. Avoid repeating the detailed trip screenshots already used above.]
+Figure 4.25: Driver dashboard and job management
+4.1.10.3 Driver Job Handover
+The handover function enables an approved service provider to offer an eligible assigned but unstarted job to another eligible driver when the original provider cannot continue. The offer has a limited validity period of ten minutes. Creating a pending offer does not by itself transfer responsibility; the original driver remains assigned until the recipient successfully accepts the handover.
+Upon successful acceptance, ownership of the applicable assignment changes while the existing booking identifier, route, fare and payment information are preserved. The customer is informed of the change. Declined, cancelled or expired offers leave the original assignment unchanged. Jobs that have progressed beyond the permitted handover stage, including relevant purchases or collected payments, are restricted. Previous personal conversation history is not transferred to the new driver; current service communication resolves to the authorised replacement participant.
+[INSERT EVIDENCE: Capture the pending handover offer on the original driver and the incoming/accepted view on the replacement driver. Include the updated assignment on the customer's detail if space allows. Use an eligible pre-start QA job.]
+Figure 4.26: Driver handover request and accepted reassignment
+4.1.10.4 Earnings and Withdrawal Requests
+The earnings interface presents the driver's relevant service income and transaction history. The implementation distinguishes verified online earnings from cash and historical payment records because the amount displayed as earned is not necessarily the amount that can be withdrawn from the platform. Eligible online earnings and previous withdrawal reservations determine the amount available for withdrawal. Cash received directly from a customer and uncertain historical payment records are not treated as withdrawable platform funds.
+The driver can submit a withdrawal request with the required beneficiary and bank information and an amount within the available balance. The request begins in a pending state and reserves the relevant amount. An eligible pending request may be cancelled, while administrator approval and processing occur separately. A request approved by the administrator is not presented as a completed bank transfer until the transfer has been recorded through the authorised processing workflow.
+[INSERT EVIDENCE: Capture Earnings showing the breakdown and withdrawable balance, the withdrawal request form with fictitious details, and a test withdrawal history state. Never display a real bank account number or perform a real transfer for screenshots.]
+Figure 4.27: Driver earnings and withdrawal management
+4.1.11 Notifications, Safety and Support
+4.1.11.1 Notifications and Account Preferences
+The notification interface presents important events associated with the user's account, services and community interactions. Selecting a notification directs the user to the related booking, order or account activity where appropriate. Read states and attention indicators distinguish notifications that have been viewed from outstanding financial or service actions that still require resolution. This helps users return to relevant tasks without repeatedly searching their activity history.
+The latest implementation also supports server-managed preferences for important service emails. The Account & notifications interface includes an overall preference and categories for booking or order events, payments, carpool reminders and driver application decisions. Important emails are directed to the verified account email. The user may manage these preferences independently of in-app notifications, and authentication-related emails are not controlled by the service-notification switches. Provider configuration and readiness are required before actual Gmail delivery can be demonstrated.
+[INSERT EVIDENCE: Capture Notifications with QA events and the Account & notifications settings with category switches. If actual Gmail delivery is verified, include a redacted QA email as a separate panel; otherwise omit the email panel.]
+Figure 4.28: In-app notifications and email notification preferences
+4.1.11.2 SOS and Help & Support
+The SOS feature provides a safety-related entry point during an eligible service. Before an emergency-related action is triggered, the interface presents a confirmation step. An authorised SOS alert is associated with the relevant service context and available location information for administrative review, and the application can initiate the supported emergency dialler action. The administrator can inspect and resolve the stored alert. This feature provides a reporting and assistance mechanism; it does not guarantee continuous emergency monitoring, immediate response or replacement of emergency services.
+Help & Support provides access to available guidance for common application tasks, such as requesting a service, payment and driver registration. The implemented FAQ response mechanism offers relevant predefined guidance and follow-up topics, with a fallback for unsupported questions. It is intended to help users understand the application rather than independently perform a booking or approve a financial transaction.
+[INSERT EVIDENCE: Capture the SOS confirmation without activating any real emergency call, and the Help & Support FAQ interface showing a relevant answer. For admin alert evidence, use an isolated mock/test record only.]
+Figure 4.29: SOS confirmation and Help & Support
+4.2 Administrative Panel Implementation
+The administrative panel complements the mobile application by providing authorised personnel with a central operational interface. It was developed as a separate Laravel web application connected to the same PostgreSQL database used by the mobile system. The separation of the interfaces allows students and drivers to perform their service activities on mobile devices while administrators review accounts, monitor operational records and perform permitted administrative actions through a browser.
+4.2.1 Administrator Authentication and Dashboard
+The web application uses an authentication layer and administrator-specific middleware to restrict access to its administrative routes. A user must have an authenticated session and the required administrative permission before entering the management workspace. Unauthenticated or unauthorised visitors are prevented from directly accessing privileged functions. After successful authentication, the dashboard presents a consolidated view of system activity.
+The dashboard retrieves current database information, including user and driver totals, available drivers, pending driver applications, unresolved SOS alerts, pending withdrawals and current service records. It also distinguishes available listings, verified earnings, amounts awaiting transfer and recorded payouts where the appropriate data is available. These figures are operational summaries of database records rather than estimates of the application's economic or social impact. Navigation and pending-action indicators allow an administrator to open the corresponding module and inspect the underlying records.
+[INSERT EVIDENCE: Capture the admin login screen without credentials and the Dashboard with visible navigation, counts and pending work, using a browser and QA data.]
+Figure 4.30: Administrator login and operational dashboard
+4.2.2 User Management
+User Management provides an administrator with a directory of registered accounts and access to the corresponding profile information. The administrator can search the directory and inspect users and their relevant activity or role information. Permitted profile updates are validated, and the management workflow restricts changes that would incorrectly rewrite authentication identity, mimic driver availability or remove retained records on which other transactions depend.
+Because the mobile and administrative interfaces share operational data, approved administrative changes are reflected when the affected mobile account retrieves its current profile. The implementation records relevant management actions so that an administrator can review the changes performed on records. Administrative privileges are not granted merely through editing a public mobile profile.
+[INSERT EVIDENCE: Capture the Users page with a search/filter and a selected test user's detail. Redact identifiers, contact information and other private data.]
+Figure 4.31: Administrative user directory and user details
+4.2.3 Driver Application Management
+The Driver Applications module connects the mobile registration workflow with administrative approval. The administrator views applications and opens a selected submission to inspect the applicant and submitted vehicle information. A valid pending application may be approved or rejected using the available review action. The update is performed consistently with the account role; a successful approval grants the approved driver capability, and rejection does not enable the Driver mode.
+The review operation checks the current application state to avoid a repeated or contradictory decision against an already-processed record. Relevant decision information is stored, and the applicant can receive the corresponding notification and updated application state. This process provides an explicit management boundary between normal service users and approved service providers.
+[INSERT EVIDENCE: Capture the Driver Applications list and a pending QA application detail with the Approve/Reject actions. If showing approval, capture the resulting status separately; do not use genuine applicant documents.]
+Figure 4.32: Driver application review and approval
+4.2.4 Transportation and Carpool Management
+The transportation management interfaces provide access to private ride and carpool records. Private ride details identify the recorded passenger and assigned driver, route information, relevant service state and payment information. Carpool management presents the parent ride, departure information, capacity and associated participant records where available. The administrator can use the supported search, filter and detail views to locate and inspect a particular transaction.
+The latest administration implementation provides controlled service cancellation rather than unrestricted deletion of trip history. A cancellation requires a reason, an expected current status and an eligible service record. The operation checks the latest record state within a database transaction. It rejects cancellation where a payment or progressed service requires separate handling. For an eligible carpool cancellation, associated active passenger bookings are cancelled consistently and remaining capacity is restored. A paid passenger booking prevents automatic cancellation of the group of records. The affected users are notified of the relevant administrative action.
+[INSERT EVIDENCE: Capture one Transport Bookings detail and one Carpool Rides detail with relevant participants, status, fare and the available administrative action. Use public routes and QA data.]
+Figure 4.33: Administrative private ride and carpool records
+4.2.5 Delivery Management
+The Delivery Requests module displays delivery records and their associated users, category, locations, status and payment details. Shopping-related records may include item cost and purchase information, while purchases fulfilled through Khidma Delivery may be associated with a marketplace order. This allows administrators to distinguish standalone errands from deliveries created through marketplace checkout.
+Administrators may inspect and, where allowed, cancel an eligible request using the controlled cancellation workflow. A request already paid, progressed or involving an incurred item cost is not treated as an ordinary cancellable record. Where a delivery has a linked marketplace order, the system checks that both records are still eligible and updates them consistently in a single transaction; otherwise the action is refused. Operational history and the reason for a permitted cancellation are retained.
+[INSERT EVIDENCE: Capture the Delivery Requests list or a filtered result and a selected test delivery showing category, progress and payment/linked-order information where applicable.]
+Figure 4.34: Administrative delivery request details
+4.2.6 Marketplace Listing and Order Management
+The marketplace management interface contains separate workspaces for product listings and marketplace orders. Administrators can inspect listings, view their photographs and availability state, and perform permitted creation, editing or removal operations through validated forms. The updated implementation supports the same relevant product information used in the mobile application, including condition, location, multiple photos and fulfilment method. Where a listing has existing purchases, agreed prices and paid-sale history are protected from inappropriate modification or relisting.
+Marketplace Orders presents purchase records with the relevant buyer, seller, fulfilment and payment information. It distinguishes actual orders from enquiries where the supported filter or view requires this distinction. An eligible unpaid order may be cancelled with an administrative reason, but normal cancellation is prevented if a payment or linked delivery has progressed. A linked delivery is updated consistently with the marketplace order when both are eligible. These management functions preserve traceability between independently visible mobile and web records.
+[INSERT EVIDENCE: Capture the listing manager or listing detail with test gallery and fulfilment fields, and the corresponding Marketplace Orders detail. If demonstrating cancellation, use an unpaid isolated fixture.]
+Figure 4.35: Administrative marketplace listings and orders
+4.2.7 Withdrawal and Earnings Management
+Withdrawal Requests provides an administrator with access to submitted withdrawal records and relevant earnings statements. The administrator reviews the beneficiary information, requested amount, available eligible balance and transaction context. An eligible pending request can be approved or rejected. Approval is a review decision and does not automatically initiate or represent a successful transfer.
+Following an authorised external transfer, the administrator can record the processed state and its required transfer reference. Processing requires an approved request and prevents duplicate or invalid terminal transitions. A properly rejected request releases the applicable reservation according to the financial record. The balance and request state become visible to the corresponding driver through the mobile application. This design separates a withdrawal request, approval and transfer recording so that the system does not present unprocessed withdrawals as paid.
+[INSERT EVIDENCE: Capture the Withdrawals queue, a pending or approved QA request detail and the associated Driver Earnings statement. Use fictitious bank details and a fake transfer reference, with no real payout.]
+Figure 4.36: Administrative withdrawal review and earnings statement
+4.2.8 SOS Alert and Community Report Management
+The SOS Alerts module enables authorised personnel to review stored emergency-related records, including the referenced booking and available location or user details. The administrator can resolve the relevant alert using the permitted action. This preserves an administrative record of an incoming SOS event and its recorded resolution. Resolution in the application indicates the administrative status only; it does not establish that an emergency has been dealt with by outside emergency services.
+Community Reports provides a separate mechanism for reviewing reported interactions or profiles. An administrator can inspect the reported record and record a review decision. The review preserves the report and its administrative outcome rather than silently removing the underlying evidence or automatically granting or revoking a user's permissions. Relevant operational actions are captured in the administrative activity record where the implementation supports them.
+[INSERT EVIDENCE: Capture an unresolved mock SOS alert and its detail, and a redacted test Community Report with review controls. Do not activate real emergency systems or submit a report about an uninvolved person.]
+Figure 4.37: Administrative SOS and community report management
+4.3 Backend and External Service Integration
+The user-facing interfaces depend on shared backend services to retain records, coordinate state changes and provide access to external capabilities. This section explains the connection between the implemented mobile and administrative interfaces and the services that support their operation. It complements the architectural design in Section 3.5 rather than repeating the full design process or all use case diagrams.
+4.3.1 Application Architecture and Data Flow
+Khidma follows a distributed client-server architecture. The Flutter mobile client presents service workflows and communicates with the backend through the Supabase SDK, authorised database operations and callable server-side logic. Laravel implements the administration workspace using server-side routes, middleware, controllers, views and models. Both interfaces retrieve and update their applicable records from the shared PostgreSQL data layer.
+External services are integrated at the appropriate boundary. Location and route requests are used to obtain geographical information, while the payment gateway is accessed through the server-mediated payment workflow. Supabase Edge Functions implement relevant external API operations and server-controlled processes. Authentication services issue and validate user sessions. File storage supports images required by the application, including photographs and receipts, with access rules appropriate to the corresponding feature. The separation of these concerns allows core service records to remain stored in the database rather than depend exclusively on a mobile screen or an external provider response.
+[INSERT EVIDENCE: Draw one diagram showing Normal/Driver mobile app (Flutter) and admin browser (Laravel) connecting to Supabase Auth, shared PostgreSQL, Realtime, Storage and Edge Functions. Connect the map/location functions to Google Maps Platform, payment functions to ToyyibPay (including callback), and notification worker to Gmail SMTP. Use labelled arrows and omit API keys. If Figure 3.12 is already accurate, update it only if needed and cross-reference instead of duplicating the same diagram; keep figure numbering consistent.]
+Figure 4.38: Implemented Khidma system architecture
+4.3.2 Database Implementation and Record Relationships
+PostgreSQL provides the shared persistence layer for user profiles, applications, service bookings, listings, purchase records, conversations, notifications and financial activity. A user identifier links the relevant record to its creator or participant. A private transportation booking relates a passenger to an assigned driver, whereas a carpool ride contains associated passenger bookings, allowing seat allocation and individual payment status to be tracked separately. A delivery request identifies its requester and assigned runner. A marketplace listing belongs to a seller and may be associated with one or more enquiry or purchase records. For Khidma Delivery checkout, a recorded relationship links the applicable marketplace order to its delivery request.
+Database operations use relationships, constraints and permitted changes of state to maintain consistency across the mobile and administrative interfaces. For example, assigning one driver to a booking, reserving the final carpool seat and coordinating cancellation of linked orders require checks against the existing record. The system preserves service history after completion or eligible cancellation. Table 4.2 identifies the main operational data entities and their responsibilities. It does not attempt to reproduce every physical table in the database; additional tables and database functions support features such as reputation, attention indicators and private sharing.
+Table 4.2: Selected implemented data entities
+Entity or table
+Role in the application
+profiles; driver_applications
+Account identity and role, driver application state and approval.
+transport_bookings
+Private ride requests, driver assignment, route, lifecycle and payment state.
+carpool_rides; carpool_bookings
+Published departure, seat capacity and individual passenger reservations.
+delivery_requests
+Task category, pickup/drop-off, runner, purchase information and fulfilment state.
+marketplace_listings; marketplace_orders
+Listing details, availability, seller/buyer transaction and linked delivery when applicable.
+campus_circles; campus_members; campus_messages; campus_plans
+Group membership, communication and shared travel coordination.
+notifications; sos_alerts; job_handoffs
+Account events, safety-related records and eligible driver reassignment offers.
+earnings_ledger; withdrawal_requests
+Financial transaction records, eligible earnings and withdrawal review.
+admin_activity; admin_report_reviews
+Recorded administrative actions and community report reviews.
+
+[INSERT EVIDENCE: Capture the Supabase Table Editor with only relevant table names and empty or anonymised test rows. If the existing Chapter Three ERD omits linked marketplace delivery or newer tables, update the ERD there, or provide a focused implementation ERD showing profiles → services, carpool rides → bookings, marketplace listings → orders → delivery requests and earnings/withdrawals. Hide connection strings and personal data.]
+Figure 4.39: Implemented database relationships and selected tables
+4.3.3 Authentication, Authorisation and Data Protection
+Authentication is separated from authorisation. Supabase Authentication provides the identity for the mobile session; database access and server-side operations evaluate whether the authenticated user is permitted to access the requested data or perform the proposed action. The Laravel panel checks its authenticated administrator session using its own middleware. This prevents the mere presence of an interface or a known request identifier from being treated as sufficient permission to perform privileged operations.
+Row Level Security (RLS) policies and authorised database functions are used for access-sensitive operations. Current-user checks, service participation and group membership checks constrain requests for protected resources. Selected sensitive operations are handled through server-controlled logic with structural checks against the current database state. The new group-avatar storage implementation, for example, grants access according to the uploader or current group membership; the conversation-photo flow uses authorised access to obtain time-limited image URLs. The public item gallery and public Radar previews serve a different purpose and are not equivalent to private conversation media.
+Client configuration and server secrets are handled separately. External provider credentials that require privileged access, including the Google OAuth client secret, payment gateway credentials and notification-sender credentials, are managed on the server or in the corresponding provider configuration rather than being exposed as ordinary application values. The demo testing-access page is controlled by build configuration and is not intended to appear in a standard release. These implementation measures reduce exposure and unauthorised use, but do not establish that the application is free of security vulnerabilities. Independent security testing remains necessary to substantiate stronger security claims.
+[INSERT EVIDENCE: Capture a representative Supabase RLS policy or protected function definition and the list of Edge Functions. Show policy/function names only where needed; never capture actual values from Secrets, Auth tokens, payment credentials or environment files. A code listing may be used instead of one screenshot if the supervisor requests code evidence.]
+Figure 4.40: Database access protection and server-side integration evidence
+4.3.4 Real-Time Data Synchronisation and Location Service Processing
+The implemented interfaces combine data fetching with real-time updates and refresh mechanisms. For example, a driver acceptance changes the stored service record and allows the passenger view to display the corresponding assignment; similar state retrieval is used for delivery progress, seat bookings, messages and relevant notifications. The Community implementation also uses subscription and refresh mechanisms to recover current data where necessary. The application therefore reads the relevant persisted state instead of assuming that a local screen transition is sufficient to establish that an operation has completed.
+For location-based services, the mobile application obtains device coordinates and sends the applicable search or routing request through the integrated location service. Google Maps Platform provides location and route information required for suggestions, place details, geographical conversion and route calculations. Route distance, estimated duration and geometry are returned for display in the relevant request and detail interfaces. Data such as live driver location is used in applicable active service views; public Radar discovery is deliberately limited to public points and aggregates rather than individual live driver positions. Connection, API and device-permission failures must be handled through visible error, empty or retry states. Real-time behaviour has no fixed latency guarantee without measured evidence.
+4.3.5 Payment Hub and Transaction Processing
+The Payment Hub coordinates payment information from private rides, carpool reservations, delivery services and applicable marketplace purchases. Before initiating online payment, the user reviews the amount associated with the relevant service. The payment service derives the requested charge from the applicable current record and, where relevant, checks the reviewed amount against the authoritative quote. For shopping assistance, the payable amount includes the recorded approved item cost and delivery fee. For marketplace delivery, the online charge includes the agreed item price and quoted delivery fee.
+The application invokes the server-side payment creation process to initiate the ToyyibPay transaction and receives the payment URL. The user completes or exits the external payment process. Returning to the application or displaying a gateway webpage is not sufficient evidence of successful settlement. The server-mediated callback workflow is responsible for validating and recording the appropriate payment outcome against the corresponding reference. The application retrieves the persisted payment status when it returns to the relevant record. Failed, incomplete or cancelled attempts must remain distinguishable from a confirmed payment and allow recovery or retry where permitted.
+Direct or cash payment paths are retained where supported and are not represented as verified online transactions. The earnings and withdrawal mechanisms distinguish eligible verified online income from directly collected cash. The status of a financial transaction is also distinct from the fulfilment status of a trip, delivery or item receipt. This separation prevents a completed service from automatically being interpreted as a successful gateway payment, and a paid purchase from automatically being interpreted as physical delivery completion.
+[INSERT EVIDENCE: Capture the application Payment Review and, only if using an authorised test payment environment, the ToyyibPay page and confirmed in-app paid status. If no test gateway is available, use the review plus pending/failed state and record the end-to-end payment test as Blocked. Redact all payment references and account information.]
+Figure 4.41: Payment review, gateway and recorded transaction status
+[INSERT EVIDENCE: Draw a sequence diagram with User/Flutter, Supabase payment function, ToyyibPay and PostgreSQL: review authoritative quote → create payment → open gateway → verified callback → update payment record → refresh application; show unpaid/failure branch and payment-gated marketplace runner release. Use this diagram to explain the implemented integration, not as proof a payment succeeded.]
+Figure 4.42: Online payment and linked service sequence
+4.3.6 Important Email Notification Integration
+The latest notification implementation uses a server-generated queue for important service events. Booking or order state changes, recorded payments, relevant driver application decisions and carpool reminders can create notification jobs. A background scheduler invokes the notification worker when the provider is ready. Before sending, the worker checks current user preferences and the confirmed recipient email. The mobile client does not submit arbitrary message destinations, subjects or message bodies to a public email-sending endpoint.
+Gmail SMTP is the selected sender configuration documented in the latest source, with an explicit transport selection and authenticated server-side delivery. The worker provides readiness checks and retry handling for failures. Emails are limited to relevant event summaries rather than containing private chat contents, exact private locations or payment credentials. Although repeated dispatch attempts are controlled through queued jobs and leased processing, SMTP cannot guarantee exactly-once delivery in every network failure scenario. Actual end-to-end delivery requires the configured sender, a successful readiness check and a controlled delivery test.
+4.4 System Testing and Results
+The testing phase evaluates whether the implemented application performs the intended functions described in Chapter One and Chapter Three. The evaluation is divided into technical verification, user acceptance testing (UAT), usability-related functional checks and location accuracy testing. The following sections describe the test evidence required to support an implementation result. Findings that have not yet been executed or recorded are identified as pending rather than inferred from the mere presence of a feature in the code.
+4.4.1 Testing Environment and Test Data
+The application should be evaluated using the final installed mobile build, an authorised administrative browser session and the corresponding backend configuration. Separate normal-user accounts, approved driver accounts and an administrative account are required to exercise cross-user workflows. In addition to single-device checks, two or more mobile instances are necessary for interactions such as booking acceptance, live location updates, carpool seat competition, marketplace fulfilment and message exchange. Test accounts and non-sensitive sample records should be used. Payment callbacks, withdrawals, destructive account actions and SOS must be tested only in an authorised sandbox, isolated environment or controlled fixture, without processing real payouts or placing an emergency call.
+The source baseline reviewed for the implementation described in this chapter consists of the mobile repository main revision 7e7b922bc648 and administrative repository main revision 04ee7f7839ba, both committed on 24 December 2026. The installed application version, device operating systems and hosted migration versions must be recorded during final execution because the latest repository revision does not automatically establish what is installed or deployed. Integration settings for Google Maps, Google authentication, ToyyibPay, Community features and Gmail must be checked before their respective tests.
+Table 4.3: Final test environment record
+Parameter
+Actual value to be confirmed during test
+Test date and tester(s)
+[Record actual date, tester and role.]
+Mobile source/build
+[Record exact commit and displayed build/version; intended source baseline: 7e7b922bc648.]
+Mobile devices and OS
+[Record actual simulator/device models and OS versions.]
+Administrative source/browser
+[Record actual build/commit and browser; intended source baseline: 04ee7f7839ba.]
+Backend environment
+[Record staging/local/authorised hosted environment and migration/readiness checks. No secrets.]
+Payment and email configuration
+[Record ready, sandbox/mock or unavailable.]
+
+4.4.2 Functional and Integration Testing
+Functional testing examines whether an individual feature accepts valid input, rejects invalid input and produces the expected change in the application or database. Integration testing evaluates interactions between features and components, such as the correspondence between a passenger request and driver acceptance, between a marketplace order and its linked delivery, and between a driver application and administrative approval. The test cases include normal workflows, invalid input, access boundaries, lifecycle restrictions and concurrent operations.
+The repositories contain Flutter tests for mobile behaviour and lifecycle handling, database SQL checks for protected and transactional workflows, server-side tests for Google email synchronisation and the email notification worker, and Laravel feature tests for administrative actions. The previous UAT preparation recorded repository-reported evidence of 398 passing Flutter tests and one skipped test, together with focused conversation-photo, gallery and handover checks. That evidence predates the current two source revisions and is developer-reported verification only. It should not be used as the result of the final examiner's acceptance test or as a claim that the latest build has passed every test. The current revision should be executed and the actual outputs retained before the figures are finalised.
+Table 4.4: Recommended functional verification record for the final build
+Test type
+Evidence to retain
+Observed result
+Flutter static analysis and automated tests
+flutter analyze and flutter test output, with actual error/warning and test counts.
+[Not recorded]
+Laravel feature tests
+php artisan test output showing actual pass/fail totals.
+[Not recorded]
+SQL and server integration checks
+Isolated database test and server worker/synchronisation outputs, with revision and status.
+[Not recorded]
+Cross-client functional tests
+Screens from the requesting user, provider and admin showing the same record/state.
+[Not recorded]
+External integration tests
+QA map response, payment verification and controlled email/OAuth callback evidence.
+[Not recorded]
+
+[INSERT EVIDENCE: Capture actual terminal summaries of Flutter and Laravel tests for the final code, plus one isolated database/server result if available. Use the execution date and commit in the record; do not use old outputs to imply the new commit passed.]
+Figure 4.43: Functional and integration testing evidence
+4.4.3 User Acceptance Testing
+User acceptance testing evaluates whether the system's observable behaviour satisfies its intended use by campus users and administrators. The Khidma UAT document prepared on 24 December 2026 contains 145 scenarios distributed across 29 functional groups, comprising 71 Critical and 74 High-priority cases. It provides test conditions, user actions, expected outcomes, actual-result fields and evidence references. The scenarios cover authentication, navigation, transport, delivery, marketplace, payments, Radar, Community, communication, job handover, earnings, administration, notifications, safety and recovery behaviour. Its results were initially unrecorded. The document should be included as a separate appendix or referenced as the detailed testing record instead of reproducing all 145 scenarios in the main chapter.
+The UAT baseline was the preceding mobile and admin revisions. Subsequent repository changes introduce or revise Google authentication, email preferences, direct group membership, destination remarks, paid-item availability, navigation attention and administrative service management. The final evaluation must update the earlier invitation-based group acceptance expectations to match the current direct-add implementation and supplement the existing UAT coverage with tests for these changes. Selected supplementary cases are presented in Table 4.5. The expected outcomes in this table are requirements for evaluation, not results obtained from actual execution.
+Table 4.5: Supplementary acceptance cases for the final repository revision
+Case
+Scenario and expected outcome
+Actual result / status
+UP-01
+Sign in with Google using a QA identity; the correct authenticated profile opens and ordinary password login remains available.
+[NT]
+UP-02
+Link Google to an existing QA account; the verified primary email synchronises, original user ID and role persist, no duplicate profile/account merge occurs.
+[NT]
+UP-03
+Change important-email preference; a controlled eligible event respects the selected category and verified recipient. If sender is unavailable, record Blocked.
+[NT]
+UP-04
+Create a group with eligible mutual-follow friends; permitted members are directly added, group photo/name/description persist and outsider access is refused.
+[NT]
+UP-05
+Submit a valid destination remark on private ride, delivery or linked marketplace checkout; the correct detail shows it and invalid length is rejected.
+[NT]
+UP-06
+Create a marketplace enquiry without paying, then use a separate verified paid test order; only appropriate paid sale changes availability and history remains traceable.
+[NT]
+UP-07
+Open a navigation attention item; the indicator leads to its actual destination and unresolved payment stays actionable.
+[NT]
+UP-08
+Cancel an eligible unpaid pre-start service from admin; reason, history and notification persist; paid/started/stale record is refused.
+[NT]
+UP-09
+Cancel an eligible linked unpaid order/delivery in the admin test environment; both update consistently; progressed linked records block cancellation.
+[NT]
+UP-10
+Review driver application and community report and inspect admin record filters; role transition/report review and refreshed records reflect the correct action without unauthorised modification.
+[NT]
+
+Each test case should be marked Pass (P) only when the actual outcome satisfies all applicable expected conditions. A difference between observed and expected behaviour is marked Fail (F). If the environment or a provider prevents execution, the case is marked Blocked (B); unattempted cases remain Not Tested (NT). The observed outcome and evidence reference should be recorded for each attempted case, with defects documented and retested after correction. The original UAT proposes that every applicable critical case must pass and that at least 95% of attempted applicable cases pass, subject to examiner agreement and the absence of unresolved critical or high-impact defects. This is a proposed project acceptance criterion rather than a stated university requirement.
+Table 4.6: UAT execution summary to be completed after testing
+Measure
+Recorded result
+Total original scenarios
+145 (71 Critical; 74 High)
+Supplementary scenarios
+10 proposed; review overlap and update case index before final execution.
+Pass (P)
+[Actual count]
+Fail (F)
+[Actual count]
+Blocked (B)
+[Actual count]
+Not Tested (NT)
+[Actual count]
+Critical cases passed / applicable critical cases
+[Actual count / applicable total]
+Executed-case pass rate
+[P / (P + F) × 100%, only when at least one case was attempted.]
+Acceptance decision
+[Accepted / conditional / not accepted; based on recorded evidence.]
+
+The acceptance result remains pending until the final test record has been completed. A case marked Blocked or Not Tested must not be included as a successful execution. If external dependencies such as the payment gateway or email sender remain unavailable, those conditions and their impact on acceptance must be recorded explicitly. After final execution, the results in Table 4.6 should be accompanied by a concise interpretation of the major successful workflows, any remaining defects and the evidence supporting the final acceptance decision.
+[INSERT EVIDENCE: After the examiner or authorised tester performs the scenarios, insert a screenshot or scan of an actual completed test sheet and one representative before/after paired execution. Include anonymised case IDs and observed result; do not fill in Pass from expectation alone.]
+Figure 4.44: User acceptance testing evidence
+4.4.4 Usability-Related Functional Evaluation
+The application's interface design addresses ease of navigation through consistent role-specific tabs, clear status indicators, accessible activity history, contextual communication and recovery actions. The technical evaluation should examine whether a user can identify the correct service from Home, understand the booking stages, identify pending actions and return to an existing record. It should also examine text readability and layout in both appearance modes, the effect of smaller display sizes or increased text settings, form validation and recovery from an interrupted network connection. Consistent results on these checks indicate that the relevant interaction functions behave as intended; they do not independently measure perceived user satisfaction.
+A formal User Experience Questionnaire (UEQ) has not been treated as an executed evaluation in this chapter. The project uses technical and functional checks in accordance with the reported survey exemption; the final thesis should only state a formal questionnaire result if it was approved, conducted and analysed. Usability-related findings should be presented as observations from the actual functional or acceptance tests, using input conditions and recorded outcomes, instead of fabricated questionnaire scores, averages or respondent counts.
+Table 4.7: Usability-related technical observation record
+Check
+Evidence / observation to record
+Status
+Navigation and task completion
+Normal/Driver tabs; path from service discovery to detail or history; record successful or unsuccessful action.
+[NT]
+Readability and appearance
+Inspect light/dark modes and relevant text contrast on the actual device.
+[NT]
+Small screen and large text
+Observe whether essential controls remain visible and usable.
+[NT]
+Feedback and recovery
+Check invalid input, status feedback, retry and network interruption without false success.
+[NT]
+
+4.4.5 Location Accuracy and Real-Time Tracking Evaluation
+The location accuracy test evaluates whether a location response and displayed map marker correspond sufficiently to the selected physical reference point. The evaluation may be performed at known public landmarks in or near UiTM Jasin, including the campus library, faculty building and cafeteria. For each landmark, the actual reference coordinates obtained from an appropriate independent measurement should be recorded with the coordinates returned from the location search or geocoding process. Distance error can be calculated between these two positions using a geodesic distance calculation and recorded in metres. A reference source and measurement conditions should accompany the result because device accuracy and map data quality affect the comparison.
+Route estimation must be evaluated separately from coordinate accuracy. The examiner may verify that the selected pickup and destination correspond to the calculated route and that the displayed route distance and duration are consistent with the received response. During a controlled active booking, driver coordinates can be changed at two or more known positions while the passenger observes the marker update. The test should record the initial and subsequent position, the time of each update and the observed delay. Simulated location changes verify the synchronisation path but do not, on their own, establish the real-world accuracy of a physical GPS receiver.
+Table 4.8: Location and real-time tracking observation record
+Test location or scenario
+Reference data
+Observed result
+Status
+UiTM Jasin public library
+[Measured reference coordinates]
+[Returned coordinates; computed error in m]
+[NT]
+Faculty building (public point)
+[Measured reference coordinates]
+[Returned coordinates; computed error in m]
+[NT]
+Campus cafeteria (public point)
+[Measured reference coordinates]
+[Returned coordinates; computed error in m]
+[NT]
+Active ride tracking using two positions
+[Position A/B and update timestamps]
+[Observed marker A/B and delay in s]
+[NT]
+Route estimate comparison
+[Selected pickup/drop-off; returned route response]
+[Displayed distance/duration and comparison]
+[NT]
+
+[INSERT EVIDENCE: Capture the actual returned public landmark coordinate or map selection alongside its independently measured reference; provide two timestamped screenshots of the same live-tracking test if not already supplied in Figure 4.11. Reuse Figure 4.11 by cross-reference instead of inserting a duplicate when it represents the same executed test.]
+Figure 4.45: Location accuracy and real-time tracking test evidence
+4.4.6 Security and Data-Integrity Verification
+The technical checks should include access boundaries and transaction integrity because Khidma supports personal communications, service assignments, location information and financial transactions. Verification includes attempting to view a private booking or conversation as an unauthorised QA account, testing driver-only access, confirming that a user cannot exceed a carpool's seat capacity, testing acceptance competition between providers, preventing inappropriate status changes and exercising payment and withdrawal guards. It should also establish that public Radar does not expose private service records, that private share access is limited to the intended recipient and that an admin-only route is denied to unauthorised users.
+The source contains relevant tests and protective logic, but this section does not represent the result of a completed penetration test. If a Mobile Security Framework (MobSF) scan is within the approved project evaluation, the scanner should be run against the appropriate final mobile build and the actual findings, severity and remediation should be recorded. No MobSF score or vulnerability count is reported here without the scan output. Testing should use authorised records and avoid exposing real user credentials or financial information.
+[INSERT EVIDENCE: Capture actual output from an authorised protected-resource or competing-acceptance test; optionally insert a redacted MobSF summary only if a scan was actually completed on the final build. Include a test identifier and the observed result.]
+Figure 4.46: Security and data-integrity testing evidence
+4.5 Discussion of Implementation Against Project Objectives
+The implementation provides the technical components necessary to address the three objectives stated in Section 1.3.2. Table 4.9 relates each objective to the functions implemented and identifies the evidence required for final evaluation. The distinction between implementation and evaluation is maintained because the presence of the relevant software functions establishes implementation coverage, while successful application behaviour and quality require actual test evidence.
+Table 4.9: Mapping of project objectives to implementation and evaluation
+Project objective (Chapter One)
+Implemented functions and evidence
+Evaluation status
+Objective 1: Design and develop a user-friendly mobile application integrating transportation and marketplace services for campus users.
+Flutter Home and role-based navigation, unified authentication, activity history, service discovery, payment and communications; Figures 4.2–4.5, 4.6, 4.15, 4.21; functional/UAT and usability observations.
+Implemented in source; final functional and usability results pending.
+Objective 2: Implement transportation services with real-time location tracking for e-hailing and task-based delivery within and outside the campus.
+Private ride, carpool, live route/location updates, driver/runner jobs, campus pickup scope and shopping assistance; Figures 4.7–4.14, 4.25; location and lifecycle tests.
+Implemented in source; final real-device tracking, accuracy and workflow results pending.
+Objective 3: Develop a campus marketplace for buying/selling with listings, search, filtering and direct fulfilment communication.
+Catalogue, listing/gallery management, wishlist, buyer-seller conversation, direct fulfilment and integrated delivery; Figures 4.15–4.18, 4.21, 4.35; marketplace and payment-integrity UAT.
+Implemented in source; final transaction and fulfilment results pending.
+
+The system's campus-specific contribution lies in the integration of core services around the same user and operational records. For example, a student can discover a marketplace item, arrange fulfilment through the seller or request a Khidma runner without creating an unrelated delivery transaction. Destination-first journey discovery and carpool publication support planned and individual mobility, while Radar exposes relevant public service availability without publishing private live driver locations. Community communication and contextual service details allow students to coordinate the appropriate activity without moving the core transaction outside the application. These features address the design goals of the project; the extent of their benefit to students depends on measured use and evaluation rather than unverified claims about savings or satisfaction.
+The application also has operational dependencies and limitations. Location tracking and route estimates depend on location permissions, device accuracy, network connectivity and external mapping availability. Online payment and important email notifications depend on correct provider configuration and verified server-side processing. Google authentication is implemented and repository documentation reports provider preflight and a successfully linked identity with synchronised email, but final real-device sign-in after logout should still be verified. Provider readiness and hosted migration compatibility must be confirmed in the final environment. The project remains directed at the UiTM Jasin campus community, including service pickups or destinations outside the campus where appropriate; deployment to other institutions or the general public is outside the current scope.
+4.6 Chapter Summary
+This chapter described the implementation of Khidma through its mobile application, administrative panel and backend integrations. The main transportation workflows include private rides, carpooling, live location support and task-based delivery. The marketplace implementation provides listing management, search, fulfilment communication and optional integration with Khidma Delivery. Supporting functions include Campus Live Radar, contextual conversations, group coordination, account and notification management, driver handovers, earnings, withdrawals and safety-related reporting.
+The system implementation connects these functions through a shared data layer, authenticated operations and external location, payment and notification services. The chapter also established the verification approach for functional and integration testing, user acceptance, usability-related observations, location accuracy and data integrity. Implementation coverage for the project objectives is documented; the final acceptance and quality conclusions must be supported by the completed test evidence before the final thesis is submitted. The subsequent chapter discusses the conclusion of the project, its limitations and recommendations for future development.
+
+AUTHOR CHECKLIST – REMOVE BEFORE SUBMISSION
+Draft scope: This is a standalone Chapter Four manuscript. Copy it after Chapter Three in FYP RESUBMIT.docx, maintaining the faculty’s original styles and continuation page numbers. Chapter title and section order are proposed to suit the current project; if the faculty has a prescribed heading, use that exact heading.
+Figure placeholders: Insert your own real screenshots or diagrams above the existing captions, then delete each bracketed INSERT EVIDENCE instruction. Use panel labels (a), (b), (c) where several related screens are grouped. Figure 4.1 is optional; 4.38–4.39 may cross-reference accurate figures from Chapter Three, and 4.45 may reuse 4.11. Delete and renumber only if a figure is omitted, updating the List of Figures and cross-references.
+Recommended capture order: First capture authentication and profile (4.2–4.5); then execute one private ride (4.6–4.8, 4.11), one future carpool (4.9–4.10), one parcel and one shopping request (4.12–4.14), then marketplace and linked delivery (4.15–4.18). Capture Radar and Community (4.19–4.23), Driver mode and earnings (4.24–4.27), notifications/safety (4.28–4.29), admin (4.30–4.37) and technical/testing evidence (4.38–4.46). A single successful QA session can supply several distinct screens; do not repeat identical images.
+Evidence rules: Use the actual final installed app and admin panel. Keep the same QA record across paired screenshots. Redact email, phone, private addresses, account number, payment references, identifiers where sensitive, credentials, tokens and secrets. Use public campus landmarks, non-sensitive example photos and mock emergency and payout records. Never trigger a real emergency call or payout for a screenshot.
+Final test results: All bracketed testing fields in Tables 4.3–4.8 must be replaced with actual evidence or an explicit Not Tested/Blocked outcome. Update the prose under each testing subsection and Table 4.9 after the final run. The earlier UAT file is a test plan, not completed results; update the group-membership case and add the supplemental scenarios to the existing case index, reviewing duplicates before counting the final total.
+Alignment with Chapter Three: The current FYP RESUBMIT abstract and Section 3.7.2 still refer to UEQ and imply questionnaire execution. If the supervisor-approved exemption applies, revise these passages to accurately describe technical testing; do not claim respondents or scores. Section 3.7.3 contains existing sample accuracy figures whose reported distance errors should be checked against the stated coordinates and actual measurements before copying them. Also verify Chapter Three’s architecture, mock-ups and ERD against the final implementation, especially direct-add groups, unified peer conversations, role navigation, online payments, and linked marketplace delivery. Reconcile the MobSF statements with actual scan evidence or clearly state limitations.
+Code evidence: No entire source-code screenshot is required merely because a feature exists. If the lecturer explicitly requires code listings, choose short, readable examples from the actual implementation: BookingService acceptance and state checks, carpool seat reservation logic, linked marketplace order/delivery operation, payment callback verification, and administrator cancellation transaction. Use numbered listings or the existing figure style and exclude secrets.
+Repository revision reference: Mobile main: 7e7b922bc64814b58a91514636653760f3533a5c, “Complete mobile service flows, Google sign-in and Gmail notifications”. Admin main: 04ee7f7839ba9b9a3765a7e6a5410717e1cf3e9d, “Complete admin management and synchronized service operations”. Retrieved 25 December 2026; both committed 24 December 2026 UTC. No new tests, live provider checks or hosted writes were performed as part of this manuscript preparation.
+Source documents: FYP RESUBMIT.docx (Chapter 1: pp. 18–20; Chapter 3: pp. 98–111), KHIDMA_User_Acceptance_Test.docx (24 December 2026, baseline and 145 cases; results initially blank), verified current mobile/admin source and dependency manifests. The Google/email behaviour and deployment limitations are documented in docs/google-login-and-important-email.md in the mobile repository.
+https://github.com/ameenakeef233/khidma-mobile/commit/7e7b922bc64814b58a91514636653760f3533a5c
+https://github.com/ameenakeef233/khidma-admin/commit/04ee7f7839ba9b9a3765a7e6a5410717e1cf3e9d

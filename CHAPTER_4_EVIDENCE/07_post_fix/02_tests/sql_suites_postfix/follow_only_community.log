@@ -1,0 +1,303 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 4
+INSERT 0 4
+INSERT 0 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:13: NOTICE:  PASS: accepted legacy contacts preserved as mutual follows
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:17: NOTICE:  PASS: legacy Connect action is disabled
+ qa_follow_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:18: NOTICE:  PASS: a new direct thread is empty without following
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:19: NOTICE:  PASS: an empty direct thread is not listed
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:21: NOTICE:  PASS: any unblocked user may start a chat
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:22: NOTICE:  PASS: adding members requires mutual follows
+ qa_follow_reject 
+------------------
+ 
+(1 row)
+
+ social_follow 
+---------------
+ 
+(1 row)
+
+ social_follow 
+---------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:25: NOTICE:  PASS: repeat follows are idempotent
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:26: NOTICE:  PASS: dashboard exposes following without legacy Connect
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:27: NOTICE:  PASS: following does not create a connection request
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:30: NOTICE:  PASS: message retry remains idempotent
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:33: NOTICE:  PASS: one-way following does not auto-join a group
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:35: NOTICE:  PASS: recipient does not need to follow back
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:36: NOTICE:  PASS: recipient can read only their incoming thread
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:37: NOTICE:  PASS: incoming personal chat appears in Community
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:39: NOTICE:  PASS: explicit recipient can view safe private status without following back
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:41: NOTICE:  PASS: direct chats do not manufacture pending group invitations
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+ social_follow 
+---------------
+ 
+(1 row)
+
+SET
+          campus_save_group           
+--------------------------------------
+ 94a7e7ea-e619-47f4-9016-06d8e8208342
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:45: NOTICE:  PASS: mutual friend is added immediately
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:46: NOTICE:  PASS: direct membership creates no invitation
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+SET
+ social_follow 
+---------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:49: NOTICE:  PASS: a follower cannot read someone else’s chat history
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:50: NOTICE:  PASS: a follower cannot view another recipient’s private share
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:51: NOTICE:  PASS: message RLS excludes unrelated conversations
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:52: NOTICE:  PASS: following an owner does not grant group access
+ qa_follow_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:53: NOTICE:  PASS: direct follow-table writes remain prohibited
+ qa_follow_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:54: NOTICE:  PASS: private authorization helper cannot be called directly
+ qa_follow_reject 
+------------------
+ 
+(1 row)
+
+SET
+ social_follow 
+---------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:57: NOTICE:  PASS: unfollowing preserves existing personal history
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:58: NOTICE:  PASS: existing chat remains listed after unfollow
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:59: NOTICE:  PASS: being followed is not sufficient to add a member
+ qa_follow_reject 
+------------------
+ 
+(1 row)
+
+                 campus_action                  
+------------------------------------------------
+ {"id": "23526eb9-15f2-4ca7-9786-3b4b9595342b"}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:61: NOTICE:  PASS: unfollowing preserves permitted personal sharing with idempotent private-share retry
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+SET
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:64: NOTICE:  PASS: blocking denies thread access even with history
+ qa_follow_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:65: NOTICE:  PASS: blocking denies replies as well as new messages
+ qa_follow_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:66: NOTICE:  PASS: blocking hides private shares
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:67: NOTICE:  PASS: blocking removes the direct chat entry
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:68: NOTICE:  PASS: blocking preserves existing group membership
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+RESET
+INSERT 0 1
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:72: NOTICE:  PASS: legacy pending connections no longer generate attention
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+RESET
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/follow_only_community.sql:76: NOTICE:  PASS: anonymous campus mutations remain prohibited
+ qa_follow_reject 
+------------------
+ 
+(1 row)
+
+RESET
+ROLLBACK

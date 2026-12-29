@@ -1,0 +1,9 @@
+DO
+psql:CHAPTER_4_EVIDENCE/07_post_fix/06_reproduction/payment_integration_seed.sql:3: NOTICE:  role "chapter4_api" has already been granted membership in role "service_role" by role "postgres"
+GRANT ROLE
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1

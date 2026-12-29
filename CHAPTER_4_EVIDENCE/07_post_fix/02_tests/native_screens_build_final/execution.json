@@ -1,0 +1,20 @@
+{
+  "id": "native_screens_build_final",
+  "command": [
+    "/Users/macbook/Developer/flutter/bin/flutter",
+    "build",
+    "ios",
+    "--simulator",
+    "--debug",
+    "--target",
+    "CHAPTER_4_EVIDENCE/06_reproduction/native_acceptance.dart",
+    "--dart-define-from-file=/private/tmp/khidma-chapter4/app_defines.json"
+  ],
+  "cwd": "/Users/macbook/Developer/fyptest",
+  "started_utc": "2026-12-28T16:05:16.648679+00:00",
+  "ended_utc": "2026-12-28T16:05:35.311466+00:00",
+  "duration_seconds": 18.663,
+  "exit_code": 0,
+  "log": "02_tests/native_screens_build_final/output.log",
+  "log_sha256": "3d782a9ae0d85cefff6ed7edb1c5436dbe2c0cbae1a4c0bfbffc46e22830cd5d"
+}

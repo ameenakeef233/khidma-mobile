@@ -1,0 +1,7 @@
+{
+  "tool": "PostgREST",
+  "version": "16.8",
+  "source": "https://github.com/PostgREST/postgrest/releases/download/v16.8/postgrest-v16.8-macos-aarch64.tar.xz",
+  "sha256": "44d414776e6f3f2ee0082557e7bfbc63fbebe258431a6de6a71d4d010033bcad",
+  "official_digest_matches": true
+}

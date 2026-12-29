@@ -1,0 +1,26 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 4
+INSERT 0 4
+INSERT 0 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/follow_only_community.sql:13: NOTICE:  PASS: accepted legacy contacts preserved as mutual follows
+ qa_follow_assert 
+------------------
+ 
+(1 row)
+
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/follow_only_community.sql:17: NOTICE:  PASS: legacy Connect action is disabled
+ qa_follow_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/follow_only_community.sql:18: ERROR:  FAIL: starting a chat requires following
+CONTEXT:  PL/pgSQL function qa_follow_assert(boolean,text) line 1 at RAISE
+SQL statement "SELECT qa_follow_assert(denied,label)"
+PL/pgSQL function qa_follow_reject(text,text,text) line 1 at PERFORM

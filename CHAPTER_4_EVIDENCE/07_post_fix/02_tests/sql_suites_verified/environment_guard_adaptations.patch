@@ -1,0 +1,268 @@
+--- test/sql/carpool_lifecycle.sql
++++ isolated/test/sql/carpool_lifecycle.sql
+@@ -1,8 +1,8 @@
+ -- ONLY run in a newly created disposable database. No production connection strings.
+ \set ON_ERROR_STOP on
+ do $$ begin
+-  if current_setting('data_directory') <> '/private/tmp/khidma-07b-pg-data'
+-     or current_database() not like 'khidma_07b_disposable%'
++  if current_setting('data_directory') <> '/private/tmp/khidma-chapter4/pgdata'
++     or current_database() not like 'khidma_chapter4_%'
+      or current_setting('listen_addresses') <> '' then
+     raise exception 'Refusing anything except the designated isolated test cluster';
+   end if;
+--- test/sql/trip_pickup_and_self_job_guard.sql
++++ isolated/test/sql/trip_pickup_and_self_job_guard.sql
+@@ -1,6 +1,6 @@
+ \set ON_ERROR_STOP on
+ do $$ begin
+- if current_database() <> 'khidma_trip_phase_qa'
++ if current_database() not like 'khidma_chapter4_%'
+  or current_setting('listen_addresses') <> '' then
+   raise exception 'Disposable local trip database required';
+  end if;
+--- test/sql/marketplace_shipping_and_radar.sql
++++ isolated/test/sql/marketplace_shipping_and_radar.sql
+@@ -1,5 +1,5 @@
+ \set ON_ERROR_STOP on
+-do $$begin if current_database()<>'khidma_marketplace_radar_qa' or current_setting('listen_addresses')<>'' then raise exception 'Isolated Marketplace QA database required';end if;end $$;
++do $$begin if current_database() not like 'khidma_chapter4_%' or current_setting('listen_addresses')<>'' then raise exception 'Isolated Marketplace QA database required';end if;end $$;
+ begin;
+ create function public.qa_market_assert(ok boolean,label text) returns void language plpgsql as $$begin if ok is distinct from true then raise exception 'FAIL: %',label;end if;raise notice 'PASS: %',label;end $$;
+ create function public.qa_market_reject(statement text,expected text,label text) returns void language plpgsql as $$declare denied boolean:=false;begin begin execute statement;exception when others then denied:=position(expected in sqlerrm)>0;end;perform qa_market_assert(denied,label);end $$;
+--- test/sql/confirmed_profile_email.sql
++++ isolated/test/sql/confirmed_profile_email.sql
+@@ -1,6 +1,6 @@
+ \set ON_ERROR_STOP on
+ do $$begin
+- if current_database()<>'khidma_profile_email_qa' or current_setting('listen_addresses')<>'' then
++ if current_database() not like 'khidma_chapter4_%' or current_setting('listen_addresses')<>'' then
+   raise exception 'Isolated local email QA required';
+  end if;
+ end $$;
+--- test/sql/payment_intent_security.sql
++++ isolated/test/sql/payment_intent_security.sql
+@@ -1,5 +1,5 @@
+ \set ON_ERROR_STOP on
+-DO $$BEGIN IF current_database() NOT LIKE 'khidma_chapter4_%' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Private QA database required';END IF;END $$;
++DO $$BEGIN IF current_database() not like 'khidma_chapter4_%' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Private QA database required';END IF;END $$;
+ BEGIN;
+ CREATE FUNCTION public.qa_pay_assert(ok boolean,label text) RETURNS void LANGUAGE plpgsql AS $$BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',label;END IF;RAISE NOTICE 'PASS: %',label;END $$;
+ CREATE FUNCTION public.qa_pay_deny(q text,label text) RETURNS void LANGUAGE plpgsql AS $$DECLARE denied boolean:=false;BEGIN BEGIN EXECUTE q;EXCEPTION WHEN OTHERS THEN denied:=true;END;PERFORM qa_pay_assert(denied,label);END $$;
+--- test/sql/connected_campus.sql
++++ isolated/test/sql/connected_campus.sql
+@@ -1,7 +1,7 @@
+ \set ON_ERROR_STOP on
+ do $$ begin
+- if current_setting('data_directory')<>'/private/tmp/khidma-campus-pg-data'
+- or current_database() not like 'khidma_07b_disposable%'
++ if current_setting('data_directory')<>'/private/tmp/khidma-chapter4/pgdata'
++ or current_database() not like 'khidma_chapter4_%'
+  or current_setting('listen_addresses')<>'' then raise exception 'Isolated cluster required'; end if;
+ end $$;
+ create schema auth;
+--- test/sql/earnings_source_attribution.sql
++++ isolated/test/sql/earnings_source_attribution.sql
+@@ -1,5 +1,5 @@
+ \set ON_ERROR_STOP on
+-do $$begin if current_database()<>'khidma_earnings_qa' then raise exception 'Local QA database required';end if;end $$;
++do $$begin if current_database() not like 'khidma_chapter4_%' then raise exception 'Local QA database required';end if;end $$;
+ begin;
+ insert into auth.users(id,email,raw_user_meta_data) values('a9000000-0000-0000-0000-000000000001','extra-driver@example.invalid','{"khidma_mode":"driver"}'),('a9000000-0000-0000-0000-000000000002','extra-rider@example.invalid','{}');
+ insert into profiles(id,name,email,role,is_active) values('a9000000-0000-0000-0000-000000000001','Extra Driver','extra-driver@example.invalid',2,true),('a9000000-0000-0000-0000-000000000002','Extra Rider','extra-rider@example.invalid',1,false);
+--- test/sql/withdrawal_atomicity.sql
++++ isolated/test/sql/withdrawal_atomicity.sql
+@@ -1,8 +1,8 @@
+ \set ON_ERROR_STOP on
+ 
+ do $$ begin
+-  if current_database() not like 'khidma_07b_disposable_market_%'
+-     or current_setting('data_directory') <> '/private/tmp/khidma-07b-pg-data'
++  if current_database() not like 'khidma_chapter4_%'
++     or current_setting('data_directory') <> '/private/tmp/khidma-chapter4/pgdata'
+      or current_setting('listen_addresses') <> '' then
+     raise exception 'Disposable local QA database required';
+   end if;
+--- test/sql/follow_only_community.sql
++++ isolated/test/sql/follow_only_community.sql
+@@ -1,6 +1,6 @@
+ \set ON_ERROR_STOP on
+ do $$begin
+- if current_database()<>'khidma_follow_qa' or current_setting('listen_addresses')<>'' then raise exception 'Isolated follow QA database required';end if;
++ if current_database() not like 'khidma_chapter4_%' or current_setting('listen_addresses')<>'' then raise exception 'Isolated follow QA database required';end if;
+ end $$;
+ begin;
+ create function public.qa_follow_assert(ok boolean,label text) returns void language plpgsql as $$begin if ok is distinct from true then raise exception 'FAIL: %',label;end if;raise notice 'PASS: %',label;end $$;
+--- test/sql/destination_remarks_paid_items.sql
++++ isolated/test/sql/destination_remarks_paid_items.sql
+@@ -1,6 +1,6 @@
+ \set ON_ERROR_STOP on
+ DO $$ BEGIN
+-  IF current_database() <> 'khidma_remarks_qa' OR current_setting('listen_addresses') <> '' THEN
++  IF current_database() not like 'khidma_chapter4_%' OR current_setting('listen_addresses') <> '' THEN
+     RAISE EXCEPTION 'Disposable local remarks QA database required';
+   END IF;
+ END $$;
+--- test/sql/group_chat_sender_photos.sql
++++ isolated/test/sql/group_chat_sender_photos.sql
+@@ -1,5 +1,5 @@
+ \set ON_ERROR_STOP on
+-DO $$ BEGIN IF current_database()<>'khidma_group_photo_qa' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Disposable group QA database required'; END IF; END $$;
++DO $$ BEGIN IF current_database() not like 'khidma_chapter4_%' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Disposable group QA database required'; END IF; END $$;
+ BEGIN;
+ -- Some older disposable fixtures predate chat photos. Mirror that existing
+ -- production field within this rolled-back test transaction only.
+--- test/sql/chat_handovers_attention.sql
++++ isolated/test/sql/chat_handovers_attention.sql
+@@ -1,5 +1,5 @@
+ \set ON_ERROR_STOP on
+-do $$begin if current_database()<>'khidma_chat_handover_qa' or current_setting('listen_addresses')<>'' then raise exception 'Isolated chat handover QA database required';end if;end $$;
++do $$begin if current_database() not like 'khidma_chapter4_%' or current_setting('listen_addresses')<>'' then raise exception 'Isolated chat handover QA database required';end if;end $$;
+ begin;
+ create function public.qa_chat_handoff_assert(ok boolean,label text) returns void language plpgsql as $$begin if ok is distinct from true then raise exception 'FAIL: %',label;end if;raise notice 'PASS: %',label;end $$;
+ create function public.qa_chat_handoff_reject(statement text,label text) returns void language plpgsql as $$declare denied boolean:=false;begin begin execute statement;exception when others then denied:=true;end;perform qa_chat_handoff_assert(denied,label);end $$;
+--- test/sql/pickup_only_carpool_radar.sql
++++ isolated/test/sql/pickup_only_carpool_radar.sql
+@@ -1,6 +1,6 @@
+ \set ON_ERROR_STOP on
+ -- Regression for the former pickup-only fixture: current v4 publishes opt-in destinations.
+-DO $$BEGIN IF current_database() NOT LIKE 'khidma_chapter4_%' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Private QA database required';END IF;END $$;
++DO $$BEGIN IF current_database() not like 'khidma_chapter4_%' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Private QA database required';END IF;END $$;
+ BEGIN;
+ CREATE FUNCTION public.qa_radar_assert(ok boolean,label text) RETURNS void LANGUAGE plpgsql AS $$BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',label;END IF;RAISE NOTICE 'PASS: %',label;END $$;
+ CREATE FUNCTION public.qa_radar_deny(q text,label text) RETURNS void LANGUAGE plpgsql AS $$DECLARE denied boolean:=false;BEGIN BEGIN EXECUTE q;EXCEPTION WHEN OTHERS THEN denied:=true;END;PERFORM qa_radar_assert(denied,label);END $$;
+--- test/sql/social_reputation.sql
++++ isolated/test/sql/social_reputation.sql
+@@ -1,5 +1,5 @@
+ \set ON_ERROR_STOP on
+-do $$begin if current_database() not like 'khidma_social_qa%' or current_setting('listen_addresses')<>'' then raise exception 'Isolated local social QA required';end if;end $$;
++do $$begin if current_database() not like 'khidma_chapter4_%' or current_setting('listen_addresses')<>'' then raise exception 'Isolated local social QA required';end if;end $$;
+ begin;
+ create function public.qa_social_assert(ok boolean,label text) returns void language plpgsql as $$begin if ok is distinct from true then raise exception 'FAIL: %',label;end if;raise notice 'PASS: %',label;end $$;
+ create function public.qa_social_reject(statement text,label text) returns void language plpgsql as $$declare denied boolean:=false;begin begin execute statement;exception when others then denied:=true;end;perform qa_social_assert(denied,label);end $$;
+--- test/sql/profile_access_security.sql
++++ isolated/test/sql/profile_access_security.sql
+@@ -1,5 +1,5 @@
+ \set ON_ERROR_STOP on
+-DO $$ BEGIN IF current_database() NOT LIKE 'khidma_chapter4_%' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Private Chapter 4 QA database required'; END IF; END $$;
++DO $$ BEGIN IF current_database() not like 'khidma_chapter4_%' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Private Chapter 4 QA database required'; END IF; END $$;
+ BEGIN;
+ CREATE FUNCTION public.qa_profile_assert(ok boolean,label text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',label; END IF; RAISE NOTICE 'PASS: %',label; END $$;
+ CREATE FUNCTION public.qa_profile_deny(statement text,label text) RETURNS void LANGUAGE plpgsql AS $$ DECLARE denied boolean:=false; BEGIN BEGIN EXECUTE statement; EXCEPTION WHEN OTHERS THEN denied:=true; END; PERFORM public.qa_profile_assert(denied,label); END $$;
+--- test/sql/private_api_request_budgets.sql
++++ isolated/test/sql/private_api_request_budgets.sql
+@@ -1,5 +1,5 @@
+ \set ON_ERROR_STOP on
+-do $$begin if current_database()<>'khidma_public_fix_qa' or current_setting('listen_addresses')<>'' then raise exception 'Isolated API budget QA required';end if;end $$;
++do $$begin if current_database() not like 'khidma_chapter4_%' or current_setting('listen_addresses')<>'' then raise exception 'Isolated API budget QA required';end if;end $$;
+ begin;
+ create function qa_budget_assert(ok boolean,label text) returns void language plpgsql as $$begin if ok is distinct from true then raise exception 'FAIL: %',label;end if;raise notice 'PASS: %',label;end $$;
+ create function qa_budget_reject(statement text,expected text,label text) returns void language plpgsql as $$declare rejected boolean:=false;begin begin execute statement;exception when others then rejected:=position(expected in sqlerrm)>0;end;perform qa_budget_assert(rejected,label);end $$;
+--- test/sql/demo_email_delivery_guard.sql
++++ isolated/test/sql/demo_email_delivery_guard.sql
+@@ -1,6 +1,6 @@
+ \set ON_ERROR_STOP on
+ do $$begin
+- if current_database()<>'khidma_demo_email_qa' or current_setting('listen_addresses')<>'' then
++ if current_database() not like 'khidma_chapter4_%' or current_setting('listen_addresses')<>'' then
+   raise exception 'Isolated email QA database required';end if;
+ end $$;
+ begin;
+--- test/sql/email_notification_preferences.sql
++++ isolated/test/sql/email_notification_preferences.sql
+@@ -1,5 +1,5 @@
+ \set ON_ERROR_STOP on
+-DO $$ BEGIN IF current_database()<>'khidma_group_photo_qa' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Disposable email QA database required'; END IF; END $$;
++DO $$ BEGIN IF current_database() not like 'khidma_chapter4_%' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Disposable email QA database required'; END IF; END $$;
+ BEGIN;
+ create function public.qa_email_assert(ok boolean,label text) returns void language plpgsql as $$begin if ok is distinct from true then raise exception 'FAIL: %',label;end if;raise notice 'PASS: %',label;end$$;
+ create function public.qa_email_reject(statement text,label text) returns void language plpgsql as $$declare denied boolean:=false;begin begin execute statement;exception when others then denied:=true;end;perform qa_email_assert(denied,label);end$$;
+--- test/sql/marketplace_rpc.sql
++++ isolated/test/sql/marketplace_rpc.sql
+@@ -1,7 +1,7 @@
+ \set ON_ERROR_STOP on
+ do $$ begin
+- if current_database() not like 'khidma_07b_disposable_market_%'
+- or current_setting('data_directory') <> '/private/tmp/khidma-07b-pg-data'
++ if current_database() not like 'khidma_chapter4_%'
++ or current_setting('data_directory') <> '/private/tmp/khidma-chapter4/pgdata'
+  or current_setting('listen_addresses') <> '' then
+  raise exception 'Disposable local QA database required';
+  end if;
+--- test/sql/earnings_and_withdrawals.sql
++++ isolated/test/sql/earnings_and_withdrawals.sql
+@@ -1,5 +1,5 @@
+ \set ON_ERROR_STOP on
+-do $$begin if current_database()<>'khidma_earnings_qa' or current_setting('listen_addresses')<>'' then raise exception 'Disposable earnings database required';end if;end $$;
++do $$begin if current_database() not like 'khidma_chapter4_%' or current_setting('listen_addresses')<>'' then raise exception 'Disposable earnings database required';end if;end $$;
+ begin;
+ create function public.qa_earn_assert(ok boolean,label text) returns void language plpgsql as $$begin if ok is distinct from true then raise exception 'FAIL: %',label;end if;raise notice 'PASS: %',label;end $$;
+ create function public.qa_earn_reject(statement text,label text) returns void language plpgsql as $$declare rejected boolean:=false;begin begin execute statement;exception when others then rejected:=true;end;perform qa_earn_assert(rejected,label);end $$;
+--- test/sql/person_chat_contexts.sql
++++ isolated/test/sql/person_chat_contexts.sql
+@@ -1,5 +1,5 @@
+ \set ON_ERROR_STOP on
+-do $$begin if current_database()<>'khidma_person_chat_qa' or current_setting('listen_addresses')<>'' then raise exception 'Isolated person-chat QA database required';end if;end $$;
++do $$begin if current_database() not like 'khidma_chapter4_%' or current_setting('listen_addresses')<>'' then raise exception 'Isolated person-chat QA database required';end if;end $$;
+ begin;
+ create function public.qa_chat_assert(ok boolean,label text) returns void language plpgsql as $$begin if ok is distinct from true then raise exception 'FAIL: %',label;end if;raise notice 'PASS: %',label;end $$;
+ create function public.qa_chat_reject(statement text,expected text,label text) returns void language plpgsql as $$declare denied boolean:=false;begin begin execute statement;exception when others then denied:=position(expected in sqlerrm)>0;end;perform qa_chat_assert(denied,label);end $$;
+--- test/sql/job_handoffs.sql
++++ isolated/test/sql/job_handoffs.sql
+@@ -1,8 +1,8 @@
+ -- Run only after applying the candidate to an empty copy of the actual schema.
+ \set ON_ERROR_STOP on
+ do $$ begin
+- if current_setting('data_directory') <> '/private/tmp/khidma-job-handoff/data'
+- or current_database() <> 'khidma_disposable_handoffs' or current_setting('listen_addresses') <> '' then
++ if current_setting('data_directory') <> '/private/tmp/khidma-chapter4/pgdata'
++ or current_database() not like 'khidma_chapter4_%' or current_setting('listen_addresses') <> '' then
+  raise exception 'Disposable local handover database required'; end if;
+ end $$;
+ begin;
+--- test/sql/direct_group_members.sql
++++ isolated/test/sql/direct_group_members.sql
+@@ -1,5 +1,5 @@
+ \set ON_ERROR_STOP on
+-do $$begin if current_database()<>'khidma_listing_chat_qa' or current_setting('listen_addresses')<>'' then raise exception 'Isolated group QA database required';end if;end $$;
++do $$begin if current_database() not like 'khidma_chapter4_%' or current_setting('listen_addresses')<>'' then raise exception 'Isolated group QA database required';end if;end $$;
+ begin;
+ create function public.qa_group_assert(ok boolean,label text) returns void language plpgsql as $$begin if ok is distinct from true then raise exception 'FAIL: %',label;end if;raise notice 'PASS: %',label;end $$;
+ create function public.qa_group_reject(statement text,label text) returns void language plpgsql as $$declare denied boolean:=false;begin begin execute statement;exception when others then denied:=true;end;perform qa_group_assert(denied,label);end $$;
+--- test/sql/seller_delivery_after_checkout.sql
++++ isolated/test/sql/seller_delivery_after_checkout.sql
+@@ -1,6 +1,6 @@
+ \set ON_ERROR_STOP on
+ do $$ begin
+- if current_database() not like 'khidma_fulfillment_qa%' or current_setting('listen_addresses')<>'' then
++ if current_database() not like 'khidma_chapter4_%' or current_setting('listen_addresses')<>'' then
+   raise exception 'Isolated local checkout database required';end if;
+ end $$;
+ begin;
+--- test/sql/group_photos_and_offline_friends.sql
++++ isolated/test/sql/group_photos_and_offline_friends.sql
+@@ -1,5 +1,5 @@
+ \set ON_ERROR_STOP on
+-DO $$ BEGIN IF current_database()<>'khidma_group_photo_qa' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Disposable group photo QA database required'; END IF; END $$;
++DO $$ BEGIN IF current_database() not like 'khidma_chapter4_%' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Disposable group photo QA database required'; END IF; END $$;
+ BEGIN;
+ CREATE FUNCTION public.qa_group_photo_assert(ok boolean,label text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',label; END IF; RAISE NOTICE 'PASS: %',label; END $$;
+ CREATE FUNCTION public.qa_group_photo_reject(statement text,label text,expected text DEFAULT NULL) RETURNS void LANGUAGE plpgsql AS $$ DECLARE rejected boolean:=false; reason text; BEGIN BEGIN EXECUTE statement; EXCEPTION WHEN OTHERS THEN GET STACKED DIAGNOSTICS reason=MESSAGE_TEXT; rejected:=true; IF expected IS NOT NULL AND position(lower(expected) in lower(reason))=0 THEN RAISE EXCEPTION 'Unexpected failure: %',reason; END IF; END; PERFORM qa_group_photo_assert(rejected,label); END $$;
+--- test/sql/group_info_fields.sql
++++ isolated/test/sql/group_info_fields.sql
+@@ -1,5 +1,5 @@
+ \set ON_ERROR_STOP on
+-DO $$ BEGIN IF current_database()<>'khidma_group_photo_qa' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Disposable group QA database required'; END IF; END $$;
++DO $$ BEGIN IF current_database() not like 'khidma_chapter4_%' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Disposable group QA database required'; END IF; END $$;
+ BEGIN;
+ CREATE FUNCTION public.qa_info_assert(ok boolean,label text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',label; END IF; RAISE NOTICE 'PASS: %',label; END $$;
+ CREATE FUNCTION public.qa_info_reject(statement text,label text,expected text) RETURNS void LANGUAGE plpgsql AS $$ DECLARE rejected boolean:=false; reason text; BEGIN BEGIN EXECUTE statement; EXCEPTION WHEN OTHERS THEN GET STACKED DIAGNOSTICS reason=MESSAGE_TEXT; rejected:=true; IF position(lower(expected) in lower(reason))=0 THEN RAISE EXCEPTION 'Unexpected failure: %',reason; END IF; END; PERFORM qa_info_assert(rejected,label); END $$;
+--- test/sql/listing_chat_photos.sql
++++ isolated/test/sql/listing_chat_photos.sql
+@@ -1,5 +1,5 @@
+ \set ON_ERROR_STOP on
+-do $$begin if current_database()<>'khidma_listing_chat_qa' or current_setting('listen_addresses')<>'' then raise exception 'Disposable local photo QA database required';end if;end $$;
++do $$begin if current_database() not like 'khidma_chapter4_%' or current_setting('listen_addresses')<>'' then raise exception 'Disposable local photo QA database required';end if;end $$;
+ begin;
+ create function public.qa_photo_assert(ok boolean,label text) returns void language plpgsql as $$begin if ok is distinct from true then raise exception 'FAIL: %',label;end if;raise notice 'PASS: %',label;end $$;
+ create function public.qa_photo_reject(statement text,label text) returns void language plpgsql as $$declare denied boolean:=false;begin begin execute statement;exception when others then denied:=true;end;perform qa_photo_assert(denied,label);end $$;

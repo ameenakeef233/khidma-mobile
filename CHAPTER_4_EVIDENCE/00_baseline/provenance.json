@@ -1,0 +1,10 @@
+{
+  "archived_utc": "2026-12-28T15:25:15.610697+00:00",
+  "source": "Complete original evidence pack before security fixes",
+  "files": 414,
+  "sha256": "f6a11593dd904e05c3c78160fbe2809296f436ea6c735a2a8530d23d39ade53d",
+  "revisions": {
+    "mobile": "38673890e2715cfaea9abdc55d4616ab5040fe08",
+    "admin": "c47e9b4cf32cd6bfc24b054e78dbd93d2ffb87ac"
+  }
+}

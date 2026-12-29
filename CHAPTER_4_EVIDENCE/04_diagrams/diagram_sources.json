@@ -1,0 +1,17 @@
+{
+  "catalog": "01_environment/database_catalog.json",
+  "architecture": [
+    "lib/main.dart",
+    "lib/services/campus_service.dart",
+    "lib/services/auth_service.dart",
+    "admin/app/Http/Middleware/EnsureAdministrator.php"
+  ],
+  "payment": [
+    "lib/services/payment_service.dart",
+    "supabase/functions/create-payment/index.ts",
+    "supabase/functions/create-payment/quote.ts",
+    "supabase/functions/toyyibpay-callback/index.ts",
+    "supabase/migrations/20270102000000_seller_delivery_after_checkout.sql"
+  ],
+  "method": "ERD edges derive only from declared catalog foreign keys; sequence is source analysis, not successful payment proof."
+}

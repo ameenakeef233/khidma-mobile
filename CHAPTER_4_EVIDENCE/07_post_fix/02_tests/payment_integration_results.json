@@ -1,0 +1,43 @@
+[
+  {
+    "id": "PAY-INTEGRATION-transport",
+    "status": "P",
+    "reference": "ac091000-0000-4000-8000-000000000001",
+    "provider": "fixture; no real bill/payment",
+    "simultaneous_first_callbacks": 8,
+    "sequential_replay": true,
+    "ledger_entries": 1
+  },
+  {
+    "id": "PAY-INTEGRATION-delivery",
+    "status": "P",
+    "reference": "delivery:ac092000-0000-4000-8000-000000000001",
+    "provider": "fixture; no real bill/payment",
+    "simultaneous_first_callbacks": 8,
+    "sequential_replay": true,
+    "ledger_entries": 1
+  },
+  {
+    "id": "PAY-INTEGRATION-carpool",
+    "status": "P",
+    "reference": "carpool:ac093000-0000-4000-8000-000000000002",
+    "provider": "fixture; no real bill/payment",
+    "simultaneous_first_callbacks": 8,
+    "sequential_replay": true,
+    "ledger_entries": 1
+  },
+  {
+    "id": "PAY-INTEGRATION-market",
+    "status": "P",
+    "reference": "market:ac094000-0000-4000-8000-000000000002",
+    "provider": "fixture; no real bill/payment",
+    "simultaneous_first_callbacks": 8,
+    "sequential_replay": true,
+    "ledger_entries": 1
+  },
+  {
+    "id": "PAY-INTEGRATION-UNBOUND-CALLBACK",
+    "status": "P",
+    "http": 409
+  }
+]

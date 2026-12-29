@@ -1,0 +1,6 @@
+PASS: authenticated chat race: one order; no premature runner; correct prepaid linkage
+PASS: concurrent Meetup purchases both denied; Meetup remains chat only
+Traceback (most recent call last):
+  File "/private/tmp/khidma-chapter4/postfix_concurrency/marketplace_concurrency.py", line 51, in <module>
+    assert checked(f"select amount||'|'||shipping_fee from marketplace_orders where id='{order}'") == '25|3'
+AssertionError

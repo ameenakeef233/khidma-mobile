@@ -1,0 +1,410 @@
+[
+  {
+    "test": "active_transport_booking_guard.sql",
+    "database": "khidma_chapter4_sql_01",
+    "fixture": "historical migration fixture",
+    "started_utc": "2026-12-25T16:57:28.137344+00:00",
+    "duration_seconds": 0.023,
+    "exit_code": 0,
+    "pass_notices": 32,
+    "source_sha256": "85d9446054d70e13c1f8e4af65aa0640ccfa64bbe0981710183aceabcf8aafe6",
+    "log": "02_tests/sql_suites/active_transport_booking_guard.log",
+    "errors": []
+  },
+  {
+    "test": "automatic_campus_radar.sql",
+    "database": "khidma_chapter4_sql_02",
+    "fixture": "historical migration fixture",
+    "started_utc": "2026-12-25T16:57:28.211451+00:00",
+    "duration_seconds": 0.07,
+    "exit_code": 0,
+    "pass_notices": 72,
+    "source_sha256": "a1f2bf591b400e17ebf6fcf56083076d3d5291c33fdde210e9d2e9f309cc1b0c",
+    "log": "02_tests/sql_suites/automatic_campus_radar.log",
+    "errors": []
+  },
+  {
+    "test": "automatic_public_radar_sources.sql",
+    "database": "khidma_chapter4_sql_03",
+    "fixture": "historical migration fixture",
+    "started_utc": "2026-12-25T16:57:28.336156+00:00",
+    "duration_seconds": 0.084,
+    "exit_code": 0,
+    "pass_notices": 112,
+    "source_sha256": "5452ca1e2e5efa4f1fd5cc3f79e18cf9c625590a26924c692bbcef6ba5055d60",
+    "log": "02_tests/sql_suites/automatic_public_radar_sources.log",
+    "errors": []
+  },
+  {
+    "test": "carpool_driver_cancellation.sql",
+    "database": "khidma_chapter4_sql_04",
+    "fixture": "historical migration fixture",
+    "started_utc": "2026-12-25T16:57:28.467229+00:00",
+    "duration_seconds": 0.02,
+    "exit_code": 0,
+    "pass_notices": 33,
+    "source_sha256": "c20c0910282b853d2148af0d0b33e751e2308ded90f9d4d83143e97c8001b59b",
+    "log": "02_tests/sql_suites/carpool_driver_cancellation.log",
+    "errors": []
+  },
+  {
+    "test": "carpool_lifecycle.sql",
+    "database": "khidma_chapter4_sql_05",
+    "fixture": "historical migration fixture",
+    "started_utc": "2026-12-25T16:57:28.534113+00:00",
+    "duration_seconds": 0.017,
+    "exit_code": 0,
+    "pass_notices": 24,
+    "source_sha256": "529f5b4fd2d50673e73283a7f2b2dfa66d6c5f4b5727b0baa475d5702e7f1929",
+    "log": "02_tests/sql_suites/carpool_lifecycle.log",
+    "errors": []
+  },
+  {
+    "test": "chat_handovers_attention.sql",
+    "database": "khidma_chapter4_sql_06",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:28.627855+00:00",
+    "duration_seconds": 0.052,
+    "exit_code": 3,
+    "pass_notices": 35,
+    "source_sha256": "cfa4b6513fef25441afcbf10d8bed1dcecc79bd2baf790881848b9b7e90d5d30",
+    "log": "02_tests/sql_suites/chat_handovers_attention.log",
+    "errors": [
+      "psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/chat_handovers_attention.sql:100: ERROR:  Select the condition, item location and handover method."
+    ]
+  },
+  {
+    "test": "confirmed_profile_email.sql",
+    "database": "khidma_chapter4_sql_07",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:28.755459+00:00",
+    "duration_seconds": 0.009,
+    "exit_code": 3,
+    "pass_notices": 0,
+    "source_sha256": "fa32d8e8b73d42ea7544acc6477e824753a9e372622d35500a42fed288ffe03a",
+    "log": "02_tests/sql_suites/confirmed_profile_email.log",
+    "errors": [
+      "psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/confirmed_profile_email.sql:16: ERROR:  column \"email_change\" of relation \"users\" does not exist"
+    ]
+  },
+  {
+    "test": "connected_campus.sql",
+    "database": "khidma_chapter4_sql_08",
+    "fixture": "historical migration fixture",
+    "started_utc": "2026-12-25T16:57:28.809064+00:00",
+    "duration_seconds": 0.052,
+    "exit_code": 0,
+    "pass_notices": 63,
+    "source_sha256": "238b6bb90cf791438fd5effc2b4abd6ebf821e062e0c29a782506f4a9958a03c",
+    "log": "02_tests/sql_suites/connected_campus.log",
+    "errors": []
+  },
+  {
+    "test": "demo_email_delivery_guard.sql",
+    "database": "khidma_chapter4_sql_12",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:28.936133+00:00",
+    "duration_seconds": 0.011,
+    "exit_code": 0,
+    "pass_notices": 0,
+    "source_sha256": "abdcd44292a1cfe0d8bee47e83b85841698c8d8f1eef6f767a7b85460f4487fb",
+    "log": "02_tests/sql_suites/demo_email_delivery_guard.log",
+    "errors": []
+  },
+  {
+    "test": "destination_remarks_paid_items.sql",
+    "database": "khidma_chapter4_sql_13",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:29.022668+00:00",
+    "duration_seconds": 0.009,
+    "exit_code": 3,
+    "pass_notices": 0,
+    "source_sha256": "f2c4bf217d4bb9205f7bac2a89e7812db723625a842a11e88216131f32f1452d",
+    "log": "02_tests/sql_suites/destination_remarks_paid_items.log",
+    "errors": [
+      "psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/destination_remarks_paid_items.sql:15: ERROR:  Select the condition, item location and handover method."
+    ]
+  },
+  {
+    "test": "direct_group_members.sql",
+    "database": "khidma_chapter4_sql_14",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:29.104149+00:00",
+    "duration_seconds": 0.02,
+    "exit_code": 0,
+    "pass_notices": 11,
+    "source_sha256": "203f2a6a51d4810a6aabd065fb5072b5bf58af88927be1da86b48c7b3f56ce93",
+    "log": "02_tests/sql_suites/direct_group_members.log",
+    "errors": []
+  },
+  {
+    "test": "earnings_and_withdrawals.sql",
+    "database": "khidma_chapter4_sql_15",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:29.249560+00:00",
+    "duration_seconds": 0.02,
+    "exit_code": 0,
+    "pass_notices": 23,
+    "source_sha256": "be204d7c2886f80aec379f3888e504aadb2d83d92da51b31bf3906eeaa41ee80",
+    "log": "02_tests/sql_suites/earnings_and_withdrawals.log",
+    "errors": []
+  },
+  {
+    "test": "earnings_source_attribution.sql",
+    "database": "khidma_chapter4_sql_16",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:29.373516+00:00",
+    "duration_seconds": 0.015,
+    "exit_code": 3,
+    "pass_notices": 2,
+    "source_sha256": "4a4b55fc3cb192cf5c7d9f270c6969ac0817d7d5640388f6df56af54ec5cbd5c",
+    "log": "02_tests/sql_suites/earnings_source_attribution.log",
+    "errors": [
+      "psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/earnings_source_attribution.sql:16: ERROR:  Select the condition, item location and handover method."
+    ]
+  },
+  {
+    "test": "email_notification_preferences.sql",
+    "database": "khidma_chapter4_sql_17",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:29.490835+00:00",
+    "duration_seconds": 0.02,
+    "exit_code": 0,
+    "pass_notices": 24,
+    "source_sha256": "5b465657a33827923e934f4aab08e463025c7a738453bf6c23959605cebf0ab3",
+    "log": "02_tests/sql_suites/email_notification_preferences.log",
+    "errors": []
+  },
+  {
+    "test": "follow_only_community.sql",
+    "database": "khidma_chapter4_sql_18",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:29.613743+00:00",
+    "duration_seconds": 0.014,
+    "exit_code": 3,
+    "pass_notices": 2,
+    "source_sha256": "6a7c65d3322a7a8b6ec0d5089c0c43108a5cccfbc115712579c8cb80f0047c78",
+    "log": "02_tests/sql_suites/follow_only_community.log",
+    "errors": [
+      "psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/follow_only_community.sql:18: ERROR:  FAIL: starting a chat requires following"
+    ]
+  },
+  {
+    "test": "group_chat_sender_photos.sql",
+    "database": "khidma_chapter4_sql_19",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:29.725149+00:00",
+    "duration_seconds": 0.013,
+    "exit_code": 0,
+    "pass_notices": 12,
+    "source_sha256": "8e21cb433b1ed6f874b342e49caf81ebe0e1332bfb8a04d02df6419558761597",
+    "log": "02_tests/sql_suites/group_chat_sender_photos.log",
+    "errors": []
+  },
+  {
+    "test": "group_info_fields.sql",
+    "database": "khidma_chapter4_sql_20",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:29.835380+00:00",
+    "duration_seconds": 0.015,
+    "exit_code": 0,
+    "pass_notices": 19,
+    "source_sha256": "036a45423496c9481436b5192dc1b6ea50f46c90b373e82dc7b008c236f70619",
+    "log": "02_tests/sql_suites/group_info_fields.log",
+    "errors": []
+  },
+  {
+    "test": "group_photos_and_offline_friends.sql",
+    "database": "khidma_chapter4_sql_21",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:29.953131+00:00",
+    "duration_seconds": 0.01,
+    "exit_code": 3,
+    "pass_notices": 0,
+    "source_sha256": "a2ef04429285e7c9d123acb6eb6363379c2b10ba2873d732c1d508ee27050983",
+    "log": "02_tests/sql_suites/group_photos_and_offline_friends.log",
+    "errors": [
+      "psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/group_photos_and_offline_friends.sql:14: ERROR:  permission denied for schema storage"
+    ]
+  },
+  {
+    "test": "job_handoffs.sql",
+    "database": "khidma_chapter4_sql_22",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:30.073000+00:00",
+    "duration_seconds": 0.019,
+    "exit_code": 3,
+    "pass_notices": 16,
+    "source_sha256": "847d55f69c5c1912d3ef7dedf7c4890a6a765fcec405217ae491c27f8fb3805c",
+    "log": "02_tests/sql_suites/job_handoffs.log",
+    "errors": [
+      "psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/job_handoffs.sql:55: ERROR:  Confirm pickup before heading to the destination."
+    ]
+  },
+  {
+    "test": "listing_chat_photos.sql",
+    "database": "khidma_chapter4_sql_23",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:30.210352+00:00",
+    "duration_seconds": 0.012,
+    "exit_code": 3,
+    "pass_notices": 5,
+    "source_sha256": "dc997cede802b323b31783e139f6fd228b77a9b14f3c5ec4dc6be707c82fcad3",
+    "log": "02_tests/sql_suites/listing_chat_photos.log",
+    "errors": [
+      "psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/listing_chat_photos.sql:28: ERROR:  permission denied for schema storage"
+    ]
+  },
+  {
+    "test": "marketplace_delivery_quote.sql",
+    "database": "khidma_chapter4_sql_24",
+    "fixture": "historical migration fixture",
+    "started_utc": "2026-12-25T16:57:30.341969+00:00",
+    "duration_seconds": 0.02,
+    "exit_code": 0,
+    "pass_notices": 0,
+    "source_sha256": "e6972af718fea8927871086af0fcd5b7ebb11eb92da0b1ee42d290932dae64ba",
+    "log": "02_tests/sql_suites/marketplace_delivery_quote.log",
+    "errors": []
+  },
+  {
+    "test": "marketplace_rpc.sql",
+    "database": "khidma_chapter4_sql_25",
+    "fixture": "historical migration fixture",
+    "started_utc": "2026-12-25T16:57:30.437344+00:00",
+    "duration_seconds": 0.018,
+    "exit_code": 0,
+    "pass_notices": 0,
+    "source_sha256": "76a9f49f7788c3bc5544a2a59e962848908e9bd33896d94b26a133f65216333a",
+    "log": "02_tests/sql_suites/marketplace_rpc.log",
+    "errors": []
+  },
+  {
+    "test": "marketplace_shipping_and_radar.sql",
+    "database": "khidma_chapter4_sql_26",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:30.565858+00:00",
+    "duration_seconds": 0.026,
+    "exit_code": 0,
+    "pass_notices": 26,
+    "source_sha256": "86158995d708441b4852534052d7812b07045c2e783a6f6c79277d7f81a88e40",
+    "log": "02_tests/sql_suites/marketplace_shipping_and_radar.log",
+    "errors": []
+  },
+  {
+    "test": "person_chat_contexts.sql",
+    "database": "khidma_chapter4_sql_27",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:30.704530+00:00",
+    "duration_seconds": 0.067,
+    "exit_code": 0,
+    "pass_notices": 51,
+    "source_sha256": "101a6de0b916d020eb404151866777d9979ed32a03f04a14224223c6357e8570",
+    "log": "02_tests/sql_suites/person_chat_contexts.log",
+    "errors": []
+  },
+  {
+    "test": "pickup_only_carpool_radar.sql",
+    "database": "khidma_chapter4_sql_28",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:30.873637+00:00",
+    "duration_seconds": 0.01,
+    "exit_code": 3,
+    "pass_notices": 0,
+    "source_sha256": "181cd9c17bbe896f68e851b4b4c4cfce552fc26568128985b8d991b540ca3be2",
+    "log": "02_tests/sql_suites/pickup_only_carpool_radar.log",
+    "errors": [
+      "psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/pickup_only_carpool_radar.sql:13: ERROR:  Choose an available public place for Live Radar."
+    ]
+  },
+  {
+    "test": "private_api_request_budgets.sql",
+    "database": "khidma_chapter4_sql_29",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:31.013792+00:00",
+    "duration_seconds": 0.013,
+    "exit_code": 3,
+    "pass_notices": 5,
+    "source_sha256": "79f2497d8bea5d7c3b6ef792ec64fb558d00344a39c646aeaa004f70ac2d82ca",
+    "log": "02_tests/sql_suites/private_api_request_budgets.log",
+    "errors": [
+      "psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/private_api_request_budgets.sql:20: ERROR:  FAIL: server JWT role is required in addition to the SQL grant"
+    ]
+  },
+  {
+    "test": "scoped_campus_radar.sql",
+    "database": "khidma_chapter4_sql_30",
+    "fixture": "historical migration fixture",
+    "started_utc": "2026-12-25T16:57:31.114973+00:00",
+    "duration_seconds": 0.079,
+    "exit_code": 0,
+    "pass_notices": 86,
+    "source_sha256": "672c2483fa6fb0100acc749b7d7cdf6357d89f03af3d7aff71a7557e469f6243",
+    "log": "02_tests/sql_suites/scoped_campus_radar.log",
+    "errors": []
+  },
+  {
+    "test": "seller_delivery_after_checkout.sql",
+    "database": "khidma_chapter4_sql_31",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:31.311435+00:00",
+    "duration_seconds": 0.023,
+    "exit_code": 0,
+    "pass_notices": 0,
+    "source_sha256": "013b148dc8a553f81b478b1e1f815e4118db2c6524de9efa1dd17dfc54fc494f",
+    "log": "02_tests/sql_suites/seller_delivery_after_checkout.log",
+    "errors": []
+  },
+  {
+    "test": "social_reputation.sql",
+    "database": "khidma_chapter4_sql_32",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:31.432942+00:00",
+    "duration_seconds": 0.014,
+    "exit_code": 3,
+    "pass_notices": 0,
+    "source_sha256": "88df0af2c741cf2daf7c0890e01d21788f5a7e00c694f0b8c9d56fcc5e4e17cb",
+    "log": "02_tests/sql_suites/social_reputation.log",
+    "errors": [
+      "psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/social_reputation.sql:20: ERROR:  Select the condition, item location and handover method."
+    ]
+  },
+  {
+    "test": "trip_pickup_and_self_job_guard.sql",
+    "database": "khidma_chapter4_sql_33",
+    "fixture": "current schema snapshot",
+    "started_utc": "2026-12-25T16:57:31.562748+00:00",
+    "duration_seconds": 0.017,
+    "exit_code": 3,
+    "pass_notices": 10,
+    "source_sha256": "b5269846ba1496431017fa06fc4f9f0de7f55c3f0444b99119b86a0eacba1f7c",
+    "log": "02_tests/sql_suites/trip_pickup_and_self_job_guard.log",
+    "errors": [
+      "psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/trip_pickup_and_self_job_guard.sql:40: ERROR:  Online payments must be confirmed by the payment provider. Only the assigned provider can confirm cash."
+    ]
+  },
+  {
+    "test": "uitm_jasin.sql",
+    "database": "khidma_chapter4_sql_34",
+    "fixture": "historical migration fixture",
+    "started_utc": "2026-12-25T16:57:31.664182+00:00",
+    "duration_seconds": 0.085,
+    "exit_code": 0,
+    "pass_notices": 95,
+    "source_sha256": "3d9b4853fd2a4ed399ffa6e685f9432a463079574c78ae57d2ad1d3eb1b16094",
+    "log": "02_tests/sql_suites/uitm_jasin.log",
+    "errors": []
+  },
+  {
+    "test": "withdrawal_atomicity.sql",
+    "database": "khidma_chapter4_sql_35",
+    "fixture": "historical migration fixture",
+    "started_utc": "2026-12-25T16:57:31.814656+00:00",
+    "duration_seconds": 0.018,
+    "exit_code": 0,
+    "pass_notices": 0,
+    "source_sha256": "1fa4232b556f842fffb57665ee0426088b78b90748777585ac21b664fc242309",
+    "log": "02_tests/sql_suites/withdrawal_atomicity.log",
+    "errors": []
+  }
+]

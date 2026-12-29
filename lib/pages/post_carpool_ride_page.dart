@@ -14,6 +14,7 @@ import '../widgets/carpool_fare_card.dart';
 import '../widgets/khidma_design.dart';
 import '../widgets/app_overlay.dart';
 import '../widgets/location_autocomplete_field.dart';
+import 'register_driver_page.dart';
 import 'carpool_ride_detail_page.dart';
 
 class PostCarpoolRidePage extends StatefulWidget {
@@ -145,7 +146,10 @@ class _PostCarpoolRidePageState extends State<PostCarpoolRidePage> {
     });
 
     try {
+      final vehicleId = await activeVehicleForJob(context);
+      if (vehicleId == null || !mounted) return;
       final rideId = await _carpoolService.createRide(
+        vehicleId: vehicleId,
         radarDestinationPublic: _showOnRadar,
         pickupName: _pickup!.name,
         pickupLat: _pickup!.latitude,

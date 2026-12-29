@@ -48,7 +48,7 @@ class ProfileCampus extends CommunityFixture {
   Future<Map<String, dynamic>?> preview(SharedResource resource) async =>
       unavailable
       ? null
-      : {'title': 'Aina', 'detail': 'Campus driver', 'avatar_url': null};
+      : {'title': 'Aina', 'detail': 'Driver', 'avatar_url': null};
   @override
   Future<Map<String, dynamic>> dashboard() async => {
     ...await super.dashboard(),

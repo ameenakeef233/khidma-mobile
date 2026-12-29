@@ -1,0 +1,27 @@
+DO
+BEGIN
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/earnings_source_attribution.sql:10: NOTICE:  PASS: paid carpool seat fare cannot be inflated
+DO
+ start_carpool_ride 
+--------------------
+ 
+(1 row)
+
+ complete_carpool_ride 
+-----------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/earnings_source_attribution.sql:13: NOTICE:  PASS: completed carpool credits each passenger booking once
+DO
+RESET
+SET
+INSERT 0 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources2/test/sql/earnings_source_attribution.sql:17: ERROR:  This order does not match the seller delivery method.
+CONTEXT:  PL/pgSQL function marketplace_capture_fulfillment() line 34 at RAISE

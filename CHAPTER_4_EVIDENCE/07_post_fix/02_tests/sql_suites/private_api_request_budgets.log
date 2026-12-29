@@ -1,0 +1,184 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 6
+INSERT 0 6
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:11: NOTICE:  PASS: signed-in users cannot consume budgets directly or spoof another actor
+ qa_budget_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:12: NOTICE:  PASS: budget counters are private
+ qa_budget_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:13: NOTICE:  PASS: clients cannot insert counters
+ qa_budget_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:14: NOTICE:  PASS: clients cannot reset counters
+ qa_budget_reject 
+------------------
+ 
+(1 row)
+
+RESET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:17: NOTICE:  PASS: anonymous budget calls denied
+ qa_budget_reject 
+------------------
+ 
+(1 row)
+
+RESET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:20: NOTICE:  PASS: server JWT role is required in addition to the SQL grant
+ qa_budget_reject 
+------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:22: NOTICE:  PASS: null actor is denied
+ qa_budget_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:23: NOTICE:  PASS: nonexistent actor is denied
+ qa_budget_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:24: NOTICE:  PASS: unknown scopes cannot bypass limits
+ qa_budget_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:25: NOTICE:  PASS: first valid server call is allowed
+ qa_budget_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:26: NOTICE:  PASS: repeated server call consumes the next unit
+ qa_budget_assert 
+------------------
+ 
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:28: NOTICE:  PASS: one call increments user/project minute/day counters atomically
+ qa_budget_assert 
+------------------
+ 
+(1 row)
+
+UPDATE 1
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:32: NOTICE:  PASS: user minute exhaustion denies new work
+ qa_budget_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:33: NOTICE:  PASS: minute denial supplies a bounded retry time
+ qa_budget_assert 
+------------------
+ 
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:35: NOTICE:  PASS: denied calls do not spend shared budget
+ qa_budget_assert 
+------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:37: NOTICE:  PASS: a different user has a separate user allowance
+ qa_budget_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:38: NOTICE:  PASS: scopes have independent budgets
+ qa_budget_assert 
+------------------
+ 
+(1 row)
+
+RESET
+UPDATE 1
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:42: NOTICE:  PASS: project minute budget caps usage across users and workers
+ qa_budget_assert 
+------------------
+ 
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:44: NOTICE:  PASS: project denial cannot partially increment an actor counter
+ qa_budget_assert 
+------------------
+ 
+(1 row)
+
+UPDATE 1
+UPDATE 1
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:48: NOTICE:  PASS: daily project budget also denies work
+ qa_budget_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:49: NOTICE:  PASS: daily denial returns the remaining window
+ qa_budget_assert 
+------------------
+ 
+(1 row)
+
+RESET
+UPDATE 1
+UPDATE 1
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:54: NOTICE:  PASS: per-user daily allowance survives minute resets
+ qa_budget_assert 
+------------------
+ 
+(1 row)
+
+RESET
+INSERT 0 1
+SET
+         consume_api_budget          
+-------------------------------------
+ {"allowed": true, "retry_after": 0}
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:60: NOTICE:  PASS: old quota metadata expires without touching current counters
+ qa_budget_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/private_api_request_budgets.sql:61: NOTICE:  PASS: rate limiting leaves user records intact
+ qa_budget_assert 
+------------------
+ 
+(1 row)
+
+ROLLBACK

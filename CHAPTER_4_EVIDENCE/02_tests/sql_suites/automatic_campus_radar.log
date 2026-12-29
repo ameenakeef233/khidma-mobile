@@ -1,0 +1,904 @@
+DO
+CREATE SCHEMA
+DO
+CREATE FUNCTION
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+BEGIN
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+DO
+REVOKE
+DO
+COMMIT
+INSERT 0 6
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000002
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000002
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus.sql:36: NOTICE:  PASS: outsider cannot see Circle
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus.sql:37: NOTICE:  PASS: direct membership write rejected
+ qa_reject 
+-----------
+ 
+(1 row)
+
+                 campus_action                  
+------------------------------------------------
+ {"id": "279839f9-8637-4330-9761-9b464fec2b33"}
+(1 row)
+
+                 campus_action                  
+------------------------------------------------
+ {"id": "279839f9-8637-4330-9761-9b464fec2b33"}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus.sql:40: NOTICE:  PASS: idempotent explicit acceptance
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus.sql:41: NOTICE:  PASS: member cannot delete Circle
+ qa_reject 
+-----------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus.sql:46: NOTICE:  PASS: response upsert does not reserve a booking
+ qa_assert 
+-----------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus.sql:49: NOTICE:  PASS: duplicate message retry is harmless
+ qa_assert 
+-----------
+ 
+(1 row)
+
+RESET
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000002
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus.sql:55: NOTICE:  PASS: removed member loses history access
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus.sql:56: NOTICE:  PASS: removed member cannot preview plan
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus.sql:57: NOTICE:  PASS: removed member cannot send
+ qa_reject 
+-----------
+ 
+(1 row)
+
+RESET
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus.sql:60: NOTICE:  PASS: owner cannot orphan Circle
+ qa_reject 
+-----------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus.sql:62: NOTICE:  PASS: unaccepted direct message denied
+ qa_reject 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000003
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus.sql:68: NOTICE:  PASS: block removes direct thread access
+ qa_assert 
+-----------
+ 
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus.sql:70: NOTICE:  PASS: blocked messaging denied
+ qa_reject 
+-----------
+ 
+(1 row)
+
+ set_config 
+------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus.sql:72: NOTICE:  PASS: unauthenticated mutations denied
+ qa_reject 
+-----------
+ 
+(1 row)
+
+RESET
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:7: NOTICE:  PASS: pending in-app invitation is idempotent
+ qa_assert 
+-----------
+ 
+(1 row)
+
+                 campus_action                  
+------------------------------------------------
+ {"id": "279839f9-8637-4330-9761-9b464fec2b33"}
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000002
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:10: NOTICE:  PASS: revoked invite rejected
+ qa_reject 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+UPDATE 1
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000002
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:16: NOTICE:  PASS: exact expiration rejected
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:17: NOTICE:  PASS: expired invitation presentation
+ qa_assert 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000004
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000005
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:26: NOTICE:  PASS: wrong recipient cannot inspect invitation
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:27: NOTICE:  PASS: wrong recipient cannot accept invitation
+ qa_reject 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000004
+(1 row)
+
+                 campus_action                  
+------------------------------------------------
+ {"id": "279839f9-8637-4330-9761-9b464fec2b33"}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:30: NOTICE:  PASS: declined invitation cannot be accepted
+ qa_reject 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000004
+(1 row)
+
+                 campus_action                  
+------------------------------------------------
+ {"id": "279839f9-8637-4330-9761-9b464fec2b33"}
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:39: NOTICE:  PASS: previous owner cannot delete Circle after transfer
+ qa_reject 
+-----------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:41: NOTICE:  PASS: former owner loses message history access
+ qa_reject 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000004
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:43: NOTICE:  PASS: ownership transfer retains a valid member owner
+ qa_assert 
+-----------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:45: NOTICE:  PASS: Circle thread returns authorized messages
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:46: NOTICE:  PASS: message previews exclude profile email
+ qa_assert 
+-----------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:48: NOTICE:  PASS: read cursor clears unread count
+ qa_assert 
+-----------
+ 
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:53: NOTICE:  PASS: no automatic private coordinate publication
+ qa_assert 
+-----------
+ 
+(1 row)
+
+                 campus_action                  
+------------------------------------------------
+ {"id": "77b87c61-bcc6-4d5f-8823-cb608c24e794"}
+(1 row)
+
+                 campus_action                  
+------------------------------------------------
+ {"id": "b3098cbb-d655-41e6-b559-a6650db6a0b2"}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:56: NOTICE:  PASS: explicit eligible points visible
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:57: NOTICE:  PASS: viewport excludes other areas
+ qa_assert 
+-----------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:59: NOTICE:  PASS: full ride leaves Radar
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:60: NOTICE:  PASS: shared ride preview reflects full status
+ qa_assert 
+-----------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:62: NOTICE:  PASS: join cutoff excludes Radar ride
+ qa_assert 
+-----------
+ 
+(1 row)
+
+UPDATE 1
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:65: NOTICE:  PASS: terminal content leaves Radar
+ qa_assert 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000005
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:67: NOTICE:  PASS: non-owner cannot publish another listing
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:68: NOTICE:  PASS: ordinary user cannot advertise driver availability
+ qa_reject 
+-----------
+ 
+(1 row)
+
+UPDATE 3
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:72: NOTICE:  PASS: single driver location never exposed
+ qa_assert 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000002
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000003
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:77: NOTICE:  PASS: availability exposes aggregate coarse cell only
+ qa_assert 
+-----------
+ 
+(1 row)
+
+UPDATE 3
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:79: NOTICE:  PASS: stale availability excluded
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:82: NOTICE:  PASS: owner account deletion requires ownership resolution
+ qa_reject 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000004
+(1 row)
+
+BEGIN
+ campus_action 
+---------------
+ {}
+(1 row)
+
+ROLLBACK
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:87: NOTICE:  PASS: transaction rollback preserves Circle and membership
+ qa_assert 
+-----------
+ 
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:89: NOTICE:  PASS: explicit Circle deletion removes its private messages
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:90: NOTICE:  PASS: Circle deletion leaves transport records untouched
+ qa_assert 
+-----------
+ 
+(1 row)
+
+INSERT 0 1000
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:95: NOTICE:  PASS: Radar result capped at 150
+ qa_assert 
+-----------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_lifecycle.sql:97: NOTICE:  PASS: direct public point writes denied
+ qa_reject 
+-----------
+ 
+(1 row)
+
+RESET
+RESET
+INSERT 0 1
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_private.sql:5: NOTICE:  PASS: private summary helper cannot be called directly
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_private.sql:8: NOTICE:  PASS: status-only share omits financial fields
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_private.sql:9: NOTICE:  PASS: unpaid receipt creation rejected
+ qa_reject 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000004
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_private.sql:11: NOTICE:  PASS: named recipient can inspect private status
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_private.sql:12: NOTICE:  PASS: recipient cannot enumerate share metadata or source booking IDs
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_private.sql:13: NOTICE:  PASS: private recipient cannot create another share of the source booking
+ qa_reject 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000005
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_private.sql:15: NOTICE:  PASS: unrelated account cannot open private share
+ qa_assert 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000004
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_private.sql:20: NOTICE:  PASS: private revocation is immediate
+ qa_assert 
+-----------
+ 
+(1 row)
+
+RESET
+UPDATE 1
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_private.sql:26: NOTICE:  PASS: receipt uses recorded amount
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_private.sql:27: NOTICE:  PASS: private receipt omits routes, location, gateway data and contacts
+ qa_assert 
+-----------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_private.sql:29: NOTICE:  PASS: expired private receipt unavailable
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_permissions.sql:2: NOTICE:  PASS: all fourteen campus tables have RLS
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_permissions.sql:3: NOTICE:  PASS: authenticated roles cannot bypass mutation RPCs
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_permissions.sql:4: NOTICE:  PASS: anonymous role cannot execute campus functions
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_permissions.sql:5: NOTICE:  PASS: private source helper cannot impersonate another participant
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_permissions.sql:6: NOTICE:  PASS: all new tables have explicit read policies
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_permissions.sql:7: NOTICE:  PASS: account deletion cannot orphan Circle ownership
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/connected_campus_permissions.sql:8: NOTICE:  PASS: no external invitation tokens or sharing URLs
+ qa_assert 
+-----------
+ 
+(1 row)
+
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+BEGIN
+CREATE FUNCTION
+COMMIT
+BEGIN
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/automatic_campus_radar.sql:10: NOTICE:  truncate cascades to table "campus_plans"
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/automatic_campus_radar.sql:10: NOTICE:  truncate cascades to table "campus_responses"
+TRUNCATE TABLE
+INSERT 0 1
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000003
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/automatic_campus_radar.sql:24: NOTICE:  PASS: eligible ride and listing auto-appear without an explicit pin; private jobs hidden
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/automatic_campus_radar.sql:25: NOTICE:  PASS: automatic discovery only returns approximate positions
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/automatic_campus_radar.sql:26: NOTICE:  PASS: out-of-area results excluded
+ qa_assert 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/automatic_campus_radar.sql:29: NOTICE:  PASS: requester sees their own solo and delivery jobs
+ qa_assert 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000002
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/automatic_campus_radar.sql:32: NOTICE:  PASS: assigned driver sees their own solo and delivery jobs
+ qa_assert 
+-----------
+ 
+(1 row)
+
+RESET
+INSERT 0 1
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/automatic_campus_radar.sql:38: NOTICE:  PASS: manual meeting point overrides automatic area without duplication
+ qa_assert 
+-----------
+ 
+(1 row)
+
+UPDATE 1
+UPDATE 2
+UPDATE 1
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/automatic_campus_radar.sql:43: NOTICE:  PASS: full, sold, completed and cancelled records disappear
+ qa_assert 
+-----------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/automatic_campus_radar.sql:45: NOTICE:  PASS: anonymous callers cannot query Radar
+ qa_reject 
+-----------
+ 
+(1 row)
+
+ROLLBACK
+BEGIN
+INSERT 0 1
+SET
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000002
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/automatic_campus_radar.sql:57: NOTICE:  PASS: a dense map must not hide a new active carpool
+ qa_assert 
+-----------
+ 
+(1 row)
+
+ROLLBACK

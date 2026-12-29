@@ -1,0 +1,20 @@
+--- test/sql/job_handoff_concurrency.py
++++ isolated/job_handoff_concurrency.py
+@@ -5,7 +5,7 @@
+ import threading
+ 
+ CMD = ['/opt/homebrew/opt/postgresql@17/bin/psql','-X','-qAt','-v','ON_ERROR_STOP=1',
+-       '-h','/private/tmp/khidma-job-handoff/socket','-p','55442','-d','khidma_disposable_handoffs']
++       '-h','/private/tmp/khidma-chapter4/socket','-p','55460','-d','khidma_chapter4_concurrent_6']
+ A='10000000-0000-0000-0000-000000000001'
+ B='10000000-0000-0000-0000-000000000002'
+ C='10000000-0000-0000-0000-000000000003'
+@@ -16,7 +16,7 @@
+     if result.returncode and not allow_error: raise AssertionError(result.stderr)
+     return result
+ 
+-assert sql("select current_setting('data_directory')||'|'||current_setting('listen_addresses');").stdout.strip()=='/private/tmp/khidma-job-handoff/data|'
++assert sql("select current_setting('data_directory')||'|'||current_setting('listen_addresses');").stdout.strip()=='/private/tmp/khidma-chapter4/pgdata|'
+ job='20000000-0000-0000-0000-000000000006'
+ barrier=threading.Barrier(2)
+ def offer(driver):

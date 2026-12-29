@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ADMIN-APPROVE-SYNC",
+    "status": "P",
+    "detail": "Actual admin approval updates mobile REST application status and approved role; active=false: false",
+    "observed_utc": "2026-12-25T23:46:18.861Z"
+  },
+  {
+    "id": "ADMIN-APPROVE-RETRY-GUARD",
+    "status": "P",
+    "detail": "Reviewed application cannot be approved twice; HTTP 422",
+    "observed_utc": "2026-12-25T23:46:18.925Z"
+  },
+  {
+    "id": "ADMIN-WITHDRAWAL-APPROVE",
+    "status": "P",
+    "detail": "Synthetic withdrawal approved; no bank transaction",
+    "observed_utc": "2026-12-25T23:46:18.952Z"
+  },
+  {
+    "id": "ADMIN-WITHDRAWAL-REJECT",
+    "status": "P",
+    "detail": "Synthetic reserved withdrawal rejected and released; no payout",
+    "observed_utc": "2026-12-25T23:46:19.054Z"
+  },
+  {
+    "id": "ADMIN-MOCK-SOS-RESOLVE",
+    "status": "P",
+    "detail": "Mock local SOS follow-up recorded; no emergency call",
+    "observed_utc": "2026-12-25T23:46:19.139Z"
+  }
+]

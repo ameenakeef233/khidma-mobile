@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ADMIN-LOGIN-RENDER",
+    "status": "P",
+    "detail": "Actual Laravel login page",
+    "observed_utc": "2026-12-28T15:54:03.153Z"
+  },
+  {
+    "id": "ADMIN-LOGIN-SESSION",
+    "status": "P",
+    "detail": "Browser form login with CSRF and Laravel web session",
+    "observed_utc": "2026-12-28T15:54:04.099Z"
+  },
+  {
+    "id": "ADMIN-READ-users",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-28T15:54:04.720Z"
+  },
+  {
+    "id": "ADMIN-READ-driver-applications",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-28T15:54:05.300Z"
+  },
+  {
+    "id": "ADMIN-READ-transport-bookings",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-28T15:54:05.879Z"
+  },
+  {
+    "id": "ADMIN-READ-carpool-rides",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-28T15:54:06.456Z"
+  },
+  {
+    "id": "ADMIN-READ-delivery-requests",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-28T15:54:07.023Z"
+  },
+  {
+    "id": "ADMIN-READ-marketplace-listings",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-28T15:54:07.601Z"
+  },
+  {
+    "id": "ADMIN-READ-marketplace-orders",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-28T15:54:08.169Z"
+  },
+  {
+    "id": "ADMIN-READ-withdrawal-requests",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-28T15:54:08.741Z"
+  },
+  {
+    "id": "ADMIN-READ-sos-alerts",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-28T15:54:09.313Z"
+  },
+  {
+    "id": "ADMIN-READ-community-reports",
+    "status": "P",
+    "detail": "Authenticated list response 200",
+    "observed_utc": "2026-12-28T15:54:09.882Z"
+  }
+]

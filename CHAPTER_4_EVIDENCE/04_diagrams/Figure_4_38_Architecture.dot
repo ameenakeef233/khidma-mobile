@@ -1,0 +1,30 @@
+digraph Architecture {
+graph [bgcolor="white",pad="0.3",ranksep="0.7",nodesep="0.4",fontname="Helvetica",labeljust="l",labelloc="t"]; node [shape=box,style="rounded,filled",fillcolor="#f3f7f8",color="#607989",fontname="Helvetica",fontsize=11,margin="0.15"]; edge [fontname="Helvetica",fontsize=9,color="#607989",arrowsize=.7];
+rankdir=TB;
+label="Figure 4.38 · KHIDMA implementation architecture\nActual source boundaries; external-provider execution is not implied by this diagram.";
+subgraph cluster_clients {label="Client applications";color="#bbcbd2"; mobile [label="Flutter / iOS\nNormal + Job modes\nWidgets → Dart services"]; admin [label="Laravel 13 admin + Blade / Vite\nWeb session + CSRF\nExplicit admin user-ID allowlist"];}
+auth [label="Supabase Auth\nEmail/password + Google OAuth\nUUID identities + persisted mobile session"];
+users [label="public.users\nSeparate Laravel login identity",fillcolor="#eeeef8"];
+rest [label="Supabase Data API / RPC\nUser JWT identity"];
+db [label="PostgreSQL 17\nService data, transactional RPCs\nTriggers, earnings, notifications, RLS\nCritical profiles ACL/RLS gap found",fillcolor="#fff0e5"];
+realtime [label="Supabase Realtime\nTable change subscriptions\nCampusService adds polling fallback"];
+storage [label="Supabase Storage\nAvatars, chat, listings, receipts\nObject metadata policies"];
+edgefn [label="Edge Functions\nLocation, routes, payment, email\nServer secrets stay server-side"];
+google [label="Google Places / Routes / Maps SDK"];
+pay [label="ToyyibPay\nBill + external checkout + callback"];
+mail [label="Email outbox worker → Gmail SMTP\nPreferences + demo-address guard"];
+mobile -> auth [label="sign in / link"];
+mobile -> rest [label="user JWT"];
+mobile -> storage [label="media"];
+mobile -> realtime [label="subscribe"];
+mobile -> edgefn [label="invoke"];
+mobile -> google [label="native map tiles"];
+admin -> users [label="web session"];
+admin -> db [label="server DB connection\ntransactions + audit trail"];
+rest -> db;auth -> db [label="identity references / email-sync trigger"];
+db -> realtime [label="change events"];storage -> db [label="metadata + policies"];
+edgefn -> google [label="location / route requests"];
+edgefn -> pay [label="create bill"];pay -> edgefn [label="callback authenticity check"];
+edgefn -> db [label="privileged server updates"];
+db -> mail [label="private email_outbox"];mail -> db [label="delivery state"];
+}

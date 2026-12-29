@@ -13,6 +13,7 @@ begin
  end;
  raise exception 'Unexpected success: %',statement;
 end $$;
+grant execute on function qa_shipping_assert(boolean,text),qa_shipping_reject(text,text) to authenticated,anon;
 insert into auth.users(id,email) select ('aa020000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid,'shipping-'||i||'@example.invalid' from generate_series(1,4)i;
 insert into profiles(id,name,email,role,is_active)
  select id,'Shipping QA '||right(id::text,1),email,case when right(id::text,1)='3' then 2 else 1 end,true from auth.users;

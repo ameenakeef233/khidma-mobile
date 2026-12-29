@@ -1,0 +1,14 @@
+{
+  "id": "rest_security",
+  "command": [
+    "python3",
+    "CHAPTER_4_EVIDENCE/07_post_fix/06_reproduction/rest_security.py"
+  ],
+  "cwd": "/Users/macbook/Developer/fyptest",
+  "started_utc": "2026-12-28T15:56:12.987101+00:00",
+  "ended_utc": "2026-12-28T15:56:13.075531+00:00",
+  "duration_seconds": 0.088,
+  "exit_code": 1,
+  "log": "02_tests/rest_security/output.log",
+  "log_sha256": "841df25b593a85ce2b373225c2fbbef2789fea21b5ea471f1853293153e5edff"
+}

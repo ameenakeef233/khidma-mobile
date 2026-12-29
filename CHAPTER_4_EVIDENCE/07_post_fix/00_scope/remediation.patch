@@ -1,0 +1,2896 @@
+diff --git a/lib/pages/my_activity_page.dart b/lib/pages/my_activity_page.dart
+index a322694..c24e2da 100644
+--- a/lib/pages/my_activity_page.dart
++++ b/lib/pages/my_activity_page.dart
+@@ -955,14 +955,11 @@ class _ActivityCard extends StatelessWidget {
+   const _ActivityCard({
+     this.pickup,
+     this.destination,
+-    this.title,
+-    this.titleIcon,
+     this.price,
+     this.meta,
+     this.statusLabel,
+     this.statusColor,
+     this.paymentPending = false,
+-    this.notice,
+     this.onTap,
+   });
+ 
+@@ -971,15 +968,15 @@ class _ActivityCard extends StatelessWidget {
+   final String? destination;
+ 
+   /// Untuk kad biasa (marketplace)
+-  final String? title;
+-  final IconData? titleIcon;
++  final String? title = null;
++  final IconData? titleIcon = null;
+ 
+   final String? price;
+   final String? meta;
+   final String? statusLabel;
+   final Color? statusColor;
+   final bool paymentPending;
+-  final Widget? notice;
++  final Widget? notice = null;
+   final VoidCallback? onTap;
+ 
+   Widget _dot(Color c) => Container(
+diff --git a/lib/pages/profilepage.dart b/lib/pages/profilepage.dart
+index 0e75452..3239a8a 100644
+--- a/lib/pages/profilepage.dart
++++ b/lib/pages/profilepage.dart
+@@ -744,28 +744,6 @@ class _DriverEarningsCardState extends State<_DriverEarningsCard> {
+   );
+ }
+ 
+-class _EmptyHint extends StatelessWidget {
+-  const _EmptyHint({required this.text});
+-  final String text;
+-
+-  @override
+-  Widget build(BuildContext context) {
+-    return Container(
+-      width: double.infinity,
+-      padding: const EdgeInsets.all(20),
+-      decoration: BoxDecoration(
+-        color: context.khidma.card,
+-        borderRadius: KhidmaLayout.smallRadius,
+-      ),
+-      child: Text(
+-        text,
+-        textAlign: TextAlign.center,
+-        style: TextStyle(color: context.khidma.mutedInk),
+-      ),
+-    );
+-  }
+-}
+-
+ class _AccountMenu extends StatelessWidget {
+   const _AccountMenu({
+     required this.onLogout,
+diff --git a/lib/pages/transportpage.dart b/lib/pages/transportpage.dart
+index 77ac4da..9425945 100644
+--- a/lib/pages/transportpage.dart
++++ b/lib/pages/transportpage.dart
+@@ -74,7 +74,6 @@ class _ActiveTripSheet extends StatefulWidget {
+     required this.booking,
+     this.isDriver = false,
+     this.route,
+-    super.key,
+   });
+   final TransportBooking booking;
+   final bool isDriver;
+@@ -481,9 +480,7 @@ class _ActiveTripLocationRow extends StatelessWidget {
+ 
+ class _SoloMode extends StatefulWidget {
+   const _SoloMode({
+-    super.key,
+     this.activeBooking,
+-    this.activeBookingIsDriver = false,
+     this.initialDestination,
+     this.reviewOnReady = false,
+   });
+@@ -491,7 +488,7 @@ class _SoloMode extends StatefulWidget {
+   final bool reviewOnReady;
+ 
+   final TransportBooking? activeBooking;
+-  final bool activeBookingIsDriver;
++  final bool activeBookingIsDriver = false;
+ 
+   @override
+   State<_SoloMode> createState() => _SoloModeState();
+@@ -1307,16 +1304,6 @@ class _SoloModeState extends State<_SoloMode> with WidgetsBindingObserver {
+     } catch (_) {}
+   }
+ 
+-  // Tekan lokasi -> map gerak ke pin exact + tunjuk label
+-  Future<void> _focusOn(SelectedLocation loc, MarkerId id) async {
+-    final c = _mapController;
+-    if (c == null) return;
+-    try {
+-      await c.animateCamera(CameraUpdate.newLatLngZoom(_ll(loc), 17.5));
+-      await c.showMarkerInfoWindow(id);
+-    } catch (_) {}
+-  }
+-
+   void _startPin(int target) {
+     FocusManager.instance.primaryFocus?.unfocus();
+     setState(() => _pinTarget = target);
+@@ -2032,80 +2019,6 @@ class _TimeChip extends StatelessWidget {
+   }
+ }
+ 
+-class _TripLocationRow extends StatelessWidget {
+-  const _TripLocationRow({
+-    required this.dotColor,
+-    required this.subtitle,
+-    required this.name,
+-    required this.onTap,
+-  });
+-
+-  final Color dotColor;
+-  final String subtitle;
+-  final String? name;
+-  final VoidCallback? onTap;
+-
+-  @override
+-  Widget build(BuildContext context) {
+-    final hasValue = name != null && name!.isNotEmpty;
+-    return Material(
+-      color: const Color(0xFFF1F3F6),
+-      borderRadius: BorderRadius.circular(14),
+-      child: InkWell(
+-        borderRadius: BorderRadius.circular(14),
+-        onTap: onTap,
+-        child: Padding(
+-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+-          child: Row(
+-            children: [
+-              Container(
+-                width: 12,
+-                height: 12,
+-                decoration: BoxDecoration(
+-                  color: context.khidma.card,
+-                  shape: BoxShape.circle,
+-                  border: Border.all(color: dotColor, width: 3),
+-                ),
+-              ),
+-              const SizedBox(width: 12),
+-              Expanded(
+-                child: Column(
+-                  crossAxisAlignment: CrossAxisAlignment.start,
+-                  children: [
+-                    Text(
+-                      hasValue ? name! : 'Not selected',
+-                      maxLines: 1,
+-                      overflow: TextOverflow.ellipsis,
+-                      style: TextStyle(
+-                        fontSize: 16,
+-                        fontWeight: FontWeight.w700,
+-                        color: hasValue
+-                            ? context.khidma.ink
+-                            : context.khidma.mutedInk,
+-                      ),
+-                    ),
+-                    Text(
+-                      subtitle,
+-                      style: TextStyle(
+-                        fontSize: 13,
+-                        color: context.khidma.mutedInk,
+-                      ),
+-                    ),
+-                  ],
+-                ),
+-              ),
+-              if (hasValue) ...[
+-                const SizedBox(width: 8),
+-                Icon(Icons.my_location_rounded, size: 20, color: dotColor),
+-              ],
+-            ],
+-          ),
+-        ),
+-      ),
+-    );
+-  }
+-}
+-
+ String formatDuration(String? raw) {
+   if (raw == null || raw.trim().isEmpty) return '--';
+   int? totalMin;
+@@ -2127,7 +2040,7 @@ String formatDuration(String? raw) {
+ }
+ 
+ class _DeliveryMode extends StatefulWidget {
+-  const _DeliveryMode({super.key});
++  const _DeliveryMode();
+ 
+   @override
+   State<_DeliveryMode> createState() => _DeliveryModeState();
+@@ -2446,75 +2359,6 @@ class _DeliveryRequestFormState extends State<_DeliveryRequestForm> {
+   }
+ }
+ 
+-class _DeliveryRunnerView extends StatelessWidget {
+-  const _DeliveryRunnerView();
+-
+-  @override
+-  Widget build(BuildContext context) {
+-    final deliveryService = DeliveryService();
+-    return Column(
+-      crossAxisAlignment: CrossAxisAlignment.start,
+-      children: [
+-        const SectionHeader(title: 'Available deliveries'),
+-        const SizedBox(height: 12),
+-        StreamBuilder<List<DeliveryRequest>>(
+-          stream: deliveryService.watchAvailableRequests(),
+-          builder: (context, snapshot) {
+-            if (!snapshot.hasData) {
+-              return const Center(child: CircularProgressIndicator());
+-            }
+-            final requests = snapshot.data!;
+-            if (requests.isEmpty) {
+-              return Text(
+-                'No delivery requests right now.',
+-                style: TextStyle(color: context.khidma.mutedInk),
+-              );
+-            }
+-            return Column(
+-              children: requests
+-                  .map(
+-                    (request) => _DeliveryRequestCard(
+-                      request: request,
+-                      showAcceptButton: true,
+-                    ),
+-                  )
+-                  .toList(),
+-            );
+-          },
+-        ),
+-        const SizedBox(height: 24),
+-        const SectionHeader(title: 'My deliveries'),
+-        const SizedBox(height: 12),
+-        StreamBuilder<List<DeliveryRequest>>(
+-          stream: deliveryService.watchMyAcceptedRequests(),
+-          builder: (context, snapshot) {
+-            if (!snapshot.hasData) {
+-              return const Center(child: CircularProgressIndicator());
+-            }
+-            final requests = snapshot.data!;
+-            if (requests.isEmpty) {
+-              return Text(
+-                'No deliveries accepted yet.',
+-                style: TextStyle(color: context.khidma.mutedInk),
+-              );
+-            }
+-            return Column(
+-              children: requests
+-                  .map(
+-                    (request) => _DeliveryRequestCard(
+-                      request: request,
+-                      showAcceptButton: false,
+-                    ),
+-                  )
+-                  .toList(),
+-            );
+-          },
+-        ),
+-      ],
+-    );
+-  }
+-}
+-
+ class _DeliveryRequestCard extends StatefulWidget {
+   const _DeliveryRequestCard({
+     required this.request,
+diff --git a/lib/services/auth_service.dart b/lib/services/auth_service.dart
+index d85076d..ae36b56 100644
+--- a/lib/services/auth_service.dart
++++ b/lib/services/auth_service.dart
+@@ -134,7 +134,7 @@ class AuthService {
+     // With email confirmation enabled, signUp returns no session. The profile
+     // can only be written under the user's RLS identity after verification.
+     if (response.session == null) return false;
+-    await _ensureProfile(name: name, email: email);
++    await _ensureProfile(name: name);
+     return true;
+   }
+ 
+@@ -153,7 +153,7 @@ class AuthService {
+     }
+   }
+ 
+-  Future<void> _ensureProfile({String? name, String? email}) async {
++  Future<void> _ensureProfile({String? name}) async {
+     final user = _client.auth.currentUser;
+     if (user == null) throw const AuthServiceException('Please sign in again.');
+     try {
+@@ -169,14 +169,10 @@ class AuthService {
+           user.userMetadata?['full_name'] as String? ??
+           user.email?.split('@').first ??
+           'User';
+-      await _client.from('profiles').insert({
+-        'id': user.id,
+-        'name': displayName,
+-        'email': email ?? user.email,
+-        'role': 1,
+-        if (user.userMetadata?['avatar_url'] is String)
+-          'avatar_url': user.userMetadata!['avatar_url'],
+-      });
++      await _client.rpc(
++        'ensure_student_profile',
++        params: {'p_name': displayName},
++      );
+     } on PostgrestException catch (error) {
+       throw AuthServiceException(
+         'Unable to load your profile: ${error.message}',
+diff --git a/lib/services/campus_service.dart b/lib/services/campus_service.dart
+index 76a67ff..e294f40 100644
+--- a/lib/services/campus_service.dart
++++ b/lib/services/campus_service.dart
+@@ -120,7 +120,7 @@ class CampusService {
+     if (members.isNotEmpty) {
+       try {
+         final people = await client
+-            .from('profiles')
++            .from('profile_directory')
+             .select('id,name,avatar_url')
+             .inFilter(
+               'id',
+diff --git a/lib/services/driver_status_service.dart b/lib/services/driver_status_service.dart
+index eb51de3..25e7c08 100644
+--- a/lib/services/driver_status_service.dart
++++ b/lib/services/driver_status_service.dart
+@@ -1,4 +1,6 @@
+ import 'app_mode_service.dart';
++import 'campus_service.dart';
++
+ import 'package:supabase_flutter/supabase_flutter.dart';
+ 
+ class DriverStatusService {
+@@ -9,7 +11,7 @@ class DriverStatusService {
+ 
+   Future<int> getActiveDriverCount() async {
+     final rows = await _client
+-        .from('profiles')
++        .from('profile_directory')
+         .select('id')
+         .eq('role', 2)
+         .eq('is_active', true);
+@@ -17,11 +19,7 @@ class DriverStatusService {
+   }
+ 
+   Stream<int> watchActiveDriverCount() {
+-    return _client
+-        .from('profiles')
+-        .stream(primaryKey: ['id'])
+-        .eq('role', 2)
+-        .map((rows) => rows.where((r) => r['is_active'] == true).length);
++    return CampusService(client: _client).watch(getActiveDriverCount);
+   }
+ 
+   Future<bool> getMyActiveStatus() async {
+@@ -48,8 +46,12 @@ class DriverStatusService {
+   }
+ 
+   static bool validLocation(double lat, double lng) =>
+-      lat.isFinite && lng.isFinite && lat >= -90 && lat <= 90 &&
+-      lng >= -180 && lng <= 180;
++      lat.isFinite &&
++      lng.isFinite &&
++      lat >= -90 &&
++      lat <= 90 &&
++      lng >= -180 &&
++      lng <= 180;
+ 
+   Future<void> updateMyLocation(double lat, double lng) async {
+     if (!validLocation(lat, lng)) return;
+@@ -64,20 +66,21 @@ class DriverStatusService {
+   }
+ 
+   Stream<Map<String, double>?> watchDriverLocation(String driverId) {
+-    return _client
+-        .from('profiles')
+-        .stream(primaryKey: ['id'])
+-        .eq('id', driverId)
+-        .map((rows) {
+-          if (rows.isEmpty) return null;
+-          final lat = rows.first['current_lat'] as num?;
+-          final lng = rows.first['current_lng'] as num?;
+-          if (lat == null || lng == null ||
+-              !validLocation(lat.toDouble(), lng.toDouble())) {
+-            return null;
+-          }
+-          return {'lat': lat.toDouble(), 'lng': lng.toDouble()};
+-        });
++    return CampusService(client: _client).watch(() async {
++      final data = await _client.rpc(
++        'driver_location',
++        params: {'p_driver': driverId},
++      );
++      if (data == null) return null;
++      final row = Map<String, dynamic>.from(data as Map);
++      final lat = row['lat'] as num?;
++      final lng = row['lng'] as num?;
++      if (lat == null ||
++          lng == null ||
++          !validLocation(lat.toDouble(), lng.toDouble()))
++        return null;
++      return {'lat': lat.toDouble(), 'lng': lng.toDouble()};
++    });
+   }
+ 
+   Future<Map<String, dynamic>?> getMyApplication() async {
+@@ -116,10 +119,7 @@ class DriverStatusService {
+   Future<void> deactivateDriverRole() async {
+     final userId = _client.auth.currentUser?.id;
+     if (userId == null) return;
+-    await _client
+-        .from('profiles')
+-        .update({'role': 1, 'is_active': false})
+-        .eq('id', userId);
++    await _client.rpc('deactivate_driver_role');
+   }
+ 
+   Future<void> submitDriverApplication({
+diff --git a/lib/services/job_handoff_service.dart b/lib/services/job_handoff_service.dart
+index 9e31317..fd0987a 100644
+--- a/lib/services/job_handoff_service.dart
++++ b/lib/services/job_handoff_service.dart
+@@ -112,7 +112,7 @@ class JobHandoffService {
+     final row = await _client
+         .from('job_handoffs')
+         .select(
+-          '*,from_driver:profiles!job_handoffs_from_driver_id_fkey(name),to_driver:profiles!job_handoffs_to_driver_id_fkey(name)',
++          '*,from_driver:profile_directory!job_handoffs_from_driver_id_fkey(name),to_driver:profile_directory!job_handoffs_to_driver_id_fkey(name)',
+         )
+         .eq('id', id)
+         .single();
+@@ -142,7 +142,7 @@ class JobHandoffService {
+       final rows = await _client
+           .from('job_handoffs')
+           .select(
+-            '*,from_driver:profiles!job_handoffs_from_driver_id_fkey(name),to_driver:profiles!job_handoffs_to_driver_id_fkey(name)',
++            '*,from_driver:profile_directory!job_handoffs_from_driver_id_fkey(name),to_driver:profile_directory!job_handoffs_to_driver_id_fkey(name)',
+           )
+           .or('from_driver_id.eq.$id,to_driver_id.eq.$id')
+           .order('created_at', ascending: false)
+diff --git a/lib/services/profile_service.dart b/lib/services/profile_service.dart
+index 7d5091a..5c7841e 100644
+--- a/lib/services/profile_service.dart
++++ b/lib/services/profile_service.dart
+@@ -102,9 +102,10 @@ class ProfileService {
+ 
+   Future<ProfileInfo?> getProfile(String userId) async {
+     try {
++      final ownsProfile = _client.auth.currentUser?.id == userId;
+       final response = await _client
+-          .from('profiles')
+-          .select('name, email, avatar_url')
++          .from(ownsProfile ? 'profiles' : 'profile_directory')
++          .select(ownsProfile ? 'name, email, avatar_url' : 'name, avatar_url')
+           .eq('id', userId)
+           .single();
+       return ProfileInfo(
+diff --git a/lib/widgets/trip_ui.dart b/lib/widgets/trip_ui.dart
+index 53dd1bb..222ec47 100644
+--- a/lib/widgets/trip_ui.dart
++++ b/lib/widgets/trip_ui.dart
+@@ -88,7 +88,7 @@ Future<_Person> _loadPerson(String id) {
+   return _personCache.putIfAbsent(id, () async {
+     try {
+       final row = await Supabase.instance.client
+-          .from('profiles')
++          .from('profile_directory')
+           .select('name, avatar_url')
+           .eq('id', id)
+           .single();
+diff --git a/supabase/config.toml b/supabase/config.toml
+index 7314cdd..fad1799 100644
+--- a/supabase/config.toml
++++ b/supabase/config.toml
+@@ -64,3 +64,8 @@ entrypoint = "./functions/google-location/index.ts"
+ enabled = true
+ verify_jwt = false
+ entrypoint = "./functions/sync-google-email/index.ts"
++
++[functions.compute-route]
++enabled = true
++verify_jwt = false
++entrypoint = "./functions/compute-route/index.ts"
+diff --git a/supabase/functions/compute-route/index.ts b/supabase/functions/compute-route/index.ts
+index a894720..7b4fadd 100644
+--- a/supabase/functions/compute-route/index.ts
++++ b/supabase/functions/compute-route/index.ts
+@@ -1,82 +1,6 @@
+-type Coordinate = { latitude: number; longitude: number }
++import { withSupabase } from "jsr:@supabase/server@^1";
++import { createRouteHandler } from "./handler.ts";
+ 
+-const corsHeaders = {
+-  'Access-Control-Allow-Origin': '*',
+-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+-}
+-
+-Deno.serve(async (request) => {
+-  if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+-  if (request.method !== 'POST') return response({ error: 'Method not allowed.' }, 405)
+-
+-  const apiKey = Deno.env.get('ROUTES_API_KEY')
+-  if (!apiKey) return response({ error: 'Routes service is not configured.' }, 500)
+-
+-  try {
+-    const { origin, destination } = await request.json()
+-    if (!isCoordinate(origin) || !isCoordinate(destination)) {
+-      return response({ error: 'Origin and destination coordinates are required.' }, 400)
+-    }
+-
+-    const googleResponse = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+-      method: 'POST',
+-      headers: {
+-        'Content-Type': 'application/json',
+-        'X-Goog-Api-Key': apiKey,
+-        'X-Goog-FieldMask': 'routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline',
+-      },
+-      body: JSON.stringify({
+-        origin: waypoint(origin),
+-        destination: waypoint(destination),
+-        travelMode: 'DRIVE',
+-        routingPreference: 'TRAFFIC_AWARE',
+-      }),
+-    })
+-if (!googleResponse.ok) {
+-  const errorBody = await googleResponse.text()
+-
+-  console.error('Google Routes API error:', {
+-    status: googleResponse.status,
+-    response: errorBody,
+-  })
+-
+-  return response(
+-    {
+-      error: 'Unable to calculate a driving route.',
+-      googleStatus: googleResponse.status,
+-      googleError: errorBody,
+-    },
+-    googleResponse.status,
+-  )
+-}
+-    const payload = await googleResponse.json()
+-    const route = payload.routes?.[0]
+-    if (!route) return response({ error: 'No driving route was found.' }, 404)
+-    return response({
+-      distanceKm: route.distanceMeters / 1000,
+-      duration: route.duration,
+-      encodedPolyline: route.polyline?.encodedPolyline ?? '',
+-    })
+-} catch (error) {
+-  console.error('Compute route unexpected error:', error)
+-
+-  return response({ error: 'Unable to calculate a driving route.' }, 500)
+-}
+-})
+-
+-function waypoint(coordinate: Coordinate) {
+-  return { location: { latLng: coordinate } }
+-}
+-
+-function isCoordinate(value: unknown): value is Coordinate {
+-  if (!value || typeof value !== 'object') return false
+-  const coordinate = value as Record<string, unknown>
+-  return typeof coordinate.latitude === 'number' && typeof coordinate.longitude === 'number'
+-}
+-
+-function response(body: unknown, status = 200) {
+-  return new Response(JSON.stringify(body), {
+-    status,
+-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+-  })
+-}
++export default {
++  fetch: withSupabase({ auth: "user" }, createRouteHandler()),
++};
+diff --git a/supabase/functions/create-payment/index.ts b/supabase/functions/create-payment/index.ts
+index 1c9cbc5..c015992 100644
+--- a/supabase/functions/create-payment/index.ts
++++ b/supabase/functions/create-payment/index.ts
+@@ -1,81 +1,5 @@
+-import { expectedFare, finitePositive } from "./quote.ts";
+-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+ import { withSupabase } from "jsr:@supabase/server@^1";
+-
+-interface ReqPayload {
+-  bookingId: string;
+-  fare: number;
+-}
+-
+-const TOYYIBPAY_SECRET_KEY = Deno.env.get("TOYYIBPAY_SECRET_KEY") ?? "";
+-const TOYYIBPAY_CATEGORY_CODE = Deno.env.get("TOYYIBPAY_CATEGORY_CODE") ?? "";
+-const TOYYIBPAY_BASE_URL =
+-  Deno.env.get("TOYYIBPAY_BASE_URL") ?? "https://dev.toyyibpay.com";
+-const CALLBACK_URL = Deno.env.get("TOYYIBPAY_CALLBACK_URL") ?? "";
+-const RETURN_URL = Deno.env.get("TOYYIBPAY_RETURN_URL") ?? TOYYIBPAY_BASE_URL;
+-
+-function sameCents(left: number, right: number): boolean {
+-  return Math.round(left * 100) === Math.round(right * 100);
+-}
+-
+-console.info("server started");
+-
++import { createPaymentHandler } from "./handler.ts";
+ export default {
+-  fetch: withSupabase({ auth: "user" }, async (req, ctx) => {
+-    const { bookingId, fare }: ReqPayload = await req.json();
+-
+-    if (typeof bookingId !== "string" || !finitePositive(fare)) {
+-      return Response.json(
+-        { error: "A booking reference and valid amount are required." },
+-        { status: 400 },
+-      );
+-    }
+-
+-    const expected = await expectedFare(ctx, bookingId);
+-    if (expected == null || !sameCents(fare, expected)) {
+-      return Response.json(
+-        { error: "The payment amount does not match the order." },
+-        { status: 409 },
+-      );
+-    }
+-
+-    const amountCents = Math.round(fare * 100);
+-
+-    const form = new URLSearchParams();
+-    form.set("userSecretKey", TOYYIBPAY_SECRET_KEY);
+-    form.set("categoryCode", TOYYIBPAY_CATEGORY_CODE);
+-    form.set("billName", "KHIDMA Payment");
+-    form.set("billDescription", `Payment for KHIDMA order ${bookingId}`);
+-    form.set("billPriceSetting", "1");
+-    form.set("billPayorInfo", "1");
+-    form.set("billAmount", String(amountCents));
+-    form.set("billReturnUrl", RETURN_URL);
+-    form.set("billCallbackUrl", CALLBACK_URL);
+-    form.set("billExternalReferenceNo", bookingId);
+-    form.set("billTo", "Khidma User");
+-    form.set("billEmail", "user@khidma.app");
+-    form.set("billPhone", "0100000000");
+-
+-    const response = await fetch(
+-      `${TOYYIBPAY_BASE_URL}/index.php/api/createBill`,
+-      {
+-        method: "POST",
+-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+-        body: form.toString(),
+-      },
+-    );
+-
+-    const result = await response.json();
+-    const billCode = result?.[0]?.BillCode;
+-
+-    if (!billCode) {
+-      console.error("ToyyibPay createBill error:", result);
+-      return Response.json({ error: "Unable to create payment bill." }, { status: 502 });
+-    }
+-
+-    return Response.json({
+-      billCode,
+-      paymentUrl: `${TOYYIBPAY_BASE_URL}/${billCode}`,
+-    });
+-  }),
++  fetch: withSupabase({ auth: "user" }, createPaymentHandler()),
+ };
+diff --git a/supabase/functions/google-location/index.ts b/supabase/functions/google-location/index.ts
+index 27a3847..fded648 100644
+--- a/supabase/functions/google-location/index.ts
++++ b/supabase/functions/google-location/index.ts
+@@ -1,206 +1,6 @@
+-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+ import { withSupabase } from "jsr:@supabase/server@^1";
+-
+-const corsHeaders = {
+-  "Access-Control-Allow-Origin": "*",
+-  "Access-Control-Allow-Headers":
+-    "authorization, x-client-info, apikey, content-type",
+-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+-};
+-
+-function response(body: unknown, status = 200) {
+-  return new Response(JSON.stringify(body), {
+-    status,
+-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+-  });
+-}
+-
+-function validCoordinate(lat: unknown, lng: unknown): boolean {
+-  return (
+-    typeof lat === "number" &&
+-    typeof lng === "number" &&
+-    Number.isFinite(lat) &&
+-    Number.isFinite(lng) &&
+-    lat >= -90 &&
+-    lat <= 90 &&
+-    lng >= -180 &&
+-    lng <= 180
+-  );
+-}
++import { createLocationHandler } from "./handler.ts";
+ 
+ export default {
+-  fetch: withSupabase(
+-    { auth: ["publishable", "secret"] },
+-    async (request) => {
+-      if (request.method === "OPTIONS") {
+-        return new Response("ok", { headers: corsHeaders });
+-      }
+-
+-      if (request.method !== "POST") {
+-        return response({ error: "Method not allowed." }, 405);
+-      }
+-
+-      try {
+-        const body = await request.json();
+-        const { action } = body;
+-
+-        if (action === "autocomplete") {
+-          const apiKey = Deno.env.get("GOOGLE_PLACES_API_KEY");
+-          if (!apiKey) {
+-            return response({ error: "Google Places is not configured." }, 500);
+-          }
+-
+-          const { input, sessionToken, latitude, longitude } = body;
+-
+-          if (
+-            typeof input !== "string" ||
+-            !input.trim() ||
+-            typeof sessionToken !== "string" ||
+-            !validCoordinate(latitude, longitude)
+-          ) {
+-            return response({ error: "Invalid autocomplete request." }, 400);
+-          }
+-
+-          const googleResponse = await fetch(
+-            "https://places.googleapis.com/v1/places:autocomplete",
+-            {
+-              method: "POST",
+-              headers: {
+-                "Content-Type": "application/json",
+-                "X-Goog-Api-Key": apiKey,
+-              },
+-              body: JSON.stringify({
+-                input: input.trim(),
+-                sessionToken,
+-                locationBias: {
+-                  circle: {
+-                    center: { latitude, longitude },
+-                    radius: 10000,
+-                  },
+-                },
+-                origin: { latitude, longitude },
+-              }),
+-            },
+-          );
+-
+-          const data = await googleResponse.json();
+-
+-          if (!googleResponse.ok) {
+-            console.error("Google autocomplete error:", data);
+-            return response(
+-              { error: "Unable to search for locations." },
+-              googleResponse.status,
+-            );
+-          }
+-
+-          return response(data);
+-        }
+-
+-        if (action === "place-details") {
+-          const apiKey = Deno.env.get("GOOGLE_PLACES_API_KEY");
+-          if (!apiKey) {
+-            return response({ error: "Google Places is not configured." }, 500);
+-          }
+-
+-          const { placeId } = body;
+-
+-          if (typeof placeId !== "string" || !placeId.trim()) {
+-            return response({ error: "Place ID is required." }, 400);
+-          }
+-
+-          const googleResponse = await fetch(
+-            `https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`,
+-            {
+-              headers: {
+-                "X-Goog-Api-Key": apiKey,
+-                "X-Goog-FieldMask":
+-                  "id,displayName,formattedAddress,location",
+-              },
+-            },
+-          );
+-
+-          const data = await googleResponse.json();
+-
+-          if (!googleResponse.ok) {
+-            console.error("Google place details error:", data);
+-            return response(
+-              { error: "Unable to retrieve location details." },
+-              googleResponse.status,
+-            );
+-          }
+-
+-          const location = data.location;
+-
+-          if (
+-            typeof location?.latitude !== "number" ||
+-            typeof location?.longitude !== "number"
+-          ) {
+-            return response(
+-              { error: "This location does not have coordinates." },
+-              404,
+-            );
+-          }
+-
+-          return response({
+-            placeId: data.id ?? placeId,
+-            name: data.displayName?.text ?? "Selected location",
+-            address: data.formattedAddress ?? "",
+-            latitude: location.latitude,
+-            longitude: location.longitude,
+-          });
+-        }
+-
+-        if (action === "reverse-geocode") {
+-          const apiKey = Deno.env.get("GOOGLE_GEOCODING_API_KEY");
+-          if (!apiKey) {
+-            return response(
+-              { error: "Google Geocoding is not configured." },
+-              500,
+-            );
+-          }
+-
+-          const { latitude, longitude } = body;
+-
+-          if (!validCoordinate(latitude, longitude)) {
+-            return response(
+-              { error: "Valid coordinates are required." },
+-              400,
+-            );
+-          }
+-
+-          const url = new URL(
+-            "https://maps.googleapis.com/maps/api/geocode/json",
+-          );
+-
+-          url.searchParams.set("latlng", `${latitude},${longitude}`);
+-          url.searchParams.set("key", apiKey);
+-
+-          const googleResponse = await fetch(url);
+-          const data = await googleResponse.json();
+-
+-          if (!googleResponse.ok || data.status === "REQUEST_DENIED") {
+-            console.error("Google reverse geocoding error:", data);
+-            return response(
+-              { error: "Unable to retrieve the current address." },
+-              502,
+-            );
+-          }
+-
+-          const address = data.results?.[0]?.formatted_address;
+-
+-          return response({
+-            address:
+-              typeof address === "string" && address.length > 0
+-                ? address
+-                : "Current Location",
+-          });
+-        }
+-
+-        return response({ error: "Unsupported location action." }, 400);
+-      } catch (error) {
+-        console.error("Google location function error:", error);
+-        return response({ error: "Location request failed." }, 500);
+-      }
+-    },
+-  ),
++  fetch: withSupabase({ auth: "user" }, createLocationHandler()),
+ };
+diff --git a/supabase/functions/toyyibpay-callback/index.ts b/supabase/functions/toyyibpay-callback/index.ts
+index 4f0bf8e..f1ae6d4 100644
+--- a/supabase/functions/toyyibpay-callback/index.ts
++++ b/supabase/functions/toyyibpay-callback/index.ts
+@@ -1,128 +1,5 @@
+-import { createClient } from "jsr:@supabase/supabase-js@2";
+-import { createHash } from "node:crypto";
+-
+-const supabase = createClient(
+-  Deno.env.get("SUPABASE_URL") ?? "",
+-  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+-);
+-
+-function callbackIsAuthentic(params: Record<string, string>): boolean {
+-  const secret = Deno.env.get("TOYYIBPAY_SECRET_KEY") ?? "";
+-  const status = params["status"] ?? "";
+-  const orderId = params["order_id"] ?? "";
+-  const refno = params["refno"] ?? "";
+-  const received = (params["hash"] ?? "").toLowerCase();
+-  if (!secret || !status || !orderId || !refno || !received) return false;
+-  const expected = createHash("md5")
+-    .update(`${secret}${status}${orderId}${refno}ok`)
+-    .digest("hex");
+-  return expected === received;
+-}
+-
+-Deno.serve(async (req) => {
+-  if (req.method !== "POST") {
+-    return new Response("method not allowed", { status: 405 });
+-  }
+-  const contentType = req.headers.get("content-type") ?? "";
+-  let params: Record<string, string> = {};
+-
+-  if (contentType.includes("multipart/form-data")) {
+-    const formData = await req.formData();
+-    for (const [key, value] of formData.entries()) {
+-      params[key] = value.toString();
+-    }
+-  } else if (contentType.includes("application/x-www-form-urlencoded")) {
+-    const text = await req.text();
+-    params = Object.fromEntries(new URLSearchParams(text));
+-  } else {
+-    try {
+-      params = await req.json();
+-    } catch (_) {
+-      params = {};
+-    }
+-  }
+-
+-  const bookingId = params["order_id"] ?? params["billExternalReferenceNo"];
+-  const statusId = params["status_id"] ?? params["status"];
+-
+-  if (!bookingId) {
+-    return new Response("missing order_id", { status: 400 });
+-  }
+-  if (!callbackIsAuthentic(params)) {
+-    console.warn("Rejected unauthenticated ToyyibPay callback", bookingId);
+-    return new Response("invalid callback", { status: 401 });
+-  }
+-
+-  if (statusId === "1") {
+-    if (bookingId.startsWith("delivery:")) {
+-      const deliveryId = bookingId.replace("delivery:", "");
+-      const { error } = await supabase
+-        .from("delivery_requests")
+-        .update({ payment_status: "paid", payment_method: "toyyibpay" })
+-        .eq("id", deliveryId)
+-        .eq("payment_status", "unpaid")
+-        .not("status", "in", "(cancelled,rejected)");
+-      if (error) {
+-        console.error("Failed to update delivery request:", error);
+-        return new Response("db error", { status: 500 });
+-      }
+-    } else if (bookingId.startsWith("carpool:")) {
+-      const carpoolBookingId = bookingId.replace("carpool:", "");
+-      const { error } = await supabase
+-        .from("carpool_bookings")
+-        .update({ payment_status: "paid", payment_method: "toyyibpay" })
+-        .eq("id", carpoolBookingId)
+-        .eq("payment_status", "unpaid")
+-        .neq("status", "cancelled");
+-      if (error) {
+-        console.error("Failed to update carpool booking:", error);
+-        return new Response("db error", { status: 500 });
+-      }
+-    } else if (bookingId.startsWith("market:")) {
+-      const orderId = bookingId.replace("market:", "");
+-      const { data: orderRow, error } = await supabase
+-        .from("marketplace_orders")
+-        .update({ payment_status: "paid", payment_method: "toyyibpay" })
+-        .eq("id", orderId)
+-        .eq("status", "pending")
+-        .eq("payment_status", "unpaid")
+-        .select("listing_id, delivery_request_id")
+-        .maybeSingle();
+-      if (error) {
+-        console.error("Failed to update marketplace order:", error);
+-        return new Response("db error", { status: 500 });
+-      }
+-      if (orderRow?.listing_id) {
+-        await supabase
+-          .from("marketplace_listings")
+-          .update({ status: "sold" })
+-          .eq("id", orderRow.listing_id);
+-      }
+-      if (orderRow?.delivery_request_id) {
+-        await supabase
+-          .from("delivery_requests")
+-          .update({
+-            payment_status: "paid",
+-            payment_method: "toyyibpay",
+-            status: "finding_driver",
+-          })
+-          .eq("id", orderRow.delivery_request_id)
+-          .eq("payment_status", "unpaid")
+-          .eq("status", "pending_payment");
+-      }
+-    } else {
+-      const { error } = await supabase
+-        .from("transport_bookings")
+-        .update({ payment_status: "paid", payment_method: "toyyibpay" })
+-        .eq("id", bookingId)
+-        .eq("payment_status", "unpaid")
+-        .neq("status", "cancelled");
+-      if (error) {
+-        console.error("Failed to update booking:", error);
+-        return new Response("db error", { status: 500 });
+-      }
+-    }
+-  }
+-
+-  return new Response("OK", { status: 200 });
+-});
++import { withSupabase } from "jsr:@supabase/server@^1";
++import { createCallbackHandler } from "./handler.ts";
++export default {
++  fetch: withSupabase({ auth: "none" }, createCallbackHandler()),
++};
+diff --git a/test/create_payment_contract_test.dart b/test/create_payment_contract_test.dart
+index adafa60..f659a76 100644
+--- a/test/create_payment_contract_test.dart
++++ b/test/create_payment_contract_test.dart
+@@ -9,15 +9,20 @@ void main() {
+       final source =
+           File('supabase/functions/create-payment/index.ts')
+               .readAsStringSync() +
+-          File('supabase/functions/create-payment/quote.ts').readAsStringSync();
++          File('supabase/functions/create-payment/quote.ts')
++              .readAsStringSync() +
++          File('supabase/functions/create-payment/handler.ts')
++              .readAsStringSync();
+ 
+       expect(source, contains('ctx.supabase'));
+       expect(source, contains('withSupabase({ auth: "user" }'));
+       expect(source, contains('function expectedFare'));
+       expect(source, contains('data.payment_status !== "unpaid"'));
+-      expect(source, contains('sameCents(fare, expected)'));
+-      expect(source, contains('{ status: 409 }'));
+-      expect(source, contains('Math.round(left * 100)'));
++      expect(source, contains('Math.round(expected * 100) !== amountCents'));
++      expect(source, contains('}, 409)'));
++      expect(source, contains('Math.round(fare * 100)'));
++      expect(source, contains('reserve_payment_intent'));
++      expect(source, contains('bind_payment_bill'));
+       expect(source, contains('data.deal_method === "meetup"'));
+     },
+   );
+diff --git a/test/driver_location_test.dart b/test/driver_location_test.dart
+index d836509..6e45a0b 100644
+--- a/test/driver_location_test.dart
++++ b/test/driver_location_test.dart
+@@ -1,7 +1,9 @@
+ import 'dart:convert';
++
+ import 'package:flutter_test/flutter_test.dart';
+ import 'package:http/http.dart' as http;
+ import 'package:fyptest/services/driver_status_service.dart';
++
+ import 'carpool_service_test.dart' show clientFor;
+ 
+ void main() {
+@@ -17,7 +19,10 @@ void main() {
+     expect(calls.single.method, 'PATCH');
+     expect(calls.single.url.path, '/rest/v1/profiles');
+     expect(calls.single.url.queryParameters['id'], 'eq.qa-rider');
+-    expect(jsonDecode(calls.single.body), {'current_lat': 2.3, 'current_lng': 102.4});
++    expect(jsonDecode(calls.single.body), {
++      'current_lat': 2.3,
++      'current_lng': 102.4,
++    });
+   });
+ 
+   test('invalid coordinates never reach database', () async {
+@@ -34,4 +39,23 @@ void main() {
+     await service.updateMyLocation(2, -181);
+     expect(calls, isEmpty);
+   });
++  test('driver tracking uses the participant-scoped RPC', () async {
++    final calls = <http.Request>[];
++    final client = await clientFor((r) async {
++      calls.add(r);
++      return http.Response(
++        jsonEncode({'lat': 2.2, 'lng': 102.4}),
++        200,
++        headers: {'content-type': 'application/json'},
++        request: r,
++      );
++    });
++    addTearDown(client.dispose);
++    final point = await DriverStatusService(client: client)
++        .watchDriverLocation('assigned-driver')
++        .first;
++    expect(point, {'lat': 2.2, 'lng': 102.4});
++    expect(calls.single.url.path, '/rest/v1/rpc/driver_location');
++    expect(jsonDecode(calls.single.body), {'p_driver': 'assigned-driver'});
++  });
+ }
+diff --git a/test/group_info_page_test.dart b/test/group_info_page_test.dart
+index d5cfe2f..a1a3d0d 100644
+--- a/test/group_info_page_test.dart
++++ b/test/group_info_page_test.dart
+@@ -335,7 +335,7 @@ void main() {
+             {'user_id': 'owner', 'role': 'admin'},
+             {'user_id': 'friend', 'role': 'member'},
+           ],
+-          'profiles' => [
++          'profile_directory' => [
+             {'id': 'owner', 'name': 'Amir', 'role': 1},
+             {
+               'id': 'friend',
+@@ -360,7 +360,7 @@ void main() {
+       expect(members[1]['role'], 'member');
+       expect(members[0]['role'], 'admin');
+       expect(
+-        calls.where((r) => r.url.path.endsWith('/profiles')),
++        calls.where((r) => r.url.path.endsWith('/profile_directory')),
+         hasLength(1),
+       );
+       expect(data['member_profiles_error'], isFalse);
+diff --git a/test/profile_service_test.dart b/test/profile_service_test.dart
+index ba703a7..9d368ed 100644
+--- a/test/profile_service_test.dart
++++ b/test/profile_service_test.dart
+@@ -224,4 +224,38 @@ void main() {
+     );
+     expect(calls.map((r) => r.method), ['GET']);
+   });
++  test(
++    'other profile reads use identity projection without email or GPS',
++    () async {
++      final calls = <http.Request>[];
++      final client = await profileClientFor((r) async {
++        calls.add(r);
++        return reply({'name': 'Public identity', 'avatar_url': null});
++      });
++      addTearDown(client.dispose);
++      final profile = await ProfileService(client: client).getProfile('other');
++      expect(profile?.name, 'Public identity');
++      expect(profile?.email, '');
++      expect(calls.single.url.path, '/rest/v1/profile_directory');
++      expect(
++        calls.single.url.queryParameters['select'],
++        isNot(contains('email')),
++      );
++      expect(
++        calls.single.url.queryParameters['select'],
++        isNot(contains('current_lat')),
++      );
++    },
++  );
++  test('own profile retains private account email', () async {
++    final calls = <http.Request>[];
++    final client = await profileClientFor((r) async {
++      calls.add(r);
++      return reply({'name': 'Owner', 'email': 'owner@example.invalid'});
++    });
++    addTearDown(client.dispose);
++    final profile = await ProfileService(client: client).getProfile('qa-rider');
++    expect(profile?.email, 'owner@example.invalid');
++    expect(calls.single.url.path, '/rest/v1/profiles');
++  });
+ }
+diff --git a/test/sql/chat_handovers_attention.sql b/test/sql/chat_handovers_attention.sql
+index d495901..f7995d3 100644
+--- a/test/sql/chat_handovers_attention.sql
++++ b/test/sql/chat_handovers_attention.sql
+@@ -97,8 +97,9 @@ insert into marketplace_listings(id,seller_id,name,price,deal_method) values ('f
+ alter table marketplace_listings enable trigger marketplace_listing_details;
+ set role authenticated;
+ set qa.uid='fa210000-0000-0000-0000-000000000001';
+-update marketplace_listings set location='Demo campus',pickup_name='Demo campus',pickup_lat=2.5,pickup_lng=102.7,radar_location_public=true where id='fc210000-0000-0000-0000-000000000002';
+-select qa_chat_handoff_assert((select condition is null and name='Legacy QA item' and price=7 from marketplace_listings where id='fc210000-0000-0000-0000-000000000002'),'legacy location update preserves condition, name and price');
++select qa_chat_handoff_reject($q$update marketplace_listings set location='Demo campus',pickup_name='Demo campus',pickup_lat=2.5,pickup_lng=102.7,radar_location_public=true where id='fc210000-0000-0000-0000-000000000002'$q$,'incomplete legacy listing requires its condition before publishing');
++update marketplace_listings set condition='like_new',location='Demo campus',pickup_name='Demo campus',pickup_lat=2.5,pickup_lng=102.7,radar_location_public=true where id='fc210000-0000-0000-0000-000000000002';
++select qa_chat_handoff_assert((select condition='like_new' and name='Legacy QA item' and price=7 from marketplace_listings where id='fc210000-0000-0000-0000-000000000002'),'legacy correction preserves name and price and supplies required condition');
+ select qa_chat_handoff_assert(exists(select from campus_radar(-90,-180,90,180) where id='fc210000-0000-0000-0000-000000000002' and lat=2.5 and lng=102.7),'legacy item gains a real Radar pin after location is supplied');
+ select qa_chat_handoff_reject($q$insert into marketplace_listings(seller_id,name,price,deal_method,pickup_name,pickup_lat,pickup_lng) values('fa210000-0000-0000-0000-000000000001','New missing condition',4,'meetup','Campus',2.5,102.7)$q$,'new listing still requires condition');
+ reset role;
+diff --git a/test/sql/demo_email_delivery_guard.sql b/test/sql/demo_email_delivery_guard.sql
+index 7fe1402..88d5d25 100644
+--- a/test/sql/demo_email_delivery_guard.sql
++++ b/test/sql/demo_email_delivery_guard.sql
+@@ -6,6 +6,7 @@ end $$;
+ begin;
+ create function public.qa_demo_assert(ok boolean,label text) returns void language plpgsql as $$begin
+  if ok is distinct from true then raise exception 'FAIL: %',label;end if;end $$;
++grant execute on function qa_demo_assert(boolean,text) to authenticated,anon;
+ insert into auth.users(id,email,email_confirmed_at) values
+  ('fa030000-0000-0000-0000-000000000001','user3@khidma.com',now()),
+  ('fa030000-0000-0000-0000-000000000002','real@example.invalid',now());
+diff --git a/test/sql/destination_remarks_paid_items.sql b/test/sql/destination_remarks_paid_items.sql
+index 9a00f21..ce68cac 100644
+--- a/test/sql/destination_remarks_paid_items.sql
++++ b/test/sql/destination_remarks_paid_items.sql
+@@ -11,23 +11,32 @@ INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES
+ INSERT INTO public.profiles(id,name,email,role) VALUES
+  ('fd250000-0000-0000-0000-000000000001','Remarks buyer','remarks-buyer@example.invalid',1),
+  ('fd250000-0000-0000-0000-000000000002','Remarks seller','remarks-seller@example.invalid',1);
+-INSERT INTO public.marketplace_listings(id,seller_id,name,price,status)
+- VALUES('fd250000-0000-0000-0000-000000000003','fd250000-0000-0000-0000-000000000002','Remarks QA item',20,'available');
++INSERT INTO public.marketplace_listings(id,seller_id,name,price,status,condition,deal_method,pickup_name,pickup_lat,pickup_lng)
++ VALUES('fd250000-0000-0000-0000-000000000003','fd250000-0000-0000-0000-000000000002','Remarks QA item',20,'available','like_new','meetup','QA campus',2.22,102.45);
+ INSERT INTO public.marketplace_orders(id,listing_id,buyer_id,seller_id,amount,status,payment_status)
+  VALUES('fd250000-0000-0000-0000-000000000004','fd250000-0000-0000-0000-000000000003','fd250000-0000-0000-0000-000000000001','fd250000-0000-0000-0000-000000000002',20,'pending','unpaid');
+ DO $$ BEGIN
+  IF (SELECT status FROM public.marketplace_listings WHERE id='fd250000-0000-0000-0000-000000000003') <> 'available' THEN RAISE EXCEPTION 'Chat changed item availability'; END IF;
+  RAISE NOTICE 'PASS: unpaid chat leaves item Available';
+ END $$;
+-INSERT INTO public.marketplace_listings(id,seller_id,name,price,status,deal_method,pickup_name,pickup_lat,pickup_lng)
+- VALUES('fd250000-0000-0000-0000-000000000007','fd250000-0000-0000-0000-000000000002','Delivery remarks QA item',20,'available','delivery','Campus gate',2.22,102.45);
++INSERT INTO public.marketplace_listings(id,seller_id,name,price,status,deal_method,pickup_name,pickup_lat,pickup_lng,condition)
++ VALUES('fd250000-0000-0000-0000-000000000007','fd250000-0000-0000-0000-000000000002','Delivery remarks QA item',20,'available','delivery','Campus gate',2.22,102.45,'like_new');
++INSERT INTO campus_delivery_area(id,name,south,west,north,east) VALUES(true,'QA campus',2,102,3,103) ON CONFLICT DO NOTHING;
+ SELECT set_config('qa.uid','fd250000-0000-0000-0000-000000000001',true);
+ SELECT set_config('request.jwt.claims','{"sub":"fd250000-0000-0000-0000-000000000001","role":"authenticated"}',true);
+ SET LOCAL ROLE authenticated;
+-DO $$ DECLARE result jsonb; BEGIN
+- result := public.create_marketplace_delivery_order_with_remark('fd250000-0000-0000-0000-000000000007','Library',2.23,102.46,1,3,20,'  Level 2  ');
+- IF (SELECT destination_remark FROM public.delivery_requests WHERE id=(result->>'deliveryRequestId')::uuid) <> 'Level 2' THEN RAISE EXCEPTION 'Checkout lost destination remark'; END IF;
+- RAISE NOTICE 'PASS: authenticated atomic checkout saves the trimmed destination remark';
++SELECT create_marketplace_checkout('fd250000-0000-0000-0000-000000000007','Library',2.23,102.46,1,20,3,'  Level 2  ') as remark_order \gset
++DO $$ BEGIN
++ IF (SELECT delivery_address->>'destination_remark' FROM marketplace_orders WHERE listing_id='fd250000-0000-0000-0000-000000000007') <> 'Level 2' THEN RAISE EXCEPTION 'Checkout lost destination remark'; END IF;
++ RAISE NOTICE 'PASS: checkout stores trimmed remark before payment';
++END $$;
++RESET ROLE;SET qa.uid='';SET request.jwt.claims='{}';
++UPDATE marketplace_orders SET payment_status='paid',payment_method='toyyibpay' WHERE id=:'remark_order';
++SET LOCAL ROLE authenticated;SET qa.uid='fd250000-0000-0000-0000-000000000002';SET request.jwt.claims='{"sub":"fd250000-0000-0000-0000-000000000002","role":"authenticated"}';
++SELECT marketplace_choose_shipping(:'remark_order','khidma');
++DO $$ BEGIN
++ IF NOT EXISTS(SELECT FROM delivery_requests WHERE destination_remark='Level 2') THEN RAISE EXCEPTION 'Seller dispatch lost destination remark'; END IF;
++ RAISE NOTICE 'PASS: prepaid dispatch preserves trimmed destination remark';
+ END $$;
+ RESET ROLE;
+ SELECT set_config('qa.uid','',true);
+@@ -36,7 +45,7 @@ UPDATE public.marketplace_orders SET payment_status='paid' WHERE id='fd250000-00
+ DO $$ BEGIN
+  IF (SELECT status FROM public.marketplace_listings WHERE id='fd250000-0000-0000-0000-000000000003') <> 'sold' THEN RAISE EXCEPTION 'Paid item was not marked Sold'; END IF;
+  RAISE NOTICE 'PASS: confirmed payment marks item Sold';
+- IF NOT has_function_privilege('authenticated','public.create_marketplace_delivery_order_with_remark(uuid,text,double precision,double precision,double precision,double precision,numeric,text)','EXECUTE') OR has_function_privilege('anon','public.create_marketplace_delivery_order_with_remark(uuid,text,double precision,double precision,double precision,double precision,numeric,text)','EXECUTE') THEN RAISE EXCEPTION 'Invalid checkout permissions'; END IF;
++ IF NOT has_function_privilege('authenticated','public.create_marketplace_checkout(uuid,text,double precision,double precision,double precision,numeric,numeric,text)','EXECUTE') OR has_function_privilege('anon','public.create_marketplace_checkout(uuid,text,double precision,double precision,double precision,numeric,numeric,text)','EXECUTE') THEN RAISE EXCEPTION 'Invalid checkout permissions'; END IF;
+  RAISE NOTICE 'PASS: remark checkout is authenticated only';
+ END $$;
+ INSERT INTO public.transport_bookings(id,rider_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,distance_km,fare,status,scheduled_at,destination_remark)
+diff --git a/test/sql/earnings_source_attribution.sql b/test/sql/earnings_source_attribution.sql
+index 6caa2b5..a3e3bdb 100644
+--- a/test/sql/earnings_source_attribution.sql
++++ b/test/sql/earnings_source_attribution.sql
+@@ -13,7 +13,7 @@ select complete_carpool_ride('a9000000-0000-0000-0000-000000000003');
+ do $$begin if not exists(select 1 from earnings_ledger where source_id='a9000000-0000-0000-0000-000000000004' and earned_amount=10) then raise exception 'Carpool credit was lost due to parent/booking update order';end if;raise notice 'PASS: completed carpool credits each passenger booking once';end $$;
+ reset role;
+ set qa.uid='';
+-insert into marketplace_listings(id,seller_id,name,price,deal_method,status) values('a9000000-0000-0000-0000-000000000005','a9000000-0000-0000-0000-000000000001','QA Textbook',30,'delivery','sold');
++insert into marketplace_listings(id,seller_id,name,price,deal_method,status,condition,pickup_name,pickup_lat,pickup_lng,fulfillment_method) values('a9000000-0000-0000-0000-000000000005','a9000000-0000-0000-0000-000000000001','QA Textbook',30,'delivery','sold','like_new','QA campus',2.22,102.45,'seller');
+ insert into marketplace_orders(id,listing_id,buyer_id,seller_id,amount,status,payment_status,payment_method,deal_method) values('a9000000-0000-0000-0000-000000000006','a9000000-0000-0000-0000-000000000005','a9000000-0000-0000-0000-000000000002','a9000000-0000-0000-0000-000000000001',30,'paid','paid','toyyibpay','delivery');
+ do $$begin if not exists(select 1 from earnings_ledger where source_id='a9000000-0000-0000-0000-000000000006' and title='QA Textbook' and earned_amount=30 and reference_id=source_id) then raise exception 'Marketplace order attribution missing';end if;raise notice 'PASS: marketplace sale includes original order, item and amount';end $$;
+ rollback;
+diff --git a/test/sql/follow_only_community.sql b/test/sql/follow_only_community.sql
+index 56d277d..4b49b45 100644
+--- a/test/sql/follow_only_community.sql
++++ b/test/sql/follow_only_community.sql
+@@ -15,10 +15,11 @@ set role authenticated;
+ set qa.uid='fa180000-0000-0000-0000-000000000001';
+ select campus_action('create_circle','{"name":"Follow-only QA group"}')->>'id' as circle_id \gset
+ select qa_follow_reject($q$select campus_action('connect','{"user_id":"fa180000-0000-0000-0000-000000000002"}')$q$,'replaced by Follow','legacy Connect action is disabled');
+-select qa_follow_reject($q$select campus_action('message','{"user_id":"fa180000-0000-0000-0000-000000000002","body":"No follow","client_id":"fc180000-0000-0000-0000-000000000001"}')$q$,'Follow this person','starting a chat requires following');
+-select qa_follow_reject($q$select campus_thread(null,'fa180000-0000-0000-0000-000000000002')$q$,'Follow this person','unrelated thread cannot be opened');
+-select qa_follow_reject(format($q$select campus_action('invite',jsonb_build_object('circle_id',%L,'user_id','fa180000-0000-0000-0000-000000000002'))$q$,:'circle_id'),'Follow this person','group invite requires following');
+-select qa_follow_reject($q$select campus_action('share_private','{"user_id":"fa180000-0000-0000-0000-000000000002","booking_kind":"solo","booking_id":"fb180000-0000-0000-0000-000000000001","scope":"status"}')$q$,'Follow this person','private sharing requires following');
++select qa_follow_assert(jsonb_array_length(campus_thread(null,'fa180000-0000-0000-0000-000000000002'))=0,'a new direct thread is empty without following');
++select qa_follow_assert(not exists(select from campus_inbox() where peer_id='fa180000-0000-0000-0000-000000000002'),'an empty direct thread is not listed');
++select campus_action('message','{"user_id":"fa180000-0000-0000-0000-000000000002","body":"No follow needed","client_id":"fc180000-0000-0000-0000-000000000010"}');
++select qa_follow_assert(jsonb_array_length(campus_thread(null,'fa180000-0000-0000-0000-000000000002'))=1,'any unblocked user may start a chat');
++select qa_follow_reject(format($q$select campus_save_group(%L,'','',array['fa180000-0000-0000-0000-000000000002']::uuid[],false)$q$,:'circle_id'),'friends who follow you back','adding members requires mutual follows');
+ select social_follow('fa180000-0000-0000-0000-000000000002',true);
+ select social_follow('fa180000-0000-0000-0000-000000000002',true);
+ select qa_follow_assert((select count(*)=1 from community_follows where follower_id=auth.uid() and followed_id='fa180000-0000-0000-0000-000000000002'),'repeat follows are idempotent');
+@@ -26,21 +27,23 @@ select qa_follow_assert((campus_dashboard()->'following'->0->>'id')='fa180000-00
+ select qa_follow_assert((select count(*)=0 from campus_connections where requester=auth.uid() or recipient=auth.uid()),'following does not create a connection request');
+ select campus_action('message','{"user_id":"fa180000-0000-0000-0000-000000000002","body":"Hello after follow","client_id":"fc180000-0000-0000-0000-000000000001"}');
+ select campus_action('message','{"user_id":"fa180000-0000-0000-0000-000000000002","body":"Hello after follow","client_id":"fc180000-0000-0000-0000-000000000001"}');
+-select qa_follow_assert((select count(*)=1 from campus_messages where sender_id=auth.uid() and recipient_id='fa180000-0000-0000-0000-000000000002'),'message retry remains idempotent');
++select qa_follow_assert((select count(*)=1 from campus_messages where client_id='fc180000-0000-0000-0000-000000000001'),'message retry remains idempotent');
+ select campus_action('message','{"user_id":"fa180000-0000-0000-0000-000000000002","kind":"profile","resource_id":"fa180000-0000-0000-0000-000000000003","client_id":"fc180000-0000-0000-0000-000000000002"}');
+ select campus_action('share_private','{"user_id":"fa180000-0000-0000-0000-000000000002","booking_kind":"solo","booking_id":"fb180000-0000-0000-0000-000000000001","scope":"status"}')->>'id' as private_id \gset
+-select campus_action('invite',jsonb_build_object('circle_id',:'circle_id','user_id','fa180000-0000-0000-0000-000000000002'))->>'id' as invite_id \gset
+-select qa_follow_assert((select count(*)=1 from campus_members where circle_id=:'circle_id'),'following and inviting do not auto-join a group');
++select qa_follow_assert((select count(*)=1 from campus_members where circle_id=:'circle_id'),'one-way following does not auto-join a group');
+ set qa.uid='fa180000-0000-0000-0000-000000000002';
+ select qa_follow_assert((social_profile('fa180000-0000-0000-0000-000000000001')->>'is_following')='false','recipient does not need to follow back');
+-select qa_follow_assert(jsonb_array_length(campus_thread(null,'fa180000-0000-0000-0000-000000000001'))=3,'recipient can read only their incoming thread');
++select qa_follow_assert(jsonb_array_length(campus_thread(null,'fa180000-0000-0000-0000-000000000001'))=4,'recipient can read only their incoming thread');
+ select qa_follow_assert(exists(select from campus_inbox() where peer_id='fa180000-0000-0000-0000-000000000001'),'incoming personal chat appears in Community');
+ select campus_action('message','{"user_id":"fa180000-0000-0000-0000-000000000001","body":"Reply without follow-back","client_id":"fc180000-0000-0000-0000-000000000003"}');
+ select qa_follow_assert(campus_preview('private',:'private_id') is not null and position('pickup_lat' in campus_preview('private',:'private_id')::text)=0,'explicit recipient can view safe private status without following back');
+-select qa_follow_reject($q$select campus_action('message','{"user_id":"fa180000-0000-0000-0000-000000000001","kind":"profile","resource_id":"fa180000-0000-0000-0000-000000000003","client_id":"fc180000-0000-0000-0000-000000000004"}')$q$,'Follow this person','reply permission does not authorize new sharing');
+-select qa_follow_assert(social_attention_count()=1,'Community attention only counts pending group invitation');
+-select campus_action('accept_invite',jsonb_build_object('id',:'invite_id'));
+-select qa_follow_assert(social_attention_count()=0,'explicitly accepting group invitation clears attention');
++select campus_action('message','{"user_id":"fa180000-0000-0000-0000-000000000001","kind":"profile","resource_id":"fa180000-0000-0000-0000-000000000003","client_id":"fc180000-0000-0000-0000-000000000004"}');
++select qa_follow_assert(social_attention_count()=0,'direct chats do not manufacture pending group invitations');
++select social_follow('fa180000-0000-0000-0000-000000000001',true);
++set qa.uid='fa180000-0000-0000-0000-000000000001';
++select campus_save_group(:'circle_id','','',array['fa180000-0000-0000-0000-000000000002']::uuid[],false);
++select qa_follow_assert((select count(*)=2 from campus_members where circle_id=:'circle_id'),'mutual friend is added immediately');
++select qa_follow_assert(not exists(select from campus_invites where circle_id=:'circle_id'),'direct membership creates no invitation');
+ set qa.uid='fa180000-0000-0000-0000-000000000003';
+ select social_follow('fa180000-0000-0000-0000-000000000001',true);
+ select qa_follow_assert(jsonb_array_length(campus_thread(null,'fa180000-0000-0000-0000-000000000001'))=0,'a follower cannot read someone else’s chat history');
+@@ -51,14 +54,15 @@ select qa_follow_reject($q$insert into community_follows(follower_id,followed_id
+ select qa_follow_reject($q$select campus_following('fa180000-0000-0000-0000-000000000002')$q$,'permission denied','private authorization helper cannot be called directly');
+ set qa.uid='fa180000-0000-0000-0000-000000000001';
+ select social_follow('fa180000-0000-0000-0000-000000000002',false);
+-select qa_follow_assert(jsonb_array_length(campus_thread(null,'fa180000-0000-0000-0000-000000000002'))=4,'unfollowing preserves existing personal history');
++select qa_follow_assert(jsonb_array_length(campus_thread(null,'fa180000-0000-0000-0000-000000000002'))=6,'unfollowing preserves existing personal history');
+ select qa_follow_assert(exists(select from campus_inbox() where peer_id='fa180000-0000-0000-0000-000000000002'),'existing chat remains listed after unfollow');
+-select qa_follow_reject(format($q$select campus_action('invite',jsonb_build_object('circle_id',%L,'user_id','fa180000-0000-0000-0000-000000000003'))$q$,:'circle_id'),'Follow this person','being followed is not enough to invite someone');
+-select qa_follow_reject($q$select campus_action('share_private','{"user_id":"fa180000-0000-0000-0000-000000000002","booking_kind":"solo","booking_id":"fb180000-0000-0000-0000-000000000001","scope":"status"}')$q$,'Follow this person','unfollow revokes permission to create a private share');
++select qa_follow_reject(format($q$select campus_save_group(%L,'','',array['fa180000-0000-0000-0000-000000000003']::uuid[],false)$q$,:'circle_id'),'friends who follow you back','being followed is not sufficient to add a member');
++select campus_action('share_private','{"user_id":"fa180000-0000-0000-0000-000000000002","booking_kind":"solo","booking_id":"fb180000-0000-0000-0000-000000000001","scope":"status"}');
++select qa_follow_assert(jsonb_array_length(campus_thread(null,'fa180000-0000-0000-0000-000000000002'))=6,'unfollowing preserves permitted personal sharing with idempotent private-share retry');
+ set qa.uid='fa180000-0000-0000-0000-000000000002';
+ select campus_action('block','{"user_id":"fa180000-0000-0000-0000-000000000001"}');
+-select qa_follow_reject($q$select campus_thread(null,'fa180000-0000-0000-0000-000000000001')$q$,'Follow this person','blocking denies thread access even with history');
+-select qa_follow_reject($q$select campus_action('message','{"user_id":"fa180000-0000-0000-0000-000000000001","body":"Blocked","client_id":"fc180000-0000-0000-0000-000000000006"}')$q$,'Follow this person','blocking denies replies as well as new messages');
++select qa_follow_reject($q$select campus_thread(null,'fa180000-0000-0000-0000-000000000001')$q$,'unavailable','blocking denies thread access even with history');
++select qa_follow_reject($q$select campus_action('message','{"user_id":"fa180000-0000-0000-0000-000000000001","body":"Blocked","client_id":"fc180000-0000-0000-0000-000000000006"}')$q$,'unavailable','blocking denies replies as well as new messages');
+ select qa_follow_assert(campus_preview('private',:'private_id') is null,'blocking hides private shares');
+ select qa_follow_assert(not exists(select from campus_inbox() where peer_id='fa180000-0000-0000-0000-000000000001'),'blocking removes the direct chat entry');
+ select qa_follow_assert((select count(*)=2 from campus_members where circle_id=:'circle_id'),'blocking preserves existing group membership');
+diff --git a/test/sql/job_handoff_concurrency.py b/test/sql/job_handoff_concurrency.py
+index c689cae..f7639db 100644
+--- a/test/sql/job_handoff_concurrency.py
++++ b/test/sql/job_handoff_concurrency.py
+@@ -17,6 +17,20 @@ def sql(statement,user=None,allow_error=False):
+     return result
+ 
+ assert sql("select current_setting('data_directory')||'|'||current_setting('listen_addresses');").stdout.strip()=='/private/tmp/khidma-job-handoff/data|'
++# Each concurrency run owns fresh actors and jobs; no prior SQL suite is required.
++sql('''insert into auth.users(id,email,raw_user_meta_data) select ('10000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid,'handoff-'||i||'@example.invalid',jsonb_build_object('khidma_mode',case when i<4 then 'driver' else 'normal' end) from generate_series(1,14)i;
++insert into profiles(id,name,email,role,is_active) select id,'QA Driver '||right(id::text,1),email,case when id::text in ('10000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000003') then 2 else 1 end,true from auth.users;
++insert into transport_bookings(id,rider_id,driver_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,distance_km,fare,scheduled_at,status)
++select ('20000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid,('10000000-0000-0000-0000-'||lpad((i+5)::text,12,'0'))::uuid,'10000000-0000-0000-0000-000000000001','Campus',2,102,'Town',2.1,102.1,3,8,now()+interval '1 day','accepted' from generate_series(1,9)i;
++-- Multiple synthetic customer jobs need no passenger guard in this isolated fixture.
++insert into delivery_requests(id,rider_id,driver_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,category,instructions,distance_km,fare,status)
++values('30000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000005','10000000-0000-0000-0000-000000000001','Shop',2,102,'Campus',2.1,102.1,'food','Lunch',3,8,'accepted');
++insert into carpool_rides(id,driver_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,departure_at,total_seats,seats_remaining,price_per_seat,status)
++values('40000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','Campus',2,102,'Town',2.1,102.1,now()+interval '1 day',3,2,4,'open');
++insert into carpool_bookings(ride_id,rider_id,seats_requested,status) values('40000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000004',1,'accepted');
++
++update delivery_requests set driver_id='10000000-0000-0000-0000-000000000002' where id='30000000-0000-0000-0000-000000000001';
++''')
+ job='20000000-0000-0000-0000-000000000006'
+ barrier=threading.Barrier(2)
+ def offer(driver):
+@@ -45,7 +59,7 @@ handoff=sql(f"select offer_job_handoff('transport','{job}','{B}');",A).stdout.st
+ started=threading.Event()
+ def start_trip():
+     process=subprocess.Popen(CMD,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+-    process.stdin.write(f"begin;set qa.uid='{A}';set role authenticated;update transport_bookings set status='in_progress' where id='{job}';select pg_sleep(0.3);commit;")
++    process.stdin.write(f"begin;set qa.uid='{A}';set role authenticated;update transport_bookings set pickup_phase='heading_to_pickup' where id='{job}';update transport_bookings set pickup_phase='picked_up' where id='{job}';update transport_bookings set status='in_progress' where id='{job}';select pg_sleep(0.3);commit;")
+     process.stdin.close()
+     started.set()
+     stderr=process.stderr.read();assert process.wait(timeout=10)==0,stderr
+diff --git a/test/sql/job_handoffs.sql b/test/sql/job_handoffs.sql
+index a46a5b9..711c4a9 100644
+--- a/test/sql/job_handoffs.sql
++++ b/test/sql/job_handoffs.sql
+@@ -52,6 +52,8 @@ select qa_handoff_assert((select driver_id=auth.uid() from transport_bookings wh
+ select offer_job_handoff('transport','20000000-0000-0000-0000-000000000003','10000000-0000-0000-0000-000000000002') as cancelled_offer \gset
+ select qa_handoff_assert(respond_job_handoff(:'cancelled_offer','cancel')->>'status'='cancelled','sender can cancel');
+ select offer_job_handoff('transport','20000000-0000-0000-0000-000000000004','10000000-0000-0000-0000-000000000002') as stale_offer \gset
++update transport_bookings set pickup_phase='heading_to_pickup' where id='20000000-0000-0000-0000-000000000004';
++update transport_bookings set pickup_phase='picked_up' where id='20000000-0000-0000-0000-000000000004';
+ update transport_bookings set status='in_progress' where id='20000000-0000-0000-0000-000000000004';
+ set qa.uid='10000000-0000-0000-0000-000000000002';
+ select qa_handoff_assert(respond_job_handoff(:'stale_offer','accept')->>'status'='unavailable','started job cannot be reassigned from stale offer');
+diff --git a/test/sql/listing_chat_photos.sql b/test/sql/listing_chat_photos.sql
+index 232b987..c4e57c7 100644
+--- a/test/sql/listing_chat_photos.sql
++++ b/test/sql/listing_chat_photos.sql
+@@ -33,7 +33,7 @@ select qa_photo_assert(campus_send_chat_photo('fa230000-0000-0000-0000-000000000
+ select qa_photo_assert(jsonb_array_length(campus_person_thread('fa230000-0000-0000-0000-000000000002'))=1,'retry does not duplicate a photo');
+ select qa_photo_reject($q$select campus_send_chat_photo('fa230000-0000-0000-0000-000000000002',null,'Changed caption','fc230000-0000-0000-0000-000000000001','direct/fa230000-0000-0000-0000-000000000001/fa230000-0000-0000-0000-000000000002/fc230000-0000-0000-0000-000000000001.jpg')$q$,'conflicting photo retries are rejected');
+ select qa_photo_reject($q$select campus_send_chat_photo('fa230000-0000-0000-0000-000000000003',null,'','fc230000-0000-0000-0000-000000000002','direct/fa230000-0000-0000-0000-000000000001/fa230000-0000-0000-0000-000000000002/fc230000-0000-0000-0000-000000000001.jpg')$q$,'photo cannot be redirected to another person');
+-delete from storage.objects where bucket_id='campus-chat-images';
++select qa_photo_reject($q$delete from storage.objects where bucket_id='campus-chat-images'$q$,'direct Storage metadata deletion is denied; use the Storage API');
+ select qa_photo_assert((select count(*)=1 from storage.objects where bucket_id='campus-chat-images'),'sent photo cannot be removed through discard permissions');
+ 
+ set qa.uid='fa230000-0000-0000-0000-000000000002';
+@@ -49,6 +49,7 @@ select campus_send_chat_photo(null,'fb230000-0000-0000-0000-000000000001','Group
+ select qa_photo_assert((campus_thread('fb230000-0000-0000-0000-000000000001')->0->>'body')='Group caption','group photo retains its caption');
+ select qa_photo_assert((campus_thread('fb230000-0000-0000-0000-000000000001')->0->>'image_url') like 'campus-chat:%','group history includes photos');
+ select campus_send_chat_photo(null,'fb230000-0000-0000-0000-000000000001','','fc230000-0000-0000-0000-000000000004','circle/fb230000-0000-0000-0000-000000000001/fa230000-0000-0000-0000-000000000001/fc230000-0000-0000-0000-000000000003.png');
++reset role;update campus_messages set created_at=now()+interval '1 second' where client_id='fc230000-0000-0000-0000-000000000004';set role authenticated;
+ select qa_photo_assert((select r->>'preview'='Photo' from jsonb_array_elements(campus_conversations())r where r->>'circle_id'='fb230000-0000-0000-0000-000000000001'),'group inbox shows Photo when no caption is supplied');
+ set qa.uid='fa230000-0000-0000-0000-000000000002';
+ select qa_photo_assert((select count(*)=2 from storage.objects where bucket_id='campus-chat-images'),'group member can access the group photo');
+diff --git a/test/sql/marketplace_concurrency.py b/test/sql/marketplace_concurrency.py
+index a1e8fc9..73a3fc4 100644
+--- a/test/sql/marketplace_concurrency.py
++++ b/test/sql/marketplace_concurrency.py
+@@ -1,72 +1,56 @@
+-"""Run after marketplace_delivery_quote.sql in its disposable local database."""
++"""Current checkout/chat races on a disposable copy of the real schema and policies."""
+ import os
+ import subprocess
+ from concurrent.futures import ThreadPoolExecutor
+ from threading import Barrier
+ from uuid import uuid4
+-
+ name = os.environ['QA_DB']
+-if not name.startswith('khidma_07b_disposable_market_'):
++if not name.startswith('khidma_chapter4_'):
+     raise SystemExit('Refusing non-disposable database')
+ command = [os.path.join(os.environ['PG_BIN'], 'psql'), '-X', '-h',
+-           '/private/tmp/khidma-07b-pg-socket', '-p', '55437', '-d', name,
+-           '-v', 'ON_ERROR_STOP=1', '-Atqc']
+-
+-
++           os.environ.get('QA_SOCKET', '/private/tmp/khidma-chapter4/socket'), '-p', '55460',
++           '-U', 'postgres', '-d', name, '-v', 'ON_ERROR_STOP=1', '-Atqc']
+ def query(sql):
+     return subprocess.run(command + [sql], capture_output=True, text=True, timeout=20)
+-
+-
+ def checked(sql):
+     result = query(sql)
+     if result.returncode:
+         raise RuntimeError(result.stderr)
+     return result.stdout.strip()
+-
+-
+-assert checked("select current_setting('data_directory')") == '/private/tmp/khidma-07b-pg-data'
+-assert checked('show listen_addresses') == ''
+-# Synthetic policy/grant model only: this does not establish hosted RLS behavior.
+-checked('''
+-grant usage on schema auth to authenticated;
+-grant execute on function auth.uid() to authenticated;
+-grant select on marketplace_listings to authenticated;
+-grant select, insert on marketplace_orders to authenticated;
+-alter table marketplace_listings enable row level security;
+-alter table marketplace_orders enable row level security;
+-create policy qa_listing_read on marketplace_listings for select to authenticated using (true);
+-create policy qa_order_read on marketplace_orders for select to authenticated
+- using (buyer_id=auth.uid() or seller_id=auth.uid());
+-create policy qa_order_insert on marketplace_orders for insert to authenticated
+- with check (buyer_id=auth.uid() and seller_id<>auth.uid());
+-''')
++assert checked("select current_setting('data_directory')||'|'||current_setting('listen_addresses')") == '/private/tmp/khidma-chapter4/pgdata|'
++checked("insert into campus_delivery_area(id,name,south,west,north,east) values(true,'QA',0,0,1,1) on conflict do nothing")
+ for mode in ['chat', 'meetup', 'delivery', 'chat_delivery']:
+     listing, seller, buyer = [str(uuid4()) for _ in range(3)]
+     method = 'delivery' if 'delivery' in mode else 'meetup'
+-    checked(f"""insert into marketplace_listings
+-      (id,seller_id,name,price,status,deal_method,pickup_lat,pickup_lng)
+-      values ('{listing}','{seller}','Concurrency QA',25,'available','{method}',2,102)""")
++    checked(f"""insert into auth.users(id,email) values('{seller}','seller@example.invalid'),('{buyer}','buyer@example.invalid');
++      insert into profiles(id,name,email,role) values('{seller}','Seller QA','seller@example.invalid',1),('{buyer}','Buyer QA','buyer@example.invalid',1);
++      insert into marketplace_listings(id,seller_id,name,price,condition,status,deal_method,pickup_name,pickup_lat,pickup_lng)
++      values('{listing}','{seller}','Concurrency QA',25,'like_new','available','{method}','QA campus',0.5,0.5)""")
+     barrier = Barrier(2)
+-
+     def request(index):
+         if mode == 'chat' or (mode == 'chat_delivery' and index == 0):
+             action = f"select get_or_create_marketplace_order('{listing}')"
+-        elif mode == 'meetup':
+-            action = f"select confirm_marketplace_purchase('{listing}',25)"
+         else:
+-            action = f"select create_marketplace_delivery_order('{listing}','QA',2,103,5,4.5,25)"
++            action = f"select create_marketplace_checkout('{listing}','QA room',0.6,0.6,1,25,3,null)"
+         barrier.wait(timeout=5)
+-        return query(f"begin; set local role authenticated; select set_config('qa.uid','{buyer}',true); {action}; select pg_sleep(0.25); commit;")
+-
++        return query(f"begin;set local role authenticated;set local qa.uid='{buyer}';{action};select pg_sleep(0.25);commit;")
+     with ThreadPoolExecutor(max_workers=2) as pool:
+         results = list(pool.map(request, range(2)))
+     failures = [r.stderr for r in results if r.returncode]
+-    if mode == 'delivery':
+-        assert len(failures) == 1 and 'A delivery order already exists' in failures[0], failures
+-    else:
+-        assert not failures, failures
++    if mode == 'meetup':
++        assert len(failures) == 2 and all('unavailable' in f for f in failures), failures
++        assert checked(f"select count(*) from marketplace_orders where listing_id='{listing}'") == '0'
++        print('PASS: concurrent Meetup purchases both denied; Meetup remains chat only')
++        continue
++    assert not failures, failures
+     assert checked(f"select count(*) from marketplace_orders where listing_id='{listing}'") == '1'
+-    assert checked(f"select count(*) from delivery_requests where rider_id='{buyer}'") == ('1' if 'delivery' in mode else '0')
++    assert checked(f"select count(*) from delivery_requests where rider_id='{buyer}'") == '0'
++    assert checked(f"select status from marketplace_listings where id='{listing}'") == 'available'
+     if 'delivery' in mode:
+-        assert checked(f"select count(*) from marketplace_orders o join delivery_requests d on o.delivery_request_id=d.id where o.listing_id='{listing}' and o.amount=25 and d.fare=4.5") == '1'
+-    print(f'PASS: authenticated {mode} race: one order, consistent delivery linkage')
++        order = checked(f"select id from marketplace_orders where listing_id='{listing}'")
++        assert checked(f"select amount=25 and shipping_fee=3 from marketplace_orders where id='{order}'") == 't'
++        # Trusted fixture settlement only; no real bill, HTTP or payment is performed.
++        checked(f"update marketplace_orders set payment_status='paid',payment_method='toyyibpay' where id='{order}'")
++        checked(f"set qa.uid='{seller}';set role authenticated;select marketplace_choose_shipping('{order}','khidma')")
++        assert checked(f"select count(*) from marketplace_orders o join delivery_requests d on o.delivery_request_id=d.id where o.id='{order}' and o.amount=25 and d.fare=3 and d.payment_status='paid'") == '1'
++    print(f'PASS: authenticated {mode} race: one order; no premature runner; correct prepaid linkage')
+diff --git a/test/sql/pickup_only_carpool_radar.sql b/test/sql/pickup_only_carpool_radar.sql
+index 30c8442..3782dc1 100644
+--- a/test/sql/pickup_only_carpool_radar.sql
++++ b/test/sql/pickup_only_carpool_radar.sql
+@@ -1,35 +1,27 @@
+ \set ON_ERROR_STOP on
+--- Run after bootstrap.sql in the dedicated real-backend fixture only.
+-do $$ begin
+- if current_setting('data_directory')<>'/private/tmp/khidma-pickup-home/pg-data'
+- or current_database()<>'khidma_07b_disposable_radar_real_pickup'
+- or current_setting('listen_addresses')<>'' then raise exception 'Isolated pickup QA fixture required'; end if;
+-end $$;
+-begin;
+-create function pg_temp.qa_assert(ok boolean,label text) returns void language plpgsql as $$ begin if ok is distinct from true then raise exception 'FAIL: %',label; end if; raise notice 'PASS: %',label; end $$;
+-create function pg_temp.qa_reject(q text,label text) returns void language plpgsql as $$ declare failed boolean:=false; begin begin execute q; exception when others then failed:=true; end; perform pg_temp.qa_assert(failed,label); end $$;
+-select set_config('qa.uid','00000000-0000-0000-0000-000000000001',true);
+-insert into carpool_rides(driver_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,departure_at,total_seats,seats_remaining,price_per_seat,status,radar_pickup_place_id)
+-values('00000000-0000-0000-0000-000000000001','PRIVATE PICKUP',21,21,'PRIVATE DESTINATION',22,22,now()+interval '2 hours',3,3,4,'open','ChIJwz1oTZDC0TERoSa6ThYdayE') returning id as ride \gset
+-select pg_temp.qa_assert((select radar_destination_place_id is null from carpool_rides where id=:'ride'),'public pickup saves without a public destination');
+-select pg_temp.qa_assert((select count(*)=1 from campus_radar(2.20,102.44,2.24,102.47) where id=:'ride'),'pickup-only source appears automatically');
+-select pg_temp.qa_assert((select lat=2.2213407 and lng=102.4531015 and details->>'pickup'='UiTM Jasin main entrance' from campus_radar(2.20,102.44,2.24,102.47) where id=:'ride'),'marker uses approved public pickup coordinates and name');
+-select pg_temp.qa_assert((select jsonb_agg(r)::text not like '%PRIVATE%' from campus_radar(2.20,102.44,2.24,102.47) r),'private pickup and destination never reach Radar');
+-select pg_temp.qa_assert((select details->>'destination'='Destination is available in ride details' from campus_radar(2.20,102.44,2.24,102.47) where id=:'ride'),'old readers receive only a privacy-safe compatibility label');
+-update carpool_rides set radar_destination_place_id='ChIJrS1F6wvD0TERhW2Z6WgEtyI' where id=:'ride';
+-update campus_radar_places set active=false where place_id='ChIJrS1F6wvD0TERhW2Z6WgEtyI';
+-select pg_temp.qa_assert((select count(*)=1 from campus_radar(2.20,102.44,2.24,102.47) where id=:'ride'),'legacy destination availability cannot hide a valid pickup');
+-select pg_temp.qa_reject('update carpool_rides set radar_pickup_place_id=''private-home'' where id='''||:'ride'||'''','unapproved private pickup rejected');
+-select pg_temp.qa_reject('update carpool_rides set radar_pickup_place_id=null where id='''||:'ride'||'''','destination reference alone cannot publish a ride');
+-set local role authenticated;
+-select pg_temp.qa_assert(campus_radar_version()=3,'pickup-only server capability is explicit');
+-select pg_temp.qa_reject('insert into campus_radar_places(place_id,name,lat,lng) values(''home'',''Home'',21,21)','drivers cannot create unverified public pins');
+-select pg_temp.qa_reject('update campus_radar_places set lat=21','drivers cannot move approved public places');
+-reset role;
+-update carpool_rides set seats_remaining=0 where id=:'ride';
+-select pg_temp.qa_assert(not exists(select 1 from campus_radar(2.20,102.44,2.24,102.47) where id=:'ride'),'full pickup-only rides disappear automatically');
+-set local role anon;
+-select pg_temp.qa_reject('select campus_radar_version()','anonymous capability probe denied');
+-select pg_temp.qa_reject('select * from campus_radar(2.20,102.44,2.24,102.47)','anonymous Radar denied');
+-reset role;
+-rollback;
++-- Regression for the former pickup-only fixture: current v4 publishes opt-in destinations.
++DO $$BEGIN IF current_database() NOT LIKE 'khidma_chapter4_%' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Private QA database required';END IF;END $$;
++BEGIN;
++CREATE FUNCTION public.qa_radar_assert(ok boolean,label text) RETURNS void LANGUAGE plpgsql AS $$BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',label;END IF;RAISE NOTICE 'PASS: %',label;END $$;
++CREATE FUNCTION public.qa_radar_deny(q text,label text) RETURNS void LANGUAGE plpgsql AS $$DECLARE denied boolean:=false;BEGIN BEGIN EXECUTE q;EXCEPTION WHEN OTHERS THEN denied:=true;END;PERFORM qa_radar_assert(denied,label);END $$;
++GRANT EXECUTE ON FUNCTION qa_radar_assert(boolean,text),qa_radar_deny(text,text) TO authenticated,anon;
++INSERT INTO auth.users(id,email) VALUES('ac120000-0000-4000-8000-000000000001','radar-v4@example.invalid');
++INSERT INTO profiles(id,name,email,role) VALUES('ac120000-0000-4000-8000-000000000001','Radar QA','radar-v4@example.invalid',2);
++INSERT INTO carpool_rides(id,driver_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,departure_at,total_seats,seats_remaining,price_per_seat,radar_destination_public)
++VALUES('ac121000-0000-4000-8000-000000000001','ac120000-0000-4000-8000-000000000001','PRIVATE PICKUP',21,21,'Public destination',2.23,102.46,now()+interval '2 hours',3,3,4,false);
++SET LOCAL ROLE authenticated;SET LOCAL qa.uid='ac120000-0000-4000-8000-000000000001';
++SELECT qa_radar_assert(campus_radar_version()=4,'current destination Radar capability explicit');
++SELECT qa_radar_assert(NOT EXISTS(SELECT FROM campus_radar(2.20,102.44,2.24,102.47) WHERE id='ac121000-0000-4000-8000-000000000001'),'destination hidden until opt-in');
++UPDATE carpool_rides SET radar_destination_public=true WHERE id='ac121000-0000-4000-8000-000000000001';
++SELECT qa_radar_assert((SELECT lat=2.23 AND lng=102.46 AND details->>'destination'='Public destination' FROM campus_radar(2.20,102.44,2.24,102.47) WHERE id='ac121000-0000-4000-8000-000000000001'),'pin uses destination coordinates');
++SELECT qa_radar_assert((SELECT coalesce(jsonb_agg(r)::text,'') NOT LIKE '%PRIVATE PICKUP%' FROM campus_radar(2.20,102.44,2.24,102.47)r),'private pickup is never exposed');
++SELECT qa_radar_deny('INSERT INTO campus_radar_places(place_id,name,lat,lng) VALUES(''home'',''Home'',21,21)','drivers cannot invent verified public places');
++SELECT qa_radar_deny('UPDATE campus_radar_places SET lat=21','drivers cannot move verified public places');
++RESET ROLE;
++UPDATE carpool_rides SET seats_remaining=0 WHERE id='ac121000-0000-4000-8000-000000000001';
++SET LOCAL ROLE authenticated;
++SELECT qa_radar_assert(NOT EXISTS(SELECT FROM campus_radar(2.20,102.44,2.24,102.47) WHERE id='ac121000-0000-4000-8000-000000000001'),'full rides disappear');
++RESET ROLE;SET LOCAL ROLE anon;
++SELECT qa_radar_deny('SELECT campus_radar_version()','anonymous capability denied');
++SELECT qa_radar_deny('SELECT * FROM campus_radar(2.20,102.44,2.24,102.47)','anonymous Radar denied');
++RESET ROLE;ROLLBACK;
+diff --git a/test/sql/seller_delivery_after_checkout.sql b/test/sql/seller_delivery_after_checkout.sql
+index b126a8f..91cacec 100644
+--- a/test/sql/seller_delivery_after_checkout.sql
++++ b/test/sql/seller_delivery_after_checkout.sql
+@@ -13,6 +13,7 @@ begin
+  end;
+  raise exception 'Unexpected success: %',statement;
+ end $$;
++grant execute on function qa_shipping_assert(boolean,text),qa_shipping_reject(text,text) to authenticated,anon;
+ insert into auth.users(id,email) select ('aa020000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid,'shipping-'||i||'@example.invalid' from generate_series(1,4)i;
+ insert into profiles(id,name,email,role,is_active)
+  select id,'Shipping QA '||right(id::text,1),email,case when right(id::text,1)='3' then 2 else 1 end,true from auth.users;
+diff --git a/test/sql/social_reputation.sql b/test/sql/social_reputation.sql
+index e5ee325..2a2b949 100644
+--- a/test/sql/social_reputation.sql
++++ b/test/sql/social_reputation.sql
+@@ -16,8 +16,8 @@ values('bf000000-0000-0000-0000-000000000004','be000000-0000-0000-0000-000000000
+ insert into carpool_bookings(id,ride_id,rider_id,seats_requested,status,payment_status) values
+ ('bf000000-0000-0000-0000-000000000005','bf000000-0000-0000-0000-000000000004','be000000-0000-0000-0000-000000000002',1,'completed','unpaid'),
+ ('bf000000-0000-0000-0000-000000000006','bf000000-0000-0000-0000-000000000004','be000000-0000-0000-0000-000000000003',1,'cancelled','unpaid');
+-insert into marketplace_listings(id,seller_id,name,price,deal_method,status) values
+-('bf000000-0000-0000-0000-000000000007','be000000-0000-0000-0000-000000000001','Social QA book',30,'meetup','sold');
++insert into marketplace_listings(id,seller_id,name,price,deal_method,status,condition,pickup_name,pickup_lat,pickup_lng) values
++('bf000000-0000-0000-0000-000000000007','be000000-0000-0000-0000-000000000001','Social QA book',30,'meetup','sold','like_new','QA campus',2.22,102.45);
+ insert into marketplace_orders(id,listing_id,buyer_id,seller_id,amount,status,payment_status,payment_method,deal_method) values
+ ('bf000000-0000-0000-0000-000000000008','bf000000-0000-0000-0000-000000000007','be000000-0000-0000-0000-000000000002','be000000-0000-0000-0000-000000000001',30,'paid','paid','cash','meetup'),
+ ('bf000000-0000-0000-0000-000000000009','bf000000-0000-0000-0000-000000000007','be000000-0000-0000-0000-000000000003','be000000-0000-0000-0000-000000000001',30,'pending','unpaid',null,'meetup');
+@@ -71,7 +71,8 @@ reset role;
+ set qa.uid='';
+ insert into carpool_rides(id,driver_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,departure_at,total_seats,seats_remaining,price_per_seat,status)
+ values('bf000000-0000-0000-0000-000000000010','be000000-0000-0000-0000-000000000001','Campus',2,102,'Town',2.1,102.1,now()+interval '1 day',3,3,5,'open');
+-insert into marketplace_listings(id,seller_id,name,price,deal_method,status) values('bf000000-0000-0000-0000-000000000011','be000000-0000-0000-0000-000000000001','Available QA book',10,'meetup','available');
++insert into marketplace_listings(id,seller_id,name,price,deal_method,status,condition,pickup_name,pickup_lat,pickup_lng) values('bf000000-0000-0000-0000-000000000011','be000000-0000-0000-0000-000000000001','Available QA book',10,'delivery','available','like_new','QA campus',2.22,102.45);
++insert into marketplace_listings(id,seller_id,name,price,deal_method,status,condition,pickup_name,pickup_lat,pickup_lng) values('bf000000-0000-0000-0000-000000000016','be000000-0000-0000-0000-000000000001','Feed QA book',10,'meetup','available','like_new','QA campus',2.22,102.45);
+ insert into marketplace_orders(id,listing_id,buyer_id,seller_id,amount,status,payment_status,payment_method,deal_method,delivery_request_id) values
+ ('bf000000-0000-0000-0000-000000000012','bf000000-0000-0000-0000-000000000011','be000000-0000-0000-0000-000000000002','be000000-0000-0000-0000-000000000001',10,'paid','paid','toyyibpay','delivery','bf000000-0000-0000-0000-000000000003');
+ set role authenticated;
+@@ -107,7 +108,7 @@ insert into campus_circles(id,owner_id,name) values('bf000000-0000-0000-0000-000
+ insert into campus_invites(circle_id,invited_by,recipient) values('bf000000-0000-0000-0000-000000000015','be000000-0000-0000-0000-000000000003','be000000-0000-0000-0000-000000000002');
+ set role authenticated;
+ set qa.uid='be000000-0000-0000-0000-000000000002';
+-select qa_social_assert(social_attention_count()=2,'incoming invitations and connections still receive attention');
++select qa_social_assert(social_attention_count()=1,'only the legacy invitation counts; obsolete connection requests do not');
+ reset role;
+ set role anon;
+ select qa_social_reject($q$select social_dashboard()$q$,'anonymous dashboard denied');
+diff --git a/test/sql/trip_pickup_and_self_job_guard.sql b/test/sql/trip_pickup_and_self_job_guard.sql
+index 0551f9e..2ad4c5f 100644
+--- a/test/sql/trip_pickup_and_self_job_guard.sql
++++ b/test/sql/trip_pickup_and_self_job_guard.sql
+@@ -37,7 +37,11 @@ select qa_trip_reject($q$update transport_bookings set status='completed' where
+ update transport_bookings set status='in_progress' where id='b0000000-0000-0000-0000-000000000001';
+ update transport_bookings set status='completed' where id='b0000000-0000-0000-0000-000000000001';
+ select qa_trip_assert((select status='completed' and payment_status='unpaid' from transport_bookings where id='b0000000-0000-0000-0000-000000000001'),'drop off completes trip while retaining unpaid balance');
+-update transport_bookings set payment_status='paid' where id='b0000000-0000-0000-0000-000000000001';
++select qa_trip_reject($q$update transport_bookings set payment_status='paid' where id='b0000000-0000-0000-0000-000000000001'$q$,'client cannot forge online payment');
++reset role;set qa.uid='';
++-- Trusted local fixture emulates verified provider settlement, never a real charge.
++update transport_bookings set payment_status='paid',payment_method='toyyibpay' where id='b0000000-0000-0000-0000-000000000001';
++set role authenticated;set qa.uid='a0000000-0000-0000-0000-000000000002';
+ select qa_trip_assert((select payment_status='paid' from transport_bookings where id='b0000000-0000-0000-0000-000000000001'),'completed trip can still settle payment');
+ select qa_trip_reject($q$update transport_bookings set pickup_phase='assigned' where id='b0000000-0000-0000-0000-000000000001'$q$,'cannot reset completed trip');
+ rollback;
+diff --git a/test/toyyibpay_callback_contract_test.dart b/test/toyyibpay_callback_contract_test.dart
+index e377f76..134a19d 100644
+--- a/test/toyyibpay_callback_contract_test.dart
++++ b/test/toyyibpay_callback_contract_test.dart
+@@ -3,20 +3,28 @@ import 'dart:io';
+ import 'package:flutter_test/flutter_test.dart';
+ 
+ void main() {
+-  test('ToyyibPay callback keeps authenticity and replay guards in source', () {
+-    final source = File('supabase/functions/toyyibpay-callback/index.ts')
++  test('callback entry point uses verified provider binding and transactional replay guards', () {
++    final entry = File('supabase/functions/toyyibpay-callback/index.ts')
+         .readAsStringSync();
+-
++    final source = File('supabase/functions/toyyibpay-callback/handler.ts')
++        .readAsStringSync();
++    final sql = File(
++      'supabase/migrations/20270105000000_bound_payment_settlement.sql',
++    ).readAsStringSync();
++    expect(entry, contains('createCallbackHandler()'));
+     expect(source, contains('createHash("md5")'));
+-    expect(source, isNot(contains('JSON.stringify(params)')));
+-    expect(source, contains(r'${secret}${status}${orderId}${refno}ok'));
+-    expect(
+-      source,
+-      contains('return new Response("invalid callback", { status: 401 })'),
+-    );
++    expect(source, contains(r'${secret}${p.status}${p.order_id}${p.refno}ok'));
++    expect(source, contains('timingSafeEqual'));
+     expect(source, contains('if (req.method !== "POST")'));
+-    expect(source, contains('.eq("payment_status", "unpaid")'));
+-    expect(source, contains('.eq("status", "pending_payment")'));
+-    expect(source, contains('.not("status", "in", "(cancelled,rejected)")'));
++    expect(source, contains('p.status_id !== p.status'));
++    expect(source, contains('payment_intent_for_callback'));
++    expect(source, contains('getBillTransactions'));
++    expect(source, contains('decimalCents(t.billpaymentAmount) === cents'));
++    expect(source, contains('settle_payment_intent'));
++    expect(sql, contains("payment_status='unpaid'"));
++    expect(sql, contains("status='pending_payment'"));
++    expect(sql, contains("b.status IN('cancelled','rejected')"));
++    expect(sql, contains("'already_settled'"));
++    expect(sql, contains('UNIQUE(provider_origin,transaction_id)'));
+   });
+ }
+diff --git a/supabase/functions/_shared/entrypoints_test.ts b/supabase/functions/_shared/entrypoints_test.ts
+new file mode 100644
+index 0000000..f46ad5a
+--- /dev/null
++++ b/supabase/functions/_shared/entrypoints_test.ts
+@@ -0,0 +1,142 @@
++import assert from "node:assert/strict";
++import { exportJWK, generateKeyPair, SignJWT } from "npm:jose@^6.2.0";
++const actor = "ac040000-0000-4000-8000-000000000002";
++const { privateKey, publicKey } = await generateKeyPair("ES256");
++const jwk = {
++  ...await exportJWK(publicKey),
++  kid: "isolated-qa",
++  alg: "ES256",
++  use: "sig",
++};
++for (
++  const [key, value] of Object.entries({
++    SUPABASE_URL: "https://qa.invalid",
++    SUPABASE_JWKS: JSON.stringify({ keys: [jwk] }),
++    SUPABASE_PUBLISHABLE_KEY: "sb_publishable_qa",
++    SUPABASE_SECRET_KEY: "sb_secret_qa",
++    GOOGLE_PLACES_API_KEY: "qa-only",
++    ROUTES_API_KEY: "qa-only",
++  })
++) Deno.env.set(key, value);
++const location = (await import("../google-location/index.ts")).default;
++const route = (await import("../compute-route/index.ts")).default;
++const token = (expired = false) =>
++  new SignJWT({ role: "authenticated" }).setProtectedHeader({
++    alg: "ES256",
++    kid: "isolated-qa",
++  }).setSubject(actor).setAudience("authenticated").setIssuer(
++    "https://qa.invalid/auth/v1",
++  ).setExpirationTime(expired ? 946684800 : "2h").sign(privateKey);
++const valid = await token();
++const expired = await token(true);
++const payload = {
++  action: "autocomplete",
++  input: "Campus",
++  sessionToken: "qa",
++  latitude: 2.2,
++  longitude: 102.2,
++};
++const trip = {
++  origin: { latitude: 2.2, longitude: 102.2 },
++  destination: { latitude: 2.3, longitude: 102.3 },
++};
++function request(auth: string | null, body: unknown, method = "POST") {
++  return new Request("https://qa.invalid/functions/v1/test", {
++    method,
++    headers: auth
++      ? { authorization: `Bearer ${auth}`, apikey: "sb_publishable_qa" }
++      : {},
++    ...(method === "POST" ? { body: JSON.stringify(body) } : {}),
++  });
++}
++let budget: any = { allowed: true };
++let calls: any[] = [];
++let providerStatus = 200;
++const original = globalThis.fetch;
++globalThis.fetch = async (input, options) => {
++  const req = input instanceof Request ? input : new Request(input, options);
++  const url = req.url;
++  if (url === "https://qa.invalid/rest/v1/rpc/consume_api_budget") {
++    calls.push({ type: "budget", body: await req.json() });
++    return Response.json(budget, { status: budget == null ? 500 : 200 });
++  }
++  if (url.startsWith("https://places.googleapis.com/")) {
++    calls.push({ type: "provider" });
++    return Response.json({ suggestions: [] }, { status: providerStatus });
++  }
++  if (url.startsWith("https://routes.googleapis.com/")) {
++    calls.push({ type: "provider" });
++    return Response.json({
++      routes: [{
++        distanceMeters: 1200,
++        duration: "120s",
++        polyline: { encodedPolyline: "qa" },
++      }],
++    }, { status: providerStatus });
++  }
++  throw new Error(`Unexpected outbound host: ${new URL(url).host}`);
++};
++for (
++  const [name, endpoint, body] of [["google-location", location, payload], [
++    "compute-route",
++    route,
++    trip,
++  ]] as const
++) {
++  for (
++    const [label, auth] of [
++      ["anonymous", null],
++      ["app key", "sb_publishable_qa"],
++      ["invalid token", "invalid"],
++      ["expired token", expired],
++    ] as const
++  ) {
++    Deno.test(`${name} actual entry point rejects ${label} before SQL/provider`, async () => {
++      calls = [];
++      assert.equal((await endpoint.fetch(request(auth, body))).status, 401);
++      assert.equal(calls.length, 0);
++    });
++  }
++  Deno.test(`${name} actual entry point accepts verified user and charges actor budget`, async () => {
++    calls = [];
++    budget = { allowed: true };
++    providerStatus = 200;
++    const response = await endpoint.fetch(request(valid, body));
++    assert.equal(response.status, 200, await response.text());
++    assert.equal(calls[0].body.p_actor, actor);
++    assert.equal(calls[0].type, "budget");
++    assert.equal(calls[1].type, "provider");
++  });
++  Deno.test(`${name} actual entry point quota denial never calls provider`, async () => {
++    calls = [];
++    budget = { allowed: false, retry_after: 17 };
++    const response = await endpoint.fetch(request(valid, body));
++    assert.equal(response.status, 429);
++    assert.equal(response.headers.get("retry-after"), "17");
++    assert.equal(calls.length, 1);
++  });
++  Deno.test(`${name} actual entry point limiter outage fails closed`, async () => {
++    calls = [];
++    budget = null;
++    assert.equal((await endpoint.fetch(request(valid, body))).status, 503);
++    assert.equal(calls.length, 1);
++  });
++  Deno.test(`${name} actual entry point validates method/body before budget`, async () => {
++    calls = [];
++    budget = { allowed: true };
++    assert.equal((await endpoint.fetch(request(valid, {}, "GET"))).status, 405);
++    assert.equal((await endpoint.fetch(request(valid, {}))).status, 400);
++    assert.equal(calls.length, 0);
++  });
++  Deno.test(`${name} actual entry point preflight is safe`, async () => {
++    calls = [];
++    assert.equal(
++      (await endpoint.fetch(request(null, null, "OPTIONS"))).status,
++      204,
++    );
++    assert.equal(calls.length, 0);
++  });
++}
++Deno.test("entry point fetch fixture restored", () => {
++  globalThis.fetch = original;
++});
+diff --git a/supabase/functions/create-payment/handler.ts b/supabase/functions/create-payment/handler.ts
+new file mode 100644
+index 0000000..f491a57
+--- /dev/null
++++ b/supabase/functions/create-payment/handler.ts
+@@ -0,0 +1,141 @@
++import { expectedFare, finitePositive } from "./quote.ts";
++import {
++  ApiContext,
++  ApiDependencies,
++  defaultDependencies,
++  json,
++  readUserRequest,
++} from "../_shared/api_security.ts";
++
++export const validReference = (value: unknown): value is string =>
++  typeof value === "string" &&
++  /^(?:(?:delivery|carpool|market):)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
++    .test(value);
++export function paymentOrigin(deps: ApiDependencies): string | null {
++  const origin = deps.env("TOYYIBPAY_BASE_URL") ?? "https://dev.toyyibpay.com";
++  return ["https://dev.toyyibpay.com", "https://toyyibpay.com"].includes(origin)
++    ? origin
++    : null;
++}
++export function createPaymentHandler(
++  deps: ApiDependencies = defaultDependencies,
++) {
++  return async (req: Request, ctx: ApiContext): Promise<Response> => {
++    const body = await readUserRequest(req, ctx);
++    if (body instanceof Response) return body;
++    const { bookingId, fare } = body;
++    if (
++      !validReference(bookingId) || !finitePositive(fare) ||
++      !Number.isSafeInteger(Math.round(fare * 100))
++    ) {
++      return json({
++        error: "A booking reference and valid amount are required.",
++      }, 400);
++    }
++    const amountCents = Math.round(fare * 100);
++    const expected = await expectedFare(ctx, bookingId);
++    if (expected == null || Math.round(expected * 100) !== amountCents) {
++      return json(
++        { error: "The payment amount does not match the order." },
++        409,
++      );
++    }
++    const origin = paymentOrigin(deps);
++    const secret = deps.env("TOYYIBPAY_SECRET_KEY");
++    const category = deps.env("TOYYIBPAY_CATEGORY_CODE");
++    const callback = deps.env("TOYYIBPAY_CALLBACK_URL");
++    const returnUrl = deps.env("TOYYIBPAY_RETURN_URL") ?? origin;
++    if (
++      !origin || !secret || !category || !callback?.startsWith("https://") ||
++      !returnUrl?.startsWith("https://")
++    ) {
++      return json({ error: "Payment service temporarily unavailable." }, 503);
++    }
++    let intent: any;
++    try {
++      const reserved = await ctx.supabaseAdmin.rpc("reserve_payment_intent", {
++        p_actor: ctx.userClaims!.id,
++        p_reference: bookingId,
++        p_expected_cents: amountCents,
++        p_origin: origin,
++      });
++      if (reserved.error || !reserved.data) {
++        return json(
++          { error: "The payment quote changed or is unavailable." },
++          409,
++        );
++      }
++      intent = reserved.data;
++      if (
++        intent.status === "ready" &&
++        /^[A-Za-z0-9_-]{1,64}$/.test(intent.bill_code)
++      ) {
++        return json({
++          billCode: intent.bill_code,
++          paymentUrl: `${origin}/${intent.bill_code}`,
++        });
++      }
++      if (intent.reused) {
++        return json({
++          error: "Payment is being prepared. Please retry shortly.",
++        }, 409);
++      }
++      const expiry = new Intl.DateTimeFormat("en-GB", {
++        timeZone: "Asia/Kuala_Lumpur",
++        day: "2-digit",
++        month: "2-digit",
++        year: "numeric",
++        hour: "2-digit",
++        minute: "2-digit",
++        second: "2-digit",
++        hourCycle: "h23",
++      }).format(new Date(intent.expires_at)).replace(/\//g, "-").replace(
++        ",",
++        "",
++      );
++      const form = new URLSearchParams({
++        userSecretKey: secret,
++        categoryCode: category,
++        billName: "KHIDMA Payment",
++        billDescription: `Payment for KHIDMA order ${bookingId}`,
++        billPriceSetting: "1",
++        billPayorInfo: "0",
++        billAmount: String(amountCents),
++        billReturnUrl: returnUrl,
++        billCallbackUrl: callback,
++        billExternalReferenceNo: bookingId,
++        billExpiryDate: expiry,
++      });
++      const response = await deps.fetch(`${origin}/index.php/api/createBill`, {
++        method: "POST",
++        body: form,
++        signal: AbortSignal.timeout(8000),
++      });
++      const result = response.ok ? await response.json() : null;
++      const billCode = result?.[0]?.BillCode;
++      if (
++        typeof billCode !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(billCode)
++      ) throw new Error("Invalid provider bill");
++      const bound = await ctx.supabaseAdmin.rpc("bind_payment_bill", {
++        p_intent: intent.id,
++        p_bill: billCode,
++      });
++      if (bound.error) throw new Error("Unable to bind bill");
++      return json({ billCode, paymentUrl: `${origin}/${billCode}` });
++    } catch {
++      if (intent?.id) {
++        try {
++          await ctx.supabaseAdmin.rpc("fail_payment_intent", {
++            p_intent: intent.id,
++          });
++        } catch {
++          /* Remains reserved until expiry; never return an unbound bill. */
++        }
++      }
++      return json(
++        { error: "Unable to create payment bill. Please retry." },
++        502,
++      );
++    }
++  };
++}
+diff --git a/supabase/functions/toyyibpay-callback/handler.ts b/supabase/functions/toyyibpay-callback/handler.ts
+new file mode 100644
+index 0000000..aae9096
+--- /dev/null
++++ b/supabase/functions/toyyibpay-callback/handler.ts
+@@ -0,0 +1,170 @@
++import { createHash, timingSafeEqual } from "node:crypto";
++import {
++  ApiContext,
++  ApiDependencies,
++  defaultDependencies,
++} from "../_shared/api_security.ts";
++import { paymentOrigin, validReference } from "../create-payment/handler.ts";
++
++export function decimalCents(value: unknown): number | null {
++  if (typeof value !== "string" || !/^\d{1,10}(?:\.\d{1,2})?$/.test(value)) {
++    return null;
++  }
++  const [whole, fraction = ""] = value.split(".");
++  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
++  return Number.isSafeInteger(cents) && cents > 0 ? cents : null;
++}
++async function parameters(
++  req: Request,
++): Promise<Record<string, string> | null> {
++  const reader = req.body?.getReader();
++  if (!reader) return null;
++  const chunks: Uint8Array[] = [];
++  let length = 0;
++  try {
++    while (true) {
++      const { done, value } = await reader.read();
++      if (done) break;
++      length += value.byteLength;
++      if (length > 8192) {
++        await reader.cancel();
++        return null;
++      }
++      chunks.push(value);
++    }
++  } finally {
++    reader.releaseLock();
++  }
++  const bytes = new Uint8Array(length);
++  let offset = 0;
++  for (const chunk of chunks) {
++    bytes.set(chunk, offset);
++    offset += chunk.length;
++  }
++  const type = req.headers.get("content-type") ?? "";
++  let entries: [string, unknown][];
++  if (type.includes("application/json")) {
++    const obj = JSON.parse(new TextDecoder().decode(bytes));
++    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
++    entries = Object.entries(obj);
++  } else if (type.includes("multipart/form-data")) {
++    entries = [
++      ...(await new Response(bytes, { headers: { "content-type": type } })
++        .formData()).entries(),
++    ];
++  } else if (type.includes("application/x-www-form-urlencoded")) {
++    entries = [...new URLSearchParams(new TextDecoder().decode(bytes))];
++  } else return null;
++  const result: Record<string, string> = Object.create(null);
++  for (const [key, value] of entries) {
++    if (
++      Object.hasOwn(result, key) || typeof value !== "string" ||
++      /[\u0000-\u001f]/.test(value)
++    ) return null;
++    result[key] = value;
++  }
++  return result;
++}
++export function createCallbackHandler(
++  deps: ApiDependencies = defaultDependencies,
++) {
++  return async (req: Request, ctx: ApiContext): Promise<Response> => {
++    const reply = (text: string, status = 200) =>
++      new Response(text, { status, headers: { "Cache-Control": "no-store" } });
++    if (req.method !== "POST") return reply("method not allowed", 405);
++    let p: Record<string, string> | null;
++    try {
++      p = await parameters(req);
++    } catch {
++      return reply("invalid callback", 400);
++    }
++    if (
++      !p || !validReference(p.order_id) ||
++      !["1", "2", "3"].includes(p.status) ||
++      !/^[A-Za-z0-9_-]{1,64}$/.test(p.billcode ?? "") || !p.refno ||
++      p.refno.length > 128 ||
++      (p.status_id != null && p.status_id !== p.status) ||
++      (p.billExternalReferenceNo != null &&
++        p.billExternalReferenceNo !== p.order_id)
++    ) return reply("invalid callback", 400);
++    const secret = deps.env("TOYYIBPAY_SECRET_KEY");
++    const origin = paymentOrigin(deps);
++    if (!secret || !origin) return reply("service unavailable", 503);
++    const expected = createHash("md5").update(
++      `${secret}${p.status}${p.order_id}${p.refno}ok`,
++    ).digest();
++    if (
++      !/^[a-f0-9]{32}$/i.test(p.hash ?? "") ||
++      !timingSafeEqual(expected, Buffer.from(p.hash, "hex"))
++    ) return reply("invalid callback", 401);
++    try {
++      const lookup = await ctx.supabaseAdmin.rpc(
++        "payment_intent_for_callback",
++        {
++          p_reference: p.order_id,
++          p_bill: p.billcode,
++          p_origin: origin,
++        },
++      );
++      if (lookup.error) return reply("service unavailable", 503);
++      const intent: any = lookup.data;
++      if (!intent) return reply("unbound bill", 409);
++      if (p.status !== "1") return reply("OK");
++      const cents = decimalCents(p.amount);
++      if (cents == null || cents !== Number(intent.amount_cents)) {
++        return reply("amount mismatch", 409);
++      }
++      const response = await deps.fetch(
++        `${origin}/index.php/api/getBillTransactions`,
++        {
++          method: "POST",
++          body: new URLSearchParams({
++            billCode: p.billcode,
++            userSecretKey: secret,
++            billpaymentStatus: "1",
++          }),
++          signal: AbortSignal.timeout(8000),
++        },
++      );
++      if (!response.ok) return reply("provider unavailable", 503);
++      const transactions = await response.json();
++      if (!Array.isArray(transactions)) {
++        return reply("provider unavailable", 503);
++      }
++      const verified = transactions.filter((t) =>
++        t.billpaymentStatus === "1" &&
++        t.billExternalReferenceNo === p.order_id &&
++        decimalCents(t.billpaymentAmount) === cents &&
++        typeof t.billpaymentInvoiceNo === "string" &&
++        /^[^\x00-\x1f]{1,128}$/.test(t.billpaymentInvoiceNo)
++      );
++      // The provider lookup, scoped to the stored bill and owner secret, is authoritative.
++      // Never settle using an unverified transaction alias supplied by the callback.
++      const paid = verified.find((t) =>
++        t.billpaymentInvoiceNo === intent.transaction_id
++      ) ??
++        verified.find((t) =>
++          t.billpaymentInvoiceNo === p.refno
++        ) ?? (verified.length === 1 ? verified[0] : null);
++      if (!paid) return reply("payment not verified", 409);
++      const settled = await ctx.supabaseAdmin.rpc("settle_payment_intent", {
++        p_intent: intent.id,
++        p_bill: p.billcode,
++        p_origin: origin,
++        p_reference: p.order_id,
++        p_invoice: paid.billpaymentInvoiceNo,
++        p_amount_cents: cents,
++      });
++      if (settled.error) return reply("settlement unavailable", 503);
++      if ((settled.data as any)?.status === "review_required") {
++        return reply("payment requires review", 409);
++      }
++      if (
++        !["settled", "already_settled"].includes((settled.data as any)?.status)
++      ) return reply("settlement unavailable", 503);
++      return reply("OK");
++    } catch {
++      return reply("service unavailable", 503);
++    }
++  };
++}
+diff --git a/supabase/functions/toyyibpay-callback/handler_test.ts b/supabase/functions/toyyibpay-callback/handler_test.ts
+new file mode 100644
+index 0000000..4d1c725
+--- /dev/null
++++ b/supabase/functions/toyyibpay-callback/handler_test.ts
+@@ -0,0 +1,281 @@
++import assert from "node:assert/strict";
++import { createHash } from "node:crypto";
++import { createCallbackHandler } from "./handler.ts";
++import { createPaymentHandler } from "../create-payment/handler.ts";
++const reference = "ac041000-0000-4000-8000-000000000001";
++function fixture() {
++  const calls: any[] = [];
++  let provider: any = [{
++    billpaymentStatus: "1",
++    billpaymentAmount: "6.50",
++    billExternalReferenceNo: reference,
++    billpaymentInvoiceNo: "INV-QA",
++  }];
++  let intent: any = {
++    id: "qa-intent",
++    amount_cents: 650,
++    status: "ready",
++    bill_code: "QA-BILL",
++  };
++  let error = false;
++  let result = "settled";
++  const query: any = {
++    select: () => query,
++    eq: () => query,
++    single: async () => ({
++      data: { status: "completed", payment_status: "unpaid", fare: 6.5 },
++      error: null,
++    }),
++  };
++  const ctx: any = {
++    authMode: "user",
++    userClaims: { id: "qa-actor" },
++    supabase: { from: () => query },
++    supabaseAdmin: {
++      rpc: async (name: string, args: any) => {
++        calls.push({ name, args });
++        return {
++          data: name === "settle_payment_intent" ? { status: result } : intent,
++          error: error ? "QA unavailable" : null,
++        };
++      },
++    },
++  };
++  const deps: any = {
++    env: (name: string) =>
++      ({
++        TOYYIBPAY_SECRET_KEY: "qa-secret",
++        TOYYIBPAY_CATEGORY_CODE: "qa-category",
++        TOYYIBPAY_CALLBACK_URL: "https://qa.invalid/callback",
++        TOYYIBPAY_RETURN_URL: "https://qa.invalid/return",
++      } as any)[name],
++    fetch: async (url: any, options: any) => {
++      calls.push({
++        name: "provider",
++        url: String(url),
++        body: String(options.body),
++      });
++      return Response.json(provider);
++    },
++  };
++  const request = (changes: any = {}, duplicates = "") => {
++    const p = {
++      status: "1",
++      order_id: reference,
++      refno: "INV-QA",
++      billcode: "QA-BILL",
++      amount: "6.50",
++      ...changes,
++    };
++    p.hash ??= createHash("md5").update(
++      `qa-secret${p.status}${p.order_id}${p.refno}ok`,
++    ).digest("hex");
++    return new Request("https://qa.invalid/callback", {
++      method: "POST",
++      body: new URLSearchParams(p).toString() + duplicates,
++      headers: { "content-type": "application/x-www-form-urlencoded" },
++    });
++  };
++  return {
++    ctx,
++    deps,
++    calls,
++    request,
++    provider: (p: any) => provider = p,
++    intent: (i: any) => intent = i,
++    fail: () => error = true,
++    result: (r: string) => result = r,
++  };
++}
++for (
++  const [label, changes, status] of [
++    ["wrong signature", { hash: "0".repeat(32) }, 401],
++    ["conflicting status alias", { status_id: "2" }, 400],
++    ["wrong bill", { billcode: "OTHER" }, 200],
++    ["wrong amount", { amount: "0.01" }, 409],
++    ["invalid decimal", { amount: "6.500" }, 409],
++  ] as const
++) {
++  if (label === "wrong bill") continue; // Real binding rejection is separately asserted below.
++  Deno.test(`callback rejects ${label} without settlement`, async () => {
++    const f = fixture();
++    assert.equal(
++      (await createCallbackHandler(f.deps)(f.request(changes), f.ctx)).status,
++      status,
++    );
++    assert.ok(!f.calls.some((c) => c.name === "settle_payment_intent"));
++  });
++}
++Deno.test("callback rejects duplicate fields", async () => {
++  const f = fixture();
++  assert.equal(
++    (await createCallbackHandler(f.deps)(f.request({}, "&status=2"), f.ctx))
++      .status,
++    400,
++  );
++  assert.equal(f.calls.length, 0);
++});
++Deno.test("callback rejects unbound bill", async () => {
++  const f = fixture();
++  f.intent(null);
++  assert.equal(
++    (await createCallbackHandler(f.deps)(f.request(), f.ctx)).status,
++    409,
++  );
++  assert.equal(f.calls.length, 1);
++});
++for (
++  const [label, provider] of [["unpaid", [{ billpaymentStatus: "2" }]], [
++    "other order",
++    [{
++      billpaymentStatus: "1",
++      billpaymentAmount: "6.50",
++      billExternalReferenceNo: "other",
++      billpaymentInvoiceNo: "INV-QA",
++    }],
++  ], ["wrong provider amount", [{
++    billpaymentStatus: "1",
++    billpaymentAmount: "0.01",
++    billExternalReferenceNo: reference,
++    billpaymentInvoiceNo: "INV-QA",
++  }]]]
++) {
++  Deno.test(`callback rejects provider ${label}`, async () => {
++    const f = fixture();
++    f.provider(provider);
++    assert.equal(
++      (await createCallbackHandler(f.deps)(f.request(), f.ctx)).status,
++      409,
++    );
++    assert.ok(!f.calls.some((c) => c.name === "settle_payment_intent"));
++  });
++}
++Deno.test("callback settles only canonical provider invoice and stored bill", async () => {
++  const f = fixture();
++  assert.equal(
++    (await createCallbackHandler(f.deps)(
++      f.request({ refno: "callback-alias" }),
++      f.ctx,
++    )).status,
++    200,
++  );
++  const call = f.calls.find((c) => c.name === "settle_payment_intent");
++  assert.equal(call.args.p_invoice, "INV-QA");
++  assert.equal(call.args.p_amount_cents, 650);
++  assert.equal(call.args.p_bill, "QA-BILL");
++  assert.ok(
++    f.calls.find((c) => c.name === "provider").body.includes(
++      "userSecretKey=qa-secret",
++    ),
++  );
++});
++Deno.test("callback acknowledges verified replay idempotently", async () => {
++  const f = fixture();
++  f.result("already_settled");
++  assert.equal(
++    (await createCallbackHandler(f.deps)(f.request(), f.ctx)).status,
++    200,
++  );
++});
++Deno.test("callback leaves changed order for review", async () => {
++  const f = fixture();
++  f.result("review_required");
++  assert.equal(
++    (await createCallbackHandler(f.deps)(f.request(), f.ctx)).status,
++    409,
++  );
++});
++Deno.test("callback DB failure fails closed", async () => {
++  const f = fixture();
++  f.fail();
++  assert.equal(
++    (await createCallbackHandler(f.deps)(f.request(), f.ctx)).status,
++    503,
++  );
++});
++Deno.test("signed pending callback never settles", async () => {
++  const f = fixture();
++  assert.equal(
++    (await createCallbackHandler(f.deps)(f.request({ status: "2" }), f.ctx))
++      .status,
++    200,
++  );
++  assert.equal(f.calls.length, 1);
++});
++Deno.test("create-payment reuses bound bill without provider request", async () => {
++  const f = fixture();
++  const r = await createPaymentHandler(f.deps)(
++    new Request("https://qa.invalid", {
++      method: "POST",
++      body: JSON.stringify({ bookingId: reference, fare: 6.5 }),
++    }),
++    f.ctx,
++  );
++  assert.equal(r.status, 200);
++  assert.equal(f.calls.length, 1);
++  assert.equal(f.calls[0].args.p_actor, "qa-actor");
++});
++Deno.test("create-payment binds provider bill before returning", async () => {
++  const f = fixture();
++  f.intent({
++    id: "qa-intent",
++    status: "reserved",
++    reused: false,
++    expires_at: "2030-01-01T00:00:00Z",
++  });
++  f.provider([{ BillCode: "QA-NEW" }]);
++  const r = await createPaymentHandler(f.deps)(
++    new Request("https://qa.invalid", {
++      method: "POST",
++      body: JSON.stringify({ bookingId: reference, fare: 6.5 }),
++    }),
++    f.ctx,
++  );
++  assert.equal(r.status, 200);
++  assert.deepEqual(f.calls.map((c) => c.name), [
++    "reserve_payment_intent",
++    "provider",
++    "bind_payment_bill",
++  ]);
++  assert.ok(f.calls[1].body.includes("billAmount=650"));
++});
++Deno.test("create-payment rejects changed amount before reservation/provider", async () => {
++  const f = fixture();
++  const r = await createPaymentHandler(f.deps)(
++    new Request("https://qa.invalid", {
++      method: "POST",
++      body: JSON.stringify({ bookingId: reference, fare: 0.01 }),
++    }),
++    f.ctx,
++  );
++  assert.equal(r.status, 409);
++  assert.equal(f.calls.length, 0);
++});
++
++Deno.test("create-payment retains the previous return URL fallback", async () => {
++  const f = fixture();
++  const env = f.deps.env;
++  f.deps.env = (name: string) =>
++    name === "TOYYIBPAY_RETURN_URL" ? undefined : env(name);
++  f.intent({
++    id: "qa-intent",
++    status: "reserved",
++    reused: false,
++    expires_at: "2030-01-01T00:00:00Z",
++  });
++  f.provider([{ BillCode: "QA-FALLBACK" }]);
++  const response = await createPaymentHandler(f.deps)(
++    new Request("https://qa.invalid", {
++      method: "POST",
++      body: JSON.stringify({ bookingId: reference, fare: 6.5 }),
++    }),
++    f.ctx,
++  );
++  assert.equal(response.status, 200);
++  assert.equal(
++    new URLSearchParams(f.calls.find((c) => c.name === "provider").body).get(
++      "billReturnUrl",
++    ),
++    "https://dev.toyyibpay.com",
++  );
++});
+diff --git a/supabase/migrations/20270104000000_profile_access_boundaries.sql b/supabase/migrations/20270104000000_profile_access_boundaries.sql
+new file mode 100644
+index 0000000..3f00bd7
+--- /dev/null
++++ b/supabase/migrations/20270104000000_profile_access_boundaries.sql
+@@ -0,0 +1,99 @@
++-- Private account rows; authenticated community identity is a narrow projection.
++BEGIN;
++ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
++DO $$ DECLARE p record; BEGIN
++ FOR p IN SELECT policyname FROM pg_policies WHERE schemaname='public' AND tablename='profiles'
++ LOOP EXECUTE format('DROP POLICY %I ON public.profiles',p.policyname); END LOOP;
++END $$;
++REVOKE ALL ON public.profiles FROM PUBLIC,anon,authenticated;
++GRANT SELECT ON public.profiles TO authenticated;
++GRANT UPDATE(name,avatar_url,is_active,current_lat,current_lng) ON public.profiles TO authenticated;
++CREATE POLICY "Read own private profile" ON public.profiles FOR SELECT TO authenticated USING(id=(select auth.uid()));
++CREATE POLICY "Update own profile details" ON public.profiles FOR UPDATE TO authenticated USING(id=(select auth.uid())) WITH CHECK(id=(select auth.uid()));
++CREATE VIEW public.profile_directory WITH(security_barrier=true) AS SELECT id,name,avatar_url,role,is_active FROM public.profiles;
++REVOKE ALL ON public.profile_directory FROM PUBLIC,anon,authenticated;
++GRANT SELECT ON public.profile_directory TO authenticated;
++COMMENT ON VIEW public.profile_directory IS 'Authenticated community identity only. Owner-executed projection excludes email and GPS.';
++CREATE FUNCTION public.guard_profile_capabilities() RETURNS trigger
++LANGUAGE plpgsql SET search_path=public,pg_temp AS $$
++BEGIN
++ IF current_user='authenticated' THEN
++  IF new.id IS DISTINCT FROM old.id OR new.role IS DISTINCT FROM old.role OR new.email IS DISTINCT FROM old.email THEN
++   RAISE EXCEPTION 'Account identity and approval are managed by the server.';
++  END IF;
++  IF new.is_active IS DISTINCT FROM old.is_active AND new.is_active AND old.role<>2 THEN RAISE EXCEPTION 'Driver approval is required before going online.'; END IF;
++  IF (new.current_lat IS DISTINCT FROM old.current_lat OR new.current_lng IS DISTINCT FROM old.current_lng) AND old.role<>2 THEN
++   RAISE EXCEPTION 'Driver approval is required to broadcast a location.';
++  END IF;
++ END IF;
++ IF (new.current_lat IS NULL)<>(new.current_lng IS NULL) OR new.current_lat NOT BETWEEN -90 AND 90
++  OR new.current_lng NOT BETWEEN -180 AND 180 OR new.current_lat::text IN('NaN','Infinity','-Infinity')
++  OR new.current_lng::text IN('NaN','Infinity','-Infinity') THEN RAISE EXCEPTION 'A valid coordinate pair is required.'; END IF;
++ IF new.role<>2 THEN new.is_active:=false;new.current_lat:=null;new.current_lng:=null; END IF;
++ RETURN new;
++END $$;
++REVOKE ALL ON FUNCTION public.guard_profile_capabilities() FROM PUBLIC,anon,authenticated;
++CREATE TRIGGER guard_profile_capabilities BEFORE UPDATE ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.guard_profile_capabilities();
++CREATE FUNCTION public.ensure_student_profile(p_name text DEFAULT NULL) RETURNS void
++LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
++DECLARE u uuid:=auth.uid(); e text; m jsonb; n text;
++BEGIN
++ IF u IS NULL THEN RAISE EXCEPTION 'Please sign in.'; END IF;
++ SELECT email,raw_user_meta_data INTO e,m FROM auth.users WHERE id=u;
++ IF e IS NULL OR btrim(e)='' THEN RAISE EXCEPTION 'Account email is unavailable.'; END IF;
++ n:=left(btrim(coalesce(nullif(btrim(p_name),''),nullif(m->>'name',''),nullif(m->>'full_name',''),split_part(e,'@',1),'User')),80);
++ IF n='' THEN n:='User'; END IF;
++ INSERT INTO public.profiles(id,name,email,role,is_active,avatar_url)
++ VALUES(u,n,e,1,false,CASE WHEN jsonb_typeof(m->'avatar_url')='string' THEN m->>'avatar_url' END) ON CONFLICT(id) DO NOTHING;
++END $$;
++REVOKE ALL ON FUNCTION public.ensure_student_profile(text) FROM PUBLIC,anon;
++GRANT EXECUTE ON FUNCTION public.ensure_student_profile(text) TO authenticated;
++CREATE FUNCTION public.deactivate_driver_role() RETURNS void
++LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
++BEGIN
++ IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Please sign in.'; END IF;
++ UPDATE public.profiles SET role=1,is_active=false,current_lat=null,current_lng=null WHERE id=auth.uid() AND role=2;
++END $$;
++REVOKE ALL ON FUNCTION public.deactivate_driver_role() FROM PUBLIC,anon;
++GRANT EXECUTE ON FUNCTION public.deactivate_driver_role() TO authenticated;
++CREATE FUNCTION public.driver_location(p_driver uuid) RETURNS jsonb
++LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public,pg_temp AS $$
++ SELECT jsonb_build_object('lat',p.current_lat,'lng',p.current_lng) FROM public.profiles p
++ WHERE auth.uid() IS NOT NULL AND p.id=p_driver AND p.role=2
++ AND p.current_lat BETWEEN -90 AND 90 AND p.current_lng BETWEEN -180 AND 180
++ AND (p.id=auth.uid()
++ OR EXISTS(SELECT FROM public.transport_bookings b WHERE b.driver_id=p.id AND b.rider_id=auth.uid() AND b.status IN('accepted','in_progress'))
++ OR EXISTS(SELECT FROM public.carpool_rides r JOIN public.carpool_bookings b ON b.ride_id=r.id
++  WHERE r.driver_id=p.id AND b.rider_id=auth.uid() AND b.status='accepted' AND r.status IN('open','in_progress'))
++ OR EXISTS(SELECT FROM public.delivery_requests d WHERE d.driver_id=p.id AND d.status IN('accepted','awaiting_approval','purchased','in_progress')
++  AND (d.rider_id=auth.uid() OR EXISTS(SELECT FROM public.marketplace_orders o WHERE o.delivery_request_id=d.id
++   AND o.status<>'cancelled' AND auth.uid() IN(o.buyer_id,o.seller_id)))))
++$$;
++REVOKE ALL ON FUNCTION public.driver_location(uuid) FROM PUBLIC,anon;
++GRANT EXECUTE ON FUNCTION public.driver_location(uuid) TO authenticated;
++-- Applicants can edit vehicle/contact data, never their review status.
++REVOKE ALL ON public.driver_applications FROM PUBLIC,anon,authenticated;
++GRANT SELECT ON public.driver_applications TO authenticated;
++GRANT INSERT(user_id,vehicle_model,plate_number,phone_number) ON public.driver_applications TO authenticated;
++GRANT UPDATE(vehicle_model,plate_number,phone_number) ON public.driver_applications TO authenticated;
++-- Retain historical rows; remove obsolete public API access.
++DO $$ DECLARE t text; BEGIN
++ FOREACH t IN ARRAY ARRAY['buyings','carpool','deliverybooks','drivers','item_interactions','items','likes','market_orders','payments','transportbooks'] LOOP
++  IF to_regclass('public.'||t) IS NOT NULL THEN
++   EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY',t);
++   EXECUTE format('REVOKE ALL ON public.%I FROM PUBLIC,anon,authenticated',t);
++  END IF;
++ END LOOP;
++END $$;
++-- Future schema objects must explicitly opt into client access.
++DO $$ DECLARE r text; BEGIN
++ FOREACH r IN ARRAY ARRAY['postgres','supabase_admin'] LOOP
++  IF EXISTS(SELECT FROM pg_roles WHERE rolname=r) THEN
++   EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public REVOKE ALL ON TABLES FROM anon,authenticated',r);
++   EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE %I REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC,anon,authenticated',r);
++   EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE %I IN SCHEMA public REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC,anon,authenticated',r);
++  END IF;
++ END LOOP;
++END $$;
++NOTIFY pgrst,'reload schema';
++COMMIT;
+diff --git a/supabase/migrations/20270105000000_bound_payment_settlement.sql b/supabase/migrations/20270105000000_bound_payment_settlement.sql
+new file mode 100644
+index 0000000..8128177
+--- /dev/null
++++ b/supabase/migrations/20270105000000_bound_payment_settlement.sql
+@@ -0,0 +1,154 @@
++-- Provider bills are bound to the server quote; settlement is one SQL transaction.
++BEGIN;
++CREATE TABLE khidma_private.payment_intents(
++ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),actor_id uuid NOT NULL REFERENCES auth.users(id),
++ reference text NOT NULL,amount_cents bigint NOT NULL CHECK(amount_cents>0),
++ provider_origin text NOT NULL CHECK(provider_origin IN('https://toyyibpay.com','https://dev.toyyibpay.com')),
++ status text NOT NULL DEFAULT 'reserved' CHECK(status IN('reserved','ready','failed','expired','settled','review_required')),
++ bill_code text,transaction_id text,created_at timestamptz NOT NULL DEFAULT now(),
++ expires_at timestamptz NOT NULL DEFAULT now()+interval '1 day',settled_at timestamptz,
++ UNIQUE(provider_origin,bill_code),UNIQUE(provider_origin,transaction_id)
++);
++ALTER TABLE khidma_private.payment_intents ENABLE ROW LEVEL SECURITY;
++REVOKE ALL ON khidma_private.payment_intents FROM PUBLIC,anon,authenticated,service_role;
++CREATE UNIQUE INDEX one_active_payment_intent ON khidma_private.payment_intents(reference,provider_origin)
++ WHERE status IN('reserved','ready');
++
++CREATE FUNCTION khidma_private.locked_payment_quote(p_reference text,p_actor uuid) RETURNS bigint
++LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
++DECLARE kind text; source uuid; b record; r record; l record; d record; total numeric;
++BEGIN
++ IF p_actor IS NULL THEN RETURN NULL; END IF;
++ kind:=CASE WHEN strpos(p_reference,':')>0 THEN split_part(p_reference,':',1) ELSE 'transport' END;
++ BEGIN source:=(CASE WHEN strpos(p_reference,':')>0 THEN split_part(p_reference,':',2) ELSE p_reference END)::uuid;
++ EXCEPTION WHEN invalid_text_representation THEN RETURN NULL; END;
++ IF kind='transport' THEN
++  SELECT * INTO b FROM public.transport_bookings WHERE id=source FOR UPDATE;
++  IF NOT FOUND OR b.rider_id<>p_actor OR b.payment_status<>'unpaid' OR b.status IN('cancelled','rejected') THEN RETURN NULL; END IF;
++  total:=b.fare;
++ ELSIF kind='delivery' THEN
++  SELECT * INTO b FROM public.delivery_requests WHERE id=source FOR UPDATE;
++  IF NOT FOUND OR b.rider_id<>p_actor OR b.payment_status<>'unpaid' OR b.status IN('cancelled','rejected')
++   OR (b.category IN('food','essentials') AND (b.item_cost IS NULL OR b.status='awaiting_approval')) THEN RETURN NULL; END IF;
++  total:=b.fare+coalesce(b.item_cost,0);
++ ELSIF kind='carpool' THEN
++  SELECT ride_id INTO source FROM public.carpool_bookings WHERE id=source;
++  SELECT * INTO r FROM public.carpool_rides WHERE id=source FOR UPDATE;
++  SELECT * INTO b FROM public.carpool_bookings WHERE id=split_part(p_reference,':',2)::uuid FOR UPDATE;
++  IF NOT FOUND OR b.rider_id<>p_actor OR b.payment_status<>'unpaid' OR b.status NOT IN('accepted','completed') OR r.status='cancelled' THEN RETURN NULL; END IF;
++  total:=b.seats_requested*r.price_per_seat;
++ ELSIF kind='market' THEN
++  SELECT listing_id INTO source FROM public.marketplace_orders WHERE id=source;
++  SELECT * INTO l FROM public.marketplace_listings WHERE id=source FOR UPDATE;
++  SELECT * INTO b FROM public.marketplace_orders WHERE id=split_part(p_reference,':',2)::uuid FOR UPDATE;
++  IF NOT FOUND OR b.buyer_id<>p_actor OR b.payment_status<>'unpaid' OR b.status<>'pending'
++   OR b.deal_method='meetup' OR l.status<>'available' THEN RETURN NULL; END IF;
++  IF b.shipping_fee IS NOT NULL THEN total:=b.amount+b.shipping_fee;
++  ELSIF b.fulfillment_method='seller' THEN RETURN NULL;
++  ELSIF b.delivery_request_id IS NOT NULL THEN
++   SELECT * INTO d FROM public.delivery_requests WHERE id=b.delivery_request_id FOR UPDATE;
++   IF NOT FOUND OR d.payment_status<>'unpaid' OR d.status IN('cancelled','rejected') THEN RETURN NULL; END IF;
++   total:=b.amount+d.fare;
++  ELSE RETURN NULL; END IF;
++ ELSE RETURN NULL; END IF;
++ IF total IS NULL OR total<=0 OR total::text IN('NaN','Infinity','-Infinity') THEN RETURN NULL; END IF;
++ RETURN round(total*100)::bigint;
++END $$;
++REVOKE ALL ON FUNCTION khidma_private.locked_payment_quote(text,uuid) FROM PUBLIC,anon,authenticated,service_role;
++
++CREATE FUNCTION public.reserve_payment_intent(p_actor uuid,p_reference text,p_expected_cents bigint,p_origin text) RETURNS jsonb
++LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
++DECLARE cents bigint; existing khidma_private.payment_intents; fresh khidma_private.payment_intents;
++BEGIN
++ IF auth.role() IS DISTINCT FROM 'service_role' THEN RAISE EXCEPTION 'Server authorization required'; END IF;
++ IF p_origin NOT IN('https://toyyibpay.com','https://dev.toyyibpay.com') THEN RAISE EXCEPTION 'Unsupported payment provider'; END IF;
++ PERFORM pg_advisory_xact_lock(hashtextextended('payment:'||p_reference,0));
++ cents:=khidma_private.locked_payment_quote(p_reference,p_actor);
++ IF cents IS NULL OR cents IS DISTINCT FROM p_expected_cents THEN RAISE EXCEPTION 'The payment quote changed or is unavailable'; END IF;
++ UPDATE khidma_private.payment_intents SET status='expired' WHERE reference=p_reference AND provider_origin=p_origin
++  AND ((status='reserved' AND created_at<now()-interval '2 minutes') OR(status='ready' AND expires_at<=now()));
++ SELECT * INTO existing FROM khidma_private.payment_intents WHERE reference=p_reference AND provider_origin=p_origin AND status IN('reserved','ready') FOR UPDATE;
++ IF FOUND THEN
++  IF existing.amount_cents<>cents OR existing.actor_id<>p_actor THEN RAISE EXCEPTION 'A different payment quote is already reserved'; END IF;
++  RETURN to_jsonb(existing)||jsonb_build_object('reused',true);
++ END IF;
++ INSERT INTO khidma_private.payment_intents(actor_id,reference,amount_cents,provider_origin)
++  VALUES(p_actor,p_reference,cents,p_origin) RETURNING * INTO fresh;
++ RETURN to_jsonb(fresh)||jsonb_build_object('reused',false);
++END $$;
++
++CREATE FUNCTION public.bind_payment_bill(p_intent uuid,p_bill text) RETURNS void
++LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
++DECLARE i khidma_private.payment_intents; cents bigint;
++BEGIN
++ IF auth.role() IS DISTINCT FROM 'service_role' THEN RAISE EXCEPTION 'Server authorization required'; END IF;
++ SELECT * INTO i FROM khidma_private.payment_intents WHERE id=p_intent;
++ IF NOT FOUND THEN RAISE EXCEPTION 'Unknown payment intent'; END IF;
++ PERFORM pg_advisory_xact_lock(hashtextextended('payment:'||i.reference,0));
++ cents:=khidma_private.locked_payment_quote(i.reference,i.actor_id);
++ SELECT * INTO i FROM khidma_private.payment_intents WHERE id=p_intent FOR UPDATE;
++ IF i.status<>'reserved' OR cents IS DISTINCT FROM i.amount_cents OR p_bill !~ '^[A-Za-z0-9_-]{1,64}$' THEN RAISE EXCEPTION 'Payment quote or reservation changed'; END IF;
++ UPDATE khidma_private.payment_intents SET bill_code=p_bill,status='ready' WHERE id=p_intent;
++END $$;
++
++CREATE FUNCTION public.fail_payment_intent(p_intent uuid) RETURNS void
++LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
++BEGIN
++ IF auth.role() IS DISTINCT FROM 'service_role' THEN RAISE EXCEPTION 'Server authorization required'; END IF;
++ UPDATE khidma_private.payment_intents SET status='failed' WHERE id=p_intent AND status='reserved';
++END $$;
++
++CREATE FUNCTION public.payment_intent_for_callback(p_reference text,p_bill text,p_origin text) RETURNS jsonb
++LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
++BEGIN
++ IF auth.role() IS DISTINCT FROM 'service_role' THEN RAISE EXCEPTION 'Server authorization required'; END IF;
++ RETURN(SELECT to_jsonb(i) FROM khidma_private.payment_intents i WHERE reference=p_reference AND bill_code=p_bill AND provider_origin=p_origin AND status IN('ready','expired','settled','review_required'));
++END $$;
++
++CREATE FUNCTION public.settle_payment_intent(p_intent uuid,p_bill text,p_origin text,p_reference text,p_invoice text,p_amount_cents bigint) RETURNS jsonb
++LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
++DECLARE i khidma_private.payment_intents; cents bigint; kind text; source uuid; affected int;
++BEGIN
++ IF auth.role() IS DISTINCT FROM 'service_role' THEN RAISE EXCEPTION 'Server authorization required'; END IF;
++ SELECT * INTO i FROM khidma_private.payment_intents WHERE id=p_intent;
++ IF NOT FOUND THEN RAISE EXCEPTION 'Unknown payment intent'; END IF;
++ PERFORM pg_advisory_xact_lock(hashtextextended('payment:'||i.reference,0));
++ -- Use the same parent/child lock ordering as checkout, carpool and ledger writes.
++ cents:=khidma_private.locked_payment_quote(i.reference,i.actor_id);
++ SELECT * INTO i FROM khidma_private.payment_intents WHERE id=p_intent FOR UPDATE;
++ IF i.bill_code IS DISTINCT FROM p_bill OR i.provider_origin IS DISTINCT FROM p_origin OR i.reference IS DISTINCT FROM p_reference
++  OR i.amount_cents IS DISTINCT FROM p_amount_cents OR p_invoice IS NULL OR length(p_invoice) NOT BETWEEN 1 AND 128 OR p_invoice ~ '[[:cntrl:]]' THEN RAISE EXCEPTION 'Provider settlement does not match the stored bill'; END IF;
++ IF i.status='settled' THEN
++  IF i.transaction_id IS DISTINCT FROM p_invoice THEN RAISE EXCEPTION 'Bill already settled with another provider transaction'; END IF;
++  RETURN jsonb_build_object('status','already_settled');
++ END IF;
++ IF i.status NOT IN('ready','expired') THEN RAISE EXCEPTION 'Payment is not ready for settlement'; END IF;
++ IF cents IS DISTINCT FROM i.amount_cents THEN
++  UPDATE khidma_private.payment_intents SET status='review_required' WHERE id=i.id;
++  RETURN jsonb_build_object('status','review_required');
++ END IF;
++ -- Claim the canonical provider transaction before changing any financial record.
++ UPDATE khidma_private.payment_intents SET transaction_id=p_invoice,status='settled',settled_at=now() WHERE id=i.id;
++ kind:=CASE WHEN strpos(i.reference,':')>0 THEN split_part(i.reference,':',1) ELSE 'transport' END;
++ source:=(CASE WHEN strpos(i.reference,':')>0 THEN split_part(i.reference,':',2) ELSE i.reference END)::uuid;
++ IF kind='transport' THEN
++  UPDATE public.transport_bookings SET payment_status='paid',payment_method='toyyibpay' WHERE id=source AND payment_status='unpaid';
++ ELSIF kind='delivery' THEN
++  UPDATE public.delivery_requests SET payment_status='paid',payment_method='toyyibpay' WHERE id=source AND payment_status='unpaid';
++ ELSIF kind='carpool' THEN
++  UPDATE public.carpool_bookings SET payment_status='paid',payment_method='toyyibpay' WHERE id=source AND payment_status='unpaid';
++ ELSE
++  UPDATE public.marketplace_orders SET payment_status='paid',payment_method='toyyibpay' WHERE id=source AND payment_status='unpaid';
++ END IF;
++ GET DIAGNOSTICS affected=ROW_COUNT;
++ IF affected<>1 THEN RAISE EXCEPTION 'Payment state changed'; END IF;
++ IF kind='market' THEN
++  UPDATE public.delivery_requests SET payment_status='paid',payment_method='toyyibpay',status='finding_driver'
++  WHERE id=(SELECT delivery_request_id FROM public.marketplace_orders WHERE id=source) AND payment_status='unpaid' AND status='pending_payment';
++ END IF;
++ RETURN jsonb_build_object('status','settled');
++END $$;
++REVOKE ALL ON FUNCTION public.reserve_payment_intent(uuid,text,bigint,text),public.bind_payment_bill(uuid,text),public.fail_payment_intent(uuid),public.payment_intent_for_callback(text,text,text),public.settle_payment_intent(uuid,text,text,text,text,bigint) FROM PUBLIC,anon,authenticated;
++GRANT EXECUTE ON FUNCTION public.reserve_payment_intent(uuid,text,bigint,text),public.bind_payment_bill(uuid,text),public.fail_payment_intent(uuid),public.payment_intent_for_callback(text,text,text),public.settle_payment_intent(uuid,text,text,text,text,bigint) TO service_role;
++NOTIFY pgrst,'reload schema';
++COMMIT;
+diff --git a/supabase/migrations/20270106000000_conversation_photo_preview.sql b/supabase/migrations/20270106000000_conversation_photo_preview.sql
+new file mode 100644
+index 0000000..5e7adf4
+--- /dev/null
++++ b/supabase/migrations/20270106000000_conversation_photo_preview.sql
+@@ -0,0 +1,11 @@
++-- Preserve the photo-preview contract when the latest group message has no caption.
++BEGIN;
++DO $migration$
++DECLARE body text; before_text text := $old$'preview',coalesce(nullif(last.body,''),case when last.content_kind is not null then 'Shared content' else 'Group chat' end)$old$;
++ after_text text := $new$'preview',coalesce(nullif(last.body,''),case when last.image_url is not null then 'Photo' when last.content_kind is not null then 'Shared content' else 'Group chat' end)$new$;
++BEGIN
++ SELECT pg_get_functiondef('public.campus_conversations()'::regprocedure) INTO body;
++ IF strpos(body,before_text)=0 THEN RAISE EXCEPTION 'Unexpected conversation preview definition'; END IF;
++ EXECUTE replace(body,before_text,after_text);
++END $migration$;
++COMMIT;
+diff --git a/test/sql/payment_intent_security.sql b/test/sql/payment_intent_security.sql
+new file mode 100644
+index 0000000..9af790b
+--- /dev/null
++++ b/test/sql/payment_intent_security.sql
+@@ -0,0 +1,43 @@
++\set ON_ERROR_STOP on
++DO $$BEGIN IF current_database() NOT LIKE 'khidma_chapter4_%' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Private QA database required';END IF;END $$;
++BEGIN;
++CREATE FUNCTION public.qa_pay_assert(ok boolean,label text) RETURNS void LANGUAGE plpgsql AS $$BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',label;END IF;RAISE NOTICE 'PASS: %',label;END $$;
++CREATE FUNCTION public.qa_pay_deny(q text,label text) RETURNS void LANGUAGE plpgsql AS $$DECLARE denied boolean:=false;BEGIN BEGIN EXECUTE q;EXCEPTION WHEN OTHERS THEN denied:=true;END;PERFORM qa_pay_assert(denied,label);END $$;
++GRANT EXECUTE ON FUNCTION qa_pay_assert(boolean,text),qa_pay_deny(text,text) TO anon,authenticated,service_role;
++INSERT INTO auth.users(id,email) SELECT ('ac050000-0000-4000-8000-'||lpad(i::text,12,'0'))::uuid,'payment-security-'||i||'@example.invalid' FROM generate_series(1,4)i;
++INSERT INTO profiles(id,name,email,role) SELECT id,'Payment QA',email,CASE WHEN right(id::text,1)='1' THEN 2 ELSE 1 END FROM auth.users WHERE id::text LIKE 'ac050000-%';
++INSERT INTO transport_bookings(id,rider_id,driver_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,distance_km,fare,scheduled_at,status)
++SELECT ('ac051000-0000-4000-8000-'||lpad(i::text,12,'0'))::uuid,('ac050000-0000-4000-8000-'||lpad((i+1)::text,12,'0'))::uuid,'ac050000-0000-4000-8000-000000000001','QA',2,102,'QA',2.1,102.1,1,6.5,now(),CASE WHEN i=2 THEN 'accepted' ELSE 'completed' END FROM generate_series(1,3)i;
++SET LOCAL ROLE anon;
++SELECT qa_pay_deny('SELECT * FROM khidma_private.payment_intents','anonymous intent read denied');
++SELECT qa_pay_deny($q$SELECT reserve_payment_intent('ac050000-0000-4000-8000-000000000002','ac051000-0000-4000-8000-000000000001',650,'https://dev.toyyibpay.com')$q$,'anonymous reservation denied');
++SET LOCAL ROLE authenticated;SET LOCAL qa.uid='ac050000-0000-4000-8000-000000000002';
++SELECT qa_pay_deny($q$SELECT reserve_payment_intent(auth.uid(),'ac051000-0000-4000-8000-000000000001',650,'https://dev.toyyibpay.com')$q$,'client cannot reserve with privileged actor override');
++SELECT qa_pay_deny($q$UPDATE transport_bookings SET payment_status='paid',payment_method='toyyibpay' WHERE id='ac051000-0000-4000-8000-000000000001'$q$,'payer cannot forge provider payment');
++SET LOCAL ROLE service_role;SET LOCAL qa.role='service_role';SET LOCAL qa.uid='';
++SELECT qa_pay_deny($q$SELECT reserve_payment_intent('ac050000-0000-4000-8000-000000000003','ac051000-0000-4000-8000-000000000001',650,'https://dev.toyyibpay.com')$q$,'server quote rejects unrelated payer');
++SELECT qa_pay_deny($q$SELECT reserve_payment_intent('ac050000-0000-4000-8000-000000000002','ac051000-0000-4000-8000-000000000001',1,'https://dev.toyyibpay.com')$q$,'server quote rejects underpayment');
++SELECT qa_pay_deny($q$SELECT reserve_payment_intent('ac050000-0000-4000-8000-000000000002','ac051000-0000-4000-8000-000000000001',650,'https://other.invalid')$q$,'provider origin is restricted');
++SELECT reserve_payment_intent('ac050000-0000-4000-8000-000000000002','ac051000-0000-4000-8000-000000000001',650,'https://dev.toyyibpay.com')->>'id' AS intent \gset
++SELECT qa_pay_assert((reserve_payment_intent('ac050000-0000-4000-8000-000000000002','ac051000-0000-4000-8000-000000000001',650,'https://dev.toyyibpay.com')->>'id')=:'intent','reservation retries reuse intent');
++SELECT bind_payment_bill(:'intent','QA-BILL-1');
++SELECT qa_pay_assert(payment_intent_for_callback('ac051000-0000-4000-8000-000000000001','OTHER','https://dev.toyyibpay.com') IS NULL,'wrong bill is not bound');
++SELECT qa_pay_assert(payment_intent_for_callback('ac051000-0000-4000-8000-000000000002','QA-BILL-1','https://dev.toyyibpay.com') IS NULL,'bill cannot be redirected to another order');
++SELECT qa_pay_assert(payment_intent_for_callback('ac051000-0000-4000-8000-000000000001','QA-BILL-1','https://toyyibpay.com') IS NULL,'sandbox bill cannot settle live origin');
++SELECT qa_pay_deny(format($q$SELECT settle_payment_intent(%L,'OTHER','https://dev.toyyibpay.com','ac051000-0000-4000-8000-000000000001','INV-1',650)$q$,:'intent'),'wrong bill settlement denied');
++SELECT qa_pay_deny(format($q$SELECT settle_payment_intent(%L,'QA-BILL-1','https://dev.toyyibpay.com','ac051000-0000-4000-8000-000000000001','INV-1',1)$q$,:'intent'),'wrong amount settlement denied');
++SELECT qa_pay_assert(settle_payment_intent(:'intent','QA-BILL-1','https://dev.toyyibpay.com','ac051000-0000-4000-8000-000000000001','INV-1',650)->>'status'='settled','bound exact payment settles');
++SELECT qa_pay_assert(settle_payment_intent(:'intent','QA-BILL-1','https://dev.toyyibpay.com','ac051000-0000-4000-8000-000000000001','INV-1',650)->>'status'='already_settled','same invoice replay is idempotent');
++SELECT qa_pay_deny(format($q$SELECT settle_payment_intent(%L,'QA-BILL-1','https://dev.toyyibpay.com','ac051000-0000-4000-8000-000000000001','OTHER-INVOICE',650)$q$,:'intent'),'second invoice cannot replace settled payment');
++SELECT reserve_payment_intent('ac050000-0000-4000-8000-000000000003','ac051000-0000-4000-8000-000000000002',650,'https://dev.toyyibpay.com')->>'id' AS second \gset
++SELECT bind_payment_bill(:'second','QA-BILL-2');
++SELECT qa_pay_deny(format($q$SELECT settle_payment_intent(%L,'QA-BILL-2','https://dev.toyyibpay.com','ac051000-0000-4000-8000-000000000002','INV-1',650)$q$,:'second'),'provider invoice cannot pay two orders');
++RESET ROLE;
++SELECT qa_pay_assert((SELECT payment_status='unpaid' FROM transport_bookings WHERE id='ac051000-0000-4000-8000-000000000002'),'invoice reuse rolls back payment mutation');
++SELECT qa_pay_assert((SELECT count(*)=1 AND sum(earned_amount)=6.5 FROM earnings_ledger WHERE source_id='ac051000-0000-4000-8000-000000000001'),'settlement credits driver exactly once');
++UPDATE transport_bookings SET status='cancelled' WHERE id='ac051000-0000-4000-8000-000000000002';
++SET LOCAL ROLE service_role;SET LOCAL qa.role='service_role';
++SELECT qa_pay_assert(settle_payment_intent(:'second','QA-BILL-2','https://dev.toyyibpay.com','ac051000-0000-4000-8000-000000000002','INV-2',650)->>'status'='review_required','cancelled order payment requires manual review');
++RESET ROLE;
++SELECT qa_pay_assert((SELECT payment_status='unpaid' FROM transport_bookings WHERE id='ac051000-0000-4000-8000-000000000002'),'cancelled order is not silently marked paid');
++ROLLBACK;
+diff --git a/test/sql/profile_access_security.sql b/test/sql/profile_access_security.sql
+new file mode 100644
+index 0000000..e1280dc
+--- /dev/null
++++ b/test/sql/profile_access_security.sql
+@@ -0,0 +1,112 @@
++\set ON_ERROR_STOP on
++DO $$ BEGIN IF current_database() NOT LIKE 'khidma_chapter4_%' OR current_setting('listen_addresses')<>'' THEN RAISE EXCEPTION 'Private Chapter 4 QA database required'; END IF; END $$;
++BEGIN;
++CREATE FUNCTION public.qa_profile_assert(ok boolean,label text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',label; END IF; RAISE NOTICE 'PASS: %',label; END $$;
++CREATE FUNCTION public.qa_profile_deny(statement text,label text) RETURNS void LANGUAGE plpgsql AS $$ DECLARE denied boolean:=false; BEGIN BEGIN EXECUTE statement; EXCEPTION WHEN OTHERS THEN denied:=true; END; PERFORM public.qa_profile_assert(denied,label); END $$;
++GRANT EXECUTE ON FUNCTION public.qa_profile_assert(boolean,text),public.qa_profile_deny(text,text) TO anon,authenticated;
++INSERT INTO auth.users(id,email,raw_user_meta_data) SELECT ('ac040000-0000-4000-8000-'||lpad(i::text,12,'0'))::uuid,'profile-security-'||i||'@example.invalid','{"role":3,"khidma_mode":"driver"}' FROM generate_series(1,4)i;
++INSERT INTO profiles(id,name,email,role,is_active,current_lat,current_lng) SELECT id,'Security QA '||right(id::text,1),email,CASE WHEN right(id::text,1)='1' THEN 2 ELSE 1 END,right(id::text,1)='1',CASE WHEN right(id::text,1)='1' THEN 2.22 END,CASE WHEN right(id::text,1)='1' THEN 102.45 END FROM auth.users WHERE id::text LIKE 'ac040000-%' AND right(id::text,1)<>'4';
++INSERT INTO driver_applications(user_id,vehicle_model,plate_number,phone_number) VALUES('ac040000-0000-4000-8000-000000000002','QA','TEST','000');
++SET LOCAL ROLE anon;SET LOCAL qa.uid='';
++SELECT qa_profile_deny('SELECT * FROM profiles','anonymous profile read denied');
++SELECT qa_profile_deny('SELECT * FROM profile_directory','anonymous directory denied');
++SELECT qa_profile_deny($q$UPDATE profiles SET role=2$q$,'anonymous role write denied');
++SELECT qa_profile_deny($q$SELECT ensure_student_profile('Forged')$q$,'anonymous bootstrap denied');
++SELECT qa_profile_deny($q$SELECT driver_location('ac040000-0000-4000-8000-000000000001')$q$,'anonymous GPS denied');
++SET LOCAL ROLE authenticated;SET LOCAL qa.uid='ac040000-0000-4000-8000-000000000002';
++SELECT qa_profile_assert((SELECT count(*)=1 FROM profiles),'private profile RLS only returns self');
++SELECT qa_profile_assert((SELECT email='profile-security-2@example.invalid' FROM profiles),'owner retains email');
++SELECT qa_profile_assert((SELECT count(*)=0 FROM profiles WHERE id='ac040000-0000-4000-8000-000000000001'),'unrelated raw profile hidden');
++SELECT qa_profile_assert((SELECT count(*)=3 FROM profile_directory WHERE id::text LIKE 'ac040000-%'),'signed-in directory preserves community identity');
++SELECT qa_profile_deny('SELECT email FROM profile_directory','directory has no email');
++SELECT qa_profile_deny('SELECT current_lat FROM profile_directory','directory has no GPS');
++SELECT qa_profile_deny($q$UPDATE profile_directory SET name='Other'$q$,'directory is read-only to client');
++SELECT qa_profile_deny('UPDATE profiles SET role=2','self promotion denied by privileges');
++SELECT qa_profile_deny($q$UPDATE profiles SET email='spoof@example.invalid'$q$,'email mutation denied');
++SELECT qa_profile_deny('UPDATE profiles SET is_active=true','unapproved online state denied');
++SELECT qa_profile_deny('UPDATE profiles SET current_lat=2.22,current_lng=102.45','unapproved GPS broadcast denied');
++SELECT qa_profile_deny($q$INSERT INTO profiles(id,name,email,role) VALUES(auth.uid(),'Spoof','spoof@example.invalid',3)$q$,'direct profile insert denied');
++SELECT qa_profile_deny($q$UPDATE driver_applications SET status='approved'$q$,'applicant cannot approve application');
++SELECT qa_profile_deny($q$INSERT INTO driver_applications(user_id,vehicle_model,plate_number,phone_number,status) VALUES(auth.uid(),'QA','TEST','000','approved')$q$,'applicant cannot insert approved status');
++UPDATE profiles SET name='Owner updated' WHERE id=auth.uid();
++SELECT qa_profile_assert((SELECT name='Owner updated' FROM profiles),'owner can edit name');
++WITH changed AS(UPDATE profiles SET name='Forbidden' WHERE id='ac040000-0000-4000-8000-000000000001' RETURNING id) SELECT qa_profile_assert(count(*)=0,'cross-user name update changes no rows') FROM changed;
++UPDATE driver_applications SET vehicle_model='QA updated' WHERE user_id=auth.uid();
++SELECT qa_profile_assert((SELECT vehicle_model='QA updated' AND status='pending' FROM driver_applications),'vehicle edit preserves pending review');
++SELECT qa_profile_assert(driver_location('ac040000-0000-4000-8000-000000000001') IS NULL,'unrelated driver GPS RPC hides location');
++SET LOCAL qa.uid='ac040000-0000-4000-8000-000000000004';
++SELECT ensure_student_profile('New QA student');
++SELECT qa_profile_assert((SELECT role=1 AND NOT is_active AND email='profile-security-4@example.invalid' FROM profiles),'bootstrap ignores forged role metadata and uses Auth email');
++SELECT ensure_student_profile('Retry');
++SELECT qa_profile_assert((SELECT count(*)=1 AND min(name)='New QA student' FROM profiles),'bootstrap retry does not rewrite existing account');
++SET LOCAL qa.uid='ac040000-0000-4000-8000-000000000001';
++SELECT ensure_student_profile('Retry driver');
++SELECT qa_profile_assert((SELECT role=2 FROM profiles),'bootstrap preserves approved driver');
++UPDATE profiles SET current_lat=2.23,current_lng=102.46 WHERE id=auth.uid();
++SELECT qa_profile_assert(driver_location(auth.uid())->>'lat'='2.23','driver can read own valid broadcast');
++SELECT qa_profile_deny('UPDATE profiles SET current_lat=91','out-of-range GPS rejected');
++SELECT qa_profile_deny($q$UPDATE profiles SET current_lat='NaN'$q$,'non-finite GPS rejected');
++RESET ROLE;SET LOCAL qa.uid='';
++INSERT INTO transport_bookings(id,rider_id,driver_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,distance_km,fare,scheduled_at,status) VALUES('ac041000-0000-4000-8000-000000000001','ac040000-0000-4000-8000-000000000002','ac040000-0000-4000-8000-000000000001','QA campus',2.22,102.45,'QA gate',2.23,102.46,1,6.5,now(),'accepted');
++SET LOCAL ROLE authenticated;SET LOCAL qa.uid='ac040000-0000-4000-8000-000000000002';
++SELECT qa_profile_assert(driver_location('ac040000-0000-4000-8000-000000000001')->>'lat'='2.23','assigned passenger gets driver GPS');
++SET LOCAL qa.uid='ac040000-0000-4000-8000-000000000003';
++SELECT qa_profile_assert(driver_location('ac040000-0000-4000-8000-000000000001') IS NULL,'other passenger still cannot track');
++SET LOCAL qa.uid='ac040000-0000-4000-8000-000000000001';
++UPDATE transport_bookings SET pickup_phase='heading_to_pickup' WHERE id='ac041000-0000-4000-8000-000000000001';
++UPDATE transport_bookings SET pickup_phase='picked_up' WHERE id='ac041000-0000-4000-8000-000000000001';
++UPDATE transport_bookings SET status='in_progress' WHERE id='ac041000-0000-4000-8000-000000000001';
++UPDATE transport_bookings SET status='completed' WHERE id='ac041000-0000-4000-8000-000000000001';
++SET LOCAL qa.uid='ac040000-0000-4000-8000-000000000002';
++SELECT qa_profile_assert(driver_location('ac040000-0000-4000-8000-000000000001') IS NULL,'GPS access ends with completed service');
++RESET ROLE;SET LOCAL qa.uid='';
++-- Defense in depth remains if a future grant accidentally exposes role writes.
++GRANT UPDATE(role) ON profiles TO authenticated;
++SET LOCAL ROLE authenticated;SET LOCAL qa.uid='ac040000-0000-4000-8000-000000000002';
++SELECT qa_profile_deny('UPDATE profiles SET role=2','trigger still refuses promotion if grants regress');
++RESET ROLE;
++UPDATE profiles SET role=2 WHERE id='ac040000-0000-4000-8000-000000000002';
++SET LOCAL ROLE authenticated;SET LOCAL qa.uid='ac040000-0000-4000-8000-000000000002';
++SELECT qa_profile_assert((SELECT role=2 FROM profiles),'trusted admin approval remains available');
++SELECT deactivate_driver_role();
++SELECT qa_profile_assert((SELECT role=1 AND NOT is_active AND current_lat IS NULL FROM profiles),'self deactivation only demotes and clears GPS');
++SELECT qa_profile_deny('UPDATE profiles SET role=2','self deactivation cannot be reversed by client');
++RESET ROLE;
++DO $$ DECLARE t text; BEGIN
++ FOREACH t IN ARRAY ARRAY['buyings','carpool','deliverybooks','drivers','item_interactions','items','likes','market_orders','payments','transportbooks'] LOOP
++  PERFORM qa_profile_assert(NOT has_table_privilege('anon','public.'||t,'SELECT,INSERT,UPDATE,DELETE') AND NOT has_table_privilege('authenticated','public.'||t,'SELECT,INSERT,UPDATE,DELETE'),'legacy table inaccessible: '||t);
++ END LOOP;
++END $$;
++CREATE TABLE public.qa_future_private(id int);
++CREATE FUNCTION public.qa_future_function() RETURNS int LANGUAGE sql AS $$SELECT 1$$;
++SELECT qa_profile_assert(NOT has_table_privilege('anon','public.qa_future_private','SELECT') AND NOT has_table_privilege('authenticated','public.qa_future_private','SELECT'),'future tables default private');
++SELECT qa_profile_assert(NOT has_function_privilege('anon','public.qa_future_function()','EXECUTE') AND NOT has_function_privilege('authenticated','public.qa_future_function()','EXECUTE'),'future functions default private');
++-- All service-scoped GPS paths retain privacy after the profile boundary change.
++INSERT INTO carpool_rides(id,driver_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,departure_at,total_seats,seats_remaining,price_per_seat,status)
++VALUES('ac042000-0000-4000-8000-000000000001','ac040000-0000-4000-8000-000000000001','QA',2,102,'QA',2.1,102.1,now(),2,1,4,'open');
++INSERT INTO carpool_bookings(ride_id,rider_id,seats_requested,status) VALUES('ac042000-0000-4000-8000-000000000001','ac040000-0000-4000-8000-000000000002',1,'accepted');
++SET LOCAL ROLE authenticated;SET LOCAL qa.uid='ac040000-0000-4000-8000-000000000002';
++SELECT qa_profile_assert(driver_location('ac040000-0000-4000-8000-000000000001') IS NOT NULL,'accepted carpool passenger can track');
++SET LOCAL qa.uid='ac040000-0000-4000-8000-000000000004';
++SELECT qa_profile_assert(driver_location('ac040000-0000-4000-8000-000000000001') IS NULL,'unrelated carpool user cannot track');
++RESET ROLE;SET LOCAL qa.uid='';
++UPDATE carpool_rides SET status='completed' WHERE id='ac042000-0000-4000-8000-000000000001';
++INSERT INTO delivery_requests(id,rider_id,driver_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,category,instructions,distance_km,fare,status)
++VALUES('ac043000-0000-4000-8000-000000000001','ac040000-0000-4000-8000-000000000002','ac040000-0000-4000-8000-000000000001','QA',2,102,'QA',2.1,102.1,'parcel','QA',1,3,'accepted');
++INSERT INTO marketplace_listings(id,seller_id,name,price,condition,deal_method,fulfillment_method,pickup_name,pickup_lat,pickup_lng)
++VALUES('ac044000-0000-4000-8000-000000000001','ac040000-0000-4000-8000-000000000003','GPS QA',20,'like_new','delivery','khidma','QA',2,102);
++INSERT INTO marketplace_orders(listing_id,buyer_id,seller_id,amount,deal_method,delivery_request_id)
++VALUES('ac044000-0000-4000-8000-000000000001','ac040000-0000-4000-8000-000000000002','ac040000-0000-4000-8000-000000000003',20,'delivery','ac043000-0000-4000-8000-000000000001');
++SET LOCAL ROLE authenticated;SET LOCAL qa.uid='ac040000-0000-4000-8000-000000000002';
++SELECT qa_profile_assert(driver_location('ac040000-0000-4000-8000-000000000001') IS NOT NULL,'delivery customer and buyer can track');
++SET LOCAL qa.uid='ac040000-0000-4000-8000-000000000003';
++SELECT qa_profile_assert(driver_location('ac040000-0000-4000-8000-000000000001') IS NOT NULL,'linked marketplace seller can track assigned runner');
++SET LOCAL qa.uid='ac040000-0000-4000-8000-000000000004';
++SELECT qa_profile_assert(driver_location('ac040000-0000-4000-8000-000000000001') IS NULL,'unrelated marketplace user cannot track runner');
++RESET ROLE;SET LOCAL qa.uid='';
++UPDATE delivery_requests SET status='in_progress' WHERE id='ac043000-0000-4000-8000-000000000001';
++UPDATE delivery_requests SET status='completed' WHERE id='ac043000-0000-4000-8000-000000000001';
++SET LOCAL ROLE authenticated;SET LOCAL qa.uid='ac040000-0000-4000-8000-000000000003';
++SELECT qa_profile_assert(driver_location('ac040000-0000-4000-8000-000000000001') IS NULL,'seller tracking ends at delivery completion');
++RESET ROLE;SET LOCAL qa.uid='';
++ROLLBACK;

@@ -1,0 +1,50 @@
+[
+  {
+    "test": "active_transport_concurrency.py",
+    "database": "khidma_chapter4_sql_01",
+    "started_utc": "2026-12-25T23:33:15.104641+00:00",
+    "duration_seconds": 1.78,
+    "exit_code": 0,
+    "source_sha256": "6e060b27041c52c1571c49794909e768d09b1e11be320e088e9994d5d1592853",
+    "log": "02_tests/concurrency/active_transport_concurrency.py.retry.log",
+    "fixture": "historical migration fixture",
+    "attempt": 2,
+    "adaptation": "Required QA_DB/PG_BIN environment and connected-campus database argument supplied; business assertions unchanged."
+  },
+  {
+    "test": "marketplace_concurrency.py",
+    "database": "khidma_chapter4_sql_25",
+    "started_utc": "2026-12-25T23:33:16.330710+00:00",
+    "duration_seconds": 1.225,
+    "exit_code": 1,
+    "source_sha256": "e6eedcb804b580353d5adfb402cfc03c85dee7cad0d28e681543acf48ed6c382",
+    "log": "02_tests/concurrency/marketplace_concurrency.py.retry.log",
+    "fixture": "historical migration fixture",
+    "attempt": 2,
+    "adaptation": "Required QA_DB/PG_BIN environment and connected-campus database argument supplied; business assertions unchanged."
+  },
+  {
+    "test": "withdrawal_concurrency.py",
+    "database": "khidma_chapter4_sql_35",
+    "started_utc": "2026-12-25T23:33:16.707121+00:00",
+    "duration_seconds": 0.376,
+    "exit_code": 0,
+    "source_sha256": "5601f5294673ce85e1408fc9c559e107e622a64704a312941bd80ea1ffb8cb8b",
+    "log": "02_tests/concurrency/withdrawal_concurrency.py.retry.log",
+    "fixture": "historical migration fixture",
+    "attempt": 2,
+    "adaptation": "Required QA_DB/PG_BIN environment and connected-campus database argument supplied; business assertions unchanged."
+  },
+  {
+    "test": "connected_campus_concurrency.py",
+    "database": "khidma_chapter4_sql_08",
+    "started_utc": "2026-12-25T23:33:17.362002+00:00",
+    "duration_seconds": 0.654,
+    "exit_code": 0,
+    "source_sha256": "e34fa36d6932a09fa489e028639c5ea699e541fc98c1abfc610d0f619861e20e",
+    "log": "02_tests/concurrency/connected_campus_concurrency.py.retry.log",
+    "fixture": "historical migration fixture",
+    "attempt": 2,
+    "adaptation": "Required QA_DB/PG_BIN environment and connected-campus database argument supplied; business assertions unchanged."
+  }
+]

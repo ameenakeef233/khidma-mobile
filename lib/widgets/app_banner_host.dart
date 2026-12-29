@@ -25,6 +25,7 @@ import '../services/marketplace_service.dart';
 import '../services/notification_service.dart';
 import 'khidma_design.dart';
 import 'trip_ui.dart';
+import '../pages/register_driver_page.dart';
 import '../widgets/app_overlay.dart';
 
 /// Buka page ikut jenis notifikasi. Dikongsi banner dan page Notifications.
@@ -430,10 +431,16 @@ class _AppBannerHostState extends State<AppBannerHost> {
     setState(() => _busy = true);
     String? error;
     try {
+      final vehicleId = await activeVehicleForJob(context);
+      if (!mounted) return;
+      if (vehicleId == null) {
+        setState(() => _busy = false);
+        return;
+      }
       if (o.kind == 'ride') {
-        await _bookings.acceptBooking(o.id);
+        await _bookings.acceptBooking(o.id, vehicleId: vehicleId);
       } else {
-        await _deliveries.acceptRequest(o.id);
+        await _deliveries.acceptRequest(o.id, vehicleId: vehicleId);
       }
     } on BookingException catch (e) {
       error = e.message;

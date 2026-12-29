@@ -1,0 +1,21 @@
+{
+  "id": "native_gps_passenger_build",
+  "command": [
+    "/Users/macbook/Developer/flutter/bin/flutter",
+    "build",
+    "ios",
+    "--simulator",
+    "--debug",
+    "--target",
+    "CHAPTER_4_EVIDENCE/06_reproduction/gps_native.dart",
+    "--dart-define-from-file=/private/tmp/khidma-chapter4/app_defines.json",
+    "--dart-define=C4_GPS_ACTOR=2"
+  ],
+  "cwd": "/Users/macbook/Developer/fyptest",
+  "started_utc": "2026-12-25T23:38:13.283064+00:00",
+  "ended_utc": "2026-12-25T23:38:36.947725+00:00",
+  "duration_seconds": 23.664,
+  "exit_code": 0,
+  "log": "02_tests/native_gps_passenger_build/output.log",
+  "log_sha256": "6e2dbe311454ec88213103dc8e7b25d19664507f3ebc8cc2b5a636c328467670"
+}

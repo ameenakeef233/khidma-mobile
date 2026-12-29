@@ -335,7 +335,7 @@ void main() {
             {'user_id': 'owner', 'role': 'admin'},
             {'user_id': 'friend', 'role': 'member'},
           ],
-          'profiles' => [
+          'profile_directory' => [
             {'id': 'owner', 'name': 'Amir', 'role': 1},
             {
               'id': 'friend',
@@ -360,7 +360,7 @@ void main() {
       expect(members[1]['role'], 'member');
       expect(members[0]['role'], 'admin');
       expect(
-        calls.where((r) => r.url.path.endsWith('/profiles')),
+        calls.where((r) => r.url.path.endsWith('/profile_directory')),
         hasLength(1),
       );
       expect(data['member_profiles_error'], isFalse);

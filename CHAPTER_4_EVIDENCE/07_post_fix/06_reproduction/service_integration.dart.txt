@@ -1,0 +1,94 @@
+// Native Dart services -> local PostgREST -> current SQL/RLS/trigger snapshot.
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:fyptest/services/booking_service.dart';
+import 'package:fyptest/services/delivery_service.dart';
+import 'package:fyptest/services/carpool_service.dart';
+import 'package:fyptest/services/marketplace_service.dart';
+import 'package:fyptest/services/campus_service.dart';
+import 'package:fyptest/services/driver_status_service.dart';
+import 'package:fyptest/pages/booking_detail_page.dart';
+import 'package:fyptest/widgets/khidma_theme.dart';
+import 'package:fyptest/widgets/app_overlay.dart';
+import '../../test/real_backend/local_session.dart';
+const driver='00000000-0000-0000-0000-000000000004';
+void verify(bool condition,String label){if(!condition)throw StateError(label);}
+Future<bool> rejected(Future<dynamic> Function() fn)async {try{await fn();return false;}catch(_){return true;}}
+Future<void> main() async {
+ WidgetsFlutterBinding.ensureInitialized();await initializeLocalBackend();
+ runApp(MaterialApp(debugShowCheckedModeBanner:false,theme:KhidmaTheme.light(),navigatorKey:appNavigatorKey,home:const Scaffold(body:Center(child:Text('Isolated native service integration checks')))));
+ final clients=<int,SupabaseClient>{};for(var n=1;n<=6;n++){final c=await localClient('$n');await c.auth.updateUser(UserAttributes(data:{'khidma_mode':n==1||n==4?'driver':'normal'}));clients[n]=c;}
+ final buyer=clients[6]!,d1=clients[1]!,d4=clients[4]!;String? journey;
+ Future<void> test(String id,Future<Map<String,dynamic>> Function() body)async{
+  final start=DateTime.now().toUtc().toIso8601String();Map<String,dynamic> data;
+  try{data={...await body(),'status':'P'};}catch(e,st){data={'status':'F','error':e.toString(),'stack':st.toString().split('\n').take(5).join('\n')};}
+  await http.post(Uri.parse('$localApiUrl/qa/event'),headers:{'Content-Type':'application/json'},body:jsonEncode({'case':id,'layer':'native_services_current_schema','started_utc':start,...data}));
+ }
+ await test('INT-PRIVATE-CREATE-ACCEPT-RACE',()async{
+  journey=await BookingService(client:buyer).createBooking(pickupName:'Kafetaria UiTM Jasin',pickupLat:2.2248936,pickupLng:102.4574279,destinationName:'UiTM Jasin main entrance',destinationLat:2.2213407,destinationLng:102.4531015,destinationRemark:'QA integration meeting point',distanceKm:1.2,fare:6.6,scheduledAt:DateTime.now());
+  final outcomes=await Future.wait([for(final c in [d1,d4]) rejected(()=>BookingService(client:c).acceptBooking(journey!))]);
+  verify(outcomes.where((v)=>!v).length==1,'Exactly one acceptance winner');
+  final row=await buyer.from('transport_bookings').select().eq('id',journey!).single();
+  return {'booking_id':journey,'assignment':row['driver_id'],'successful_acceptances':1,'rejected_acceptances':1};
+ });
+ await test('INT-PRIVATE-LIFECYCLE-CASH-LEDGER',()async{
+  final row=await buyer.from('transport_bookings').select().eq('id',journey!).single();final winner=row['driver_id']==driver?d4:d1;final service=BookingService(client:winner);
+  verify(await rejected(()=>service.startTrip(journey!)),'Cannot start before pickup');
+  await service.headToPickup(journey!);await service.confirmPickup(journey!);await service.startTrip(journey!);await service.completeTrip(journey!);await service.markAsPaid(journey!);
+  verify(await rejected(()=>service.markAsPaid(journey!)),'Repeated cash confirmation rejected');
+  final ledger=await winner.from('earnings_ledger').select().eq('source_id',journey!);verify(ledger.length==1,'One earning only');
+  return {'booking_id':journey,'status':'completed','payment_method':'cash','cash_is_synthetic':true,'ledger_entries':ledger.length};
+ });
+ await test('INT-BOOKING-OWNERSHIP-MODE-VALIDATION',()async{
+  verify(await rejected(()=>BookingService(client:buyer).acceptBooking(journey!)),'Normal-mode acceptance blocked');
+  verify((await clients[5]!.from('transport_bookings').select().eq('id',journey!)).isEmpty,'Unrelated rider cannot read');
+  verify(await rejected(()=>buyer.from('transport_bookings').update({'payment_status':'paid','payment_method':'toyyibpay'}).eq('id',journey!)),'Cannot change settled payment method');
+  verify(await rejected(()=>BookingService(client:buyer).createBooking(pickupName:'QA',pickupLat:0,pickupLng:0,destinationName:'QA',destinationLat:0,destinationLng:0,destinationRemark:'x'*301,distanceKm:1,fare:6.5,scheduledAt:DateTime.now())),'Remark max length');
+  return {'normal_mode_guard':true,'unrelated_read_hidden':true,'online_payment_forgery_rejected':true,'remark_length_rejected':true};
+ });
+ await test('INT-PARCEL-LIFECYCLE',()async{
+  final s=DeliveryService(client:buyer),runner=DeliveryService(client:d4);
+  final id=await s.createRequest(pickupName:'Kafetaria UiTM Jasin',pickupLat:2.2248936,pickupLng:102.4574279,destinationName:'UiTM Jasin main entrance',destinationLat:2.2213407,destinationLng:102.4531015,category:'parcel',instructions:'Synthetic QA parcel',distanceKm:1.2,fare:3,pickupScope:'inside',pickupPlaceId:'ChIJrS1F6wvD0TERhW2Z6WgEtyI');
+  await runner.acceptRequest(id);await runner.startDelivery(id,'parcel');await runner.completeDelivery(id);await runner.markAsPaid(id);
+  final row=await buyer.from('delivery_requests').select().eq('id',id).single();verify(row['status']=='completed'&&row['payment_status']=='paid','Complete prepaid synthetic cash delivery');return {'delivery_id':id,'status':row['status'],'fare':row['fare'],'cash_is_synthetic':true};
+ });
+ await test('INT-FOOD-BUDGET-APPROVAL',()async{
+  final customer=DeliveryService(client:buyer),runner=DeliveryService(client:d4);
+  final id=await customer.createRequest(pickupName:'Kedai Black UiTM Jasin',pickupLat:2.2176392,pickupLng:102.4554748,destinationName:'UiTM Jasin main entrance',destinationLat:2.2213407,destinationLng:102.4531015,category:'food',instructions:'QA food',distanceKm:1.5,fare:5,itemBudget:10,pickupScope:'outside',pickupPlaceId:'ChIJIySD2I3C0TEROJthvZBa7Wk',foodItems:['QA meal']);
+  await runner.acceptRequest(id);await runner.submitPurchase(id,itemCost:12,receiptUrl:'https://example.invalid/qa-receipt.png');
+  verify((await buyer.from('delivery_requests').select().eq('id',id).single())['status']=='awaiting_approval','Over budget requires approval');
+  verify(await rejected(()=>runner.startDelivery(id,'food')),'Cannot start before customer approval');
+  await customer.approvePurchase(id);await runner.startDelivery(id,'food');await runner.completeDelivery(id);await runner.markAsPaid(id);
+  return {'delivery_id':id,'budget':10,'item_cost':12,'fee':5,'total':17,'receipt':'Synthetic URL only; Storage upload blocked','status':'completed'};
+ });
+ await test('INT-CARPOOL-CAPACITY-COMPLETE',()async{
+  final service=CarpoolService(client:d4);final id=await service.createRide(pickupName:'UiTM Jasin main entrance',pickupLat:2.2213407,pickupLng:102.4531015,destinationName:'Kafetaria UiTM Jasin',destinationLat:2.2248936,destinationLng:102.4574279,departureAt:DateTime.now().add(const Duration(hours:2)),totalSeats:1,pricePerSeat:3);
+  final outcomes=await Future.wait([for(final n in [5,6])rejected(()=>CarpoolService(client:clients[n]!).requestBooking(rideId:id,seats:1))]);
+  verify(outcomes.where((v)=>!v).length==1,'One seat winner');final row=await d4.from('carpool_rides').select().eq('id',id).single();verify(row['seats_remaining']==0,'No overselling');
+  await service.startRide(id);await service.completeRide(id);verify((await d4.from('carpool_rides').select().eq('id',id).single())['status']=='completed','Driver completion required');return {'ride_id':id,'capacity':1,'successful_joins':1,'rejected_joins':1,'status':'completed'};
+ });
+ await test('INT-MARKET-CHAT-IDEMPOTENT-NOT-SALE',()async{
+  final service=MarketplaceService(client:buyer);final id=await service.getOrCreateOrder(listingId:'c4400000-0000-4000-8000-000000000001',sellerId:'00000000-0000-0000-0000-000000000001',amount:40);
+  final again=await service.getOrCreateOrder(listingId:'c4400000-0000-4000-8000-000000000001',sellerId:'00000000-0000-0000-0000-000000000001',amount:40);verify(id==again,'One chat order');
+  final row=await buyer.from('marketplace_orders').select().eq('id',id).single();verify(row['payment_status']=='unpaid'&&row['deal_method']==null,'Chat is not a purchase');return {'order_id':id,'retries_same_order':true,'payment_status':'unpaid','deal_method':null};
+ });
+ await test('INT-MARKET-QUOTE-AND-OWNERSHIP',()async{
+  final service=MarketplaceService(client:buyer);final listing=(await service.getListing('c4400000-0000-4000-8000-000000000002'))!;
+  verify(await rejected(()=>service.createCheckout(listing:listing,destinationName:'QA',destinationLat:2.2213407,destinationLng:102.4531015,distanceKm:1.2,shippingFee:0)),'Changed fee rejected');
+  final order=await buyer.from('marketplace_orders').select().eq('listing_id',listing.id).single();verify(order['shipping_fee']==3&&order['amount']==60,'Item and shipping separate');
+  verify(await rejected(()=>service.chooseShipping(order['id'],'khidma')),'Buyer cannot choose seller shipping');
+  return {'order_id':order['id'],'item_price':60,'shipping_fee':3,'total':63,'real_payment':'Blocked; not attempted'};
+ });
+ await test('INT-COMMUNITY-CHAT-WITHOUT-FOLLOW',()async{
+  final service=CampusService(client:buyer),peer='00000000-0000-0000-0000-000000000005';final id=campusRequestId();
+  await service.sendPersonMessage(peerId:peer,body:'Native QA direct message without following',clientId:id);await service.sendPersonMessage(peerId:peer,body:'Native QA direct message without following',clientId:id);
+  final messages=await buyer.from('campus_messages').select('id').eq('client_id',id);verify(messages.length==1,'Retry de-duplicated');return {'client_id':id,'follow_required':false,'duplicate_messages':0};
+ });
+ await test('INT-GPS-INVALID-COORDINATE-GUARD',()async{
+  final service=DriverStatusService(client:d4);final before=await d4.from('profiles').select('current_lat,current_lng').eq('id',driver).single();await service.updateMyLocation(91,181);final after=await d4.from('profiles').select('current_lat,current_lng').eq('id',driver).single();verify(jsonEncode(before)==jsonEncode(after),'Invalid coordinate did not persist');return {'invalid_coordinates_rejected':true};
+ });
+ await http.post(Uri.parse('$localApiUrl/qa/event'),headers:{'Content-Type':'application/json'},body:jsonEncode({'case':'INT-RUN-COMPLETE','status':'DONE','booking_id':journey}));
+ if(journey!=null){await signInLocalAccount(Supabase.instance.client,'6');appNavigatorKey.currentState!.push(MaterialPageRoute(builder:(_)=>BookingDetailPage(bookingId:journey!,isDriver:false)));}
+}

@@ -155,7 +155,7 @@ class DeliveryService {
     });
   }
 
-  Future<void> acceptRequest(String requestId) async {
+  Future<void> acceptRequest(String requestId, {String? vehicleId}) async {
     if (AppModeService.modeFor(_client) == AppMode.normal) {
       throw const DeliveryException(AppModeService.driverMessage);
     }
@@ -166,7 +166,11 @@ class DeliveryService {
     try {
       final result = await _client
           .from('delivery_requests')
-          .update({'driver_id': driverId, 'status': 'accepted'})
+          .update({
+            'driver_id': driverId,
+            'status': 'accepted',
+            'vehicle_selection_id': ?vehicleId,
+          })
           .eq('id', requestId)
           .eq('status', 'finding_driver')
           .neq('rider_id', driverId)

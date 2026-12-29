@@ -1,0 +1,86 @@
+DO
+BEGIN
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+COMMIT
+BEGIN
+INSERT 0 2
+INSERT 0 1
+COMMIT
+BEGIN
+INSERT 0 6
+INSERT 0 6
+INSERT 0 1
+INSERT 0 1
+SET
+UPDATE 1
+UPDATE 1
+UPDATE 1
+UPDATE 1
+UPDATE 1
+SET
+INSERT 0 1
+SET
+          join_carpool_ride           
+--------------------------------------
+ 50cbb0c5-daf3-4ba4-90a7-815551c4590b
+(1 row)
+
+SET
+INSERT 0 2
+INSERT 0 3
+SET
+     create_marketplace_checkout      
+--------------------------------------
+ e38e9942-89f8-4f41-b38d-b8d013f7b35a
+(1 row)
+
+     create_marketplace_checkout      
+--------------------------------------
+ 06312401-1c71-44f2-b7c3-03b43288579e
+(1 row)
+
+SET
+UPDATE 1
+INSERT 0 4
+SET
+          campus_save_group           
+--------------------------------------
+ c4500000-0000-4000-8000-000000000001
+(1 row)
+
+ campus_action 
+---------------
+ {}
+(1 row)
+
+SET
+ campus_action 
+---------------
+ {}
+(1 row)
+
+SET
+         social_submit_review         
+--------------------------------------
+ 88a6a227-0466-4649-a0e1-58843255c97d
+(1 row)
+
+SET
+          offer_job_handoff           
+--------------------------------------
+ 3bdc4cbf-69ba-4567-af9f-20e7d12eceec
+(1 row)
+
+SET
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+SET
+          request_withdrawal          
+--------------------------------------
+ 59dd94b6-ec63-468b-ae9c-fe9ddb7efb31
+(1 row)
+
+COMMIT

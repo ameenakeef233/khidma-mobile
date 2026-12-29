@@ -120,7 +120,7 @@ class CampusService {
     if (members.isNotEmpty) {
       try {
         final people = await client
-            .from('profiles')
+            .from('profile_directory')
             .select('id,name,avatar_url')
             .inFilter(
               'id',

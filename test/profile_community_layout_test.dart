@@ -62,7 +62,7 @@ void main() {
                       ProfileIdentityCard(
                         name: 'Aina',
                         email: 'aina@example.invalid',
-                        roleLabel: 'Student',
+                        isDriver: large,
                         avatarUrl: null,
                         onTapAvatar: () {},
                         onEdit: () => edits++,
@@ -123,6 +123,12 @@ void main() {
           await tester.pumpAndSettle();
           final header = find.byType(ProfileIdentityHeader);
           expect(header, findsOneWidget);
+          expect(find.text('Student'), findsNothing);
+          expect(find.text('Student · Driver approved'), findsNothing);
+          expect(
+            find.descendant(of: header, matching: find.byTooltip('Driver')),
+            own && !large ? findsNothing : findsOneWidget,
+          );
           expect(find.text('Followers'), findsOneWidget);
           expect(find.text('Following'), findsOneWidget);
           expect(

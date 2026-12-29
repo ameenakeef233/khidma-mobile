@@ -1,0 +1,24 @@
+Check supabase/functions/_shared/entrypoints_test.ts
+running 19 tests from ./supabase/functions/_shared/entrypoints_test.ts
+google-location actual entry point rejects anonymous before SQL/provider ... ok (10ms)
+google-location actual entry point rejects app key before SQL/provider ... ok (474µs)
+google-location actual entry point rejects invalid token before SQL/provider ... ok (532µs)
+google-location actual entry point rejects expired token before SQL/provider ... ok (2ms)
+google-location actual entry point accepts verified user and charges actor budget ... ok (4ms)
+google-location actual entry point quota denial never calls provider ... ok (975µs)
+google-location actual entry point limiter outage fails closed ... ok (898µs)
+google-location actual entry point validates method/body before budget ... ok (1ms)
+google-location actual entry point preflight is safe ... ok (43µs)
+compute-route actual entry point rejects anonymous before SQL/provider ... ok (94µs)
+compute-route actual entry point rejects app key before SQL/provider ... ok (125µs)
+compute-route actual entry point rejects invalid token before SQL/provider ... ok (101µs)
+compute-route actual entry point rejects expired token before SQL/provider ... ok (454µs)
+compute-route actual entry point accepts verified user and charges actor budget ... ok (897µs)
+compute-route actual entry point quota denial never calls provider ... ok (745µs)
+compute-route actual entry point limiter outage fails closed ... ok (655µs)
+compute-route actual entry point validates method/body before budget ... ok (928µs)
+compute-route actual entry point preflight is safe ... ok (24µs)
+entry point fetch fixture restored ... ok (15µs)
+
+ok | 19 passed | 0 failed (29ms)
+

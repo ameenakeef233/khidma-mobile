@@ -1,0 +1,24 @@
+--- test/sql/connected_campus_concurrency.py
++++ isolated/connected_campus_concurrency.py
+@@ -11,10 +11,10 @@
+ import uuid
+ 
+ database = sys.argv[1]
+-if not database.startswith("khidma_07b_disposable_campus"):
++if not database.startswith("khidma_chapter4_freshconcurrent_5"):
+     raise SystemExit("Disposable campus database required")
+ command = ["/opt/homebrew/opt/postgresql@17/bin/psql", "-X", "-qAt", "-v", "ON_ERROR_STOP=1",
+-           "-h", "/private/tmp/khidma-campus-pg-socket", "-p", "55438", "-d", database]
++           "-h", "/private/tmp/khidma-chapter4/socket", "-p", "55460", "-d", database]
+ 
+ 
+ def sql(statement, user=None, allowed_failure=False):
+@@ -31,7 +31,7 @@
+     return json.loads(result.stdout.strip())
+ 
+ 
+-assert sql("select current_setting('data_directory'),current_setting('listen_addresses');").stdout.strip() == "/private/tmp/khidma-campus-pg-data|"
++assert sql("select current_setting('data_directory'),current_setting('listen_addresses');").stdout.strip() == "/private/tmp/khidma-chapter4/pgdata|"
+ users = [f"00000000-0000-0000-0000-{i:012}" for i in range(1, 7)]
+ # Existing synthetic blocks are removed in this isolated fixture, never hosted.
+ sql("delete from campus_blocks;")

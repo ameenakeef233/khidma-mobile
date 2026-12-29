@@ -17,6 +17,20 @@ def sql(statement,user=None,allow_error=False):
     return result
 
 assert sql("select current_setting('data_directory')||'|'||current_setting('listen_addresses');").stdout.strip()=='/private/tmp/khidma-job-handoff/data|'
+# Each concurrency run owns fresh actors and jobs; no prior SQL suite is required.
+sql('''insert into auth.users(id,email,raw_user_meta_data) select ('10000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid,'handoff-'||i||'@example.invalid',jsonb_build_object('khidma_mode',case when i<4 then 'driver' else 'normal' end) from generate_series(1,14)i;
+insert into profiles(id,name,email,role,is_active) select id,'QA Driver '||right(id::text,1),email,case when id::text in ('10000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000003') then 2 else 1 end,true from auth.users;
+insert into transport_bookings(id,rider_id,driver_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,distance_km,fare,scheduled_at,status)
+select ('20000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid,('10000000-0000-0000-0000-'||lpad((i+5)::text,12,'0'))::uuid,'10000000-0000-0000-0000-000000000001','Campus',2,102,'Town',2.1,102.1,3,8,now()+interval '1 day','accepted' from generate_series(1,9)i;
+-- Multiple synthetic customer jobs need no passenger guard in this isolated fixture.
+insert into delivery_requests(id,rider_id,driver_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,category,instructions,distance_km,fare,status)
+values('30000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000005','10000000-0000-0000-0000-000000000001','Shop',2,102,'Campus',2.1,102.1,'food','Lunch',3,8,'accepted');
+insert into carpool_rides(id,driver_id,pickup_name,pickup_lat,pickup_lng,destination_name,destination_lat,destination_lng,departure_at,total_seats,seats_remaining,price_per_seat,status)
+values('40000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','Campus',2,102,'Town',2.1,102.1,now()+interval '1 day',3,2,4,'open');
+insert into carpool_bookings(ride_id,rider_id,seats_requested,status) values('40000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000004',1,'accepted');
+
+update delivery_requests set driver_id='10000000-0000-0000-0000-000000000002' where id='30000000-0000-0000-0000-000000000001';
+''')
 job='20000000-0000-0000-0000-000000000006'
 barrier=threading.Barrier(2)
 def offer(driver):
@@ -45,7 +59,7 @@ handoff=sql(f"select offer_job_handoff('transport','{job}','{B}');",A).stdout.st
 started=threading.Event()
 def start_trip():
     process=subprocess.Popen(CMD,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
-    process.stdin.write(f"begin;set qa.uid='{A}';set role authenticated;update transport_bookings set status='in_progress' where id='{job}';select pg_sleep(0.3);commit;")
+    process.stdin.write(f"begin;set qa.uid='{A}';set role authenticated;update transport_bookings set pickup_phase='heading_to_pickup' where id='{job}';update transport_bookings set pickup_phase='picked_up' where id='{job}';update transport_bookings set status='in_progress' where id='{job}';select pg_sleep(0.3);commit;")
     process.stdin.close()
     started.set()
     stderr=process.stderr.read();assert process.wait(timeout=10)==0,stderr

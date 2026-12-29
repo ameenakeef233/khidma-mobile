@@ -1,0 +1,64 @@
+Skip to content
+K
+KHIDMA
+ADMIN WORKSPACE
+
+OVERVIEW
+
+◈
+Dashboard
+◉
+People
+◇
+Driver applications
+1
+!
+SOS alerts
+1
+▤
+Community reports
+↗
+Private rides
+⇄
+Carpool
+□
+Delivery
+▦
+Listings
+≡
+Orders
+↙
+Withdrawals
+1
+Chapter 4 QA Administrator
+Authorized administrator
+Sign out ↗
+Campus operations · MYT
+Updated 07:35:14
+↻
+
+TRUST & SUPPORT
+
+Community reports
+
+Review the report, record a decision and keep a clear history of your follow-up.
+
+Search
+Review status
+All reports
+Open
+Resolved
+Dismissed
+Apply filters
+Reset
+73f1914e…d8b9
+⧉
+Open
+
+Reported account: QA Driver B ↗
+
+Reported by QA Passenger A · 26 Dec 2026, 06:10 MYT
+
+Isolated mock report; no genuine complaint
+
+Review report

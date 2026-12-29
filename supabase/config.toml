@@ -64,3 +64,8 @@ entrypoint = "./functions/google-location/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/sync-google-email/index.ts"
+
+[functions.compute-route]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/compute-route/index.ts"

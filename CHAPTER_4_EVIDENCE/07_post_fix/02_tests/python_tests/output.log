@@ -1,0 +1,12 @@
+test_empty_env_values_cannot_swallow_the_next_line (test.test_repository_secrets.RepositoryScanTest) ... ok
+test_errors_never_contain_the_detected_secret (test.test_repository_secrets.RepositoryScanTest) ... ok
+test_private_keys_and_live_provider_tokens_are_rejected (test.test_repository_secrets.RepositoryScanTest) ... ok
+test_public_supabase_key_and_empty_example_config_are_allowed (test.test_repository_secrets.RepositoryScanTest) ... ok
+test_real_login_literals_are_rejected_but_synthetic_fixtures_are_allowed (test.test_repository_secrets.RepositoryScanTest) ... ok
+test_missing_local_config_does_not_start (test.tools.iphone_dev_test.WirelessDebugTest) ... ok
+test_saved_changes_and_reconnect_keep_one_supervisor (test.tools.iphone_dev_test.WirelessDebugTest) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 12.965s
+
+OK

@@ -1,0 +1,335 @@
+DO
+CREATE SCHEMA
+DO
+CREATE FUNCTION
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+GRANT
+DO
+BEGIN
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+REVOKE
+GRANT
+GRANT
+COMMIT
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+REVOKE
+GRANT
+GRANT
+COMMIT
+CREATE FUNCTION
+CREATE FUNCTION
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:53: NOTICE:  PASS: five-minute join boundary, including preceding second
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:59: NOTICE:  PASS: fifteen-minute warning boundary, including preceding second
+ qa_assert 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+INSERT 0 4
+INSERT 0 5
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:72: NOTICE:  PASS: cannot complete before start
+ qa_reject 
+-----------
+ 
+(1 row)
+
+ start_carpool_ride 
+--------------------
+ 
+(1 row)
+
+ start_carpool_ride 
+--------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:75: NOTICE:  PASS: open start and repeated start
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:76: NOTICE:  PASS: passengers remain accepted during travel
+ qa_assert 
+-----------
+ 
+(1 row)
+
+ start_carpool_ride 
+--------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:78: NOTICE:  PASS: full start
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:79: NOTICE:  PASS: cancelled cannot restart
+ qa_reject 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000002
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:81: NOTICE:  PASS: non-driver cannot start
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:82: NOTICE:  PASS: non-driver cannot complete
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:83: NOTICE:  PASS: cannot join after start
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:84: NOTICE:  PASS: cannot leave after start
+ qa_reject 
+-----------
+ 
+(1 row)
+
+ set_config 
+------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:86: NOTICE:  PASS: unauthenticated start denied
+ qa_reject 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+CREATE FUNCTION
+CREATE TRIGGER
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:92: NOTICE:  PASS: database failure propagated
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:93: NOTICE:  PASS: ride and passengers roll back together
+ qa_assert 
+-----------
+ 
+(1 row)
+
+DROP TRIGGER
+ complete_carpool_ride 
+-----------------------
+ 
+(1 row)
+
+ complete_carpool_ride 
+-----------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:97: NOTICE:  PASS: atomic completion of multiple passengers and repeated completion
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:98: NOTICE:  PASS: unrelated passenger statuses preserved
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:99: NOTICE:  PASS: payment price and seat values unchanged
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:100: NOTICE:  PASS: completed cannot restart
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:102: NOTICE:  PASS: anonymous lifecycle execution revoked
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:103: NOTICE:  PASS: authenticated lifecycle execution granted
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:104: NOTICE:  PASS: unknown ride status rejected by constraint
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:105: NOTICE:  PASS: unknown booking status rejected by constraint
+ qa_reject 
+-----------
+ 
+(1 row)
+
+ set_config 
+------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:107: NOTICE:  PASS: unauthenticated completion denied
+ qa_reject 
+-----------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+SET
+ start_carpool_ride 
+--------------------
+ 
+(1 row)
+
+ complete_carpool_ride 
+-----------------------
+ 
+(1 row)
+
+RESET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_lifecycle.sql:113: NOTICE:  PASS: authenticated driver lifecycle works without minimum passenger requirement
+ qa_assert 
+-----------
+ 
+(1 row)
+
+BEGIN
+CREATE FUNCTION
+REVOKE
+GRANT
+COMMIT
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-000000000001
+(1 row)
+
+INSERT 0 8
+INSERT 0 5
+ cancel_carpool_ride 
+---------------------
+ 
+(1 row)
+
+ cancel_carpool_ride 
+---------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_driver_cancellation.sql:13: NOTICE:  PASS: 25h cancellation, fixed fare, repeated cancellation
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_driver_cancellation.sql:14: NOTICE:  PASS: 23h cancellation denied
+ qa_reject 
+-----------
+ 
+(1 row)
+
+ cancel_carpool_ride 
+---------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_driver_cancellation.sql:16: NOTICE:  PASS: full ride cancellation
+ qa_assert 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_driver_cancellation.sql:17: NOTICE:  PASS: paid cancellation denied
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_driver_cancellation.sql:18: NOTICE:  PASS: ongoing cancellation denied
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_driver_cancellation.sql:19: NOTICE:  PASS: completed cancellation denied
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_driver_cancellation.sql:20: NOTICE:  PASS: recorded pending payment denied
+ qa_reject 
+-----------
+ 
+(1 row)
+
+CREATE FUNCTION
+CREATE TRIGGER
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_driver_cancellation.sql:23: NOTICE:  PASS: synthetic cancellation failure
+ qa_reject 
+-----------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_postfix/test/sql/carpool_driver_cancellation.sql:24: NOTICE:  PASS: atomic cancellation rollback
+ qa_assert 
+-----------
+ 
+(1 row)
+
+DROP TRIGGER

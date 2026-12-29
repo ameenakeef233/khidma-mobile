@@ -36,6 +36,7 @@ import 'edit_carpool_ride_page.dart';
 import '../widgets/trip_ui.dart';
 import '../widgets/driver_location_broadcaster.dart';
 import '../widgets/carpool_journey_confirmation.dart';
+import '../widgets/driver_vehicle_card.dart';
 import '../widgets/carpool_leave_confirmation.dart';
 
 class CarpoolRideDetailPage extends StatefulWidget {
@@ -382,6 +383,14 @@ class _CarpoolRideDetailPageState extends State<CarpoolRideDetailPage> {
                 userId: ride.driverId,
                 subtitle: isDriverOfRide ? 'You are driving' : 'Driver',
               ),
+              if (!isDriverOfRide &&
+                  ride.status != 'cancelled' &&
+                  ['accepted', 'completed'].contains(passenger?.status))
+                TripVehicleCard(
+                  key: ValueKey((ride.id, ride.driverId)),
+                  kind: 'carpool',
+                  tripId: ride.id,
+                ),
               if (ride.driverChangedAt != null && !isDriverOfRide)
                 const Padding(
                   padding: EdgeInsets.only(bottom: 16),

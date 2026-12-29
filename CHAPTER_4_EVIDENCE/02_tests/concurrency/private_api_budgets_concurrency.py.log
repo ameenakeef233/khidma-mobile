@@ -1,0 +1,1 @@
+PASS: 20 concurrent requests across workers spend exactly six units; user and project counters remain consistent.

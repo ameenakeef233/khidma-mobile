@@ -1,0 +1,19 @@
+DO
+BEGIN
+INSERT 0 2
+INSERT 0 2
+SET
+                                json_build_object                                
+---------------------------------------------------------------------------------
+ {"test" : "C4-SEC-PROFILE-READ", "anonymous_readable_contact_and_gps_rows" : 1}
+(1 row)
+
+UPDATE 1
+                              json_build_object                               
+------------------------------------------------------------------------------
+ {"test" : "C4-SEC-ROLE-WRITE", "anonymous_changed_student_to_driver" : true}
+(1 row)
+
+RESET
+psql:CHAPTER_4_EVIDENCE/06_reproduction/security_current_schema.sql:24: ERROR:  FAIL: anonymous role can promote a synthetic student to driver in the current schema snapshot
+CONTEXT:  PL/pgSQL function inline_code_block line 3 at RAISE

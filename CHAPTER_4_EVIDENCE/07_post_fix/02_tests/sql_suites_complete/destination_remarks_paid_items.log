@@ -1,0 +1,58 @@
+DO
+BEGIN
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/destination_remarks_paid_items.sql:21: NOTICE:  PASS: unpaid chat leaves item Available
+DO
+INSERT 0 1
+INSERT 0 1
+              set_config              
+--------------------------------------
+ fd250000-0000-0000-0000-000000000001
+(1 row)
+
+                              set_config                               
+-----------------------------------------------------------------------
+ {"sub":"fd250000-0000-0000-0000-000000000001","role":"authenticated"}
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/destination_remarks_paid_items.sql:32: NOTICE:  PASS: checkout stores trimmed remark before payment
+DO
+RESET
+SET
+SET
+UPDATE 1
+SET
+SET
+SET
+     marketplace_choose_shipping      
+--------------------------------------
+ 0485f9be-bd07-4dc0-8757-1dcd09896ca2
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/destination_remarks_paid_items.sql:40: NOTICE:  PASS: prepaid dispatch preserves trimmed destination remark
+DO
+RESET
+ set_config 
+------------
+ 
+(1 row)
+
+ set_config 
+------------
+ {}
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/destination_remarks_paid_items.sql:50: NOTICE:  PASS: confirmed payment marks item Sold
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/destination_remarks_paid_items.sql:50: NOTICE:  PASS: remark checkout is authenticated only
+DO
+INSERT 0 1
+INSERT 0 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/destination_remarks_paid_items.sql:61: NOTICE:  PASS: transport and delivery remarks persist separately from the address
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources_complete/test/sql/destination_remarks_paid_items.sql:61: NOTICE:  PASS: oversized remarks rejected
+DO
+ROLLBACK

@@ -955,14 +955,11 @@ class _ActivityCard extends StatelessWidget {
   const _ActivityCard({
     this.pickup,
     this.destination,
-    this.title,
-    this.titleIcon,
     this.price,
     this.meta,
     this.statusLabel,
     this.statusColor,
     this.paymentPending = false,
-    this.notice,
     this.onTap,
   });
 
@@ -971,15 +968,15 @@ class _ActivityCard extends StatelessWidget {
   final String? destination;
 
   /// Untuk kad biasa (marketplace)
-  final String? title;
-  final IconData? titleIcon;
+  final String? title = null;
+  final IconData? titleIcon = null;
 
   final String? price;
   final String? meta;
   final String? statusLabel;
   final Color? statusColor;
   final bool paymentPending;
-  final Widget? notice;
+  final Widget? notice = null;
   final VoidCallback? onTap;
 
   Widget _dot(Color c) => Container(

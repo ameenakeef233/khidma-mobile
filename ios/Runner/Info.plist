@@ -13,8 +13,10 @@
 	<string>$(GOOGLE_MAPS_API_KEY)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Khidma perlukan lokasi kau untuk cadangkan tempat berdekatan dan tunjuk laluan.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of your vehicle for customers to recognise it.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Khidma perlukan akses gambar untuk hantar foto dalam chat.</string>
+	<string>Choose photos for your profile, chats, listings and vehicles.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

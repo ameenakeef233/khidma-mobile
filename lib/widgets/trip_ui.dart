@@ -88,7 +88,7 @@ Future<_Person> _loadPerson(String id) {
   return _personCache.putIfAbsent(id, () async {
     try {
       final row = await Supabase.instance.client
-          .from('profiles')
+          .from('profile_directory')
           .select('name, avatar_url')
           .eq('id', id)
           .single();

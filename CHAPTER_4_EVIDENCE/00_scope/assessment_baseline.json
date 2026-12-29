@@ -1,0 +1,22 @@
+{
+  "started_utc": "2026-12-25T16:44:27.103793+00:00",
+  "production_writes_authorized": false,
+  "real_payments_authorized": false,
+  "deployments_authorized": false,
+  "commits_or_pushes_authorized": false,
+  "emergency_calls_authorized": false,
+  "repositories": {
+    "mobile": {
+      "path": "/Users/macbook/Developer/fyptest",
+      "commit": "38673890e2715cfaea9abdc55d4616ab5040fe08",
+      "branch": "main",
+      "initial_status": ""
+    },
+    "admin": {
+      "path": "/Users/macbook/Developer/admin",
+      "commit": "c47e9b4cf32cd6bfc24b054e78dbd93d2ffb87ac",
+      "branch": "main",
+      "initial_status": ""
+    }
+  }
+}

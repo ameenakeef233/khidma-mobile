@@ -1,0 +1,22 @@
+{
+  "id": "deno_tests",
+  "command": [
+    "env",
+    "DENO_DIR=/private/tmp/khidma-chapter4/deno-cache",
+    "/private/tmp/khidma-chapter4/deno-tool/deno",
+    "test",
+    "--no-lock",
+    "--allow-env",
+    "supabase/functions/_shared/api_security_test.ts",
+    "supabase/functions/_shared/entrypoints_test.ts",
+    "supabase/functions/create-payment/index_test.ts",
+    "supabase/functions/toyyibpay-callback/handler_test.ts"
+  ],
+  "cwd": "/Users/macbook/Developer/fyptest",
+  "started_utc": "2026-12-28T15:47:54.573032+00:00",
+  "ended_utc": "2026-12-28T15:47:55.297504+00:00",
+  "duration_seconds": 0.725,
+  "exit_code": 0,
+  "log": "02_tests/deno_tests/output.log",
+  "log_sha256": "fe2c6491492790e9e570e9529990e2d0ac96498975656d9dc913de6bb795493c"
+}

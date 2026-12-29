@@ -1,0 +1,702 @@
+{
+  "screen_render_only": [
+    {
+      "case": "NATIVE-C4_02a_login",
+      "started_utc": "2026-12-25T23:33:33.452636Z",
+      "figure": "4.2",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:33:37.045345+00:00"
+    },
+    {
+      "case": "NATIVE-C4_02b_register",
+      "started_utc": "2026-12-25T23:33:37.074638Z",
+      "figure": "4.2",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:33:40.435381+00:00"
+    },
+    {
+      "case": "NATIVE-C4_03_account",
+      "started_utc": "2026-12-25T23:33:40.447337Z",
+      "figure": "4.3",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:33:43.810331+00:00"
+    },
+    {
+      "case": "NATIVE-C4_04a_home",
+      "started_utc": "2026-12-25T23:33:43.822530Z",
+      "figure": "4.4",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:33:47.257922+00:00"
+    },
+    {
+      "case": "NATIVE-C4_04b_active_home",
+      "started_utc": "2026-12-25T23:33:47.272437Z",
+      "figure": "4.4",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:33:50.641048+00:00"
+    },
+    {
+      "case": "NATIVE-C4_05a_profile_light",
+      "started_utc": "2026-12-25T23:33:50.650022Z",
+      "figure": "4.5",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:33:54.008399+00:00"
+    },
+    {
+      "case": "NATIVE-C4_05b_profile_dark",
+      "started_utc": "2026-12-25T23:33:54.019707Z",
+      "figure": "4.5",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:33:57.389728+00:00"
+    },
+    {
+      "case": "NATIVE-C4_05c_activity",
+      "started_utc": "2026-12-25T23:33:57.401034Z",
+      "figure": "4.5",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:34:00.757672+00:00"
+    },
+    {
+      "case": "NATIVE-C4_06_transport",
+      "started_utc": "2026-12-25T23:34:00.762718Z",
+      "figure": "4.6",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:34:04.140762+00:00"
+    },
+    {
+      "case": "NATIVE-C4_07_request",
+      "started_utc": "2026-12-25T23:34:04.153853Z",
+      "figure": "4.7",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:34:07.514774+00:00"
+    },
+    {
+      "case": "NATIVE-C4_08a_passenger",
+      "started_utc": "2026-12-25T23:34:07.521839Z",
+      "figure": "4.8",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:34:10.900990+00:00"
+    },
+    {
+      "case": "NATIVE-C4_08b_driver",
+      "started_utc": "2026-12-25T23:34:10.907100Z",
+      "figure": "4.8",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:34:14.273996+00:00"
+    },
+    {
+      "case": "NATIVE-C4_09a_publish",
+      "started_utc": "2026-12-25T23:38:16.636528Z",
+      "figure": "4.9",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:38:20.579144+00:00"
+    },
+    {
+      "case": "NATIVE-C4_09b_joined",
+      "started_utc": "2026-12-25T23:34:17.877920Z",
+      "figure": "4.9",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:34:21.234504+00:00"
+    },
+    {
+      "case": "NATIVE-C4_10_passengers",
+      "started_utc": "2026-12-25T23:34:21.238763Z",
+      "figure": "4.10",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:34:24.605768+00:00"
+    },
+    {
+      "case": "NATIVE-C4_12_delivery_form",
+      "started_utc": "2026-12-25T23:38:20.602077Z",
+      "figure": "4.12",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:38:23.989235+00:00"
+    },
+    {
+      "case": "NATIVE-C4_13a_customer",
+      "started_utc": "2026-12-25T23:34:28.119986Z",
+      "figure": "4.13",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:34:31.480566+00:00"
+    },
+    {
+      "case": "NATIVE-C4_13b_runner",
+      "started_utc": "2026-12-25T23:34:31.486986Z",
+      "figure": "4.13",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:34:34.852615+00:00"
+    },
+    {
+      "case": "NATIVE-C4_14_approval",
+      "started_utc": "2026-12-25T23:34:34.862042Z",
+      "figure": "4.14",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:34:38.179805+00:00"
+    },
+    {
+      "case": "NATIVE-C4_15a_catalogue",
+      "started_utc": "2026-12-25T23:34:38.187857Z",
+      "figure": "4.15",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:34:41.496134+00:00"
+    },
+    {
+      "case": "NATIVE-C4_15b_product",
+      "started_utc": "2026-12-25T23:34:41.503233Z",
+      "figure": "4.15",
+      "screen_rendered": true,
+      "expected_text_found": false,
+      "exception": null,
+      "status": "F",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:34:44.851363+00:00"
+    },
+    {
+      "case": "NATIVE-C4_16a_listing_form",
+      "started_utc": "2026-12-25T23:34:44.885531Z",
+      "figure": "4.16",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:34:48.252241+00:00"
+    },
+    {
+      "case": "NATIVE-C4_16b_my_items",
+      "started_utc": "2026-12-25T23:34:48.264506Z",
+      "figure": "4.16",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:34:51.661908+00:00"
+    },
+    {
+      "case": "NATIVE-C4_18_checkout",
+      "started_utc": "2026-12-25T23:38:24.004593Z",
+      "figure": "4.18",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:38:27.534087+00:00"
+    },
+    {
+      "case": "NATIVE-C4_19_radar",
+      "started_utc": "2026-12-25T23:34:55.095598Z",
+      "figure": "4.19",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:34:58.483752+00:00"
+    },
+    {
+      "case": "NATIVE-C4_20a_discovery",
+      "started_utc": "2026-12-25T23:34:58.493409Z",
+      "figure": "4.20",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:35:01.846133+00:00"
+    },
+    {
+      "case": "NATIVE-C4_20b_public_profile",
+      "started_utc": "2026-12-25T23:35:01.850188Z",
+      "figure": "4.20",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:35:05.204414+00:00"
+    },
+    {
+      "case": "NATIVE-C4_21a_community",
+      "started_utc": "2026-12-25T23:35:05.213817Z",
+      "figure": "4.21",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:35:08.544500+00:00"
+    },
+    {
+      "case": "NATIVE-C4_21b_conversation",
+      "started_utc": "2026-12-25T23:35:08.552263Z",
+      "figure": "4.21",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:35:11.881704+00:00"
+    },
+    {
+      "case": "NATIVE-C4_22a_group_form",
+      "started_utc": "2026-12-25T23:35:11.887021Z",
+      "figure": "4.22",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:35:15.272398+00:00"
+    },
+    {
+      "case": "NATIVE-C4_22b_group_info",
+      "started_utc": "2026-12-25T23:35:15.280940Z",
+      "figure": "4.22",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:35:18.653569+00:00"
+    },
+    {
+      "case": "NATIVE-C4_22c_group_chat",
+      "started_utc": "2026-12-25T23:35:18.665542Z",
+      "figure": "4.22",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:35:22.018890+00:00"
+    },
+    {
+      "case": "NATIVE-C4_24_driver_application",
+      "started_utc": "2026-12-25T23:35:22.029277Z",
+      "figure": "4.24",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:35:25.379284+00:00"
+    },
+    {
+      "case": "NATIVE-C4_25a_driver_dashboard",
+      "started_utc": "2026-12-25T23:35:25.388905Z",
+      "figure": "4.25",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:35:28.750120+00:00"
+    },
+    {
+      "case": "NATIVE-C4_25b_jobs",
+      "started_utc": "2026-12-25T23:35:28.759888Z",
+      "figure": "4.25",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:35:32.119067+00:00"
+    },
+    {
+      "case": "NATIVE-C4_26_handover",
+      "started_utc": "2026-12-25T23:35:32.129847Z",
+      "figure": "4.26",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:35:35.476729+00:00"
+    },
+    {
+      "case": "NATIVE-C4_27_earnings",
+      "started_utc": "2026-12-25T23:35:35.486300Z",
+      "figure": "4.27",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:35:38.842386+00:00"
+    },
+    {
+      "case": "NATIVE-C4_28a_notifications",
+      "started_utc": "2026-12-25T23:35:38.852123Z",
+      "figure": "4.28",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:35:42.232055+00:00"
+    },
+    {
+      "case": "NATIVE-C4_28b_preferences",
+      "started_utc": "2026-12-25T23:35:42.238688Z",
+      "figure": "4.28",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:35:45.586326+00:00"
+    },
+    {
+      "case": "NATIVE-C4_29a_support",
+      "started_utc": "2026-12-25T23:35:45.595020Z",
+      "figure": "4.29",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:35:48.937252+00:00"
+    },
+    {
+      "case": "NATIVE-C4_41_payment_review",
+      "started_utc": "2026-12-25T23:35:48.946164Z",
+      "figure": "4.41",
+      "screen_rendered": true,
+      "expected_text_found": true,
+      "exception": null,
+      "status": "P",
+      "scope": "Native screen-render check; deeper workflows and provider limits are recorded separately",
+      "observed_utc": "2026-12-25T23:35:52.352837+00:00"
+    }
+  ],
+  "service_integration": [
+    {
+      "case": "INT-PRIVATE-CREATE-ACCEPT-RACE",
+      "layer": "native_services_current_schema",
+      "started_utc": "2026-12-25T23:43:16.290851Z",
+      "booking_id": "d42bf72f-176c-4573-aed2-f3702d63a4b1",
+      "assignment": "00000000-0000-0000-0000-000000000001",
+      "successful_acceptances": 1,
+      "rejected_acceptances": 1,
+      "status": "P",
+      "observed_utc": "2026-12-25T23:43:16.314748+00:00"
+    },
+    {
+      "case": "INT-PRIVATE-LIFECYCLE-CASH-LEDGER",
+      "layer": "native_services_current_schema",
+      "started_utc": "2026-12-25T23:43:16.316767Z",
+      "booking_id": "d42bf72f-176c-4573-aed2-f3702d63a4b1",
+      "status": "P",
+      "payment_method": "cash",
+      "cash_is_synthetic": true,
+      "ledger_entries": 1,
+      "observed_utc": "2026-12-25T23:43:16.339497+00:00"
+    },
+    {
+      "case": "INT-BOOKING-OWNERSHIP-MODE-VALIDATION",
+      "layer": "native_services_current_schema",
+      "started_utc": "2026-12-25T23:43:16.339765Z",
+      "normal_mode_guard": true,
+      "unrelated_read_hidden": true,
+      "online_payment_forgery_rejected": true,
+      "remark_length_rejected": true,
+      "status": "P",
+      "observed_utc": "2026-12-25T23:43:16.344492+00:00"
+    },
+    {
+      "case": "INT-PARCEL-LIFECYCLE",
+      "layer": "native_services_current_schema",
+      "started_utc": "2026-12-25T23:43:16.344803Z",
+      "delivery_id": "a3031735-d84a-4510-a987-64d55f6eb766",
+      "status": "P",
+      "fare": 3.0,
+      "cash_is_synthetic": true,
+      "observed_utc": "2026-12-25T23:43:16.363002+00:00"
+    },
+    {
+      "case": "INT-FOOD-BUDGET-APPROVAL",
+      "layer": "native_services_current_schema",
+      "started_utc": "2026-12-25T23:43:16.363255Z",
+      "delivery_id": "0bc4cfe0-f9fb-480b-bd01-3f63367defc5",
+      "budget": 10,
+      "item_cost": 12,
+      "fee": 5,
+      "total": 17,
+      "receipt": "Synthetic URL only; Storage upload blocked",
+      "status": "P",
+      "observed_utc": "2026-12-25T23:43:16.410560+00:00"
+    },
+    {
+      "case": "INT-CARPOOL-CAPACITY-COMPLETE",
+      "layer": "native_services_current_schema",
+      "started_utc": "2026-12-25T23:43:16.412045Z",
+      "ride_id": "6dd43790-700a-43ed-bd0e-4be177734e81",
+      "capacity": 1,
+      "successful_joins": 1,
+      "rejected_joins": 1,
+      "status": "P",
+      "observed_utc": "2026-12-25T23:43:16.427363+00:00"
+    },
+    {
+      "case": "INT-MARKET-CHAT-IDEMPOTENT-NOT-SALE",
+      "layer": "native_services_current_schema",
+      "started_utc": "2026-12-25T23:43:16.427625Z",
+      "order_id": "499043d2-8ecb-4ffe-87fb-253b25e95d7e",
+      "retries_same_order": true,
+      "payment_status": "unpaid",
+      "deal_method": null,
+      "status": "P",
+      "observed_utc": "2026-12-25T23:43:16.433437+00:00"
+    },
+    {
+      "case": "INT-MARKET-QUOTE-AND-OWNERSHIP",
+      "layer": "native_services_current_schema",
+      "started_utc": "2026-12-25T23:43:16.433701Z",
+      "order_id": "cbf90dd9-9a14-49ea-98e5-ce716dfca41a",
+      "item_price": 60,
+      "shipping_fee": 3,
+      "total": 63,
+      "real_payment": "Blocked; not attempted",
+      "status": "P",
+      "observed_utc": "2026-12-25T23:43:16.443404+00:00"
+    },
+    {
+      "case": "INT-COMMUNITY-CHAT-WITHOUT-FOLLOW",
+      "layer": "native_services_current_schema",
+      "started_utc": "2026-12-25T23:43:16.443660Z",
+      "client_id": "a582fd29-8322-4732-97bb-bcccf150f3ed",
+      "follow_required": false,
+      "duplicate_messages": 0,
+      "status": "P",
+      "observed_utc": "2026-12-25T23:43:16.452005+00:00"
+    },
+    {
+      "case": "INT-GPS-INVALID-COORDINATE-GUARD",
+      "layer": "native_services_current_schema",
+      "started_utc": "2026-12-25T23:43:16.452236Z",
+      "invalid_coordinates_rejected": true,
+      "status": "P",
+      "observed_utc": "2026-12-25T23:43:16.455811+00:00"
+    }
+  ],
+  "ui_actions": [
+    {
+      "case": "NATIVE-SOS-CANCEL",
+      "status": "P",
+      "emergency_call_triggered": false,
+      "sos_record_created": false,
+      "observed_utc": "2026-12-25T23:37:51.656446+00:00"
+    },
+    {
+      "case": "NATIVE-GROUP-VALIDATION",
+      "status": "P",
+      "scope": "Actual blank form submit, no backend write",
+      "observed_utc": "2026-12-25T23:38:30.736292+00:00"
+    },
+    {
+      "case": "NATIVE-GROUP-CREATE",
+      "status": "P",
+      "group_id": "6ca7485e-6877-48db-abba-548372058697",
+      "member_count": 2,
+      "approval_needed": false,
+      "scope": "Actual form taps through CampusService and local PostgREST/RLS/RPC",
+      "observed_utc": "2026-12-25T23:37:47.271763+00:00"
+    },
+    {
+      "case": "UI-AUTH-EMPTY",
+      "layer": "native_UI_actions",
+      "status": "P",
+      "validation_messages": 2,
+      "observed_utc": "2026-12-25T23:45:37.843011+00:00"
+    },
+    {
+      "case": "UI-REGISTER-EMAIL",
+      "layer": "native_UI_actions",
+      "status": "P",
+      "backend_write": false,
+      "observed_utc": "2026-12-25T23:45:40.859222+00:00"
+    },
+    {
+      "case": "UI-NAV-TRANSPORT",
+      "layer": "native_UI_actions",
+      "status": "P",
+      "observed_utc": "2026-12-25T23:45:44.412540+00:00"
+    },
+    {
+      "case": "UI-NAV-MARKETPLACE",
+      "layer": "native_UI_actions",
+      "status": "P",
+      "observed_utc": "2026-12-25T23:45:45.378754+00:00"
+    },
+    {
+      "case": "UI-NAV-COMMUNITY",
+      "layer": "native_UI_actions",
+      "status": "P",
+      "observed_utc": "2026-12-25T23:45:46.344669+00:00"
+    },
+    {
+      "case": "UI-NAV-PROFILE",
+      "layer": "native_UI_actions",
+      "status": "P",
+      "observed_utc": "2026-12-25T23:45:47.311991+00:00"
+    },
+    {
+      "case": "UI-NAV-HOME",
+      "layer": "native_UI_actions",
+      "status": "P",
+      "observed_utc": "2026-12-25T23:45:48.277113+00:00"
+    },
+    {
+      "case": "UI-THEME-TOGGLE",
+      "layer": "native_UI_actions",
+      "status": "P",
+      "theme": "dark",
+      "observed_utc": "2026-12-25T23:45:51.506635+00:00"
+    },
+    {
+      "case": "UI-MARKET-SEARCH-CLEAR",
+      "layer": "native_UI_actions",
+      "status": "P",
+      "empty_state": true,
+      "default_restored": true,
+      "observed_utc": "2026-12-25T23:45:56.363523+00:00"
+    },
+    {
+      "case": "UI-KEYBOARD-OUTSIDE",
+      "layer": "native_UI_actions",
+      "status": "P",
+      "editable_focus_removed": true,
+      "observed_utc": "2026-12-25T23:45:59.932926+00:00"
+    },
+    {
+      "case": "UI-PRIVATE-SHARE-RENDER",
+      "layer": "native_UI_actions",
+      "status": "P",
+      "share_sent": false,
+      "observed_utc": "2026-12-25T23:46:07.478323+00:00"
+    },
+    {
+      "case": "UI-GROUP-SEND",
+      "layer": "native_UI_actions",
+      "status": "P",
+      "stored_message_count": 1,
+      "retest": "Wait one frame for enabled send button; assertions unchanged",
+      "observed_utc": "2026-12-25T23:49:17.851723+00:00"
+    },
+    {
+      "case": "UI-HANDOVER-ACCEPT",
+      "layer": "native_UI_actions",
+      "status": "P",
+      "booking_id": "7b698e6b-8565-4019-9be2-288bda0b7afa",
+      "offer_id": "78941232-a311-4ea2-91a1-0984ba6c296c",
+      "new_driver": "00000000-0000-0000-0000-000000000004",
+      "observed_utc": "2026-12-25T23:49:24.073970+00:00"
+    },
+    {
+      "case": "UI-MEETUP-CONTEXT-RENDER",
+      "layer": "native_UI_actions",
+      "status": "P",
+      "observed_utc": "2026-12-25T23:49:26.856640+00:00"
+    }
+  ],
+  "attempt_history": "02_tests/native_events.jsonl",
+  "excluded_harness_failures": [
+    {
+      "case": "Group text send via actual chat composer",
+      "layer": "native_UI_actions",
+      "status": "F",
+      "exception": "Expected: non-empty\n  Actual: []",
+      "observed_utc": "2026-12-25T23:46:04.659128+00:00"
+    },
+    {
+      "case": "Group composer retry after enable frame",
+      "layer": "native_UI_actions",
+      "status": "F",
+      "exception": "type 'RawTooltip' is not a subtype of type 'IconButton' in type cast",
+      "observed_utc": "2026-12-25T23:47:42.106435+00:00"
+    }
+  ]
+}

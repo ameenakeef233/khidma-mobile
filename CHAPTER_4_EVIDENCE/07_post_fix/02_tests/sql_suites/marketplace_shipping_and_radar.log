@@ -1,0 +1,193 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 5
+INSERT 0 5
+INSERT 0 2
+INSERT 0 3
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:14: NOTICE:  PASS: condition and location required on new listings
+ qa_market_reject 
+------------------
+ 
+(1 row)
+
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:17: NOTICE:  PASS: Meetup cannot be purchased
+ qa_market_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:18: NOTICE:  PASS: buyer cannot override seller delivery choice
+ qa_market_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:19: NOTICE:  PASS: KHIDMA choice cannot bypass runner checkout
+ qa_market_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:21: NOTICE:  PASS: seller shipping order is unpaid and has no runner
+ qa_market_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:22: NOTICE:  PASS: repeated buy reuses same order
+ qa_market_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:23: NOTICE:  PASS: buyer cannot confirm unpaid receipt
+ qa_market_reject 
+------------------
+ 
+(1 row)
+
+SET
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:26: NOTICE:  PASS: seller cannot confirm buyer received item
+ qa_market_reject 
+------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:28: NOTICE:  PASS: seller shipping appears in buyer receipt tasks
+ qa_market_assert 
+------------------
+ 
+(1 row)
+
+ social_confirm_receipt 
+------------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:30: NOTICE:  PASS: buyer can confirm paid seller delivery received
+ qa_market_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:32: NOTICE:  PASS: KHIDMA checkout creates runner request and snapshots method
+ qa_market_assert 
+------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:34: NOTICE:  PASS: seller cannot fake KHIDMA payment
+ qa_market_reject 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:35: NOTICE:  PASS: shipping snapshot cannot be changed
+ qa_market_reject 
+------------------
+ 
+(1 row)
+
+RESET
+SET
+INSERT 0 2
+INSERT 0 3
+INSERT 0 3
+SET
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:47: NOTICE:  PASS: Radar capability updated
+ qa_market_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:48: NOTICE:  PASS: carpool pin uses destination
+ qa_market_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:49: NOTICE:  PASS: old/private destination stays off Radar
+ qa_market_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:50: NOTICE:  PASS: Meetup listing uses required item location
+ qa_market_assert 
+------------------
+ 
+(1 row)
+
+RESET
+UPDATE 1
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:54: NOTICE:  PASS: five ordered photos retain the first photo as cover
+ qa_market_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:55: NOTICE:  PASS: database rejects a sixth photo
+ qa_market_reject 
+------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:57: NOTICE:  PASS: Radar includes the listing cover
+ qa_market_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:58: NOTICE:  PASS: Radar includes only the public driver name and avatar
+ qa_market_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:60: NOTICE:  PASS: Delivery hotspots use pickup locations
+ qa_market_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:61: NOTICE:  PASS: Solo hotspots use destinations
+ qa_market_assert 
+------------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:62: NOTICE:  PASS: private endpoints and obsolete food pins excluded
+ qa_market_assert 
+------------------
+ 
+(1 row)
+
+RESET
+UPDATE 1
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:66: NOTICE:  PASS: fewer than three recent students does not create hotspot
+ qa_market_assert 
+------------------
+ 
+(1 row)
+
+SET
+psql:/private/tmp/khidma-chapter4/postfix_sql_sources/test/sql/marketplace_shipping_and_radar.sql:68: NOTICE:  PASS: anonymous Radar read denied
+ qa_market_reject 
+------------------
+ 
+(1 row)
+
+RESET
+ROLLBACK

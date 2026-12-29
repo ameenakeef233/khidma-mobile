@@ -1,0 +1,47 @@
+DO
+BEGIN
+CREATE FUNCTION
+CREATE FUNCTION
+GRANT
+INSERT 0 3
+INSERT 0 3
+INSERT 0 1
+INSERT 0 2
+SET
+SET
+INSERT 0 1
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/listing_chat_photos.sql:20: NOTICE:  PASS: listing accepts five photos and selects its cover
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/listing_chat_photos.sql:22: NOTICE:  PASS: reordering listing gallery updates the cover
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/listing_chat_photos.sql:23: NOTICE:  PASS: six listing photos are rejected
+ qa_photo_reject 
+-----------------
+ 
+(1 row)
+
+UPDATE 1
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/listing_chat_photos.sql:25: NOTICE:  PASS: legacy cover updates remain compatible
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/listing_chat_photos.sql:27: NOTICE:  PASS: photos do not require following
+ qa_photo_assert 
+-----------------
+ 
+(1 row)
+
+psql:/private/tmp/khidma-chapter4/sql_sources/test/sql/listing_chat_photos.sql:28: ERROR:  permission denied for schema storage
+LINE 1: insert into storage.objects(bucket_id,name,owner_id) values(...
+                    ^

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/private/tmp/khidma-chapter4/postfix_concurrency_verified/withdrawal_concurrency.py", line 30, in <module>
+    checked(f"insert into profiles(id,role) values ('{driver}',2)")
+  File "/private/tmp/khidma-chapter4/postfix_concurrency_verified/withdrawal_concurrency.py", line 24, in checked
+    raise RuntimeError(result.stderr)
+RuntimeError: ERROR:  duplicate key value violates unique constraint "profiles_pkey"
+DETAIL:  Key (id)=(00000000-0000-0000-0000-000000000003) already exists.
+

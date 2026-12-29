@@ -22,6 +22,7 @@ import '../widgets/sos_button.dart';
 import '../widgets/khidma_design.dart';
 import '../widgets/trip_ui.dart';
 import '../widgets/navigate_button.dart';
+import '../widgets/driver_vehicle_card.dart';
 import '../widgets/app_overlay.dart';
 
 class BookingDetailPage extends StatefulWidget {
@@ -293,6 +294,12 @@ class _BookingDetailPageState extends State<BookingDetailPage> {
               subtitle: ownsJob ? 'Passenger' : 'Driver',
               reputationRole: ownsJob ? 'passenger' : 'driver',
             ),
+            if (!ownsJob && booking.driverId != null)
+              TripVehicleCard(
+                key: ValueKey((booking.id, booking.driverId)),
+                kind: 'transport',
+                tripId: booking.id,
+              ),
             if (booking.driverChangedAt != null && !ownsJob)
               const Padding(
                 padding: EdgeInsets.only(bottom: 16),

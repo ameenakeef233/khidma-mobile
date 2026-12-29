@@ -1,0 +1,24 @@
+--- test/sql/marketplace_concurrency.py
++++ isolated/marketplace_concurrency.py
+@@ -6,10 +6,10 @@
+ from uuid import uuid4
+ 
+ name = os.environ['QA_DB']
+-if not name.startswith('khidma_07b_disposable_market_'):
++if not name.startswith('khidma_chapter4_sql_25'):
+     raise SystemExit('Refusing non-disposable database')
+ command = [os.path.join(os.environ['PG_BIN'], 'psql'), '-X', '-h',
+-           '/private/tmp/khidma-07b-pg-socket', '-p', '55437', '-d', name,
++           '/private/tmp/khidma-chapter4/socket', '-p', '55460', '-d', name,
+            '-v', 'ON_ERROR_STOP=1', '-Atqc']
+ 
+ 
+@@ -24,7 +24,7 @@
+     return result.stdout.strip()
+ 
+ 
+-assert checked("select current_setting('data_directory')") == '/private/tmp/khidma-07b-pg-data'
++assert checked("select current_setting('data_directory')") == '/private/tmp/khidma-chapter4/pgdata'
+ assert checked('show listen_addresses') == ''
+ # Synthetic policy/grant model only: this does not establish hosted RLS behavior.
+ checked('''

@@ -13,7 +13,7 @@ select complete_carpool_ride('a9000000-0000-0000-0000-000000000003');
 do $$begin if not exists(select 1 from earnings_ledger where source_id='a9000000-0000-0000-0000-000000000004' and earned_amount=10) then raise exception 'Carpool credit was lost due to parent/booking update order';end if;raise notice 'PASS: completed carpool credits each passenger booking once';end $$;
 reset role;
 set qa.uid='';
-insert into marketplace_listings(id,seller_id,name,price,deal_method,status) values('a9000000-0000-0000-0000-000000000005','a9000000-0000-0000-0000-000000000001','QA Textbook',30,'delivery','sold');
+insert into marketplace_listings(id,seller_id,name,price,deal_method,status,condition,pickup_name,pickup_lat,pickup_lng,fulfillment_method) values('a9000000-0000-0000-0000-000000000005','a9000000-0000-0000-0000-000000000001','QA Textbook',30,'delivery','sold','like_new','QA campus',2.22,102.45,'seller');
 insert into marketplace_orders(id,listing_id,buyer_id,seller_id,amount,status,payment_status,payment_method,deal_method) values('a9000000-0000-0000-0000-000000000006','a9000000-0000-0000-0000-000000000005','a9000000-0000-0000-0000-000000000002','a9000000-0000-0000-0000-000000000001',30,'paid','paid','toyyibpay','delivery');
 do $$begin if not exists(select 1 from earnings_ledger where source_id='a9000000-0000-0000-0000-000000000006' and title='QA Textbook' and earned_amount=30 and reference_id=source_id) then raise exception 'Marketplace order attribution missing';end if;raise notice 'PASS: marketplace sale includes original order, item and amount';end $$;
 rollback;

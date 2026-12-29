@@ -134,7 +134,7 @@ class AuthService {
     // With email confirmation enabled, signUp returns no session. The profile
     // can only be written under the user's RLS identity after verification.
     if (response.session == null) return false;
-    await _ensureProfile(name: name, email: email);
+    await _ensureProfile(name: name);
     return true;
   }
 
@@ -153,7 +153,7 @@ class AuthService {
     }
   }
 
-  Future<void> _ensureProfile({String? name, String? email}) async {
+  Future<void> _ensureProfile({String? name}) async {
     final user = _client.auth.currentUser;
     if (user == null) throw const AuthServiceException('Please sign in again.');
     try {
@@ -169,14 +169,10 @@ class AuthService {
           user.userMetadata?['full_name'] as String? ??
           user.email?.split('@').first ??
           'User';
-      await _client.from('profiles').insert({
-        'id': user.id,
-        'name': displayName,
-        'email': email ?? user.email,
-        'role': 1,
-        if (user.userMetadata?['avatar_url'] is String)
-          'avatar_url': user.userMetadata!['avatar_url'],
-      });
+      await _client.rpc(
+        'ensure_student_profile',
+        params: {'p_name': displayName},
+      );
     } on PostgrestException catch (error) {
       throw AuthServiceException(
         'Unable to load your profile: ${error.message}',

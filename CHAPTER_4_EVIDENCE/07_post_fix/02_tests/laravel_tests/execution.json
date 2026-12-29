@@ -1,0 +1,16 @@
+{
+  "id": "laravel_tests",
+  "command": [
+    "php",
+    "artisan",
+    "test",
+    "--compact"
+  ],
+  "cwd": "/Users/macbook/Developer/admin",
+  "started_utc": "2026-12-28T15:47:24.127597+00:00",
+  "ended_utc": "2026-12-28T15:47:27.817950+00:00",
+  "duration_seconds": 3.691,
+  "exit_code": 0,
+  "log": "02_tests/laravel_tests/output.log",
+  "log_sha256": "0c87d4a763ab928b1603d102fc2ac5a1b062e0e6e6148b9aa333278c804aad98"
+}

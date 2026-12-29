@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/private/tmp/khidma-chapter4/concurrency/withdrawal_concurrency.py", line 7, in <module>
+    name = os.environ['QA_DB']
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/os.py", line 679, in __getitem__
+    raise KeyError(key) from None
+KeyError: 'QA_DB'

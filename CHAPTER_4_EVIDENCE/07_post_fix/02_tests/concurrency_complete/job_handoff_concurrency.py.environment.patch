@@ -1,0 +1,20 @@
+--- test/sql/job_handoff_concurrency.py
++++ isolated/job_handoff_concurrency.py
+@@ -5,7 +5,7 @@
+ import threading
+ 
+ CMD = ['/opt/homebrew/opt/postgresql@17/bin/psql','-X','-qAt','-v','ON_ERROR_STOP=1',
+-       '-h','/private/tmp/khidma-job-handoff/socket','-p','55442','-d','khidma_disposable_handoffs']
++       '-h','/private/tmp/khidma-chapter4/socket','-p','55460','-d','khidma_chapter4_fixconcurrentcomplete_6']
+ A='10000000-0000-0000-0000-000000000001'
+ B='10000000-0000-0000-0000-000000000002'
+ C='10000000-0000-0000-0000-000000000003'
+@@ -16,7 +16,7 @@
+     if result.returncode and not allow_error: raise AssertionError(result.stderr)
+     return result
+ 
+-assert sql("select current_setting('data_directory')||'|'||current_setting('listen_addresses');").stdout.strip()=='/private/tmp/khidma-job-handoff/data|'
++assert sql("select current_setting('data_directory')||'|'||current_setting('listen_addresses');").stdout.strip()=='/private/tmp/khidma-chapter4/pgdata|'
+ # Each concurrency run owns fresh actors and jobs; no prior SQL suite is required.
+ sql('''insert into auth.users(id,email,raw_user_meta_data) select ('10000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid,'handoff-'||i||'@example.invalid',jsonb_build_object('khidma_mode',case when i<4 then 'driver' else 'normal' end) from generate_series(1,14)i;
+ insert into profiles(id,name,email,role,is_active) select id,'QA Driver '||right(id::text,1),email,case when id::text in ('10000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000003') then 2 else 1 end,true from auth.users;

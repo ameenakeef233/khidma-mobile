@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1390">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#355765"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial" fill="#203b49">
+<text x="35" y="38" font-size="25" font-weight="bold">Figure 4.42 · Bound marketplace payment and settlement</text>
+<text x="35" y="68" font-size="16">Local post-fix implementation. Actual external provider checkout and hosted deployment remain unverified.</text>
+<rect x="25" y="95" width="230" height="48" rx="9" fill="#eaf4f1" stroke="#607989"/>
+<text x="140" y="125" text-anchor="middle" font-size="18">Buyer / Flutter</text>
+<line x1="140" y1="143" x2="140" y2="1280" stroke="#adc0ca" stroke-dasharray="6 6"/>
+<rect x="310" y="95" width="230" height="48" rx="9" fill="#eaf4f1" stroke="#607989"/>
+<text x="425" y="125" text-anchor="middle" font-size="18">Data API / SQL</text>
+<line x1="425" y1="143" x2="425" y2="1280" stroke="#adc0ca" stroke-dasharray="6 6"/>
+<rect x="585" y="95" width="230" height="48" rx="9" fill="#eaf4f1" stroke="#607989"/>
+<text x="700" y="125" text-anchor="middle" font-size="18">create-payment</text>
+<line x1="700" y1="143" x2="700" y2="1280" stroke="#adc0ca" stroke-dasharray="6 6"/>
+<rect x="855" y="95" width="230" height="48" rx="9" fill="#eaf4f1" stroke="#607989"/>
+<text x="970" y="125" text-anchor="middle" font-size="18">ToyyibPay</text>
+<line x1="970" y1="143" x2="970" y2="1280" stroke="#adc0ca" stroke-dasharray="6 6"/>
+<rect x="1100" y="95" width="230" height="48" rx="9" fill="#eaf4f1" stroke="#607989"/>
+<text x="1215" y="125" text-anchor="middle" font-size="18">Callback</text>
+<line x1="1215" y1="143" x2="1215" y2="1280" stroke="#adc0ca" stroke-dasharray="6 6"/>
+<rect x="1395" y="95" width="230" height="48" rx="9" fill="#eaf4f1" stroke="#607989"/>
+<text x="1510" y="125" text-anchor="middle" font-size="18">Seller / Runner</text>
+<line x1="1510" y1="143" x2="1510" y2="1280" stroke="#adc0ca" stroke-dasharray="6 6"/>
+<line x1="140" y1="199" x2="425" y2="199" stroke="#355765" stroke-width="2" marker-end="url(#a)"/>
+<text x="148" y="174" font-size="15">1 Checkout snapshots item price, fixed shipping fee and address</text>
+<line x1="140" y1="266" x2="700" y2="266" stroke="#355765" stroke-width="2" marker-end="url(#a)"/>
+<text x="148" y="241" font-size="15">2 Verified user requests payment using the reviewed total</text>
+<line x1="700" y1="333" x2="425" y2="333" stroke="#355765" stroke-width="2" marker-end="url(#a)"/>
+<text x="433" y="308" font-size="15">3 Read user quote; reserve owned order and authoritative amount in cents</text>
+<line x1="700" y1="400" x2="970" y2="400" stroke="#355765" stroke-width="2" marker-end="url(#a)"/>
+<text x="708" y="375" font-size="15">4 Create fixed-price bill with stored external reference and expiry</text>
+<line x1="970" y1="467" x2="700" y2="467" stroke="#355765" stroke-width="2" marker-end="url(#a)"/>
+<text x="708" y="442" font-size="15">5 Provider returns bill code</text>
+<line x1="700" y1="534" x2="425" y2="534" stroke="#355765" stroke-width="2" marker-end="url(#a)"/>
+<text x="433" y="509" font-size="15">6 Bind provider bill to the reserved intent before returning its URL</text>
+<line x1="700" y1="601" x2="140" y2="601" stroke="#355765" stroke-width="2" marker-end="url(#a)"/>
+<text x="148" y="576" font-size="15">7 Return only the bound payment URL; repeated checkout reuses it</text>
+<line x1="970" y1="668" x2="1215" y2="668" stroke="#355765" stroke-width="2" marker-end="url(#a)"/>
+<text x="978" y="643" font-size="15">8 POST callback: signed status, reference, transaction and bill</text>
+<path d="M1215,735 h70 v15 h-70" fill="none" stroke="#355765" marker-end="url(#a)"/>
+<text x="1000" y="710" font-size="15">9 Bound body; validate provider hash; reject conflicting aliases</text>
+<line x1="1215" y1="802" x2="425" y2="802" stroke="#355765" stroke-width="2" marker-end="url(#a)"/>
+<text x="433" y="777" font-size="15">10 Look up exact stored bill, reference, environment and amount</text>
+<line x1="1215" y1="869" x2="970" y2="869" stroke="#355765" stroke-width="2" marker-end="url(#a)"/>
+<text x="978" y="844" font-size="15">11 Query paid transactions using the owner secret and stored bill</text>
+<line x1="970" y1="936" x2="1215" y2="936" stroke="#355765" stroke-width="2" marker-end="url(#a)"/>
+<text x="978" y="911" font-size="15">12 Require paid status, external reference, exact amount and canonical invoice</text>
+<line x1="1215" y1="1003" x2="425" y2="1003" stroke="#355765" stroke-width="2" marker-end="url(#a)"/>
+<text x="433" y="978" font-size="15">13 Atomic settlement locks order and intent; rejects invoice reuse</text>
+<path d="M425,1070 h70 v15 h-70" fill="none" stroke="#355765" marker-end="url(#a)"/>
+<text x="503" y="1045" font-size="15">14 Set paid once; SQL triggers update sold state, ledger and notification</text>
+<line x1="1510" y1="1137" x2="425" y2="1137" stroke="#355765" stroke-width="2" marker-end="url(#a)"/>
+<text x="433" y="1112" font-size="15">15 Paid seller chooses KHIDMA runner or seller shipping</text>
+<line x1="425" y1="1204" x2="1510" y2="1204" stroke="#355765" stroke-width="2" marker-end="url(#a)"/>
+<text x="433" y="1179" font-size="15">16 One prepaid runner job, or seller receives the agreed shipping fee</text>
+<text x="35" y="1320" font-size="17">Failure branches: invalid/unbound/amount mismatch → no payment write. Changed/cancelled order → review required.</text>
+<text x="35" y="1352" font-size="16">Existing bills created before this migration have no binding; deployment requires a reviewed reconciliation plan.</text>
+</g></svg>
