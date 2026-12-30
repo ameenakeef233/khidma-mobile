@@ -23,6 +23,7 @@ import '../services/delivery_service.dart';
 import '../services/driver_status_service.dart';
 import '../services/marketplace_service.dart';
 import '../services/notification_service.dart';
+import 'driver_location_broadcaster.dart';
 import 'khidma_design.dart';
 import 'trip_ui.dart';
 import '../pages/register_driver_page.dart';
@@ -531,30 +532,37 @@ class _AppBannerHostState extends State<AppBannerHost> {
       );
     }
 
-    return Stack(
-      children: [
-        widget.child,
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: SafeArea(
-            bottom: false,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              switchInCurve: Curves.easeOutCubic,
-              transitionBuilder: (child, anim) => SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0, -1.2),
-                  end: Offset.zero,
-                ).animate(anim),
-                child: FadeTransition(opacity: anim, child: child),
+    return DriverLocationBroadcaster(
+      // Nearby dispatch needs a fresh location before the first job exists.
+      // Keep this above the tabs so waiting on Jobs, Earnings or Profile does
+      // not stop an online driver from receiving ride and delivery offers.
+      enabled: widget.isDriver && _online,
+      service: _status,
+      child: Stack(
+        children: [
+          widget.child,
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              bottom: false,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                switchInCurve: Curves.easeOutCubic,
+                transitionBuilder: (child, anim) => SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, -1.2),
+                    end: Offset.zero,
+                  ).animate(anim),
+                  child: FadeTransition(opacity: anim, child: child),
+                ),
+                child: banner,
               ),
-              child: banner,
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

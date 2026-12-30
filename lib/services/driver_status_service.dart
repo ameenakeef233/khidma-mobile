@@ -5,10 +5,13 @@ import 'app_mode_service.dart';
 import 'campus_service.dart';
 
 class DriverStatusService {
-  DriverStatusService({SupabaseClient? client})
-    : _client = client ?? Supabase.instance.client;
+  DriverStatusService({SupabaseClient? client, CampusService? updates})
+    : _client = client ?? Supabase.instance.client,
+      _updates =
+          updates ?? CampusService(client: client ?? Supabase.instance.client);
 
   final SupabaseClient _client;
+  final CampusService _updates;
   static final _statusByClient =
       Expando<ValueNotifier<({String userId, bool online})?>>();
 
@@ -74,6 +77,10 @@ class DriverStatusService {
           .from('profiles')
           .update({'current_lat': lat, 'current_lng': lng})
           .eq('id', userId);
+      if (_client.auth.currentUser?.id == userId) {
+        // RLS may now allow jobs that were hidden by the stale-location check.
+        _updates.notifyChanges();
+      }
     } catch (_) {}
   }
 
